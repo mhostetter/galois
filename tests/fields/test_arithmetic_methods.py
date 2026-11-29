@@ -116,6 +116,32 @@ def test_minimal_poly_element(field_minimal_poly_element):
 #         A.minimal_poly()
 
 
+@pytest.mark.parametrize(
+    ("rows", "roots"),
+    [
+        ([[1, 0, 0], [0, 1, 0], [0, 0, 2]], [1, 2]),  # repeated eigenvalue, diagonalizable
+        ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [1]),  # identity
+        ([[1, 1, 0], [0, 1, 0], [0, 0, 2]], [1, 1, 2]),  # Jordan block of size 2
+        ([[3, 1, 0, 0], [0, 3, 0, 0], [0, 0, 3, 0], [0, 0, 0, 4]], [3, 3, 4]),
+    ],
+)
+def test_minimal_poly_matrix_repeated_eigenvalues(rows, roots):
+    GF = galois.GF(5)
+    A = GF(rows)
+    assert A.minimal_poly() == galois.Poly.Roots(roots, field=GF)
+
+
+def test_minimal_poly_matrix_is_minimal():
+    GF = galois.GF(3)
+    for _ in range(50):
+        A = GF.Random((4, 4))
+        m = A.minimal_poly()
+        assert np.all(m(A, elementwise=False) == 0)
+        # Removing any irreducible factor once must leave a polynomial that no longer annihilates A
+        for f in m.factors()[0]:
+            assert not np.all((m // f)(A, elementwise=False) == 0)
+
+
 def test_field_trace(field_trace):
     GF, X, Z = field_trace["GF"], field_trace["X"], field_trace["Z"]
     dtype = random.choice(GF.dtypes)

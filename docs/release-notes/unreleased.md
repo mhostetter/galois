@@ -16,7 +16,7 @@ tocdepth: 2
 
 ### Fixes
 
-- …
+- Fixed `FieldArray.minimal_poly()` of a matrix returning a polynomial with an extra power of a repeated factor (#662).
 
 ### Documentation
 
@@ -25,3 +25,4 @@ tocdepth: 2
 ### Contributors
 
 - Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+- Richard Lu ([@0xrichardlu](https://github.com/0xrichardlu))
