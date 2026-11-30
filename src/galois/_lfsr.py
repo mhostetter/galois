@@ -1604,11 +1604,19 @@ def berlekamp_massey(sequence, output="characteristic"):
     field = type(sequence)
     coeffs = berlekamp_massey_jit(field)(sequence)  # Connection polynomial coefficients, degree-descending
     connection_poly = Poly(coeffs, field=field)
+    L = coeffs.size - 1  # The linear complexity, which may exceed deg C(x)
 
     if output == "characteristic":
-        return connection_poly.reverse()
+        # c(x) = x^L C(x^{-1}), which has degree exactly L
+        return Poly(coeffs[::-1], field=field)
     if output == "connection":
         return connection_poly
+
+    if connection_poly.degree != L:
+        raise ValueError(
+            f"The sequence has linear complexity {L}, but its connection polynomial {connection_poly} has degree "
+            f"{connection_poly.degree} (a zero final tap), which cannot be represented as an LFSR."
+        )
 
     # The first n outputs are the Fibonacci state reversed
     state = sequence[0 : connection_poly.degree][::-1]
@@ -1647,9 +1655,9 @@ class berlekamp_massey_jit(Function):
     @staticmethod
     def implementation(sequence):  # pragma: no cover
         S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...
-        C = np.zeros_like(S)
+        C = np.zeros(S.size + 1, dtype=S.dtype)  # Linear complexity can be as large as S.size
         C[0] = 1  # The current connection polynomial C(x) = 1
-        B = np.zeros_like(S)
+        B = np.zeros(S.size + 1, dtype=S.dtype)
         B[0] = 1  # The best connection polynomial B(x) = 1
         L = 0  # The current linear complexity
         m = 1  # The number of steps since last update
@@ -1669,7 +1677,7 @@ class berlekamp_massey_jit(Function):
                     # There is room to adjust C(x) without increasing its degree
                     # Update C(x) := C(x) - d/b * x^m * B(x)
                     d_over_b = MULTIPLY(d, RECIPROCAL(b))
-                    for i in range(m, S.size):
+                    for i in range(m, S.size + 1):
                         C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
 
                     # fixed_d = 0
@@ -1682,7 +1690,7 @@ class berlekamp_massey_jit(Function):
                     # The current recurrence is too short. A longer recurrence is needed. Update L and B(x) = C(x).
                     T = C.copy()
                     d_over_b = MULTIPLY(d, RECIPROCAL(b))
-                    for i in range(m, S.size):
+                    for i in range(m, S.size + 1):
                         C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
                     L = n + 1 - L  # New new linear complexity
                     B = T.copy()
@@ -1690,13 +1698,9 @@ class berlekamp_massey_jit(Function):
                     m = 1  # Reset steps since last update
 
         # C is the connection polynomial C(x) = 1 + C1*x + C2*x^2 + ... + CL*x^L
+        # NOTE: Do not trim trailing zeros. C_L may be 0 when the linear complexity L exceeds deg C(x)
+        # (e.g. sequences with a transient prefix such as [1, 0, 0, ...]). The length L + 1 must be kept so
+        # that the characteristic polynomial x^L C(1/x) has the correct degree L.
         C = C[: L + 1]
 
-        # Trim trailing, high-degree zeros
-        idxs = np.where(C != 0)[0]
-        if idxs.size > 0:
-            C = C[: idxs[-1] + 1]
-        else:
-            C = C[:1]  # C(x) = 0 polynomial
-
-        return C[::-1]  # Return C(x) coefficients in degree-descending order
+        return C[::-1]  # Return C(x) coefficients in degree-descending order (leading coefficient may be 0)
