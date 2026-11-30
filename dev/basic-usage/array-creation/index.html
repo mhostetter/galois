@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13774,7 +13774,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">&quot;poly&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
 <span class="gp">In [5]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
@@ -13792,7 +13792,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">&quot;power&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
 <span class="gp">In [8]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
@@ -13825,7 +13825,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [10]: </span><span class="n">GF</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
 <span class="gh">Out[10]: </span><span class="go">GF(17, order=3^5)</span>
 
-<span class="gp">In [11]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">&quot;x^2 + 2x + 2&quot;</span><span class="p">)</span>
+<span class="gp">In [11]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">)</span>
 <span class="gh">Out[11]: </span><span class="go">GF(17, order=3^5)</span>
 
 <span class="gp">In [12]: </span><span class="n">alpha</span> <span class="o">**</span> <span class="mi">222</span>
@@ -13837,7 +13837,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [13]: </span><span class="n">GF</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
 <span class="gh">Out[13]: </span><span class="go">GF(α^2 + 2α + 2, order=3^5)</span>
 
-<span class="gp">In [14]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">&quot;x^2 + 2x + 2&quot;</span><span class="p">)</span>
+<span class="gp">In [14]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">)</span>
 <span class="gh">Out[14]: </span><span class="go">GF(α^2 + 2α + 2, order=3^5)</span>
 
 <span class="gp">In [15]: </span><span class="n">alpha</span> <span class="o">**</span> <span class="mi">222</span>
@@ -13849,7 +13849,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">GF</span><span class="p">(</span><span class="mi">17</span><span class="p">)</span>
 <span class="gh">Out[16]: </span><span class="go">GF(α^222, order=3^5)</span>
 
-<span class="gp">In [17]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">&quot;x^2 + 2x + 2&quot;</span><span class="p">)</span>
+<span class="gp">In [17]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">)</span>
 <span class="gh">Out[17]: </span><span class="go">GF(α^222, order=3^5)</span>
 
 <span class="gp">In [18]: </span><span class="n">alpha</span> <span class="o">**</span> <span class="mi">222</span>
@@ -13873,7 +13873,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [19]: </span><span class="n">GF</span><span class="p">([</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">])</span>
 <span class="gh">Out[19]: </span><span class="go">GF([ 17,   4, 148, 205], order=3^5)</span>
 
-<span class="gp">In [20]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">&quot;x^2 + 2x + 2&quot;</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;x^4 + 2x^3 + x^2 + x + 1&quot;</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [20]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[20]: </span>
 <span class="go">GF([[ 17,   4],</span>
 <span class="go">    [148, 205]], order=3^5)</span>
@@ -13891,7 +13891,7 @@ Power</label></div>
 <span class="go">GF([             α^2 + 2α + 2,                     α + 1,</span>
 <span class="go">     α^4 + 2α^3 + α^2 + α + 1, 2α^4 + α^3 + α^2 + 2α + 1], order=3^5)</span>
 
-<span class="gp">In [23]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">&quot;x^2 + 2x + 2&quot;</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;x^4 + 2x^3 + x^2 + x + 1&quot;</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [23]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[23]: </span>
 <span class="go">GF([[             α^2 + 2α + 2,                     α + 1],</span>
 <span class="go">    [ α^4 + 2α^3 + α^2 + α + 1, 2α^4 + α^3 + α^2 + 2α + 1]], order=3^5)</span>
@@ -13907,7 +13907,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [25]: </span><span class="n">GF</span><span class="p">([</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">])</span>
 <span class="gh">Out[25]: </span><span class="go">GF([α^222,  α^69,  α^54,  α^24], order=3^5)</span>
 
-<span class="gp">In [26]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">&quot;x^2 + 2x + 2&quot;</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">&quot;x^4 + 2x^3 + x^2 + x + 1&quot;</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [26]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[26]: </span>
 <span class="go">GF([[α^222,  α^69],</span>
 <span class="go">    [ α^54,  α^24]], order=3^5)</span>
@@ -14249,7 +14249,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [75]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">&quot;poly&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [75]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
 <span class="gp">In [76]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
 <span class="gh">Out[76]: </span>
@@ -14270,7 +14270,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [80]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">&quot;power&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [80]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
 <span class="gp">In [81]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
 <span class="gh">Out[81]: </span><span class="go">GF([  0,   1, α^4,   α, α^2, α^7, α^5, α^3, α^6], order=3^2)</span>
@@ -14331,10 +14331,10 @@ the smallest unsigned data type (the first in the <a class="reference internal" 
 <span class="gh">Out[92]: </span><span class="go">[numpy.uint16, numpy.uint32, numpy.int16, numpy.int32, numpy.int64]</span>
 
 <span class="gp">In [93]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[93]: </span><span class="go">GF([943, 351, 958, 921], order=2^10)</span>
+<span class="gh">Out[93]: </span><span class="go">GF([789, 141,  18, 878], order=2^10)</span>
 
 <span class="gp">In [94]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[94]: </span><span class="go">dtype(&#39;uint16&#39;)</span>
+<span class="gh">Out[94]: </span><span class="go">dtype('uint16')</span>
 </code></pre></div>
 </div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [95]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
@@ -14344,12 +14344,12 @@ the smallest unsigned data type (the first in the <a class="reference internal" 
 
 <span class="gp">In [97]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[97]: </span>
-<span class="go">GF([1228838060395064632372327968635,  667036666597467313959978658450,</span>
-<span class="go">     979263451754563849964372887644,  864266850295568565927968916941],</span>
+<span class="go">GF([1190015536995170455724335789376, 1173128354598009783160337431950,</span>
+<span class="go">     151273089015079515868807908872,  893019371219887535228044335208],</span>
 <span class="go">   order=2^100)</span>
 
 <span class="gp">In [98]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[98]: </span><span class="go">dtype(&#39;O&#39;)</span>
+<span class="gh">Out[98]: </span><span class="go">dtype('O')</span>
 </code></pre></div>
 </div>
 <h3 id="changing-data-types">Changing data types<a class="headerlink" href="#changing-data-types" title="Link to this heading">¶</a></h3>
@@ -14361,17 +14361,17 @@ constructor.</p>
 <span class="gh">Out[100]: </span><span class="go">GF([273, 388, 124, 400], order=2^10)</span>
 
 <span class="gp">In [101]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[101]: </span><span class="go">dtype(&#39;uint32&#39;)</span>
+<span class="gh">Out[101]: </span><span class="go">dtype('uint32')</span>
 </code></pre></div>
 </div>
 <p>Arrays may also have their data types changed using <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">astype</span><span class="p">()</span></code>. The data type must be valid, however.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [102]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[102]: </span><span class="go">dtype(&#39;uint32&#39;)</span>
+<span class="gh">Out[102]: </span><span class="go">dtype('uint32')</span>
 
 <span class="gp">In [103]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 
 <span class="gp">In [104]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[104]: </span><span class="go">dtype(&#39;int64&#39;)</span>
+<span class="gh">Out[104]: </span><span class="go">dtype('int64')</span>
 </code></pre></div>
 </div>
 <h2 id="numpy-functions">NumPy functions<a class="headerlink" href="#numpy-functions" title="Link to this heading">¶</a></h2>

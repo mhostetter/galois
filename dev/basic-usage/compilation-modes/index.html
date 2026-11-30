@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13474,23 +13474,23 @@ You're not viewing the latest version.
 <a class="reference external" href="https://numpy.org/doc/stable/reference/ufuncs.html">NumPy ufuncs</a>. It uses <a class="reference external" href="https://numba.pydata.org/">Numba</a> to JIT
 compile ufuncs written in pure Python. The created <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass <code class="code highlight python docutils literal highlight-python"><span class="n">GF</span></code> intercepts NumPy calls to a
 given ufunc, JIT compiles the finite field ufunc (if not already cached), and then invokes the new ufunc on the input array(s).</p>
-<p>There are two primary compilation modes: <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;jit-lookup&quot;</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;jit-calculate&quot;</span></code>. The supported ufunc compilation modes of a given finite
+<p>There are two primary compilation modes: <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-lookup"</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-calculate"</span></code>. The supported ufunc compilation modes of a given finite
 field are listed in <a class="reference internal" href="../../api/galois.FieldArray.ufunc_modes/" title="galois.FieldArray.ufunc_modes (Python property) — All supported ufunc compilation modes for this FieldArray subclass."><code class="xref py py-obj docutils literal notranslate"><span class="pre">ufunc_modes</span></code></a>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
 <span class="gp">In [2]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_modes</span>
-<span class="gh">Out[2]: </span><span class="go">[&#39;jit-lookup&#39;, &#39;jit-calculate&#39;, &#39;python-calculate&#39;]</span>
+<span class="gh">Out[2]: </span><span class="go">['jit-lookup', 'jit-calculate', 'python-calculate']</span>
 </code></pre></div>
 </div>
-<p>Large finite fields, which have <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.object_" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.object_</span></code></a> data types, use <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;python-calculate&quot;</span></code> which utilizes non-compiled, pure-Python ufuncs.</p>
+<p>Large finite fields, which have <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.object_" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.object_</span></code></a> data types, use <code class="code highlight python docutils literal highlight-python"><span class="s2">"python-calculate"</span></code> which utilizes non-compiled, pure-Python ufuncs.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
 
 <span class="gp">In [4]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_modes</span>
-<span class="gh">Out[4]: </span><span class="go">[&#39;python-calculate&#39;]</span>
+<span class="gh">Out[4]: </span><span class="go">['python-calculate']</span>
 </code></pre></div>
 </div>
 <h2 id="lookup-tables"><span id="id1"></span>Lookup tables<a class="headerlink" href="#lookup-tables" title="Link to this heading">¶</a></h2>
-<p>The lookup table compilation mode <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;jit-lookup&quot;</span></code> uses exponential, logarithm, and Zech logarithm lookup tables
+<p>The lookup table compilation mode <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-lookup"</span></code> uses exponential, logarithm, and Zech logarithm lookup tables
 to speed up arithmetic computations. These tables are built once at <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass-creation time
 during the call to <a class="reference internal" href="../../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a>.</p>
 <p>The exponential and logarithm lookup tables map every finite field element to a power of the primitive element
@@ -13534,7 +13534,7 @@ is faster than table lookup, the explicit calculation is used.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
 <span class="gp">In [6]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[6]: </span><span class="go">&#39;jit-lookup&#39;</span>
+<span class="gh">Out[6]: </span><span class="go">'jit-lookup'</span>
 </code></pre></div>
 </div>
 <h2 id="explicit-calculation"><span id="id2"></span>Explicit calculation<a class="headerlink" href="#explicit-calculation" title="Link to this heading">¶</a></h2>
@@ -13543,46 +13543,46 @@ tables. However, explicit calculation is usually slower than table lookup.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">24</span><span class="p">)</span>
 
 <span class="gp">In [8]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[8]: </span><span class="go">&#39;jit-calculate&#39;</span>
+<span class="gh">Out[8]: </span><span class="go">'jit-calculate'</span>
 </code></pre></div>
 </div>
 <p>However, if memory is of no concern, even large fields can be compiled to use lookup tables. Initially constructing the lookup tables
 may take some time, however.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">24</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">&quot;jit-lookup&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">24</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">"jit-lookup"</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[10]: </span><span class="go">&#39;jit-lookup&#39;</span>
+<span class="gh">Out[10]: </span><span class="go">'jit-lookup'</span>
 </code></pre></div>
 </div>
 <h2 id="python-explicit-calculation">Python explicit calculation<a class="headerlink" href="#python-explicit-calculation" title="Link to this heading">¶</a></h2>
 <p>Large finite fields cannot use JIT compiled ufuncs. This is because they cannot use NumPy integer data types. This is either
 because the order of the field or an intermediate arithmetic result is larger than the max value of <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.int64</span></code></a>.</p>
-<p>These finite fields use the <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.object_" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.object_</span></code></a> data type and have ufunc compilation mode <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;python-calculate&quot;</span></code>. This mode does <em>not</em> compile
+<p>These finite fields use the <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.object_" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.object_</span></code></a> data type and have ufunc compilation mode <code class="code highlight python docutils literal highlight-python"><span class="s2">"python-calculate"</span></code>. This mode does <em>not</em> compile
 the Python functions, but rather converts them into Python ufuncs using <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.frompyfunc.html#numpy.frompyfunc" title="(in NumPy v2.5)"><code class="xref py py-func docutils literal notranslate"><span class="pre">numpy.frompyfunc()</span></code></a>. The lack of JIT compilation allows
 the ufuncs to operate on Python integers, which have unlimited size. This does come with a performance penalty, however.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [11]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
 
 <span class="gp">In [12]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[12]: </span><span class="go">&#39;python-calculate&#39;</span>
+<span class="gh">Out[12]: </span><span class="go">'python-calculate'</span>
 </code></pre></div>
 </div>
 <h2 id="recompile-the-ufuncs">Recompile the ufuncs<a class="headerlink" href="#recompile-the-ufuncs" title="Link to this heading">¶</a></h2>
 <p>The compilation mode may be explicitly set during creation of the <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass using the
 <code class="code highlight python docutils literal highlight-python"><span class="nb">compile</span></code> keyword argument to <a class="reference internal" href="../../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a>.</p>
-<p>Here, the <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass for <span class="math notranslate nohighlight">\(\mathrm{GF}(3^5)\)</span> would normally select <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;jit-lookup&quot;</span></code> as its
+<p>Here, the <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass for <span class="math notranslate nohighlight">\(\mathrm{GF}(3^5)\)</span> would normally select <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-lookup"</span></code> as its
 default compilation mode. However, we can intentionally choose explicit calculation.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [13]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">&quot;jit-calculate&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [13]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">"jit-calculate"</span><span class="p">)</span>
 
 <span class="gp">In [14]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[14]: </span><span class="go">&#39;jit-calculate&#39;</span>
+<span class="gh">Out[14]: </span><span class="go">'jit-calculate'</span>
 </code></pre></div>
 </div>
 <p>After a <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass has been created, its compilation mode may be changed using the
 <a class="reference internal" href="../../api/galois.FieldArray.compile/" title="galois.FieldArray.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><code class="xref py py-func docutils literal notranslate"><span class="pre">compile()</span></code></a> method.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="n">GF</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">&quot;jit-lookup&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="n">GF</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"jit-lookup"</span><span class="p">)</span>
 
 <span class="gp">In [16]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[16]: </span><span class="go">&#39;jit-lookup&#39;</span>
+<span class="gh">Out[16]: </span><span class="go">'jit-lookup'</span>
 </code></pre></div>
 </div>
 <p>This will not immediately recompile all of the ufuncs. The ufuncs are compiled on-demand (during their first invocation)

@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13535,12 +13535,12 @@ You're not viewing the latest version.
 
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight py">
-<span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">Poly.</span></span><span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#p-k" title="galois.Poly.derivative.k (Python parameter) — The number of derivatives to compute."><span class="n"><span class="pre">k</span></span></a><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)"><span class="pre">int</span></a></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code></em></span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="desctype"><a class="reference internal" href="../galois.Poly/" title="galois._polys._poly.Poly (Python class)"><span class="pre">Poly</span></a></span></span></span></dt>
+<span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">Poly.</span></span><span class="sig-name descname"><span class="pre">derivative</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#p-k" title="galois.Poly.derivative.k (Python parameter) — The number of derivatives to compute."><span class="n"><span class="pre">k</span></span></a><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code></em></span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="desctype"><a class="reference internal" href="../galois.Poly/" title="galois._polys._poly.Poly (Python class)"><span class="pre">Poly</span></a></span></span></span></dt>
 <dd><p>Computes the <span class="math notranslate nohighlight">\(k\)</span>-th formal derivative <span class="math notranslate nohighlight">\(\frac{d^k}{dx^k} f(x)\)</span> of the polynomial <span class="math notranslate nohighlight">\(f(x)\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="p-k"><span class="n sig-name">k</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/library/functions.html#int" title="(in Python v3.14)">int</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code><a class="headerlink" href="#p-k" title="Permalink to this definition">¶</a></dt><dd><p>The number of derivatives to compute. 1 corresponds to <span class="math notranslate nohighlight">\(p'(x)\)</span>, 2 corresponds to
+<dt id="p-k"><span class="n sig-name">k</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code><a class="headerlink" href="#p-k" title="Permalink to this definition">¶</a></dt><dd><p>The number of derivatives to compute. 1 corresponds to <span class="math notranslate nohighlight">\(p'(x)\)</span>, 2 corresponds to
 <span class="math notranslate nohighlight">\(p''(x)\)</span>, etc. The default is 1.</p>
 </dd>
 </dl>
@@ -13568,12 +13568,12 @@ element. For example, <span class="math notranslate nohighlight">\(3 \cdot a = a
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Compute the derivatives of a polynomial over <span class="math notranslate nohighlight">\(\mathrm{GF}(2)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[1]: </span><span class="go">Poly(x^7 + x^6 + x^5 + x^3 + 1, GF(2))</span>
+<span class="gh">Out[1]: </span><span class="go">Poly(x^7 + x^4 + x^3 + x^2 + x, GF(2))</span>
 
 <span class="gp">In [2]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">()</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(x^6 + x^4 + x^2, GF(2))</span>
+<span class="gh">Out[2]: </span><span class="go">Poly(x^6 + x^2 + 1, GF(2))</span>
 
-<span class="go"># p derivatives of a polynomial, where p is the field&#39;s characteristic, will always result in 0</span>
+<span class="go"># p derivatives of a polynomial, where p is the field's characteristic, will always result in 0</span>
 <span class="gp">In [3]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">characteristic</span><span class="p">)</span>
 <span class="gh">Out[3]: </span><span class="go">Poly(0, GF(2))</span>
 </code></pre></div>
@@ -13582,18 +13582,18 @@ element. For example, <span class="math notranslate nohighlight">\(3 \cdot a = a
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
 <span class="gp">In [5]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[5]: </span><span class="go">Poly(5x^11 + 4x^10 + 6x^9 + 5x^8 + 5x^6 + 5x^5 + 3x^4 + x^3 + 2x^2 + 6, GF(7))</span>
+<span class="gh">Out[5]: </span><span class="go">Poly(6x^11 + 6x^9 + 6x^8 + 5x^6 + 6x^5 + 5x^4 + 3x^3 + 6x^2 + 5x + 1, GF(7))</span>
 
 <span class="gp">In [6]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">()</span>
-<span class="gh">Out[6]: </span><span class="go">Poly(6x^10 + 5x^9 + 5x^8 + 5x^7 + 2x^5 + 4x^4 + 5x^3 + 3x^2 + 4x, GF(7))</span>
+<span class="gh">Out[6]: </span><span class="go">Poly(3x^10 + 5x^8 + 6x^7 + 2x^5 + 2x^4 + 6x^3 + 2x^2 + 5x + 5, GF(7))</span>
 
 <span class="gp">In [7]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[7]: </span><span class="go">Poly(4x^9 + 3x^8 + 5x^7 + 3x^4 + 2x^3 + x^2 + 6x + 4, GF(7))</span>
+<span class="gh">Out[7]: </span><span class="go">Poly(2x^9 + 5x^7 + 3x^4 + x^3 + 4x^2 + 4x + 5, GF(7))</span>
 
 <span class="gp">In [8]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-<span class="gh">Out[8]: </span><span class="go">Poly(x^8 + 3x^7 + 5x^3 + 6x^2 + 2x + 6, GF(7))</span>
+<span class="gh">Out[8]: </span><span class="go">Poly(4x^8 + 5x^3 + 3x^2 + x + 4, GF(7))</span>
 
-<span class="go"># p derivatives of a polynomial, where p is the field&#39;s characteristic, will always result in 0</span>
+<span class="go"># p derivatives of a polynomial, where p is the field's characteristic, will always result in 0</span>
 <span class="gp">In [9]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">characteristic</span><span class="p">)</span>
 <span class="gh">Out[9]: </span><span class="go">Poly(0, GF(7))</span>
 </code></pre></div>
@@ -13602,15 +13602,15 @@ element. For example, <span class="math notranslate nohighlight">\(3 \cdot a = a
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [10]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
 <span class="gp">In [11]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[11]: </span><span class="go">Poly(229x^7 + 49x^6 + 169x^5 + 189x^4 + 98x^3 + 111x^2 + 95x + 144, GF(3^5))</span>
+<span class="gh">Out[11]: </span><span class="go">Poly(52x^7 + 28x^6 + 53x^5 + 137x^4 + 52x^3 + 195x^2 + 146x + 132, GF(3^5))</span>
 
 <span class="gp">In [12]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">()</span>
-<span class="gh">Out[12]: </span><span class="go">Poly(229x^6 + 86x^4 + 189x^3 + 222x + 95, GF(3^5))</span>
+<span class="gh">Out[12]: </span><span class="go">Poly(52x^6 + 67x^4 + 137x^3 + 138x + 146, GF(3^5))</span>
 
 <span class="gp">In [13]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[13]: </span><span class="go">Poly(86x^3 + 222, GF(3^5))</span>
+<span class="gh">Out[13]: </span><span class="go">Poly(67x^3 + 138, GF(3^5))</span>
 
-<span class="go"># p derivatives of a polynomial, where p is the field&#39;s characteristic, will always result in 0</span>
+<span class="go"># p derivatives of a polynomial, where p is the field's characteristic, will always result in 0</span>
 <span class="gp">In [14]: </span><span class="n">f</span><span class="o">.</span><span class="n">derivative</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">characteristic</span><span class="p">)</span>
 <span class="gh">Out[14]: </span><span class="go">Poly(0, GF(3^5))</span>
 </code></pre></div>

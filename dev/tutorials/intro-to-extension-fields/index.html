@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13705,7 +13705,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF9</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">&quot;poly&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF9</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
 <span class="gp">In [4]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
@@ -13720,7 +13720,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">GF9</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">&quot;power&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">GF9</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
 <span class="gp">In [6]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
@@ -13820,28 +13820,28 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_3_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 2&quot;</span><span class="p">);</span> <span class="n">a</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">);</span> <span class="n">a</span>
 <span class="gh">Out[16]: </span><span class="go">GF(5, order=3^2)</span>
 
-<span class="gp">In [17]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 1&quot;</span><span class="p">);</span> <span class="n">b</span>
+<span class="gp">In [17]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">);</span> <span class="n">b</span>
 <span class="gh">Out[17]: </span><span class="go">GF(4, order=3^2)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [18]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 2&quot;</span><span class="p">);</span> <span class="n">a</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [18]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">);</span> <span class="n">a</span>
 <span class="gh">Out[18]: </span><span class="go">GF(α + 2, order=3^2)</span>
 
-<span class="gp">In [19]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 1&quot;</span><span class="p">);</span> <span class="n">b</span>
+<span class="gp">In [19]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">);</span> <span class="n">b</span>
 <span class="gh">Out[19]: </span><span class="go">GF(α + 1, order=3^2)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [20]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 2&quot;</span><span class="p">);</span> <span class="n">a</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [20]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">);</span> <span class="n">a</span>
 <span class="gh">Out[20]: </span><span class="go">GF(α^7, order=3^2)</span>
 
-<span class="gp">In [21]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 1&quot;</span><span class="p">);</span> <span class="n">b</span>
+<span class="gp">In [21]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">);</span> <span class="n">b</span>
 <span class="gh">Out[21]: </span><span class="go">GF(α^2, order=3^2)</span>
 </code></pre></div>
 </div>
@@ -13898,7 +13898,7 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_5_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [28]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;+&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [28]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"+"</span><span class="p">))</span>
 <span class="go">x + y | 0  1  2  3  4  5  6  7  8 </span>
 <span class="go">------|---------------------------</span>
 <span class="go">    0 | 0  1  2  3  4  5  6  7  8 </span>
@@ -13914,7 +13914,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [29]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;+&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [29]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"+"</span><span class="p">))</span>
 <span class="go"> x + y |      0       1       2       α   α + 1   α + 2      2α  2α + 1  2α + 2 </span>
 <span class="go">-------|------------------------------------------------------------------------</span>
 <span class="go">     0 |      0       1       2       α   α + 1   α + 2      2α  2α + 1  2α + 2 </span>
@@ -13930,7 +13930,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;+&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"+"</span><span class="p">))</span>
 <span class="go">x + y |   0    1    α  α^2  α^3  α^4  α^5  α^6  α^7 </span>
 <span class="go">------|---------------------------------------------</span>
 <span class="go">    0 |   0    1    α  α^2  α^3  α^4  α^5  α^6  α^7 </span>
@@ -13993,7 +13993,7 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_7_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [37]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;-&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [37]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"-"</span><span class="p">))</span>
 <span class="go">x - y | 0  1  2  3  4  5  6  7  8 </span>
 <span class="go">------|---------------------------</span>
 <span class="go">    0 | 0  2  1  6  8  7  3  5  4 </span>
@@ -14009,7 +14009,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [38]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;-&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [38]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"-"</span><span class="p">))</span>
 <span class="go"> x - y |      0       1       2       α   α + 1   α + 2      2α  2α + 1  2α + 2 </span>
 <span class="go">-------|------------------------------------------------------------------------</span>
 <span class="go">     0 |      0       2       1      2α  2α + 2  2α + 1       α   α + 2   α + 1 </span>
@@ -14025,7 +14025,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [39]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;-&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [39]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"-"</span><span class="p">))</span>
 <span class="go">x - y |   0    1    α  α^2  α^3  α^4  α^5  α^6  α^7 </span>
 <span class="go">------|---------------------------------------------</span>
 <span class="go">    0 |   0  α^4  α^5  α^6  α^7    1    α  α^2  α^3 </span>
@@ -14103,7 +14103,7 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_9_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [49]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;*&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [49]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"*"</span><span class="p">))</span>
 <span class="go">x * y | 0  1  2  3  4  5  6  7  8 </span>
 <span class="go">------|---------------------------</span>
 <span class="go">    0 | 0  0  0  0  0  0  0  0  0 </span>
@@ -14119,7 +14119,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [50]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;*&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [50]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"*"</span><span class="p">))</span>
 <span class="go"> x * y |      0       1       2       α   α + 1   α + 2      2α  2α + 1  2α + 2 </span>
 <span class="go">-------|------------------------------------------------------------------------</span>
 <span class="go">     0 |      0       0       0       0       0       0       0       0       0 </span>
@@ -14135,7 +14135,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [51]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;*&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [51]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"*"</span><span class="p">))</span>
 <span class="go">x * y |   0    1    α  α^2  α^3  α^4  α^5  α^6  α^7 </span>
 <span class="go">------|---------------------------------------------</span>
 <span class="go">    0 |   0    0    0    0    0    0    0    0    0 </span>
@@ -14265,7 +14265,7 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_12_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [71]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [71]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"/"</span><span class="p">))</span>
 <span class="go">x / y | 1  2  3  4  5  6  7  8 </span>
 <span class="go">------|------------------------</span>
 <span class="go">    0 | 0  0  0  0  0  0  0  0 </span>
@@ -14281,7 +14281,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [72]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [72]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"/"</span><span class="p">))</span>
 <span class="go"> x / y |      1       2       α   α + 1   α + 2      2α  2α + 1  2α + 2 </span>
 <span class="go">-------|----------------------------------------------------------------</span>
 <span class="go">     0 |      0       0       0       0       0       0       0       0 </span>
@@ -14297,7 +14297,7 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [73]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [73]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF9</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"/"</span><span class="p">))</span>
 <span class="go">x / y |   1    α  α^2  α^3  α^4  α^5  α^6  α^7 </span>
 <span class="go">------|----------------------------------------</span>
 <span class="go">    0 |   0    0    0    0    0    0    0    0 </span>
@@ -14411,7 +14411,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [82]: </span><span class="n">GF9</span><span class="o">.</span><span class="n">primitive_elements</span>
 <span class="gh">Out[82]: </span><span class="go">GF([3, 5, 6, 7], order=3^2)</span>
 
-<span class="gp">In [83]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;2x + 1&quot;</span><span class="p">);</span> <span class="n">g</span>
+<span class="gp">In [83]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"2x + 1"</span><span class="p">);</span> <span class="n">g</span>
 <span class="gh">Out[83]: </span><span class="go">GF(7, order=3^2)</span>
 </code></pre></div>
 </div>
@@ -14420,7 +14420,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [84]: </span><span class="n">GF9</span><span class="o">.</span><span class="n">primitive_elements</span>
 <span class="gh">Out[84]: </span><span class="go">GF([     α,  α + 2,     2α, 2α + 1], order=3^2)</span>
 
-<span class="gp">In [85]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;2x + 1&quot;</span><span class="p">);</span> <span class="n">g</span>
+<span class="gp">In [85]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"2x + 1"</span><span class="p">);</span> <span class="n">g</span>
 <span class="gh">Out[85]: </span><span class="go">GF(2α + 1, order=3^2)</span>
 </code></pre></div>
 </div>
@@ -14429,7 +14429,7 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [86]: </span><span class="n">GF9</span><span class="o">.</span><span class="n">primitive_elements</span>
 <span class="gh">Out[86]: </span><span class="go">GF([  α, α^7, α^5, α^3], order=3^2)</span>
 
-<span class="gp">In [87]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;2x + 1&quot;</span><span class="p">);</span> <span class="n">g</span>
+<span class="gp">In [87]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"2x + 1"</span><span class="p">);</span> <span class="n">g</span>
 <span class="gh">Out[87]: </span><span class="go">GF(α^3, order=3^2)</span>
 </code></pre></div>
 </div>
@@ -14470,19 +14470,19 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_15_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [90]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 1&quot;</span><span class="p">);</span> <span class="n">e</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [90]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">);</span> <span class="n">e</span>
 <span class="gh">Out[90]: </span><span class="go">GF(4, order=3^2)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [91]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 1&quot;</span><span class="p">);</span> <span class="n">e</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [91]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">);</span> <span class="n">e</span>
 <span class="gh">Out[91]: </span><span class="go">GF(α + 1, order=3^2)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [92]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">&quot;x + 1&quot;</span><span class="p">);</span> <span class="n">e</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [92]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF9</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">);</span> <span class="n">e</span>
 <span class="gh">Out[92]: </span><span class="go">GF(α^2, order=3^2)</span>
 </code></pre></div>
 </div>

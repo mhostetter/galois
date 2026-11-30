@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13419,7 +13419,7 @@ You're not viewing the latest version.
 
 <dl class="py property objdesc">
 <dt class="sig sig-object highlight py">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">FLFSR.</span></span><span class="sig-name descname"><span class="pre">field</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/library/functions.html#type" title="(in Python v3.14)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../galois.FieldArray/" title="galois._fields._array.FieldArray (Python class)"><span class="pre">FieldArray</span></a><span class="p"><span class="pre">]</span></span></span></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">FLFSR.</span></span><span class="sig-name descname"><span class="pre">field</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../galois.FieldArray/" title="galois._fields._array.FieldArray (Python class)"><span class="pre">FieldArray</span></a><span class="p"><span class="pre">]</span></span></span></dt>
 <dd><p>The <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass for the finite field that defines the linear arithmetic.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">feedback_poly</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">reverse</span><span class="p">();</span> <span class="n">feedback_poly</span>
@@ -13429,7 +13429,7 @@ You're not viewing the latest version.
 <span class="gh">Out[2]: </span><span class="go">&lt;Fibonacci LFSR: f(x) = 1 + x^2 + 3x^3 + 5x^4 over GF(7)&gt;</span>
 
 <span class="gp">In [3]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">field</span>
-<span class="gh">Out[3]: </span><span class="go">&lt;class &#39;galois.GF(7, primitive_element=&#39;3&#39;, irreducible_poly=&#39;x + 4&#39;)&#39;&gt;</span>
+<span class="gh">Out[3]: </span><span class="go">&lt;class 'galois.GF(7, primitive_element='3', irreducible_poly='x + 4')'&gt;</span>
 </code></pre></div>
 </div>
 </dd></dl>

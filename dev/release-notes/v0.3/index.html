@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13694,7 +13694,7 @@ You're not viewing the latest version.
 <span class="go"># v0.3.1</span>
 <span class="gp">In [2]: </span><span class="o">%</span><span class="k">time</span> galois.GF(2400610585866217)
 <span class="go">Wall time: 96 ms</span>
-<span class="gh">Out[2]: </span><span class="go">&lt;class &#39;galois.GF(2400610585866217)&#39;&gt;</span>
+<span class="gh">Out[2]: </span><span class="go">&lt;class 'galois.GF(2400610585866217)'&gt;</span>
 </code></pre></div>
 </div>
 </li>
@@ -13772,7 +13772,7 @@ or to <code class="docutils literal notranslate"><span class="pre">&quot;min&quo
 <span class="go">Poly(x^9 + x + 1, GF(7))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
 <span class="go">Poly(x^9 + x^2 + x + 2, GF(7))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="n">terms</span><span class="o">=</span><span class="s2">&quot;min&quot;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="n">terms</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
 <span class="go">Poly(x^9 + 3x^2 + 4, GF(7))</span>
 </code></pre></div>
 </div>
@@ -13789,7 +13789,7 @@ lexicographically first and have the minimum number of non-zero terms. The datab
 <span class="gh">Out[2]: </span><span class="go">Poly(x^1001 + x^5 + x^3 + x + 1, GF(2))</span>
 
 <span class="go"># With the database</span>
-<span class="gp">In [3]: </span><span class="o">%</span><span class="k">time</span> galois.irreducible_poly(2, 1001, terms=&quot;min&quot;)
+<span class="gp">In [3]: </span><span class="o">%</span><span class="k">time</span> galois.irreducible_poly(2, 1001, terms="min")
 <span class="go">CPU times: user 745 µs, sys: 0 ns, total: 745 µs</span>
 <span class="go">Wall time: 1.4 ms</span>
 <span class="gh">Out[3]: </span><span class="go">Poly(x^1001 + x^17 + 1, GF(2))</span>
@@ -13800,7 +13800,7 @@ lexicographically first and have the minimum number of non-zero terms. The datab
 calculations for a given polynomial is only incurred once. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/470">#470</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">&quot;x^1001 + x^17 + 1&quot;</span><span class="p">);</span> <span class="n">f</span>
+<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">"x^1001 + x^17 + 1"</span><span class="p">);</span> <span class="n">f</span>
 <span class="gh">Out[2]: </span><span class="go">Poly(x^1001 + x^17 + 1, GF(2))</span>
 
 <span class="gp">In [3]: </span><span class="o">%</span><span class="k">time</span> f.is_irreducible()

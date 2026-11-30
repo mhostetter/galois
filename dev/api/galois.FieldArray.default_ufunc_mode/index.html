@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13446,28 +13446,28 @@ You're not viewing the latest version.
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Fields with order less than <span class="math notranslate nohighlight">\(2^{20}\)</span> are compiled, by default, using lookup tables for speed.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">65537</span><span class="p">)</span><span class="o">.</span><span class="n">default_ufunc_mode</span>
-<span class="gh">Out[1]: </span><span class="go">&#39;jit-lookup&#39;</span>
+<span class="gh">Out[1]: </span><span class="go">'jit-lookup'</span>
 
 <span class="gp">In [2]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">default_ufunc_mode</span>
-<span class="gh">Out[2]: </span><span class="go">&#39;jit-lookup&#39;</span>
+<span class="gh">Out[2]: </span><span class="go">'jit-lookup'</span>
 </code></pre></div>
 </div>
 <p>Fields with order greater than <span class="math notranslate nohighlight">\(2^{20}\)</span> are compiled, by default, using explicit calculation for
 memory savings. The field elements and arithmetic must still fit within <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.int64</span></code></a>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2147483647</span><span class="p">)</span><span class="o">.</span><span class="n">default_ufunc_mode</span>
-<span class="gh">Out[3]: </span><span class="go">&#39;jit-calculate&#39;</span>
+<span class="gh">Out[3]: </span><span class="go">'jit-calculate'</span>
 
 <span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span><span class="p">)</span><span class="o">.</span><span class="n">default_ufunc_mode</span>
-<span class="gh">Out[4]: </span><span class="go">&#39;jit-calculate&#39;</span>
+<span class="gh">Out[4]: </span><span class="go">'jit-calculate'</span>
 </code></pre></div>
 </div>
 <p>Fields whose elements and arithmetic cannot fit within <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="(in NumPy v2.5)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.int64</span></code></a> use pure-Python explicit
 calculation.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">36893488147419103183</span><span class="p">)</span><span class="o">.</span><span class="n">default_ufunc_mode</span>
-<span class="gh">Out[5]: </span><span class="go">&#39;python-calculate&#39;</span>
+<span class="gh">Out[5]: </span><span class="go">'python-calculate'</span>
 
 <span class="gp">In [6]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">default_ufunc_mode</span>
-<span class="gh">Out[6]: </span><span class="go">&#39;python-calculate&#39;</span>
+<span class="gh">Out[6]: </span><span class="go">'python-calculate'</span>
 </code></pre></div>
 </div>
 </dd></dl>

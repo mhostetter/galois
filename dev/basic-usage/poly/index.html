@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13528,7 +13528,7 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 <details class="tip admonition">
-<summary class="admonition-title">Use <a class="reference internal" href="../../api/galois.set_printoptions/" title="galois.set_printoptions (Python function) — Modifies the print options for the package. This function is the galois equivalent of numpy.set_printoptions()."><code class="xref py py-func docutils literal notranslate"><span class="pre">set_printoptions()</span></code></a> to display the polynomial coefficients in degree-ascending order.</summary><div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">galois</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">&quot;asc&quot;</span><span class="p">)</span>
+<summary class="admonition-title">Use <a class="reference internal" href="../../api/galois.set_printoptions/" title="galois.set_printoptions (Python function) — Modifies the print options for the package. This function is the galois equivalent of numpy.set_printoptions()."><code class="xref py py-func docutils literal notranslate"><span class="pre">set_printoptions()</span></code></a> to display the polynomial coefficients in degree-ascending order.</summary><div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">galois</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">"asc"</span><span class="p">)</span>
 
 <span class="gp">In [6]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="p">(</span><span class="n">coeffs</span><span class="p">)</span>
 <span class="gh">Out[6]: </span><span class="go">Poly(23 + 55x + x^4, GF(2^8))</span>
@@ -13545,14 +13545,14 @@ by setting the <code class="code highlight python docutils literal highlight-pyt
 <span class="go">13x^3 + 4x + 2</span>
 
 <span class="go"># Display f(x) using the polynomial representation</span>
-<span class="gp">In [9]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">&quot;poly&quot;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="gp">In [9]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">"poly"</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="go">(α^2 + α + 1)x^3 + (α + 1)x + 2</span>
 
 <span class="go"># Display f(x) using the power representation</span>
-<span class="gp">In [10]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">&quot;power&quot;</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="gp">In [10]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">"power"</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="go">(α^10)x^3 + (α^69)x + α^121</span>
 
-<span class="gp">In [11]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">&quot;int&quot;</span><span class="p">);</span>
+<span class="gp">In [11]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">"int"</span><span class="p">);</span>
 </code></pre></div>
 </div>
 <p>See <a class="reference internal" href="../element-representation/"><span class="doc">Element Representation</span></a> for more details.</p>
@@ -13581,26 +13581,26 @@ Hex string</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="s2">&quot;0b1011&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="s2">"0b1011"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
 <span class="gh">Out[14]: </span><span class="go">Poly(x^3 + x + 1, GF(2))</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="s2">&quot;0o5034&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">3</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="s2">"0o5034"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">3</span><span class="p">))</span>
 <span class="gh">Out[15]: </span><span class="go">Poly(5x^3 + 3x + 4, GF(2^3))</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="s2">&quot;0xf700a275&quot;</span><span class="p">,</span> <span class="mi">16</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">8</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="s2">"0xf700a275"</span><span class="p">,</span> <span class="mi">16</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">8</span><span class="p">))</span>
 <span class="gh">Out[16]: </span><span class="go">Poly(247x^3 + 162x + 117, GF(2^8))</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div><p>Create a polynomial from its string representation using <a class="reference internal" href="../../api/galois.Poly.Str/" title="galois.Poly.Str (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its string representation."><code class="xref py py-func docutils literal notranslate"><span class="pre">Str()</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [17]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">&quot;x^5 + 143&quot;</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [17]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">"x^5 + 143"</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
 <span class="gh">Out[17]: </span><span class="go">Poly(x^5 + 143, GF(3^5))</span>
 </code></pre></div>
 </div>
@@ -13626,7 +13626,7 @@ simple polynomials. They are included for convenience.</p>
 </div>
 <p>Random polynomials of a given degree are easily created with <a class="reference internal" href="../../api/galois.Poly.Random/" title="galois.Poly.Random (Python method) — Constructs a random polynomial over $mathrm{GF}(p^m)$ with degree $d$."><code class="xref py py-func docutils literal notranslate"><span class="pre">Random()</span></code></a>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [23]: </span><span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
-<span class="gh">Out[23]: </span><span class="go">Poly(232x^4 + 199x^3 + 47x^2 + 96x + 63, GF(3^5))</span>
+<span class="gh">Out[23]: </span><span class="go">Poly(35x^4 + 63x^3 + 227x^2 + 38x + 102, GF(3^5))</span>
 </code></pre></div>
 </div>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Link to this heading">¶</a></h2>
@@ -13683,7 +13683,7 @@ Hex string</label></div>
 <span class="gh">Out[33]: </span><span class="go">Poly(x^3 + x + 1, GF(2))</span>
 
 <span class="gp">In [34]: </span><span class="nb">bin</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
-<span class="gh">Out[34]: </span><span class="go">&#39;0b1011&#39;</span>
+<span class="gh">Out[34]: </span><span class="go">'0b1011'</span>
 </code></pre></div>
 </div>
 </div>
@@ -13692,7 +13692,7 @@ Hex string</label></div>
 <span class="gh">Out[35]: </span><span class="go">Poly(5x^3 + 3x + 4, GF(2^3))</span>
 
 <span class="gp">In [36]: </span><span class="nb">oct</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
-<span class="gh">Out[36]: </span><span class="go">&#39;0o5034&#39;</span>
+<span class="gh">Out[36]: </span><span class="go">'0o5034'</span>
 </code></pre></div>
 </div>
 </div>
@@ -13701,14 +13701,14 @@ Hex string</label></div>
 <span class="gh">Out[37]: </span><span class="go">Poly(247x^3 + 162x + 117, GF(2^8))</span>
 
 <span class="gp">In [38]: </span><span class="nb">hex</span><span class="p">(</span><span class="n">g</span><span class="p">)</span>
-<span class="gh">Out[38]: </span><span class="go">&#39;0xf700a275&#39;</span>
+<span class="gh">Out[38]: </span><span class="go">'0xf700a275'</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 </div><p>Get the string representation of the polynomial using <code class="code highlight python docutils literal highlight-python"><span class="nb">str</span><span class="p">()</span></code>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [39]: </span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="gh">Out[39]: </span><span class="go">&#39;x^2 + 3&#39;</span>
+<span class="gh">Out[39]: </span><span class="go">'x^2 + 3'</span>
 </code></pre></div>
 </div>
 <h2 id="special-polynomials">Special polynomials<a class="headerlink" href="#special-polynomials" title="Link to this heading">¶</a></h2>

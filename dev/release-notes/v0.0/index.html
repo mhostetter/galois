@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -14118,7 +14118,7 @@ You're not viewing the latest version.
 </div>
 </li>
 <li><p>Differentiated <code class="docutils literal notranslate"><span class="pre">repr()</span></code> and <code class="docutils literal notranslate"><span class="pre">str()</span></code> for <em>Galois field arrays</em>, like NumPy. <code class="docutils literal notranslate"><span class="pre">repr()</span></code> displays the finite field’s order, but <code class="docutils literal notranslate"><span class="pre">str()</span></code> does not.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">&quot;power&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">15</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">x</span>
 <span class="go">GF([   1, α^27,    0, α^21], order=31)</span>
@@ -14128,10 +14128,10 @@ You're not viewing the latest version.
 </div>
 </li>
 <li><p>Renamed <code class="docutils literal notranslate"><span class="pre">Poly.String()</span></code> to <code class="docutils literal notranslate"><span class="pre">Poly.Str()</span></code>. Removed <code class="docutils literal notranslate"><span class="pre">Poly.string</span></code> and replaced it with <code class="docutils literal notranslate"><span class="pre">Poly.__str__</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/300">#300</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">&quot;x^3 + x + 1&quot;</span><span class="p">);</span> <span class="n">f</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">);</span> <span class="n">f</span>
 <span class="go">Poly(x^3 + x + 1, GF(2))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">&#39;x^3 + x + 1&#39;</span>
+<span class="go">'x^3 + x + 1'</span>
 </code></pre></div>
 </div>
 </li>
@@ -14164,11 +14164,11 @@ You're not viewing the latest version.
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="mi">11</span><span class="p">);</span> <span class="n">f</span>
 <span class="go">Poly(x^3 + x + 1, GF(2))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">bin</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">&#39;0b1011&#39;</span>
+<span class="go">'0b1011'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">oct</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">&#39;0o13&#39;</span>
+<span class="go">'0o13'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">hex</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">&#39;0xb&#39;</span>
+<span class="go">'0xb'</span>
 </code></pre></div>
 </div>
 </li>
@@ -14234,11 +14234,11 @@ You're not viewing the latest version.
 </li>
 <li><p>Nested iterable (with strings) array creation is <strong>25% faster</strong>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="go"># v0.0.25</span>
-<span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> GF([[10, &quot;2x^2 + 2&quot;], [&quot;x^3 + x&quot;, 40]])
+<span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> GF([[10, "2x^2 + 2"], ["x^3 + x", 40]])
 <span class="go">67.9 µs ± 910 ns per loop (mean ± std. dev. of 7 runs, 10,000 loops each)</span>
 
 <span class="go"># v0.0.26</span>
-<span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> GF([[10, &quot;2x^2 + 2&quot;], [&quot;x^3 + x&quot;, 40]])
+<span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> GF([[10, "2x^2 + 2"], ["x^3 + x", 40]])
 <span class="go">54.7 µs ± 16.3 µs per loop (mean ± std. dev. of 7 runs, 10,000 loops each)</span>
 </code></pre></div>
 </div>
@@ -14493,7 +14493,7 @@ greatest performance improvement can be seen in <span class="math notranslate no
 representation is necessary. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/350">#350</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span>
-<span class="go">&lt;class &#39;galois.GF(3^5)&#39;&gt;</span>
+<span class="go">&lt;class 'galois.GF(3^5)'&gt;</span>
 </code></pre></div>
 </div>
 </li>
@@ -14532,7 +14532,7 @@ representation is necessary. (<a class="reference external" href="https://github
 <h3 id="id40">Changes<a class="headerlink" href="#id40" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added <code class="docutils literal notranslate"><span class="pre">galois.set_printoptions()</span></code> function to modify package-wide printing options. This is the equivalent of <code class="docutils literal notranslate"><span class="pre">np.set_printoptions()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/363">#363</a>)</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">&quot;poly&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
 <span class="gp">In [2]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">109</span><span class="p">,</span> <span class="mi">83</span><span class="p">]);</span> <span class="n">a</span>
 <span class="gh">Out[2]: </span><span class="go">GF([α^4 + α^3 + 1,       α^4 + 2], order=3^5)</span>
@@ -14540,7 +14540,7 @@ representation is necessary. (<a class="reference external" href="https://github
 <span class="gp">In [3]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">));</span> <span class="n">f</span>
 <span class="gh">Out[3]: </span><span class="go">Poly(3x^3 + 5x + 2, GF(7))</span>
 
-<span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">&quot;asc&quot;</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">"asc"</span><span class="p">)</span>
 
 <span class="gp">In [5]: </span><span class="n">a</span>
 <span class="gh">Out[5]: </span><span class="go">GF([1 + α^3 + α^4,       2 + α^4], order=3^5)</span>
@@ -14605,7 +14605,7 @@ representation is necessary. (<a class="reference external" href="https://github
 <li><p>Made <code class="docutils literal notranslate"><span class="pre">FieldArray.arithmetic_table()</span></code> more compact. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/367">#367</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">13</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">&quot;*&quot;</span><span class="p">))</span>
+<span class="gp">In [3]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">arithmetic_table</span><span class="p">(</span><span class="s2">"*"</span><span class="p">))</span>
 <span class="go">x * y |  0   1   2   3   4   5   6   7   8   9  10  11  12</span>
 <span class="go">------|----------------------------------------------------</span>
 <span class="go">    0 |  0   0   0   0   0   0   0   0   0   0   0   0   0</span>
@@ -14635,7 +14635,7 @@ representation is necessary. (<a class="reference external" href="https://github
 <h3 id="id44">Breaking changes<a class="headerlink" href="#id44" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Renamed <code class="docutils literal notranslate"><span class="pre">FieldArray.Elements()</span></code> classmethod to <code class="docutils literal notranslate"><span class="pre">FieldArray.elements</span></code> class property. This naming convention is more consistent with <code class="docutils literal notranslate"><span class="pre">primitive_elements</span></code>, <code class="docutils literal notranslate"><span class="pre">units</span></code>, <code class="docutils literal notranslate"><span class="pre">quadratic_residues</span></code>, and <code class="docutils literal notranslate"><span class="pre">quadratic_non_residues</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/373">#373</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">&quot;poly&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
 <span class="go">GF([     0,      1,      2,      α,  α + 1,  α + 2,     2α, 2α + 1,</span>
 <span class="go">    2α + 2], order=3^2)</span>
@@ -14659,7 +14659,7 @@ representation is necessary. (<a class="reference external" href="https://github
 </div>
 </li>
 <li><p>Added <code class="docutils literal notranslate"><span class="pre">FieldArray.units</span></code> class property. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/373">#373</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">&quot;poly&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
 <span class="go">GF([     1,      2,      α,  α + 1,  α + 2,     2α, 2α + 1, 2α + 2],</span>
 <span class="go">   order=3^2)</span>
@@ -14705,7 +14705,7 @@ representation is necessary. (<a class="reference external" href="https://github
 </div>
 </li>
 <li><p>Added Pollard-<span class="math notranslate nohighlight">\(\rho\)</span> discrete logarithm for certain <span class="math notranslate nohighlight">\(\mathrm{GF}(2^m)\)</span> fields. The algorithm is only applicable to fields whose multiplicative group has prime order. It has complexity <span class="math notranslate nohighlight">\(O(\sqrt{n})\)</span> compared to <span class="math notranslate nohighlight">\(O(n)\)</span> for the brute-force algorithm. In this example, Pollard-<span class="math notranslate nohighlight">\(\rho\)</span> is <strong>1650%</strong> faster than brute force. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/385">#385</a>)</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">19</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">&quot;jit-calculate&quot;</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">19</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">"jit-calculate"</span><span class="p">)</span>
 
 <span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">is_prime</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 <span class="gh">Out[4]: </span><span class="go">True</span>
@@ -14725,7 +14725,7 @@ representation is necessary. (<a class="reference external" href="https://github
 <li><p>Added Pohlig-Hellman discrete logarithm to replace the brute-force search. It has complexity <span class="math notranslate nohighlight">\(O(\sum_{i=1}^{r} e_i(\textrm{lg}\ n + \sqrt{p_i}))\)</span> compared to <span class="math notranslate nohighlight">\(O(n)\)</span> for the brute-force algorithm. It is especially efficient for fields whose multiplicative group has smooth order. In this example with <span class="math notranslate nohighlight">\(p^m - 1\)</span> smooth, Pohlig-Hellman is <strong>~3,000,000%</strong> faster than brute force. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/387">#387</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">491954233</span><span class="p">)</span>
 
-<span class="go"># The multiplicative group&#39;s order is smooth</span>
+<span class="go"># The multiplicative group's order is smooth</span>
 <span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">factors</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
 <span class="gh">Out[4]: </span><span class="go">([2, 3, 7, 11, 19, 14011], [3, 1, 1, 1, 1, 1])</span>
 

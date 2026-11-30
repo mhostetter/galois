@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13462,7 +13462,7 @@ multiplication followed by integer remainder division.</p>
 <p>These are <em>not</em> fair comparisons because NumPy is not computing the correct product. However, they are included here to
 provide a performance reference point with native NumPy.</p>
 <h2 id="lookup-table-performance">Lookup table performance<a class="headerlink" href="#lookup-table-performance" title="Link to this heading">¶</a></h2>
-<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;jit-lookup&quot;</span></code> compilation mode. For finite fields with order less
+<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-lookup"</span></code> compilation mode. For finite fields with order less
 than or equal to <span class="math notranslate nohighlight">\(2^{20}\)</span>, <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> uses lookup tables by default for efficient arithmetic.</p>
 <p>Below are examples computing 10 million multiplications in the binary extension field <span class="math notranslate nohighlight">\(\mathrm{GF}(2^8)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
@@ -13470,7 +13470,7 @@ than or equal to <span class="math notranslate nohighlight">\(2^{20}\)</span>, <
 <span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">8</span><span class="p">)</span>
 
 <span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[3]: </span><span class="go">&#39;jit-lookup&#39;</span>
+<span class="gh">Out[3]: </span><span class="go">'jit-lookup'</span>
 
 <span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
@@ -13498,7 +13498,7 @@ tables instead of explicitly performing the polynomial multiplication and divisi
 </code></pre></div>
 </div>
 <h2 id="explicit-calculation-performance">Explicit calculation performance<a class="headerlink" href="#explicit-calculation-performance" title="Link to this heading">¶</a></h2>
-<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;jit-calculate&quot;</span></code> compilation mode. For finite fields with order greater
+<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-calculate"</span></code> compilation mode. For finite fields with order greater
 than <span class="math notranslate nohighlight">\(2^{20}\)</span>, <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> will use explicit arithmetic calculation by default rather than lookup tables.</p>
 <p>Below are examples computing 10 million multiplications in the binary extension field <span class="math notranslate nohighlight">\(\mathrm{GF}(2^{32})\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
@@ -13506,7 +13506,7 @@ than <span class="math notranslate nohighlight">\(2^{20}\)</span>, <a class="ref
 <span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span><span class="p">)</span>
 
 <span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[3]: </span><span class="go">&#39;jit-calculate&#39;</span>
+<span class="gh">Out[3]: </span><span class="go">'jit-calculate'</span>
 
 <span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
@@ -13546,7 +13546,7 @@ field <span class="math notranslate nohighlight">\(\mathrm{GF}(2^{32})\)</span>.
 <span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span><span class="p">)</span>
 
 <span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
-<span class="gh">Out[3]: </span><span class="go">&#39;jit-calculate&#39;</span>
+<span class="gh">Out[3]: </span><span class="go">'jit-calculate'</span>
 
 <span class="gp">In [4]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="mi">100</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 

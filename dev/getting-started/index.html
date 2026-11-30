@@ -42,7 +42,7 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.bce6263fb3090a12c.min.css?v=52e3c156" />
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.9b2a6345bc119f78d.min.css?v=f7ff9524" />
         <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
         <link rel="stylesheet" type="text/css" href="../_static/extra.css?v=a94d3d25" />
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -13501,7 +13501,7 @@ See <a class="reference internal" href="../basic-usage/array-classes/"><span cla
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
 <span class="gp">In [2]: </span><span class="n">galois</span><span class="o">.</span><span class="n">__version__</span>
-<span class="gh">Out[2]: </span><span class="go">&#39;0.4.12.dev3+g681790e12&#39;</span>
+<span class="gh">Out[2]: </span><span class="go">'0.4.12.dev4+g24d58d7a2'</span>
 </code></pre></div>
 </div>
 <h2 id="create-a-fieldarray-subclass">Create a <a class="reference internal" href="../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass<a class="headerlink" href="#create-a-fieldarray-subclass" title="Link to this heading">¶</a></h2>
@@ -13556,8 +13556,8 @@ the <a class="reference internal" href="../api/galois.GF/" title="galois.GF (Pyt
 </div>
 <p>See <a class="reference internal" href="../basic-usage/array-creation/"><span class="doc">Array Creation</span></a> for more details.</p>
 <h2 id="change-the-element-representation">Change the element representation<a class="headerlink" href="#change-the-element-representation" title="Link to this heading">¶</a></h2>
-<p>The representation of finite field elements can be set to either the integer (<code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;int&quot;</span></code>), polynomial (<code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;poly&quot;</span></code>),
-or power (<code class="code highlight python docutils literal highlight-python"><span class="s2">&quot;power&quot;</span></code>) representation. The default representation is the integer representation since integers are natural when
+<p>The representation of finite field elements can be set to either the integer (<code class="code highlight python docutils literal highlight-python"><span class="s2">"int"</span></code>), polynomial (<code class="code highlight python docutils literal highlight-python"><span class="s2">"poly"</span></code>),
+or power (<code class="code highlight python docutils literal highlight-python"><span class="s2">"power"</span></code>) representation. The default representation is the integer representation since integers are natural when
 working with integer NumPy arrays.</p>
 <p>Set the element representation by passing the <code class="code highlight python docutils literal highlight-python"><span class="nb">repr</span></code> keyword argument to <a class="reference internal" href="../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a> or by calling the <a class="reference internal" href="../api/galois.FieldArray.repr/" title="galois.FieldArray.repr (Python method) — Sets the element representation for all arrays from this FieldArray subclass."><code class="xref py py-func docutils literal notranslate"><span class="pre">repr()</span></code></a>
 classmethod. Choose whichever element representation is most convenient.</p>
@@ -13565,16 +13565,16 @@ classmethod. Choose whichever element representation is most convenient.</p>
 <span class="gp">In [12]: </span><span class="n">x</span>
 <span class="gh">Out[12]: </span><span class="go">GF([236,  87,  38, 112], order=3^5)</span>
 
-<span class="gp">In [13]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">&quot;poly&quot;</span><span class="p">);</span> <span class="n">x</span>
+<span class="gp">In [13]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">"poly"</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[13]: </span>
 <span class="go">GF([2α^4 + 2α^3 + 2α^2 + 2,               α^4 + 2α,</span>
 <span class="go">             α^3 + α^2 + 2,      α^4 + α^3 + α + 1], order=3^5)</span>
 
-<span class="gp">In [14]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">&quot;power&quot;</span><span class="p">);</span> <span class="n">x</span>
+<span class="gp">In [14]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">"power"</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[14]: </span><span class="go">GF([α^204,  α^16, α^230,  α^34], order=3^5)</span>
 
 <span class="go"># Reset to the integer representation</span>
-<span class="gp">In [15]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">&quot;int&quot;</span><span class="p">);</span>
+<span class="gp">In [15]: </span><span class="n">GF</span><span class="o">.</span><span class="n">repr</span><span class="p">(</span><span class="s2">"int"</span><span class="p">);</span>
 </code></pre></div>
 </div>
 <p>See <a class="reference internal" href="../basic-usage/element-representation/"><span class="doc">Element Representation</span></a> for more details.</p>
