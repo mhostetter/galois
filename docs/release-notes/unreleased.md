@@ -17,6 +17,7 @@ tocdepth: 2
 ### Fixes
 
 - Fixed `IndexError` in `FieldArray.characteristic_poly()` and `FieldArray.minimal_poly()` for 1x1 matrices. ([#660](https://github.com/mhostetter/galois/pull/660))
+- Fixed `FieldArray.minimal_poly()` of a matrix returning a polynomial with an extra power of a repeated factor. ([#662](https://github.com/mhostetter/galois/pull/662))
 
 ### Documentation
 
@@ -26,3 +27,4 @@ tocdepth: 2
 
 - Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
 - Vincent Gao ([@gaoflow](https://github.com/gaoflow))
+- Richard Lu ([@0xrichardlu](https://github.com/0xrichardlu))

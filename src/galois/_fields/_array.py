@@ -2499,14 +2499,13 @@ def _minimal_poly_matrix(A: FieldArray) -> Poly:
             while e < d_max:
                 # Compute next power: F^{e+1}
                 M_power = M_power @ F
-                e += 1
-
                 nullity = _nullity(M_power)
 
                 if nullity == prev_nullity:
-                    # Nullity stabilizes => largest Jordan/Frobenius block size reached
+                    # Nullity stabilizes at F^e => largest Jordan/Frobenius block size is e
                     break
                 prev_nullity = nullity
+                e += 1
 
         # Multiply the minimal polynomial by f(x)^e
         mA *= f**e
