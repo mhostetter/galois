@@ -13421,8 +13421,9 @@ You're not viewing the latest version.
 </ul>
 <h3 id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">berlekamp_massey()</span></code> dropping the linear complexity when the connection polynomial’s final coefficient is 0. The characteristic polynomial now always has degree equal to the linear complexity, and <code class="docutils literal notranslate"><span class="pre">output=&quot;fibonacci&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;galois&quot;</span></code> raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for sequences that no LFSR of that length can generate (#664).</p></li>
-<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">FieldArray.minimal_poly()</span></code> of a matrix returning a polynomial with an extra power of a repeated factor (#662).</p></li>
+<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">IndexError</span></code> in <code class="docutils literal notranslate"><span class="pre">FieldArray.characteristic_poly()</span></code> and <code class="docutils literal notranslate"><span class="pre">FieldArray.minimal_poly()</span></code> for 1x1 matrices. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/660">#660</a>)</p></li>
+<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">FieldArray.minimal_poly()</span></code> of a matrix returning a polynomial with an extra power of a repeated factor. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/662">#662</a>)</p></li>
+<li><p>Fixed <code class="docutils literal notranslate"><span class="pre">berlekamp_massey()</span></code> dropping the linear complexity when the connection polynomial’s final coefficient is 0. The characteristic polynomial now always has degree equal to the linear complexity, and <code class="docutils literal notranslate"><span class="pre">output=&quot;fibonacci&quot;</span></code>/<code class="docutils literal notranslate"><span class="pre">&quot;galois&quot;</span></code> raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for sequences that no LFSR of that length can generate. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/664">#664</a>)</p></li>
 </ul>
 <h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13431,6 +13432,7 @@ You're not viewing the latest version.
 <h3 id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
+<li><p>Vincent Gao (<a class="reference external" href="https://github.com/gaoflow">&#64;gaoflow</a>)</p></li>
 <li><p>Richard Lu (<a class="reference external" href="https://github.com/0xrichardlu">&#64;0xrichardlu</a>)</p></li>
 </ul>
 
