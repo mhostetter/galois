@@ -272,3 +272,38 @@ def test_galois_lfsr_primitive(order):
 #     assert type(lfsr) is galois.GLFSR
 #     z = lfsr.step(20)
 #     assert np.array_equal(z, y)
+
+
+def _annihilates(c, y):
+    # c(x) = c_L x^L + ... + c_0 generates y if sum_j c_coeffs[j] * y[t - j] == 0 for t >= L
+    coeffs = c.coeffs
+    GF = type(y)
+    return all(np.sum(GF([coeffs[j] * y[t - j] for j in range(c.degree + 1)])) == 0 for t in range(c.degree, y.size))
+
+
+def test_linear_complexity_with_zero_final_tap():
+    # An impulse has linear complexity 1 (y[t] = 0 * y[t-1] for t >= 1) although its connection polynomial is 1
+    GF = galois.GF(2)
+    y = GF([1, 0, 0, 0, 0, 0, 0, 0])
+    c = galois.berlekamp_massey(y)
+    assert c == galois.Poly([1, 0], field=GF)
+    assert _annihilates(c, y)
+    with pytest.raises(ValueError):
+        galois.berlekamp_massey(y, output="fibonacci")
+
+    # A transient first symbol followed by y[t] = 5 * y[t-1]
+    GF = galois.GF(7)
+    y = GF([2, 1, 5, 4, 6, 2, 3, 1])
+    c = galois.berlekamp_massey(y)
+    assert c.degree == 2
+    assert _annihilates(c, y)
+
+
+@pytest.mark.parametrize("order", [2, 3, 7])
+def test_characteristic_poly_generates_random_sequences(order):
+    GF = galois.GF(order)
+    rng = np.random.default_rng(order)
+    for _ in range(100):
+        y = GF(rng.integers(0, order, size=int(rng.integers(1, 16))))
+        c = galois.berlekamp_massey(y)
+        assert _annihilates(c, y)
