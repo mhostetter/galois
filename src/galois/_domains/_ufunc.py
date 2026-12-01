@@ -534,7 +534,11 @@ class sqrt_ufunc(UFunc):
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
-        return self.implementation(*inputs)
+        a = inputs[0]
+        if a.ndim == 0:
+            # The implementations use fancy indexing, which 0-D arrays do not support
+            return self.implementation(a.reshape(1))[0]
+        return self.implementation(a)
 
     def implementation(self, a: Array) -> Array:
         """
