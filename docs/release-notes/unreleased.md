@@ -13,6 +13,7 @@ tocdepth: 2
 ### Fixes
 
 - Fixed `np.sqrt()` of a 0-D `FieldArray` scalar: it raised `ValueError` in fields of order `q = 1 (mod 4)` (for example `np.sqrt(galois.GF(13)(4))`) and returned a plain NumPy integer instead of a `FieldArray` in fields of order `q = 3 (mod 4)`.
+- Fixed `np.log()` of a 0-D `FieldArray` scalar raising `AttributeError` in fields that use the `"python-calculate"` ufunc mode (for example `np.log(galois.GF(2**61 - 1)(3))`). `FieldArray.log()` was fixed for scalars in [#599](https://github.com/mhostetter/galois/issues/599); `np.log()` takes a different path.
 
 ### Documentation
 
