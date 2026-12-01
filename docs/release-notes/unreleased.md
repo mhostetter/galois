@@ -8,19 +8,11 @@ tocdepth: 2
 
 ### Breaking changes
 
-- …
-
 ### Features
-
-- …
 
 ### Fixes
 
-- …
-
 ### Documentation
-
-- …
 
 ### Contributors
 
