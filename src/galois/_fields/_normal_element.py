@@ -9,7 +9,7 @@ import random
 import numpy as np
 from typing_extensions import Literal
 
-from .._helper import export, verify_isinstance
+from .._helper import export, verify_isinstance, verify_polylike
 from .._polys import Poly
 from ..typing import PolyLike
 
@@ -116,21 +116,11 @@ def is_normal_element(element: PolyLike, irreducible_poly: Poly) -> bool:
         galois-fields-normal-elements
     """
     verify_isinstance(irreducible_poly, Poly)
-    field = irreducible_poly.field
-
-    # Convert element into a Poly object over the same base field as irreducible_poly
-    element = Poly.Like(element, field=field)
-
-    if element.field is not irreducible_poly.field:
-        raise ValueError(
-            f"Arguments 'element' and 'irreducible_poly' must be over the same field, "
-            f"not {element.field.name} and {irreducible_poly.field.name}."
-        )
-    if not element.degree < irreducible_poly.degree:
-        raise ValueError(
-            f"Argument 'element' must have degree less than 'irreducible_poly', "
-            f"not degrees {element.degree} and {irreducible_poly.degree}."
-        )
+    element = verify_polylike(
+        element,
+        field=irreducible_poly.field,
+        max_degree=irreducible_poly.degree - 1,
+    )
     if not irreducible_poly.is_irreducible():
         raise ValueError(
             f"Argument 'irreducible_poly' must be irreducible, "
