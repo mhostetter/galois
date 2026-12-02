@@ -704,11 +704,46 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
         ]:
             kwargs["casting"] = "unsafe"
 
+        if ufunc in field._UFUNCS_REQUIRING_VIEW:
+            if method == "at" and isinstance(inputs[0], field):
+                target = inputs[0]
+                tmp_target = target.view(np.ndarray).copy()
+                v_inputs, v_kwargs = UFunc(field)._view_inputs_as_ndarray((tmp_target, *inputs[1:]), kwargs)
+                output = super().__array_ufunc__(ufunc, method, *v_inputs, **v_kwargs)
+                if output is NotImplemented:
+                    return NotImplemented
+                # Verify values and dtype before mutating the target array in-place
+                tmp_target.view(field)
+                target.view(np.ndarray)[...] = tmp_target
+                return output
+
+            orig_out = kwargs.get("out")
+            if orig_out is not None:
+                tmp_outs = tuple(o.view(np.ndarray).copy() if isinstance(o, np.ndarray) else o for o in orig_out)
+                kwargs["out"] = tmp_outs
+
+            inputs, kwargs = UFunc(field)._view_inputs_as_ndarray(inputs, kwargs)
+            output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
+            if output is NotImplemented:
+                return NotImplemented
+
+            if output is not None:
+                output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
+
+            if orig_out is not None:
+                final_outs = []
+                for orig_o, tmp_o in zip(orig_out, tmp_outs):
+                    if isinstance(orig_o, np.ndarray):
+                        orig_o.view(np.ndarray)[...] = tmp_o
+                        final_outs.append(orig_o if isinstance(orig_o, field) else orig_o.view(field))
+                    else:
+                        final_outs.append(orig_o)
+                return final_outs[0] if len(final_outs) == 1 else tuple(final_outs)
+
+            return output
+
         inputs, kwargs = UFunc(field)._view_inputs_as_ndarray(inputs, kwargs)
         output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
-
-        if ufunc in field._UFUNCS_REQUIRING_VIEW and output is not None:
-            output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
 
         return output
 
