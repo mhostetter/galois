@@ -2,6 +2,7 @@
 A pytest module to test general Reed-Solomon codes.
 """
 
+import pickle
 import random
 
 import numpy as np
@@ -230,3 +231,37 @@ def test_errors_and_erasures_shortened(q):
         decoded_message, n_corrected = rs.decode(c, erasures=erasures, errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors
+
+
+def test_systematic_memory_optimization():
+    rs = galois.ReedSolomon(1023, 991)
+    assert rs._G is None
+    assert rs._P.shape == (rs.k, rs.n - rs.k)
+
+    # Serialized size should avoid storing the k x k identity block of G
+    payload = pickle.dumps(rs)
+    full_g_bytes = rs.k * rs.n * rs.field.dtypes[0]().itemsize
+    assert len(payload) < full_g_bytes // 5
+
+    # Round-trip serialization, G property, and encode/decode still work
+    rs_loaded = pickle.loads(payload)
+    assert rs_loaded._G is None
+    m = rs.field.Random(rs.k)
+    c = rs.encode(m)
+    assert np.array_equal(c, rs.encode(m))
+    assert np.array_equal(rs_loaded.decode(c), m)
+    assert np.array_equal(rs.G[:, : rs.k], rs.field.Identity(rs.k))
+    assert np.array_equal(rs.G[:, rs.k :], rs._P)
+
+    # Degenerate systematic code (n == k)
+    rs_deg = galois.ReedSolomon(15, 15)
+    assert rs_deg._G is None
+    assert rs_deg._P.shape == (15, 0)
+    assert np.array_equal(rs_deg.G, rs_deg.field.Identity(15))
+    m_deg = rs_deg.field.Random(15)
+    assert np.array_equal(rs_deg.encode(m_deg), m_deg)
+
+    # Non-systematic code still stores _G and does not store _P
+    rs_nonsys = galois.ReedSolomon(15, 7, systematic=False)
+    assert rs_nonsys._P is None
+    assert rs_nonsys._G.shape == (7, 15)

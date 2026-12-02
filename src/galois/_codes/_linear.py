@@ -25,33 +25,54 @@ class _LinearCode:
         n: int,
         k: int,
         d: int,
-        G: FieldArray,
+        G: FieldArray | None,
         H: FieldArray,
         systematic: bool,
+        P: FieldArray | None = None,
     ):
         verify_isinstance(n, int)
         verify_isinstance(k, int)
         verify_isinstance(d, int)
-        verify_isinstance(G, FieldArray)
+        verify_isinstance(G, FieldArray, optional=True)
         verify_isinstance(H, FieldArray)
         verify_isinstance(systematic, bool)
+        verify_isinstance(P, FieldArray, optional=True)
 
         if not n >= k:
             raise ValueError(f"Argument 'n' must be greater than or equal to 'k', {n} is not greater than {k}.")
         if not d >= 1:
             raise ValueError(f"Argument 'd' must be at least 1, not {d}.")
-        if not type(G) is type(H):
-            raise ValueError(f"Arguments 'G' and 'H' must be over the same field, not {type(G)} and {type(H)}.")
-        if not G.shape == (k, n):
-            raise ValueError(f"Argument 'G' must be have shape (k, n), {G.shape} is not ({k}, {n}).")
         if not H.shape == (n - k, n):
             raise ValueError(f"Argument 'H' must be have shape (n - k, n), {H.shape} is not ({n - k}, {n}).")
+
+        if P is not None:
+            if not systematic:
+                raise ValueError("Argument 'P' may only be provided for systematic codes.")
+            if not type(P) is type(H):
+                raise ValueError(f"Arguments 'P' and 'H' must be over the same field, not {type(P)} and {type(H)}.")
+            if not P.shape == (k, n - k):
+                raise ValueError(f"Argument 'P' must have shape (k, n - k), {P.shape} is not ({k}, {n - k}).")
+            self._field = type(P)
+            self._G = None
+            self._P = P
+        elif G is not None:
+            if not type(G) is type(H):
+                raise ValueError(f"Arguments 'G' and 'H' must be over the same field, not {type(G)} and {type(H)}.")
+            if not G.shape == (k, n):
+                raise ValueError(f"Argument 'G' must be have shape (k, n), {G.shape} is not ({k}, {n}).")
+            self._field = type(G)
+            if systematic:
+                self._G = None
+                self._P = G[:, k:]
+            else:
+                self._G = G
+                self._P = None
+        else:
+            raise ValueError("Either 'G' or 'P' must be provided.")
 
         self._n = n
         self._k = k
         self._d = d
-        self._field = type(G)
-        self._G = G
         self._H = H
         self._is_systematic = systematic
 
@@ -276,10 +297,10 @@ class _LinearCode:
 
         if self.is_systematic:
             # ks can be zero, so we use self.k - ks instead of just -ks
-            parity = message @ self.G[pad:, self.k :]
+            parity = message @ self._P[pad:, :]
             codeword = np.hstack((message, parity))
         else:
-            codeword = message @ self.G[pad:, pad:]
+            codeword = message @ self._G[pad:, pad:]
 
         return codeword
 
@@ -361,6 +382,9 @@ class _LinearCode:
         Order:
             71
         """
+        if self._is_systematic:
+            I = self._field.Identity(self._k)
+            return np.hstack((I, self._P))
         return self._G
 
     @property
