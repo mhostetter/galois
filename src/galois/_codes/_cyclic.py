@@ -48,10 +48,15 @@ class _CyclicCode(_LinearCode):
         assert remainder_poly == 0
         self._parity_check_poly = parity_check_poly
 
-        G = _poly_to_generator_matrix(n, generator_poly, systematic)
+        if systematic:
+            G = None
+            P = _poly_to_parity_matrix(n, generator_poly)
+        else:
+            G = _poly_to_generator_matrix(n, generator_poly, False)
+            P = None
         H = _poly_to_parity_check_matrix(n, parity_check_poly, False)
 
-        super().__init__(n, k, d, G, H, systematic)
+        super().__init__(n, k, d, G, H, systematic, P=P)
 
     @extend_docstring(
         _LinearCode.encode,
@@ -195,6 +200,28 @@ class _CyclicCode(_LinearCode):
         return self._roots
 
 
+def _poly_to_parity_matrix(n: int, generator_poly: Poly) -> FieldArray:
+    """
+    Converts the generator polynomial g(x) into the systematic parity matrix P over GF(q) with shape (k, n - k).
+    """
+    GF = generator_poly.field
+    k = n - generator_poly.degree
+
+    # This is a more efficient Gaussian elimination of the generator matrix G that is produced
+    # in non-systematic form
+    P = GF.Zeros((k, n - k))
+    if n - k > 0:
+        # Skip this section if n = k, which is the identity code (contains no parity)
+        P[0, :] = generator_poly.coeffs[0:-1] / generator_poly.coeffs[-1]
+        for i in range(1, k):
+            P[i, 0] = 0
+            P[i, 1:] = P[i - 1, 0:-1]
+            if P[i - 1, -1] > 0:
+                P[i, :] -= P[i - 1, -1] * P[0, :]
+
+    return P
+
+
 def _poly_to_generator_matrix(n: int, generator_poly: Poly, systematic: bool) -> FieldArray:
     """
     Converts the generator polynomial g(x) into the generator matrix G over GF(q).
@@ -203,18 +230,8 @@ def _poly_to_generator_matrix(n: int, generator_poly: Poly, systematic: bool) ->
     k = n - generator_poly.degree
 
     if systematic:
-        # This is a more efficient Gaussian elimination of the generator matrix G that is produced
-        # in non-systematic form
         I = GF.Identity(k)
-        P = GF.Zeros((k, n - k))
-        if n - k > 0:
-            # Skip this section is n = k, which is the identity code (contains no parity)
-            P[0, :] = generator_poly.coeffs[0:-1] / generator_poly.coeffs[-1]
-            for i in range(1, k):
-                P[i, 0] = 0
-                P[i, 1:] = P[i - 1, 0:-1]
-                if P[i - 1, -1] > 0:
-                    P[i, :] -= P[i - 1, -1] * P[0, :]
+        P = _poly_to_parity_matrix(n, generator_poly)
         G = np.hstack((I, P))
     else:
         # Assign the generator polynomial coefficients with highest degree starting along
