@@ -10,6 +10,8 @@ tocdepth: 2
 
 ### Features
 
+- Added support for `np.kron()` on Galois field arrays.
+
 ### Fixes
 
 - Fixed `pow(f, 0, modulus)` returning 1 instead of 0 when `modulus` is a nonzero constant polynomial. The result is now reduced modulo `modulus`, as for positive exponents and for integers.
