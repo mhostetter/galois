@@ -12,6 +12,7 @@ from typing_extensions import Literal, Self
 
 from .._domains import Array, _linalg
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
+from .._math import egcd
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors
@@ -26,7 +27,7 @@ DOCSTRING_MAP = {
 
 # Elementwise integer helpers that work for int64 and for arbitrarily large Python integers
 _GCD = np.frompyfunc(math.gcd, 2, 1)
-_INVERSE_MOD = np.frompyfunc(lambda a, m: 0 if m == 1 else pow(int(a), -1, int(m)), 2, 1)
+_INVERSE_MOD = np.frompyfunc(lambda a, m: egcd(int(a), int(m))[1] % int(m), 2, 1)  # pow(a, -1, m) needs Python 3.8
 
 
 @export
