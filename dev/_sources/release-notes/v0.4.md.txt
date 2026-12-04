@@ -210,6 +210,6 @@ tocdepth: 2
 ### Contributors
 
 - Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
-- Vincent Gao ([@binggao1230](https://github.com/binggao1230))
+- Bing Gao ([@binggao1230](https://github.com/binggao1230))
 - Richard Lu ([@0xrichardlu](https://github.com/0xrichardlu))
 - Maks Verver ([@maksverver](https://github.com/maksverver))
