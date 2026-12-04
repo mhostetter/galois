@@ -49,6 +49,9 @@ def lcm(*args: int) -> int:
     """
     This function is wrapped and documented in `_polymorphic.lcm()`.
     """
+    if 0 in args:
+        return 0
+
     lcm_ = 1
     for arg in args:
         lcm_ = (lcm_ * arg) // gcd(lcm_, arg)
