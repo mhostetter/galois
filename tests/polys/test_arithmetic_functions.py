@@ -78,6 +78,20 @@ def test_lcm(poly_lcm):
         assert z == z_truth
         assert isinstance(z, galois.Poly)
         assert z.field is GF
+
+
+def test_lcm_zero():
+    GF = galois.GF(7)
+    zero = galois.Poly([0], field=GF)
+    f = galois.Poly([3, 1], field=GF)
+    for args in [(zero, f), (f, zero), (zero, zero), (f, zero, f**2)]:
+        z = galois.lcm(*args)
+        assert z == zero
+        assert isinstance(z, galois.Poly)
+        assert z.field is GF
+
+    with pytest.raises(ValueError):
+        galois.lcm(zero, galois.Poly([1, 1], field=galois.GF(3)))
         assert type(z.coeffs) is GF
 
 

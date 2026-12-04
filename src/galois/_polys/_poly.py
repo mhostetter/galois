@@ -1446,6 +1446,9 @@ class Poly:
         if not exponent >= 0:
             raise ValueError(f"Can only exponentiate polynomials to non-negative integers, not {exponent}.")
 
+        if exponent == 0 and modulus is not None:
+            return Poly([1], field=self.field) % modulus
+
         if "binary" in types:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(modulus, self.field) if modulus is not None else None
