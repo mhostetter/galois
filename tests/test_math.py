@@ -51,6 +51,13 @@ def test_lcm(lcm):
         assert galois.lcm(*x) == z
 
 
+def test_lcm_zero():
+    assert galois.lcm(0, 4) == 0
+    assert galois.lcm(0, 0) == 0
+    assert galois.lcm(0, 0, 4) == 0
+    assert galois.lcm(6, 0, 4) == 0
+
+
 def test_prod_exceptions():
     with pytest.raises(TypeError):
         galois.prod(1, 2.0, 3)

@@ -13,6 +13,7 @@ tocdepth: 2
 ### Fixes
 
 - Fixed polynomial division by the zero polynomial over $\mathrm{GF}(2)$, which raised `AssertionError` instead of `ZeroDivisionError`, and `pow(f, exponent, modulus)` with a zero modulus over $\mathrm{GF}(2)$, which silently returned the unreduced power.
+- Fixed `galois.lcm()` raising `ZeroDivisionError` when an argument is zero. It now returns 0 (or the zero polynomial), consistent with `galois.gcd(0, 0) == 0` and `math.lcm()`.
 
 ### Documentation
 
