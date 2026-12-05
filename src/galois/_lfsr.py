@@ -499,7 +499,7 @@ class FLFSR(_LFSR):
             Let $Y(x)$ be the polynomial formed from the next $n$ outputs of the Fibonacci LFSR,
             where $n$ is the order.
 
-            $$Y(x) = y[0] + y[1] x + ... + y[n-1] x^{n-1}$$
+            $$Y(x) = y[0] x^{n-1} + y[1] x^{n-2} + \dots + y[n-1]$$
 
             Here we take $y[0], ..., y[n-1]$ to be the next $n$ outputs, which in this implementation are exactly the
             current state reversed.
@@ -507,21 +507,23 @@ class FLFSR(_LFSR):
             Let $P(x)$ be the characteristic polynomial of the LFSR. In the Galois model, the state polynomial
             $G(x)$ represents the element
 
-            $$G(x) = g_0 + g_1 x + ... + g_{n-1} x^{n-1} \in GF(q)[x] / (P(x)),$$
+            $$G(x) = g_0 + g_1 x + \dots + g_{n-1} x^{n-1} \in \mathrm{GF}(q)[x] / (P(x)),$$
 
-            and one clock of the LFSR corresponds to multiplication by $x \mod P(x)$.
+            and one clock of the LFSR corresponds to multiplication by $x$ modulo $P(x)$.
+            Write $\operatorname{quo}(A, B)$ for the quotient in polynomial division of $A$ by $B$.
 
-            $$G_{t+1}(x) = x G_t(x) \mod P(x)$$
-            $$y[t] = \left\lfloor \frac{x G_t(x)}{P(x)} \right\rfloor$$
+            $$G_{t+1}(x) = x G_t(x) \bmod P(x)$$
+
+            $$y[t] = \operatorname{quo}(x G_t(x), P(x))$$
 
             If we start from an initial Galois state $G_0(x)$ and clock $n$ times, we have
 
             $$x^n G_0(x) = Y(x) P(x) + G_n(x),$$
 
             where $\deg(G_n) < n$. Taking the polynomial quotient by $x^n$ and using
-            $\left\lfloor G_n(x) / x^n \right\rfloor = 0$, we obtain
+            $\operatorname{quo}(G_n(x), x^n) = 0$, we obtain
 
-            $$G_0(x) = \left\lfloor \frac{Y(x) P(x)}{x^n} \right\rfloor.$$
+            $$G_0(x) = \operatorname{quo}(Y(x) P(x), x^n).$$
 
             This method constructs $Y(x)$ from the Fibonacci state, computes $G_0(x)$ from the formula above,
             and then uses the coefficients of $G_0(x)$ as the initial state of an equivalent Galois LFSR.
@@ -553,8 +555,7 @@ class FLFSR(_LFSR):
 
         # Y(x): output-block polynomial.
         # The Fibonacci state S = [S_0, ..., S_{n-1}] holds the next n outputs in *reverse* order: [y[n-1], ..., y[0]].
-        # Reversing gives [y[0], ..., y[n-1]], which we interpret as
-        #   Y(x) = y[0] + y[1] x + ... + y[n-1] x^{n-1}.
+        # Reversing gives the coefficients [y[0], ..., y[n-1]] in descending order.
         Y = Poly(self.state[::-1])
 
         # P(x): characteristic polynomial of the LFSR.
@@ -563,7 +564,7 @@ class FLFSR(_LFSR):
         # x: the monomial x in GF(q)[x].
         x = Poly.Identity(self.field)
 
-        # G_0(x) = floor( Y(x) P(x) / x^n ).
+        # G_0(x) is the polynomial quotient of Y(x) P(x) by x^n.
         G0_poly = Y * P // (x**n)
 
         # Extract the first n coefficients of G_0(x) in ascending order:

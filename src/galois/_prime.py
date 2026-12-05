@@ -440,8 +440,8 @@ def fermat_primality_test(n: int, a: int | None = None, rounds: int = 1) -> bool
         Fermat's theorem says that for prime $p$ and $1 \le a \le p-1$, the congruence
         $a^{p-1} \equiv 1\ (\textrm{mod}\ p)$ holds. Fermat's primality test of $n$ computes
         $a^{n-1}\ \textrm{mod}\ n$ for some $1 \le a \le n-1$. If $a$ is such that
-        $a^{p-1} \not\equiv 1\ (\textrm{mod}\ p)$, then $a$ is said to be a *Fermat witness* to the
-        compositeness of $n$. If $n$ is composite and $a^{p-1} \equiv 1\ (\textrm{mod}\ p)$, then
+        $a^{n-1} \not\equiv 1\ (\textrm{mod}\ n)$, then $a$ is said to be a *Fermat witness* to the
+        compositeness of $n$. If $n$ is composite and $a^{n-1} \equiv 1\ (\textrm{mod}\ n)$, then
         $a$ is said to be a *Fermat liar* to the primality of $n$.
 
         Since $a = \{1, n-1\}$ are Fermat liars for all composite $n$, it is common to reduce the range of
@@ -529,8 +529,8 @@ def miller_rabin_primality_test(n: int, a: int = 2, rounds: int = 1) -> bool:
         is_prime, fermat_primality_test
 
     Notes:
-        The Miller-Rabin primality test is based on the fact that for odd $n$ with factorization
-        $n = 2^s r$ for odd $r$ and integer $a$ such that $\textrm{gcd}(a, n) = 1$, then either
+        The Miller-Rabin primality test is based on the fact that for an odd prime $n$ with
+        $n - 1 = 2^s r$ for odd $r$ and integer $a$ such that $\textrm{gcd}(a, n) = 1$, either
         $a^r \equiv 1\ (\textrm{mod}\ n)$ or $a^{2^j r} \equiv -1\ (\textrm{mod}\ n)$ for some $j$ in
         $0 \le j \le s - 1$.
 
