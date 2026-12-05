@@ -70,7 +70,7 @@ Arithmetic
 
 Addition, subtraction, and multiplication in $\mathrm{GF}(p^m)$ with irreducible polynomial $f(x)$ is equivalent to polynomial
 addition, subtraction, and multiplication over $\mathrm{GF}(p)$ reduced modulo $f(x)$. Mathematically speaking, this is
-the polynomial ring $\mathrm{GF}(p)[x] / f(x)$.
+the quotient ring $\mathrm{GF}(p)[x] / (f(x))$.
 
 In this tutorial, consider two field elements $a = x + 2$ and $b = x + 1$. We will use :obj:`galois` to perform explicit polynomial
 calculations and then extension field arithmetic.

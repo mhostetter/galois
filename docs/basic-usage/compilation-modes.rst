@@ -30,8 +30,8 @@ The lookup table compilation mode `"jit-lookup"` uses exponential, logarithm, an
 to speed up arithmetic computations. These tables are built once at :obj:`~galois.FieldArray` subclass-creation time
 during the call to :func:`~galois.GF`.
 
-The exponential and logarithm lookup tables map every finite field element to a power of the primitive element
-$\alpha$.
+The exponential and logarithm lookup tables map nonzero finite field elements to powers of the primitive element
+$\alpha$. The exponents are taken modulo $q - 1$, where $q$ is the field order.
 
 $$x = \alpha^i$$
 
@@ -47,14 +47,14 @@ x \cdot y
 $$
 
 The `Zech logarithm <https://en.wikipedia.org/wiki/Zech%27s_logarithm>`_ is defined below. A similar lookup table is
-created for it.
+created for it. It is defined only when $1 + \alpha^i \ne 0$.
 
 $$1 + \alpha^i = \alpha^{Z(i)}$$
 
 $$Z(i) = \textrm{log}_{\alpha}(1 + \alpha^i)$$
 
 With Zech logarithms, addition of two finite field elements becomes three lookups, one integer addition, and one
-integer subtraction.
+integer subtraction when $x$ and $y$ are nonzero and $x + y \ne 0$. Zero operands and a zero sum are handled separately.
 
 $$
 x + y
