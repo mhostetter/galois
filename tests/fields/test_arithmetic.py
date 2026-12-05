@@ -231,6 +231,7 @@ def test_log(field_log):
     assert np.array_equal(z, Z)
     # Bug 599.  Make sure log() works for scalar inputs.
     assert x[0].log() == Z[0]
+    assert np.log(x[0]) == Z[0]
 
 
 def test_log_different_base(field_log):
