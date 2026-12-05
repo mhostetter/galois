@@ -520,10 +520,9 @@ class log_ufunc(UFunc):
         inputs = list(inputs) + [int(self.field.primitive_element)]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        if np.isscalar(output):
-            # A 0-D input with the object dtype returns a Python int, which has no dtype
-            output = int(output)
-        elif output.dtype == np.object_:
+        # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
+        # JIT-compiled ufuncs are returned unchanged.
+        if not isinstance(output, int) and output.dtype == np.object_:
             output = output.astype(int)
         return output
 
