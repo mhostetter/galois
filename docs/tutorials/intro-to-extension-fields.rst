@@ -145,7 +145,7 @@ or greater. Therefore, it is necessary to reduce the result modulo $f(x)$.
 
 First compute $ab = (x + 2)(x + 1) = x^2 + 2$. Notice that $x^2 + 2$ has degree 2, but the elements of
 $\mathrm{GF}(3^2)$ can have degree at most 1. Therefore, reduction modulo $f(x)$ is required. After remainder
-division, we see that $ab\ \equiv x\ \textrm{mod}\ f(x)$.
+division, we see that $ab \equiv x \pmod{f(x)}$.
 
 .. ipython-with-reprs:: int,poly,power
    :name: GF9
@@ -171,7 +171,7 @@ inverse $b^{-1}$ before continuing onto division.
 The `Extended Euclidean Algorithm <https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#:~:text=Extended%20Euclidean%20algorithm%20also%20refers,a%20and%20b%20are%20coprime.>`_,
 which was used in prime fields on integers, can be used for extension fields on polynomials. Given two polynomials $a(x)$ and
 $b(x)$, the Extended Euclidean Algorithm finds the polynomials $s(x)$ and $t(x)$ such that
-$a(x)s(x) + b(x)t(x) = \textrm{gcd}(a(x), b(x))$. This algorithm is implemented in :func:`~galois.egcd`.
+$a(x)s(x) + b(x)t(x) = \gcd(a(x), b(x))$. This algorithm is implemented in :func:`~galois.egcd`.
 
 If $a(x) = x + 1$ is a field element of $\mathrm{GF}(3^2)$ and $b(x) = f(x)$ is the irreducible polynomial, then
 $s(x) = a^{-1}$ in $\mathrm{GF}(3^2)$. Note, the GCD will always be 1 because $f(x)$ is irreducible.
@@ -220,7 +220,7 @@ A property of finite fields is that some elements produce the non-zero elements 
 
 A *primitive element* $g$ of $\mathrm{GF}(p^m)$ is an element such that $\mathrm{GF}(p^m) = \{0, 1, g, g^2, \dots, g^{p^m - 2}\}$.
 The non-zero elements $\{1, g, g^2, \dots, g^{p^m - 2}\}$ form the cyclic multiplicative group $\mathrm{GF}(p^m)^{\times}$.
-A primitive element has multiplicative order $\textrm{ord}(g) = p^m - 1$.
+A primitive element has multiplicative order $\operatorname{ord}(g) = p^m - 1$.
 
 A primitive element
 ...................
@@ -274,7 +274,7 @@ Non-primitive elements
 All other elements of the field cannot generate the multiplicative group. They have multiplicative
 orders less than $p^m - 1$.
 
-For example, the element $e = x + 1$ is not a primitive element. It has $\textrm{ord}(e) = 4$.
+For example, the element $e = x + 1$ is not a primitive element. It has $\operatorname{ord}(e) = 4$.
 Notice elements $x$, $x + 2$, $2x$, and $2x + 1$ are not represented by the powers of $e$.
 
 .. ipython-with-reprs:: int,poly,power

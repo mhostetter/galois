@@ -399,10 +399,10 @@ def crt(remainders, moduli):
         This function implements the Chinese Remainder Theorem.
 
         $$
-        x &\equiv a_1\ (\textrm{mod}\ m_1) \\
-        x &\equiv a_2\ (\textrm{mod}\ m_2) \\
+        x &\equiv a_1\pmod{m_1} \\
+        x &\equiv a_2\pmod{m_2} \\
         x &\equiv \ldots \\
-        x &\equiv a_n\ (\textrm{mod}\ m_n)
+        x &\equiv a_n\pmod{m_n}
         $$
 
     References:
