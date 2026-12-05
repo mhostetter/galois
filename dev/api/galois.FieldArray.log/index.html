@@ -3509,7 +3509,7 @@ You're not viewing the latest version.
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="galois.FieldArray.log.base (Python parameter) — A primitive element or elements $beta$ of the finite field that is the base of the logarithm. The default is None which uses primitive_element."><span>base</span></span>
+      <span title="galois.FieldArray.log.base (Python parameter) — A nonzero element or elements $beta$ of the finite field that is the base of the logarithm. The default is None which uses primitive_element."><span>base</span></span>
     </span>
   </a>
   
@@ -3525,6 +3525,16 @@ You're not viewing the latest version.
     
     <span class="md-ellipsis">
       <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Raises</span>
     </span>
   </a>
   
@@ -13446,7 +13456,7 @@ You're not viewing the latest version.
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="galois.FieldArray.log.base (Python parameter) — A primitive element or elements $beta$ of the finite field that is the base of the logarithm. The default is None which uses primitive_element."><span>base</span></span>
+      <span title="galois.FieldArray.log.base (Python parameter) — A nonzero element or elements $beta$ of the finite field that is the base of the logarithm. The default is None which uses primitive_element."><span>base</span></span>
     </span>
   </a>
   
@@ -13462,6 +13472,16 @@ You're not viewing the latest version.
     
     <span class="md-ellipsis">
       <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#raises" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Raises</span>
     </span>
   </a>
   
@@ -13495,26 +13515,23 @@ You're not viewing the latest version.
 
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight sig-wrap py">
-<span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">FieldArray.</span></span><span class="sig-name descname"><span class="pre">log</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#p-base" title="galois.FieldArray.log.base (Python parameter) — A primitive element or elements $beta$ of the finite field that is the base of the logarithm. The default is None which uses primitive_element."><span class="n"><span class="pre">base</span></span></a><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.ElementLike/" title="galois.typing.ElementLike (Python data) — A Union representing objects that can be coerced into a Galois field element."><span class="pre">ElementLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../galois.typing.ArrayLike/" title="galois.typing.ArrayLike (Python data) — A Union representing objects that can be coerced into a Galois field array."><span class="pre">ArrayLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span></span></dt>
+<span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">FieldArray.</span></span><span class="sig-name descname"><span class="pre">log</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#p-base" title="galois.FieldArray.log.base (Python parameter) — A nonzero element or elements $beta$ of the finite field that is the base of the logarithm. The default is None which uses primitive_element."><span class="n"><span class="pre">base</span></span></a><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.ElementLike/" title="galois.typing.ElementLike (Python data) — A Union representing objects that can be coerced into a Galois field element."><span class="pre">ElementLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="../galois.typing.ArrayLike/" title="galois.typing.ArrayLike (Python data) — A Union representing objects that can be coerced into a Galois field array."><span class="pre">ArrayLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span></span></dt>
 <dd><p>Computes the discrete logarithm of the array <span class="math notranslate nohighlight">\(x\)</span> base <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="p-base"><span class="n sig-name">base</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.ElementLike/" title="galois.typing.ElementLike (Python data) — A Union representing objects that can be coerced into a Galois field element.">ElementLike</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference internal" href="../galois.typing.ArrayLike/" title="galois.typing.ArrayLike (Python data) — A Union representing objects that can be coerced into a Galois field array.">ArrayLike</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-base" title="Permalink to this definition">¶</a></dt><dd><p><p>A primitive element or elements <span class="math notranslate nohighlight">\(\beta\)</span> of the finite field that is the base of the logarithm.
-The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> which uses <a class="reference internal" href="../galois.FieldArray.primitive_element/" title="galois.FieldArray.primitive_element (Python property) — A primitive element of the finite field $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">primitive_element</span></code></a>.</p>
-<div class="slow-performance admonition">
-<p class="admonition-title">Slower performance</p>
-<p>If the <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> is configured to use lookup tables (<code class="code highlight python docutils literal highlight-python"><span class="n">ufunc_mode</span> <span class="o">==</span> <span class="s2">"jit-lookup"</span></code>) and
-this method is invoked with a base different from <a class="reference internal" href="../galois.FieldArray.primitive_element/" title="galois.FieldArray.primitive_element (Python property) — A primitive element of the finite field $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">primitive_element</span></code></a>, then
-explicit calculation will be used (which is slower than using lookup tables).</p>
-</div>
-</p>
+<dt id="p-base"><span class="n sig-name">base</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.ElementLike/" title="galois.typing.ElementLike (Python data) — A Union representing objects that can be coerced into a Galois field element.">ElementLike</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference internal" href="../galois.typing.ArrayLike/" title="galois.typing.ArrayLike (Python data) — A Union representing objects that can be coerced into a Galois field array.">ArrayLike</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-base" title="Permalink to this definition">¶</a></dt><dd><p>A nonzero element or elements <span class="math notranslate nohighlight">\(\beta\)</span> of the finite field that is the base of the logarithm.
+The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> which uses <a class="reference internal" href="../galois.FieldArray.primitive_element/" title="galois.FieldArray.primitive_element (Python property) — A primitive element of the finite field $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">primitive_element</span></code></a>. If <span class="math notranslate nohighlight">\(\beta\)</span> is not a primitive
+element, <span class="math notranslate nohighlight">\(x\)</span> must be in the cyclic subgroup generated by <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>An integer array <span class="math notranslate nohighlight">\(i\)</span> of powers of <span class="math notranslate nohighlight">\(\beta\)</span> such that <span class="math notranslate nohighlight">\(\beta^i = x\)</span>. The return array
-shape obeys NumPy broadcasting rules.</p>
+<dd class="field-even"><p>An integer array <span class="math notranslate nohighlight">\(i\)</span> of powers of <span class="math notranslate nohighlight">\(\beta\)</span> such that <span class="math notranslate nohighlight">\(\beta^i = x\)</span>, with <span class="math notranslate nohighlight">\(0 \le i &lt; \textrm{ord}(\beta)\)</span>.
+The return array shape obeys NumPy broadcasting rules.</p>
+</dd>
+<dt class="field-odd" id="raises">Raises<span class="colon">:</span><a class="headerlink" href="#raises" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ArithmeticError" title="(in Python v3.15)"><strong>ArithmeticError</strong></a> – If <span class="math notranslate nohighlight">\(x\)</span> or <span class="math notranslate nohighlight">\(\beta\)</span> is 0, or if <span class="math notranslate nohighlight">\(x\)</span> is not a power of <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
 </dd>
 </dl>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
@@ -13534,10 +13551,10 @@ Power</label></div>
 <span class="gh">Out[2]: </span><span class="go">GF(3, order=3^5)</span>
 
 <span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[3]: </span><span class="go">GF([242,  37, 175,  73,   6,  60,  41, 113, 192, 155], order=3^5)</span>
+<span class="gh">Out[3]: </span><span class="go">GF([118,  77, 166,   4, 173,  77, 231, 159, 196, 115], order=3^5)</span>
 
 <span class="gp">In [4]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[4]: </span><span class="go">array([185, 227, 226, 109, 122, 168, 216,  13, 158,  43])</span>
+<span class="gh">Out[4]: </span><span class="go">array([ 83, 151,  45,  69, 213, 151, 152, 161,  91, 104])</span>
 
 <span class="gp">In [5]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13551,14 +13568,14 @@ Power</label></div>
 
 <span class="gp">In [8]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[8]: </span>
-<span class="go">GF([         α^3 + α^2 + α + 1,  α^4 + 2α^3 + 2α^2 + α + 1,</span>
-<span class="go">           2α^4 + 2α^3 + α + 2,                    α^4 + α,</span>
-<span class="go">    2α^4 + α^3 + 2α^2 + 2α + 1,                α^2 + α + 1,</span>
-<span class="go">                2α^4 + α^2 + 2,             2α^3 + α^2 + α,</span>
-<span class="go">                 α^4 + α^3 + 2,    2α^4 + 2α^3 + 2α^2 + 2α], order=3^5)</span>
+<span class="go">GF([                2α^3 + 2α,                  2α^3 + α,</span>
+<span class="go">         2α^4 + 2α^3 + 2α + 1,            2α^4 + α^3 + α,</span>
+<span class="go">    2α^4 + α^3 + α^2 + 2α + 1,        α^4 + α^2 + 2α + 2,</span>
+<span class="go">          2α^3 + 2α^2 + α + 1,              2α^2 + α + 1,</span>
+<span class="go">                 α^4 + 2α + 1,       2α^4 + α^2 + 2α + 1], order=3^5)</span>
 
 <span class="gp">In [9]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[9]: </span><span class="go">array([115, 176, 225, 208, 153,  10, 213, 102, 119, 237])</span>
+<span class="gh">Out[9]: </span><span class="go">array([168, 196, 134, 158,  24,  35,  22, 101, 130, 111])</span>
 
 <span class="gp">In [10]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13571,12 +13588,10 @@ Power</label></div>
 <span class="gh">Out[12]: </span><span class="go">GF(α, order=3^5)</span>
 
 <span class="gp">In [13]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[13]: </span>
-<span class="go">GF([  α^5, α^215, α^151, α^133,   α^4, α^208, α^128, α^149, α^188,  α^85],</span>
-<span class="go">   order=3^5)</span>
+<span class="gh">Out[13]: </span><span class="go">GF([α^63, α^48, α^56, α^90, α^48, α^44,  α^2,  α^7, α^13, α^49], order=3^5)</span>
 
 <span class="gp">In [14]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[14]: </span><span class="go">array([  5, 215, 151, 133,   4, 208, 128, 149, 188,  85])</span>
+<span class="gh">Out[14]: </span><span class="go">array([63, 48, 56, 90, 48, 44,  2,  7, 13, 49])</span>
 
 <span class="gp">In [15]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13601,7 +13616,7 @@ Power</label></div>
 <span class="gh">Out[17]: </span><span class="go">GF(242, order=3^5)</span>
 
 <span class="gp">In [18]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[18]: </span><span class="go">array([157, 217,  95, 159, 174,  94,   2, 129, 192,   7])</span>
+<span class="gh">Out[18]: </span><span class="go">array([139, 152,  16, 164, 152, 220, 208, 123,  21, 135])</span>
 
 <span class="gp">In [19]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13612,7 +13627,7 @@ Power</label></div>
 <span class="gh">Out[20]: </span><span class="go">GF(2α^4 + 2α^3 + 2α^2 + 2α + 2, order=3^5)</span>
 
 <span class="gp">In [21]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[21]: </span><span class="go">array([157, 217,  95, 159, 174,  94,   2, 129, 192,   7])</span>
+<span class="gh">Out[21]: </span><span class="go">array([139, 152,  16, 164, 152, 220, 208, 123,  21, 135])</span>
 
 <span class="gp">In [22]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13623,7 +13638,7 @@ Power</label></div>
 <span class="gh">Out[23]: </span><span class="go">GF(α^185, order=3^5)</span>
 
 <span class="gp">In [24]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[24]: </span><span class="go">array([157, 217,  95, 159, 174,  94,   2, 129, 192,   7])</span>
+<span class="gh">Out[24]: </span><span class="go">array([139, 152,  16, 164, 152, 220, 208, 123,  21, 135])</span>
 
 <span class="gp">In [25]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13640,21 +13655,21 @@ Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [26]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[26]: </span><span class="go">GF(156, order=3^5)</span>
+<span class="gh">Out[26]: </span><span class="go">GF(63, order=3^5)</span>
 
 <span class="gp">In [27]: </span><span class="n">bases</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
 
 <span class="gp">In [28]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[28]: </span>
-<span class="go">array([ 80, 166,  16,  40, 230, 128,  94, 238, 204, 174,   8, 188, 136,</span>
-<span class="go">        86,  12, 214, 114,  72, 192, 156, 148,  46, 112, 160,  68,  34,</span>
-<span class="go">       194, 170,  56,  18, 182,  74,  58, 164,  90, 172, 146, 200,   6,</span>
-<span class="go">       180, 104, 106, 186, 212,  82, 196, 116, 202,  62, 138, 222, 142,</span>
-<span class="go">       120, 206, 216, 100,  26, 124, 232, 108, 218, 210, 228, 150,  30,</span>
-<span class="go">        84,   2,  60,  20, 162, 126, 190, 224, 140,  52,  64, 178, 234,</span>
-<span class="go">        42, 144, 236,  50,  96,  10, 152,   4,  78, 130,  32, 122, 208,</span>
-<span class="go">        76,  70, 134, 184, 118,  28,  24,  38,  98, 102,  14,  48, 240,</span>
-<span class="go">       158,  36, 168,  54, 226,  92])</span>
+<span class="go">array([128,  72,  74,  64, 126, 108, 102,  42,  36, 230, 158, 204,  24,</span>
+<span class="go">       186, 116,  52, 134, 212, 162,  56, 140, 122,  34,  14,  12,   6,</span>
+<span class="go">        20,  30, 138, 174, 146,  70, 238, 214, 144, 130,  40,  78,  58,</span>
+<span class="go">        46, 118, 218, 104, 194, 228, 120, 234, 178, 196, 124, 210,  82,</span>
+<span class="go">       192, 136, 152, 160,  90, 150, 226,  76,  10,  94,  26, 240,  48,</span>
+<span class="go">        86, 100,  96,  32, 114,   8,  62,  68, 224, 180,  54, 188,  84,</span>
+<span class="go">       164, 182, 184,  80, 202,  16,  98, 200,  28, 208, 148,  50, 236,</span>
+<span class="go">       170, 112, 166,   4,  92, 190, 232, 206,  60,  18, 216, 222, 142,</span>
+<span class="go">       156, 106, 172,  38, 168,   2])</span>
 
 <span class="gp">In [29]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13662,21 +13677,21 @@ Power</label></div>
 </div>
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[30]: </span><span class="go">GF(α^4 + α^3 + 2, order=3^5)</span>
+<span class="gh">Out[30]: </span><span class="go">GF(α^2, order=3^5)</span>
 
 <span class="gp">In [31]: </span><span class="n">bases</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
 
 <span class="gp">In [32]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[32]: </span>
-<span class="go">array([119, 135, 169, 241,  85,  21, 161, 109,   7, 159, 145, 201,  45,</span>
-<span class="go">       137, 157,  37, 221,  95, 213, 105,  81,  17, 215, 117,  83, 223,</span>
-<span class="go">       219, 147,  47, 175, 183, 101,  53, 129, 149, 153,  75, 237, 139,</span>
-<span class="go">       177, 191, 197, 195,  31, 125, 225, 227,   1,  65,  51,  61,  63,</span>
-<span class="go">       239,  13,  43, 179, 199,   9,  91, 203,  49,  25,  79,  87, 211,</span>
-<span class="go">       131, 127,  59, 181, 123,  15, 207,  67,  57,  35,  71, 171,  97,</span>
-<span class="go">         5,  69, 103,  29, 167, 151,  93, 133, 113,  27, 217,   3,  19,</span>
-<span class="go">       107,  89,  39, 189, 233, 205, 193, 235, 173, 185, 163,  23, 115,</span>
-<span class="go">       111, 229, 141,  41,  73, 155])</span>
+<span class="go">array([  2, 228, 194, 122,  36, 100, 202,  12, 114, 204, 218, 162,  76,</span>
+<span class="go">       226, 206,  84, 142,  26, 150,  16,  40, 104, 148,   4,  38, 140,</span>
+<span class="go">       144, 216,  74, 188, 180,  20,  68, 234, 214, 210,  46, 126, 224,</span>
+<span class="go">       186, 172, 166, 168,  90, 238, 138, 136, 120,  56,  70,  60,  58,</span>
+<span class="go">       124, 108,  78, 184, 164, 112,  30, 160,  72,  96,  42,  34, 152,</span>
+<span class="go">       232, 236,  62, 182, 240, 106, 156,  54,  64,  86,  50, 192,  24,</span>
+<span class="go">       116,  52,  18,  92, 196, 212,  28, 230,   8,  94, 146, 118, 102,</span>
+<span class="go">        14,  32,  82, 174, 130, 158, 170, 128, 190, 178, 200,  98,   6,</span>
+<span class="go">        10, 134, 222,  80,  48, 208])</span>
 
 <span class="gp">In [33]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13684,23 +13699,84 @@ Power</label></div>
 </div>
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [34]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[34]: </span><span class="go">GF(α^210, order=3^5)</span>
+<span class="gh">Out[34]: </span><span class="go">GF(α^75, order=3^5)</span>
 
 <span class="gp">In [35]: </span><span class="n">bases</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
 
 <span class="gp">In [36]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[36]: </span>
-<span class="go">array([210, 224,  42, 226, 150,  94, 156,  50, 112, 124, 142,  70, 236,</span>
-<span class="go">        14,  92, 108, 148,  68,  20, 228,  86,  30,  52, 178, 118, 180,</span>
-<span class="go">       116, 174,  26, 138,  24, 164, 122, 128, 206,  28, 232, 162,  46,</span>
-<span class="go">       170, 152,   6, 216,  12,  64, 212,   2,  16,  72,  90,   8,  40,</span>
-<span class="go">       194, 208, 204, 202,  38, 144,   4, 102,  58, 158,  54, 182, 230,</span>
-<span class="go">       160,  96, 218, 234,  32, 240, 166, 104, 186,  76, 168,  74, 100,</span>
-<span class="go">        80, 136, 196, 222,  10, 238,  36, 192, 114, 190,  84,  48,  62,</span>
-<span class="go">        18, 214, 140, 120,  98, 134, 184, 130, 106,  56, 188, 126, 146,</span>
-<span class="go">        82,  34,  78, 172, 200,  60])</span>
+<span class="go">array([ 75, 201,  15, 219,  19, 241,  73,  87, 161,  27, 189,  25,  67,</span>
+<span class="go">         5, 223, 125,   1,   7,  59, 237, 169, 149, 105,  29, 215,  47,</span>
+<span class="go">       197, 235, 113, 153,  95, 145,   9,  63,  39, 131,  31, 127,  51,</span>
+<span class="go">       199,  37, 175, 129, 229, 213,  93, 139,  23,  43, 205, 193, 239,</span>
+<span class="go">       173,  57,  21,   3, 221, 207, 157,  71, 159,  91, 123,  65,  13,</span>
+<span class="go">       109,  17, 147,  49, 167, 103, 163,  89, 101,  79, 181,  61,  53,</span>
+<span class="go">       115, 135, 191, 183, 211,  85, 203, 155, 179, 137, 151,  69, 195,</span>
+<span class="go">        41, 111, 171, 233,  35, 117,  83,  81, 107, 141, 119,  45, 225,</span>
+<span class="go">       133, 185,  97, 217, 227, 177])</span>
 
 <span class="gp">In [37]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div><p>The base does not need to be a primitive element. Then <span class="math notranslate nohighlight">\(x\)</span> must be a power of <span class="math notranslate nohighlight">\(\beta\)</span>, and the
+logarithm is computed in the cyclic subgroup generated by <span class="math notranslate nohighlight">\(\beta\)</span>.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:3">
+<input checked type="radio" id="__tabbed_4_1" name="__tabbed_4"><input type="radio" id="__tabbed_4_2" name="__tabbed_4"><input type="radio" id="__tabbed_4_3" name="__tabbed_4"><div class="tabbed-labels docutils">
+<label class="tabbed-label" for="__tabbed_4_1">
+Integer</label><label class="tabbed-label" for="__tabbed_4_2">
+Polynomial</label><label class="tabbed-label" for="__tabbed_4_3">
+Power</label></div>
+<div class="tabbed-content docutils">
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [38]: </span><span class="n">beta</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_element</span> <span class="o">**</span> <span class="mi">22</span><span class="p">;</span> <span class="n">beta</span>
+<span class="gh">Out[38]: </span><span class="go">GF(76, order=3^5)</span>
+
+<span class="gp">In [39]: </span><span class="n">beta</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
+<span class="gh">Out[39]: </span><span class="go">11</span>
+
+<span class="gp">In [40]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">beta</span> <span class="o">**</span> <span class="mi">7</span><span class="p">;</span> <span class="n">x</span>
+<span class="gh">Out[40]: </span><span class="go">GF(154, order=3^5)</span>
+
+<span class="gp">In [41]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
+<span class="gh">Out[41]: </span><span class="go">7</span>
+
+<span class="gp">In [42]: </span><span class="k">assert</span> <span class="n">beta</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span>
+</code></pre></div>
+</div>
+</div>
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [43]: </span><span class="n">beta</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_element</span> <span class="o">**</span> <span class="mi">22</span><span class="p">;</span> <span class="n">beta</span>
+<span class="gh">Out[43]: </span><span class="go">GF(2α^3 + 2α^2 + α + 1, order=3^5)</span>
+
+<span class="gp">In [44]: </span><span class="n">beta</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
+<span class="gh">Out[44]: </span><span class="go">11</span>
+
+<span class="gp">In [45]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">beta</span> <span class="o">**</span> <span class="mi">7</span><span class="p">;</span> <span class="n">x</span>
+<span class="gh">Out[45]: </span><span class="go">GF(α^4 + 2α^3 + 2α^2 + 1, order=3^5)</span>
+
+<span class="gp">In [46]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
+<span class="gh">Out[46]: </span><span class="go">7</span>
+
+<span class="gp">In [47]: </span><span class="k">assert</span> <span class="n">beta</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span>
+</code></pre></div>
+</div>
+</div>
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [48]: </span><span class="n">beta</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_element</span> <span class="o">**</span> <span class="mi">22</span><span class="p">;</span> <span class="n">beta</span>
+<span class="gh">Out[48]: </span><span class="go">GF(α^22, order=3^5)</span>
+
+<span class="gp">In [49]: </span><span class="n">beta</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
+<span class="gh">Out[49]: </span><span class="go">11</span>
+
+<span class="gp">In [50]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">beta</span> <span class="o">**</span> <span class="mi">7</span><span class="p">;</span> <span class="n">x</span>
+<span class="gh">Out[50]: </span><span class="go">GF(α^154, order=3^5)</span>
+
+<span class="gp">In [51]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
+<span class="gh">Out[51]: </span><span class="go">7</span>
+
+<span class="gp">In [52]: </span><span class="k">assert</span> <span class="n">beta</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span>
 </code></pre></div>
 </div>
 </div>
