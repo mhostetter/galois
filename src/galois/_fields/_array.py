@@ -943,7 +943,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 print(GF.properties)
 
             Generate a representation table for $\mathrm{GF}(3^3)$. Since $x^3 + 2x + 1$ is a primitive
-            polynomial, $x$ is a primitive element of the field. Notice, $\textrm{ord}(x) = 26$.
+            polynomial, $x$ is a primitive element of the field. Notice, $\operatorname{ord}(x) = 26$.
 
             .. ipython:: python
 
@@ -951,7 +951,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF("x").multiplicative_order()
 
             Generate a representation table for $\mathrm{GF}(3^3)$ using a different primitive element
-            $2x^2 + 2x + 2$. Notice, $\textrm{ord}(2x^2 + 2x + 2) = 26$.
+            $2x^2 + 2x + 2$. Notice, $\operatorname{ord}(2x^2 + 2x + 2) = 26$.
 
             .. ipython:: python
 
@@ -959,7 +959,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF("2x^2 + 2x + 2").multiplicative_order()
 
             Generate a representation table for $\mathrm{GF}(3^3)$ using a non-primitive element $x^2$.
-            Notice, $\textrm{ord}(x^2) = 13 \ne 26$.
+            Notice, $\operatorname{ord}(x^2) = 13 \ne 26$.
 
             .. ipython:: python
 
@@ -1297,7 +1297,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     def multiplicative_order(self) -> int | np.ndarray:
         r"""
-        Computes the multiplicative order $\textrm{ord}(x)$ of each element in $x$.
+        Computes the multiplicative order $\operatorname{ord}(x)$ of each element in $x$.
 
         Returns:
             An integer array of the multiplicative order of each element in $x$. The return value is a single
@@ -1308,7 +1308,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 no power of 0 that ever results in 1.
 
         Notes:
-            The multiplicative order $\textrm{ord}(x) = a$ of $x$ in $\mathrm{GF}(p^m)$ is the
+            The multiplicative order $\operatorname{ord}(x) = a$ of $x$ in $\mathrm{GF}(p^m)$ is the
             smallest power $a$ such that $x^a = 1$. If $a = p^m - 1$, $a$ is said to be a
             generator of the multiplicative group $\mathrm{GF}(p^m)^\times$.
 
@@ -1326,7 +1326,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 order = x.multiplicative_order(); order
                 x ** order
 
-            The elements with $\textrm{ord}(x) = 8$ are multiplicative generators of
+            The elements with $\operatorname{ord}(x) = 8$ are multiplicative generators of
             $\mathrm{GF}(3^2)^\times$, which are also called primitive elements.
 
             .. ipython-with-reprs:: int,poly,power
@@ -1556,10 +1556,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             Given an $m \times n$ matrix $\mathbf{A}$ over $\mathrm{GF}(q)$, the *row space* of
             $\mathbf{A}$ is the vector space $\{\mathbf{x} \in \mathrm{GF}(q)^n\}$ defined by all linear
             combinations of the rows of $\mathbf{A}$. The row space has at most dimension
-            $\textrm{min}(m, n)$.
+            $\min(m, n)$.
 
             The row space has properties $\mathcal{R}(\mathbf{A}) = \mathcal{C}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{R}(\mathbf{A})) + \textrm{dim}(\mathcal{LN}(\mathbf{A})) = m$.
+            $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
             The :func:`row_space` method defines basis vectors (its rows) that span the row space of
@@ -1607,10 +1607,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             Given an $m \times n$ matrix $\mathbf{A}$ over $\mathrm{GF}(q)$, the *column space* of
             $\mathbf{A}$ is the vector space $\{\mathbf{x} \in \mathrm{GF}(q)^m\}$ defined by all linear
             combinations of the columns of $\mathbf{A}$. The column space has at most dimension
-            $\textrm{min}(m, n)$.
+            $\min(m, n)$.
 
             The column space has properties $\mathcal{C}(\mathbf{A}) = \mathcal{R}(\mathbf{A}^T)$  and
-            $\textrm{dim}(\mathcal{C}(\mathbf{A})) + \textrm{dim}(\mathcal{N}(\mathbf{A})) = n$.
+            $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
             The :func:`column_space` method defines basis vectors (its rows) that span the column space of
@@ -1656,7 +1656,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             rows of $\mathbf{A}$, i.e. $\mathbf{x}\mathbf{A} = \mathbf{0}$.
 
             The left null space has properties $\mathcal{LN}(\mathbf{A}) = \mathcal{N}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{R}(\mathbf{A})) + \textrm{dim}(\mathcal{LN}(\mathbf{A})) = m$.
+            $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
             The :func:`left_null_space` method defines basis vectors (its rows) that span the left null space of
@@ -1722,7 +1722,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             columns of $\mathbf{A}$, i.e. $\mathbf{A}\mathbf{x} = \mathbf{0}$.
 
             The null space has properties $\mathcal{N}(\mathbf{A}) = \mathcal{LN}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{C}(\mathbf{A})) + \textrm{dim}(\mathcal{N}(\mathbf{A})) = n$.
+            $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
             The :func:`null_space` method defines basis vectors (its rows) that span the null space of
@@ -2140,7 +2140,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 element, $x$ must be in the cyclic subgroup generated by $\beta$.
 
         Returns:
-            An integer array $i$ of powers of $\beta$ such that $\beta^i = x$, with $0 \le i < \textrm{ord}(\beta)$.
+            An integer array $i$ of powers of $\beta$ such that $\beta^i = x$, with $0 \le i < \operatorname{ord}(\beta)$.
             The return array shape obeys NumPy broadcasting rules.
 
         Raises:

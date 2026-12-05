@@ -530,7 +530,7 @@ class BCH(_CyclicCode):
 
         $$\mathbf{s} = [r(\alpha^c),\ \dots,\ r(\alpha^{c+d-2})] \in \mathrm{GF}(q^m)^{d-1}$$
 
-        $$s(x) = r(x)\ \textrm{mod}\ g(x) \in \mathrm{GF}(q^m)[x]$$
+        $$s(x) = r(x) \bmod g(x) \in \mathrm{GF}(q^m)[x]$$
 
         A syndrome of zeros indicates the received codeword is a valid codeword and there are no errors. If the
         syndrome is non-zero, the decoder will find an error-locator polynomial $\sigma(x)$ and the corresponding

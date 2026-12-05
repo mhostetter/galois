@@ -35,7 +35,7 @@ $\alpha$. The exponents are taken modulo $q - 1$, where $q$ is the field order.
 
 $$x = \alpha^i$$
 
-$$\textrm{log}_{\alpha}(x) = i$$
+$$\log_{\alpha}(x) = i$$
 
 With these lookup tables, many arithmetic operations are simplified. For instance, multiplication of two finite field
 elements is reduced to three lookups and one integer addition.
@@ -51,7 +51,7 @@ created for it. It is defined only when $1 + \alpha^i \ne 0$.
 
 $$1 + \alpha^i = \alpha^{Z(i)}$$
 
-$$Z(i) = \textrm{log}_{\alpha}(1 + \alpha^i)$$
+$$Z(i) = \log_{\alpha}(1 + \alpha^i)$$
 
 With Zech logarithms, addition of two finite field elements becomes three lookups, one integer addition, and one
 integer subtraction when $x$ and $y$ are nonzero and $x + y \ne 0$. Zero operands and a zero sum are handled separately.

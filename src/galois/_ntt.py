@@ -26,7 +26,7 @@ def ntt(
         size: The size $N$ of the NTT transform, must be at least the length of $x$. The default is `None`
             which corresponds to `len(x)`. If `size` is larger than the length of $x$, $x$ is zero-padded.
         modulus: The prime modulus $p$ that defines the field $\mathrm{GF}(p)$. The prime modulus must
-            satisfy $p > \textrm{max}(x)$ and $p = mN + 1$ (i.e., the size of the transform $N$ must
+            satisfy $p > \max(x)$ and $p = mN + 1$ (i.e., the size of the transform $N$ must
             divide $p - 1$). The default is `None` which corresponds to the smallest $p$ that satisfies
             the criteria. However, if $x$ is a $\mathrm{GF}(p)$ array, then `None` corresponds to
             $p$ from the specified field.
@@ -66,14 +66,14 @@ def ntt(
         - https://www.geeksforgeeks.org/python-number-theoretic-transformation/
 
     Examples:
-        The default modulus is the smallest $p$ such that $p > \textrm{max}(x)$ and $p = mN + 1$.
+        The default modulus is the smallest $p$ such that $p > \max(x)$ and $p = mN + 1$.
         With the input $x = [1, 2, 3, 4]$ and $N = 4$, the default modulus is $p = 5$.
 
         .. ipython:: python
 
             galois.ntt([1, 2, 3, 4])
 
-        However, other moduli satisfy $p > \textrm{max}(x)$ and $p = mN + 1$. For instance, $p = 13$
+        However, other moduli satisfy $p > \max(x)$ and $p = mN + 1$. For instance, $p = 13$
         and $p = 17$. Notice the NTT outputs are different with different moduli. So it is important to perform
         forward and reverse NTTs with the same modulus.
 
@@ -133,7 +133,7 @@ def intt(
         size: The size $N$ of the INTT transform, must be at least the length of $X$. The default is `None`
             which corresponds to `len(X)`. If `size` is larger than the length of $X$, $X$ is zero-padded.
         modulus: The prime modulus $p$ that defines the field $\mathrm{GF}(p)$. The prime modulus must
-            satisfy $p > \textrm{max}(X)$ and $p = mN + 1$ (i.e., the size of the transform $N$
+            satisfy $p > \max(X)$ and $p = mN + 1$ (i.e., the size of the transform $N$
             must divide $p - 1$). The default is `None` which corresponds to the smallest $p$ that
             satisfies the criteria. However, if $x$ is a $\mathrm{GF}(p)$ array, then `None` corresponds
             to $p$ from the specified field.
@@ -176,14 +176,14 @@ def intt(
         - https://www.geeksforgeeks.org/python-number-theoretic-transformation/
 
     Examples:
-        The default modulus is the smallest $p$ such that $p > \textrm{max}(X)$ and $p = mN + 1$.
+        The default modulus is the smallest $p$ such that $p > \max(X)$ and $p = mN + 1$.
         With the input $X = [0, 4, 3, 2]$ and $N = 4$, the default modulus is $p = 5$.
 
         .. ipython:: python
 
             galois.intt([0, 4, 3, 2])
 
-        However, other moduli satisfy $p > \textrm{max}(X)$ and $p = mN + 1$. For instance, $p = 13$
+        However, other moduli satisfy $p > \max(X)$ and $p = mN + 1$. For instance, $p = 13$
         and $p = 17$. Notice the INTT outputs are different with different moduli. So it is important to perform
         forward and reverse NTTs with the same modulus.
 
