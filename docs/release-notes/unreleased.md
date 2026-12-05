@@ -22,6 +22,9 @@ tocdepth: 2
 
 ### Documentation
 
+- Corrected mathematical descriptions of primality tests, polynomial roots, lookup tables, LFSRs, and Reed-Solomon codes.
+- Standardized mathematical operator and modular arithmetic notation.
+
 ### Contributors
 
 - Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
