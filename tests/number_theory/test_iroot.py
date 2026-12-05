@@ -1,0 +1,25 @@
+"""
+Tests for galois.iroot.
+"""
+
+import pytest
+
+import galois
+
+
+def test_exceptions():
+    with pytest.raises(TypeError):
+        galois.iroot(9.0, 3)
+    with pytest.raises(TypeError):
+        galois.iroot(9, 3.0)
+    with pytest.raises(ValueError):
+        galois.iroot(-9, 3)
+
+
+def test_known_values(iroot):
+    X, R, Z = iroot["X"], iroot["R"], iroot["Z"]
+    for x, r, z in zip(X, R, Z):
+        assert galois.iroot(x, r) == z
+
+    assert galois.iroot(10, 1) == 10
+    assert galois.iroot(0, 2) == 0
