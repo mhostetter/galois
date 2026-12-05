@@ -174,3 +174,19 @@ def test_log_of_zero(field):
     with pytest.raises(ArithmeticError):
         x = field.Zeros(10)
         np.log(x)
+
+
+def test_log_base_zero(field):
+    with pytest.raises(ArithmeticError):
+        field(1).log(field(0))
+
+
+def test_log_not_a_power_of_base(field):
+    if field.order == 2:
+        return  # 1 is the only nonzero element
+    # alpha is not a power of alpha^2 when order - 1 is even, and not a power of 1 otherwise
+    beta = field.primitive_element**2
+    if beta.multiplicative_order() == field.order - 1:
+        beta = field(1)
+    with pytest.raises(ArithmeticError):
+        field.primitive_element.log(beta)
