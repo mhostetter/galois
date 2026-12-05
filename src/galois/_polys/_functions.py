@@ -63,12 +63,14 @@ def lcm(*args: Poly) -> Poly:
     """
     field = args[0].field
 
+    if not all(arg.field == field for arg in args):
+        raise ValueError(f"All polynomial arguments must be over the same field, not {[arg.field for arg in args]}.")
+
+    if any(arg == 0 for arg in args):
+        return Poly([0], field=field)
+
     lcm_ = Poly([1], field=field)
     for arg in args:
-        if not arg.field == field:
-            raise ValueError(
-                f"All polynomial arguments must be over the same field, not {[arg.field for arg in args]}."
-            )
         lcm_ = (lcm_ * arg) // gcd(lcm_, arg)
 
     # Make the LCM monic

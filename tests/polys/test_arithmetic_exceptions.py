@@ -34,3 +34,21 @@ def test_modular_power_exceptions():
     with pytest.raises(TypeError):
         # TODO: Should this be a TypeError or ValueError?
         pow(f, -power, galois.Poly(g.coeffs, field=galois.GF(31)))
+
+
+@pytest.mark.parametrize("order", [2, 7, 2**3])
+def test_division_by_zero_exceptions(order):
+    GF = galois.GF(order)
+    f = galois.Poly([1, 0, 1, 1], field=GF)
+    zero = galois.Poly([0], field=GF)
+
+    with pytest.raises(ZeroDivisionError):
+        f // zero
+    with pytest.raises(ZeroDivisionError):
+        f % zero
+    with pytest.raises(ZeroDivisionError):
+        divmod(f, zero)
+    with pytest.raises(ZeroDivisionError):
+        pow(f, 1, zero)
+    with pytest.raises(ZeroDivisionError):
+        pow(f, 5, zero)
