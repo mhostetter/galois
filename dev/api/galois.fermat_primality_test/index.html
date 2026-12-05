@@ -3495,7 +3495,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11765,7 +11765,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13605,10 +13605,10 @@ a new <span class="math notranslate nohighlight">\(a\)</span>. The default is 1.
 </div>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
 <p>Fermat’s theorem says that for prime <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(1 \le a \le p-1\)</span>, the congruence
-<span class="math notranslate nohighlight">\(a^{p-1} \equiv 1\ (\textrm{mod}\ p)\)</span> holds. Fermat’s primality test of <span class="math notranslate nohighlight">\(n\)</span> computes
-<span class="math notranslate nohighlight">\(a^{n-1}\ \textrm{mod}\ n\)</span> for some <span class="math notranslate nohighlight">\(1 \le a \le n-1\)</span>. If <span class="math notranslate nohighlight">\(a\)</span> is such that
-<span class="math notranslate nohighlight">\(a^{p-1} \not\equiv 1\ (\textrm{mod}\ p)\)</span>, then <span class="math notranslate nohighlight">\(a\)</span> is said to be a <em>Fermat witness</em> to the
-compositeness of <span class="math notranslate nohighlight">\(n\)</span>. If <span class="math notranslate nohighlight">\(n\)</span> is composite and <span class="math notranslate nohighlight">\(a^{p-1} \equiv 1\ (\textrm{mod}\ p)\)</span>, then
+<span class="math notranslate nohighlight">\(a^{p-1} \equiv 1\pmod{p}\)</span> holds. Fermat’s primality test of <span class="math notranslate nohighlight">\(n\)</span> computes
+<span class="math notranslate nohighlight">\(a^{n-1} \bmod n\)</span> for some <span class="math notranslate nohighlight">\(1 \le a \le n-1\)</span>. If <span class="math notranslate nohighlight">\(a\)</span> is such that
+<span class="math notranslate nohighlight">\(a^{n-1} \not\equiv 1\pmod{n}\)</span>, then <span class="math notranslate nohighlight">\(a\)</span> is said to be a <em>Fermat witness</em> to the
+compositeness of <span class="math notranslate nohighlight">\(n\)</span>. If <span class="math notranslate nohighlight">\(n\)</span> is composite and <span class="math notranslate nohighlight">\(a^{n-1} \equiv 1\pmod{n}\)</span>, then
 <span class="math notranslate nohighlight">\(a\)</span> is said to be a <em>Fermat liar</em> to the primality of <span class="math notranslate nohighlight">\(n\)</span>.</p>
 <p>Since <span class="math notranslate nohighlight">\(a = \{1, n-1\}\)</span> are Fermat liars for all composite <span class="math notranslate nohighlight">\(n\)</span>, it is common to reduce the range of
 possible <span class="math notranslate nohighlight">\(a\)</span> to <span class="math notranslate nohighlight">\(2 \le a \le n - 2\)</span>.</p>
@@ -13641,7 +13641,7 @@ possible <span class="math notranslate nohighlight">\(a\)</span> to <span class=
 
 <span class="go"># But they may not satisfy a^(p-1) = 1 (mod p) for other a</span>
 <span class="gp">In [7]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">fermat_primality_test</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pseudoprimes</span><span class="p">]</span>
-<span class="gh">Out[7]: </span><span class="go">[False, True, False]</span>
+<span class="gh">Out[7]: </span><span class="go">[True, True, False]</span>
 </code></pre></div>
 </div>
 <p>And the pseudoprimes base 3 from <a class="reference external" href="https://oeis.org/A005935">A005935</a>.</p>
@@ -13657,7 +13657,7 @@ possible <span class="math notranslate nohighlight">\(a\)</span> to <span class=
 
 <span class="go"># But they may not satisfy a^(p-1) = 1 (mod p) for other a</span>
 <span class="gp">In [11]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">fermat_primality_test</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pseudoprimes</span><span class="p">]</span>
-<span class="gh">Out[11]: </span><span class="go">[True, False, True]</span>
+<span class="gh">Out[11]: </span><span class="go">[True, False, False]</span>
 </code></pre></div>
 </div>
 </dd></dl>

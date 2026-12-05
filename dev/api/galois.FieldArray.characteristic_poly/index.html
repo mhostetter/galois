@@ -3592,7 +3592,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11862,7 +11862,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13603,10 +13603,10 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
 <span class="gp">In [2]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">();</span> <span class="n">a</span>
-<span class="gh">Out[2]: </span><span class="go">GF(186, order=3^5)</span>
+<span class="gh">Out[2]: </span><span class="go">GF(144, order=3^5)</span>
 
 <span class="gp">In [3]: </span><span class="n">poly</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">characteristic_poly</span><span class="p">();</span> <span class="n">poly</span>
-<span class="gh">Out[3]: </span><span class="go">Poly(x^5 + x^4 + 2, GF(3))</span>
+<span class="gh">Out[3]: </span><span class="go">Poly(x^5 + 2x^4 + 2x^3 + 2, GF(3))</span>
 
 <span class="go"># The characteristic polynomial annihilates a</span>
 <span class="gp">In [4]: </span><span class="n">poly</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
@@ -13618,10 +13618,10 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
 <span class="gp">In [6]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">();</span> <span class="n">a</span>
-<span class="gh">Out[6]: </span><span class="go">GF(2α^3 + α^2 + 2, order=3^5)</span>
+<span class="gh">Out[6]: </span><span class="go">GF(α^4 + α^2 + 1, order=3^5)</span>
 
 <span class="gp">In [7]: </span><span class="n">poly</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">characteristic_poly</span><span class="p">();</span> <span class="n">poly</span>
-<span class="gh">Out[7]: </span><span class="go">Poly(x^5 + 2x^4 + 1, GF(3))</span>
+<span class="gh">Out[7]: </span><span class="go">Poly(x^5 + 2x + 2, GF(3))</span>
 
 <span class="go"># The characteristic polynomial annihilates a</span>
 <span class="gp">In [8]: </span><span class="n">poly</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
@@ -13633,10 +13633,10 @@ Power</label></div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">();</span> <span class="n">a</span>
-<span class="gh">Out[10]: </span><span class="go">GF(α^103, order=3^5)</span>
+<span class="gh">Out[10]: </span><span class="go">GF(α^45, order=3^5)</span>
 
 <span class="gp">In [11]: </span><span class="n">poly</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">characteristic_poly</span><span class="p">();</span> <span class="n">poly</span>
-<span class="gh">Out[11]: </span><span class="go">Poly(x^5 + x^4 + x^2 + 1, GF(3))</span>
+<span class="gh">Out[11]: </span><span class="go">Poly(x^5 + 2x^4 + x^3 + x^2 + x + 1, GF(3))</span>
 
 <span class="go"># The characteristic polynomial annihilates a</span>
 <span class="gp">In [12]: </span><span class="n">poly</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
@@ -13658,12 +13658,12 @@ Power</label></div>
 
 <span class="gp">In [14]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">));</span> <span class="n">A</span>
 <span class="gh">Out[14]: </span>
-<span class="go">GF([[ 85, 203, 175],</span>
-<span class="go">    [110, 153, 164],</span>
-<span class="go">    [ 48,  11, 149]], order=3^5)</span>
+<span class="go">GF([[159, 214,  59],</span>
+<span class="go">    [ 42, 242,  64],</span>
+<span class="go">    [ 16,  15, 127]], order=3^5)</span>
 
 <span class="gp">In [15]: </span><span class="n">poly</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">characteristic_poly</span><span class="p">();</span> <span class="n">poly</span>
-<span class="gh">Out[15]: </span><span class="go">Poly(x^3 + 57x^2 + 109x + 103, GF(3^5))</span>
+<span class="gh">Out[15]: </span><span class="go">Poly(x^3 + 195x^2 + 65x + 237, GF(3^5))</span>
 
 <span class="go"># The x^0 coefficient is det(-A)</span>
 <span class="gp">In [16]: </span><span class="n">poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="o">-</span><span class="n">A</span><span class="p">)</span>
@@ -13687,15 +13687,15 @@ Power</label></div>
 
 <span class="gp">In [20]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">));</span> <span class="n">A</span>
 <span class="gh">Out[20]: </span>
-<span class="go">GF([[                      α^3,           2α^4 + 2α^3 + α,</span>
-<span class="go">            2α^4 + α^3 + α + 1],</span>
-<span class="go">    [         2α^4 + 2α^3 + 2α,            2α^4 + α^3 + α,</span>
-<span class="go">     α^4 + 2α^3 + 2α^2 + α + 1],</span>
-<span class="go">    [     2α^4 + α^3 + α^2 + α,           2α^3 + 2α^2 + 1,</span>
-<span class="go">                       α^3 + 2]], order=3^5)</span>
+<span class="go">GF([[              α^2 + 2α + 2,                   2α^2 + 1,</span>
+<span class="go">                 α^4 + 2α^2 + 2],</span>
+<span class="go">    [             2α^3 + 2α + 2,      α^4 + 2α^3 + α^2 + 2α,</span>
+<span class="go">                 α^4 + 2α^2 + 2],</span>
+<span class="go">    [2α^4 + α^3 + 2α^2 + 2α + 1,                   α^2 + 2α,</span>
+<span class="go">             α^3 + 2α^2 + α + 1]], order=3^5)</span>
 
 <span class="gp">In [21]: </span><span class="n">poly</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">characteristic_poly</span><span class="p">();</span> <span class="n">poly</span>
-<span class="gh">Out[21]: </span><span class="go">Poly(x^3 + (α^4 + 2α + 1)x^2 + (2α^4 + α^2)x + (α^4 + α^3 + 2α^2 + α + 1), GF(3^5))</span>
+<span class="gh">Out[21]: </span><span class="go">Poly(x^3 + (2α^4 + 2α^2 + α)x^2 + (2α^4 + 2α^3 + 2α^2)x + (2α^4 + 2α^3 + α^2 + 2α), GF(3^5))</span>
 
 <span class="go"># The x^0 coefficient is det(-A)</span>
 <span class="gp">In [22]: </span><span class="n">poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="o">-</span><span class="n">A</span><span class="p">)</span>
@@ -13719,12 +13719,12 @@ Power</label></div>
 
 <span class="gp">In [26]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span><span class="mi">3</span><span class="p">));</span> <span class="n">A</span>
 <span class="gh">Out[26]: </span>
-<span class="go">GF([[ α^43,  α^36,  α^28],</span>
-<span class="go">    [α^231, α^232,  α^40],</span>
-<span class="go">    [α^102,  α^93,  α^68]], order=3^5)</span>
+<span class="go">GF([[ α^77,  α^90,  α^81],</span>
+<span class="go">    [ α^27, α^239,  α^59],</span>
+<span class="go">    [ α^84,  α^12, α^159]], order=3^5)</span>
 
 <span class="gp">In [27]: </span><span class="n">poly</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">characteristic_poly</span><span class="p">();</span> <span class="n">poly</span>
-<span class="gh">Out[27]: </span><span class="go">Poly(x^3 + (α^183)x^2 + (α^193)x + α^12, GF(3^5))</span>
+<span class="gh">Out[27]: </span><span class="go">Poly(x^3 + (α^86)x^2 + (α^93)x + α^172, GF(3^5))</span>
 
 <span class="go"># The x^0 coefficient is det(-A)</span>
 <span class="gp">In [28]: </span><span class="n">poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">det</span><span class="p">(</span><span class="o">-</span><span class="n">A</span><span class="p">)</span>

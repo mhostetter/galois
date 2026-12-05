@@ -3497,7 +3497,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11880,7 +11880,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13634,11 +13634,11 @@ correspond to non-constant polynomials <span class="math notranslate nohighlight
 <p>Find a random primitive representative polynomial for the degree-5 extension of
 <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span> with irreducible polynomial <span class="math notranslate nohighlight">\(f(x)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [10]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_element</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">g</span>
-<span class="gh">Out[10]: </span><span class="go">Poly(3x^3 + 4x + 6, GF(7))</span>
+<span class="gh">Out[10]: </span><span class="go">Poly(4x^4 + 5x^3 + 2x^2 + 5x + 6, GF(7))</span>
 
 <span class="go"># Convert the polynomial over GF(7) into an element of GF(7^5)</span>
 <span class="gp">In [11]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">g</span><span class="p">));</span> <span class="n">g</span>
-<span class="gh">Out[11]: </span><span class="go">GF(3x^3 + 4x + 6, order=7^5)</span>
+<span class="gh">Out[11]: </span><span class="go">GF(4x^4 + 5x^3 + 2x^2 + 5x + 6, order=7^5)</span>
 
 <span class="gp">In [12]: </span><span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span> <span class="o">==</span> <span class="n">GF</span><span class="o">.</span><span class="n">order</span> <span class="o">-</span> <span class="mi">1</span>
 </code></pre></div>

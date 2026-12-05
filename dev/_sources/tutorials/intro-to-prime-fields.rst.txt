@@ -80,7 +80,7 @@ Here are $a$ and $b$ represented as prime field elements. See :doc:`/basic-usage
 Addition
 ........
 
-We can see that $3 + 5 \equiv 1\ (\textrm{mod}\ 7)$. So accordingly, $3 + 5 = 1$ in $\mathrm{GF}(7)$.
+We can see that $3 + 5 \equiv 1\pmod{7}$. So accordingly, $3 + 5 = 1$ in $\mathrm{GF}(7)$.
 
 .. ipython-with-reprs:: int,power
    :name: GF7
@@ -101,7 +101,7 @@ answers are correct.
 Subtraction
 ...........
 
-As with addition, we can see that $3 - 5 \equiv 5\ (\textrm{mod}\ 7)$. So accordingly, $3 - 5 = 5$ in $\mathrm{GF}(7)$.
+As with addition, we can see that $3 - 5 \equiv 5\pmod{7}$. So accordingly, $3 - 5 = 5$ in $\mathrm{GF}(7)$.
 
 .. ipython-with-reprs:: int,power
    :name: GF7
@@ -119,7 +119,7 @@ Here is the subtraction table for completeness.
 Multiplication
 ..............
 
-Similarly, we can see that $3 \cdot 5 \equiv 1\ (\textrm{mod}\ 7)$. So accordingly, $3 \cdot 5 = 1$
+Similarly, we can see that $3 \cdot 5 \equiv 1\pmod{7}$. So accordingly, $3 \cdot 5 = 1$
 in $\mathrm{GF}(7)$.
 
 .. ipython-with-reprs:: int,power
@@ -138,14 +138,14 @@ Here is the multiplication table for completeness.
 Multiplicative inverse
 ......................
 
-Division in $\mathrm{GF}(p)$ is a little more difficult. Division can't be as simple as taking $a / b\ (\textrm{mod}\ p)$ because
+Division in $\mathrm{GF}(p)$ is a little more difficult. Division can't be as simple as taking $(a / b) \bmod p$ because
 many integer divisions do not result in integers. The division $a / b$ can be reformulated into $a b^{-1}$, where $b^{-1}$
 is the multiplicative inverse of $b$. Let's first learn the multiplicative inverse before returning to division.
 
 `Euclid <https://en.wikipedia.org/wiki/Euclid>`_ discovered an efficient algorithm to solve the `Bézout Identity <https://en.wikipedia.org/wiki/B%C3%A9zout%27s_identity>`_,
 which is used to find the multiplicative inverse. It is now called the `Extended Euclidean Algorithm <https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#:~:text=Extended%20Euclidean%20algorithm%20also%20refers,a%20and%20b%20are%20coprime.>`_.
 Given two integers $x$ and $y$, the Extended Euclidean Algorithm finds the integers $s$ and $t$ such that
-$xs + yt = \textrm{gcd}(x, y)$. This algorithm is implemented in :func:`~galois.egcd`.
+$xs + yt = \gcd(x, y)$. This algorithm is implemented in :func:`~galois.egcd`.
 
 If $x = 5$ is a field element of $\mathrm{GF}(7)$ and $y = 7$ is the prime characteristic, then $s = x^{-1}$
 in $\mathrm{GF}(7)$. Note, the GCD will always be 1 because $y$ is prime.
@@ -194,7 +194,7 @@ A property of finite fields is that some elements produce the non-zero elements 
 
 A *primitive element* $g$ of $\mathrm{GF}(p)$ is an element such that $\mathrm{GF}(p) = \{0, 1, g, g^2, \dots, g^{p - 2}\}$.
 The non-zero elements $\{1, g, g^2, \dots, g^{p - 2}\}$ form the cyclic multiplicative group $\mathrm{GF}(p)^{\times}$.
-A primitive element has multiplicative order $\textrm{ord}(g) = p - 1$.
+A primitive element has multiplicative order $\operatorname{ord}(g) = p - 1$.
 
 In prime fields $\mathrm{GF}(p)$, the generators or primitive elements of $\mathrm{GF}(p)$ are *primitive roots mod p*.
 
@@ -202,7 +202,7 @@ Primitive roots mod $p$
 .............................
 
 An integer $g$ is a *primitive root mod p* if every number coprime to $p$ can be represented as a power of $g$
-mod $p$. Namely, every $a$ coprime to $p$ can be represented as $g^k \equiv a\ (\textrm{mod}\ p)$ for some $k$.
+mod $p$. Namely, every $a$ coprime to $p$ can be represented as $g^k \equiv a\pmod{p}$ for some $k$.
 In prime fields, since $p$ is prime, every integer $1 \le a < p$ is coprime to $p$.
 
 Finding primitive roots mod $p$ is implemented in :func:`~galois.primitive_root` and :func:`~galois.primitive_roots`.
@@ -271,7 +271,7 @@ For example, the element $e = 2$ is not a primitive element.
 
    e = GF7(2); e
 
-It has $\textrm{ord}(e) = 3$. Notice elements 3, 5, and 6 are not represented by the powers of $e$.
+It has $\operatorname{ord}(e) = 3$. Notice elements 3, 5, and 6 are not represented by the powers of $e$.
 
 .. ipython:: python
 

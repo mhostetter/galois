@@ -3676,7 +3676,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11946,7 +11946,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13799,7 +13799,7 @@ Power</label></div>
 </div>
 </div>
 </div><h3 id="addition">Addition<a class="headerlink" href="#addition" title="Link to this heading">¶</a></h3>
-<p>We can see that <span class="math notranslate nohighlight">\(3 + 5 \equiv 1\ (\textrm{mod}\ 7)\)</span>. So accordingly, <span class="math notranslate nohighlight">\(3 + 5 = 1\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
+<p>We can see that <span class="math notranslate nohighlight">\(3 + 5 \equiv 1\pmod{7}\)</span>. So accordingly, <span class="math notranslate nohighlight">\(3 + 5 = 1\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2">
 <input checked type="radio" id="__tabbed_4_1" name="__tabbed_4"><input type="radio" id="__tabbed_4_2" name="__tabbed_4"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_4_1">
@@ -13864,7 +13864,7 @@ Power</label></div>
 </div>
 </div>
 </div><h3 id="subtraction">Subtraction<a class="headerlink" href="#subtraction" title="Link to this heading">¶</a></h3>
-<p>As with addition, we can see that <span class="math notranslate nohighlight">\(3 - 5 \equiv 5\ (\textrm{mod}\ 7)\)</span>. So accordingly, <span class="math notranslate nohighlight">\(3 - 5 = 5\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
+<p>As with addition, we can see that <span class="math notranslate nohighlight">\(3 - 5 \equiv 5\pmod{7}\)</span>. So accordingly, <span class="math notranslate nohighlight">\(3 - 5 = 5\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="6:2">
 <input checked type="radio" id="__tabbed_6_1" name="__tabbed_6"><input type="radio" id="__tabbed_6_2" name="__tabbed_6"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_6_1">
@@ -13927,7 +13927,7 @@ Power</label></div>
 </div>
 </div>
 </div><h3 id="multiplication">Multiplication<a class="headerlink" href="#multiplication" title="Link to this heading">¶</a></h3>
-<p>Similarly, we can see that <span class="math notranslate nohighlight">\(3 \cdot 5 \equiv 1\ (\textrm{mod}\ 7)\)</span>. So accordingly, <span class="math notranslate nohighlight">\(3 \cdot 5 = 1\)</span>
+<p>Similarly, we can see that <span class="math notranslate nohighlight">\(3 \cdot 5 \equiv 1\pmod{7}\)</span>. So accordingly, <span class="math notranslate nohighlight">\(3 \cdot 5 = 1\)</span>
 in <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="8:2">
 <input checked type="radio" id="__tabbed_8_1" name="__tabbed_8"><input type="radio" id="__tabbed_8_2" name="__tabbed_8"><div class="tabbed-labels docutils">
@@ -13991,13 +13991,13 @@ Power</label></div>
 </div>
 </div>
 </div><h3 id="multiplicative-inverse">Multiplicative inverse<a class="headerlink" href="#multiplicative-inverse" title="Link to this heading">¶</a></h3>
-<p>Division in <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span> is a little more difficult. Division can’t be as simple as taking <span class="math notranslate nohighlight">\(a / b\ (\textrm{mod}\ p)\)</span> because
+<p>Division in <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span> is a little more difficult. Division can’t be as simple as taking <span class="math notranslate nohighlight">\((a / b) \bmod p\)</span> because
 many integer divisions do not result in integers. The division <span class="math notranslate nohighlight">\(a / b\)</span> can be reformulated into <span class="math notranslate nohighlight">\(a b^{-1}\)</span>, where <span class="math notranslate nohighlight">\(b^{-1}\)</span>
 is the multiplicative inverse of <span class="math notranslate nohighlight">\(b\)</span>. Let’s first learn the multiplicative inverse before returning to division.</p>
 <p><a class="reference external" href="https://en.wikipedia.org/wiki/Euclid">Euclid</a> discovered an efficient algorithm to solve the <a class="reference external" href="https://en.wikipedia.org/wiki/B%C3%A9zout%27s_identity">Bézout Identity</a>,
 which is used to find the multiplicative inverse. It is now called the <a class="reference external" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#:~:text=Extended%20Euclidean%20algorithm%20also%20refers,a%20and%20b%20are%20coprime.">Extended Euclidean Algorithm</a>.
 Given two integers <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y\)</span>, the Extended Euclidean Algorithm finds the integers <span class="math notranslate nohighlight">\(s\)</span> and <span class="math notranslate nohighlight">\(t\)</span> such that
-<span class="math notranslate nohighlight">\(xs + yt = \textrm{gcd}(x, y)\)</span>. This algorithm is implemented in <a class="reference internal" href="../../api/galois.egcd/" title="galois.egcd (Python function) — Finds the multiplicands of $a$ and $b$ such that $a s + b t = mathrm{gcd}(a, b)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">egcd()</span></code></a>.</p>
+<span class="math notranslate nohighlight">\(xs + yt = \gcd(x, y)\)</span>. This algorithm is implemented in <a class="reference internal" href="../../api/galois.egcd/" title="galois.egcd (Python function) — Finds the multiplicands of $a$ and $b$ such that $a s + b t = mathrm{gcd}(a, b)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">egcd()</span></code></a>.</p>
 <p>If <span class="math notranslate nohighlight">\(x = 5\)</span> is a field element of <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span> and <span class="math notranslate nohighlight">\(y = 7\)</span> is the prime characteristic, then <span class="math notranslate nohighlight">\(s = x^{-1}\)</span>
 in <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>. Note, the GCD will always be 1 because <span class="math notranslate nohighlight">\(y\)</span> is prime.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="go"># Returns (gcd, s, t)</span>
@@ -14111,11 +14111,11 @@ Power</label></div>
 <p>A property of finite fields is that some elements produce the non-zero elements of the field by their powers.</p>
 <p>A <em>primitive element</em> <span class="math notranslate nohighlight">\(g\)</span> of <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span> is an element such that <span class="math notranslate nohighlight">\(\mathrm{GF}(p) = \{0, 1, g, g^2, \dots, g^{p - 2}\}\)</span>.
 The non-zero elements <span class="math notranslate nohighlight">\(\{1, g, g^2, \dots, g^{p - 2}\}\)</span> form the cyclic multiplicative group <span class="math notranslate nohighlight">\(\mathrm{GF}(p)^{\times}\)</span>.
-A primitive element has multiplicative order <span class="math notranslate nohighlight">\(\textrm{ord}(g) = p - 1\)</span>.</p>
+A primitive element has multiplicative order <span class="math notranslate nohighlight">\(\operatorname{ord}(g) = p - 1\)</span>.</p>
 <p>In prime fields <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span>, the generators or primitive elements of <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span> are <em>primitive roots mod p</em>.</p>
 <h3 id="primitive-roots-mod-p">Primitive roots mod <span class="math notranslate nohighlight">\(p\)</span><a class="headerlink" href="#primitive-roots-mod-p" title="Link to this heading">¶</a></h3>
 <p>An integer <span class="math notranslate nohighlight">\(g\)</span> is a <em>primitive root mod p</em> if every number coprime to <span class="math notranslate nohighlight">\(p\)</span> can be represented as a power of <span class="math notranslate nohighlight">\(g\)</span>
-mod <span class="math notranslate nohighlight">\(p\)</span>. Namely, every <span class="math notranslate nohighlight">\(a\)</span> coprime to <span class="math notranslate nohighlight">\(p\)</span> can be represented as <span class="math notranslate nohighlight">\(g^k \equiv a\ (\textrm{mod}\ p)\)</span> for some <span class="math notranslate nohighlight">\(k\)</span>.
+mod <span class="math notranslate nohighlight">\(p\)</span>. Namely, every <span class="math notranslate nohighlight">\(a\)</span> coprime to <span class="math notranslate nohighlight">\(p\)</span> can be represented as <span class="math notranslate nohighlight">\(g^k \equiv a\pmod{p}\)</span> for some <span class="math notranslate nohighlight">\(k\)</span>.
 In prime fields, since <span class="math notranslate nohighlight">\(p\)</span> is prime, every integer <span class="math notranslate nohighlight">\(1 \le a &lt; p\)</span> is coprime to <span class="math notranslate nohighlight">\(p\)</span>.</p>
 <p>Finding primitive roots mod <span class="math notranslate nohighlight">\(p\)</span> is implemented in <a class="reference internal" href="../../api/galois.primitive_root/" title="galois.primitive_root (Python function) — Finds a primitive root modulo $n$ in the range $[texttt{start}, texttt{stop})$."><code class="xref py py-func docutils literal notranslate"><span class="pre">primitive_root()</span></code></a> and <a class="reference internal" href="../../api/galois.primitive_roots/" title="galois.primitive_roots (Python function) — Iterates through all primitive roots modulo $n$ in the range $[texttt{start}, texttt{stop})$."><code class="xref py py-func docutils literal notranslate"><span class="pre">primitive_roots()</span></code></a>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [47]: </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
@@ -14259,7 +14259,7 @@ Power</label></div>
 </div>
 </div>
 </div>
-</div><p>It has <span class="math notranslate nohighlight">\(\textrm{ord}(e) = 3\)</span>. Notice elements 3, 5, and 6 are not represented by the powers of <span class="math notranslate nohighlight">\(e\)</span>.</p>
+</div><p>It has <span class="math notranslate nohighlight">\(\operatorname{ord}(e) = 3\)</span>. Notice elements 3, 5, and 6 are not represented by the powers of <span class="math notranslate nohighlight">\(e\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [64]: </span><span class="n">e</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
 <span class="gh">Out[64]: </span><span class="go">3</span>
 
@@ -14295,7 +14295,7 @@ Power</label></div>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Nov 30, 2025
+    Dec 05, 2026
   </span>
 
     

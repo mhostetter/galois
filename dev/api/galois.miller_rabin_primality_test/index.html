@@ -3495,7 +3495,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11765,7 +11765,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13604,14 +13604,14 @@ consecutive primes for <span class="math notranslate nohighlight">\(a\)</span>. 
 <p><a class="reference internal" href="../galois.is_prime/" title="galois.is_prime (Python function) — Determines if $n$ is prime."><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_prime</span></code></a>, <a class="reference internal" href="../galois.fermat_primality_test/" title="galois.fermat_primality_test (Python function) — Determines if $n$ is composite using Fermat's primality test."><code class="xref py py-obj docutils literal notranslate"><span class="pre">fermat_primality_test</span></code></a></p>
 </div>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
-<p>The Miller-Rabin primality test is based on the fact that for odd <span class="math notranslate nohighlight">\(n\)</span> with factorization
-<span class="math notranslate nohighlight">\(n = 2^s r\)</span> for odd <span class="math notranslate nohighlight">\(r\)</span> and integer <span class="math notranslate nohighlight">\(a\)</span> such that <span class="math notranslate nohighlight">\(\textrm{gcd}(a, n) = 1\)</span>, then either
-<span class="math notranslate nohighlight">\(a^r \equiv 1\ (\textrm{mod}\ n)\)</span> or <span class="math notranslate nohighlight">\(a^{2^j r} \equiv -1\ (\textrm{mod}\ n)\)</span> for some <span class="math notranslate nohighlight">\(j\)</span> in
+<p>The Miller-Rabin primality test is based on the fact that for an odd prime <span class="math notranslate nohighlight">\(n\)</span> with
+<span class="math notranslate nohighlight">\(n - 1 = 2^s r\)</span> for odd <span class="math notranslate nohighlight">\(r\)</span> and integer <span class="math notranslate nohighlight">\(a\)</span> such that <span class="math notranslate nohighlight">\(\gcd(a, n) = 1\)</span>, either
+<span class="math notranslate nohighlight">\(a^r \equiv 1\pmod{n}\)</span> or <span class="math notranslate nohighlight">\(a^{2^j r} \equiv -1\pmod{n}\)</span> for some <span class="math notranslate nohighlight">\(j\)</span> in
 <span class="math notranslate nohighlight">\(0 \le j \le s - 1\)</span>.</p>
-<p>In the Miller-Rabin primality test, if <span class="math notranslate nohighlight">\(a^r \not\equiv 1\ (\textrm{mod}\ n)\)</span> and
-<span class="math notranslate nohighlight">\(a^{2^j r} \not\equiv -1\ (\textrm{mod}\ n)\)</span> for all <span class="math notranslate nohighlight">\(j\)</span> in <span class="math notranslate nohighlight">\(0 \le j \le s - 1\)</span>, then
+<p>In the Miller-Rabin primality test, if <span class="math notranslate nohighlight">\(a^r \not\equiv 1\pmod{n}\)</span> and
+<span class="math notranslate nohighlight">\(a^{2^j r} \not\equiv -1\pmod{n}\)</span> for all <span class="math notranslate nohighlight">\(j\)</span> in <span class="math notranslate nohighlight">\(0 \le j \le s - 1\)</span>, then
 <span class="math notranslate nohighlight">\(a\)</span> is called a <em>strong witness</em> to the compositeness of <span class="math notranslate nohighlight">\(n\)</span>. If not, namely
-<span class="math notranslate nohighlight">\(a^r \equiv 1\ (\textrm{mod}\ n)\)</span> or <span class="math notranslate nohighlight">\(a^{2^j r} \equiv -1\ (\textrm{mod}\ n)\)</span> for any <span class="math notranslate nohighlight">\(j\)</span>
+<span class="math notranslate nohighlight">\(a^r \equiv 1\pmod{n}\)</span> or <span class="math notranslate nohighlight">\(a^{2^j r} \equiv -1\pmod{n}\)</span> for any <span class="math notranslate nohighlight">\(j\)</span>
 in <span class="math notranslate nohighlight">\(0 \le j \le s - 1\)</span>, then <span class="math notranslate nohighlight">\(a\)</span> is called a <em>strong liar</em> to the primality of <span class="math notranslate nohighlight">\(n\)</span> and
 <span class="math notranslate nohighlight">\(n\)</span> is called a <em>strong pseudoprime to the base a</em>.</p>
 <p>Since <span class="math notranslate nohighlight">\(a = \{1, n-1\}\)</span> are strong liars for all composite <span class="math notranslate nohighlight">\(n\)</span>, it is common to reduce the range

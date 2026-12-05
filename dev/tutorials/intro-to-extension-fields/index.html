@@ -3676,7 +3676,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11946,7 +11946,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13797,7 +13797,7 @@ for more information.</p>
 <h2 id="arithmetic">Arithmetic<a class="headerlink" href="#arithmetic" title="Link to this heading">¶</a></h2>
 <p>Addition, subtraction, and multiplication in <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> with irreducible polynomial <span class="math notranslate nohighlight">\(f(x)\)</span> is equivalent to polynomial
 addition, subtraction, and multiplication over <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span> reduced modulo <span class="math notranslate nohighlight">\(f(x)\)</span>. Mathematically speaking, this is
-the polynomial ring <span class="math notranslate nohighlight">\(\mathrm{GF}(p)[x] / f(x)\)</span>.</p>
+the quotient ring <span class="math notranslate nohighlight">\(\mathrm{GF}(p)[x] / (f(x))\)</span>.</p>
 <p>In this tutorial, consider two field elements <span class="math notranslate nohighlight">\(a = x + 2\)</span> and <span class="math notranslate nohighlight">\(b = x + 1\)</span>. We will use <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> to perform explicit polynomial
 calculations and then extension field arithmetic.</p>
 <p>Here are <span class="math notranslate nohighlight">\(a\)</span> and <span class="math notranslate nohighlight">\(b\)</span> represented using <a class="reference internal" href="../../api/galois.Poly/" title="galois.Poly (Python class) — A univariate polynomial $f(x)$ over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">Poly</span></code></a> objects.</p>
@@ -14046,7 +14046,7 @@ Power</label></div>
 or greater. Therefore, it is necessary to reduce the result modulo <span class="math notranslate nohighlight">\(f(x)\)</span>.</p>
 <p>First compute <span class="math notranslate nohighlight">\(ab = (x + 2)(x + 1) = x^2 + 2\)</span>. Notice that <span class="math notranslate nohighlight">\(x^2 + 2\)</span> has degree 2, but the elements of
 <span class="math notranslate nohighlight">\(\mathrm{GF}(3^2)\)</span> can have degree at most 1. Therefore, reduction modulo <span class="math notranslate nohighlight">\(f(x)\)</span> is required. After remainder
-division, we see that <span class="math notranslate nohighlight">\(ab\ \equiv x\ \textrm{mod}\ f(x)\)</span>.</p>
+division, we see that <span class="math notranslate nohighlight">\(ab \equiv x \pmod{f(x)}\)</span>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="8:3">
 <input checked type="radio" id="__tabbed_8_1" name="__tabbed_8"><input type="radio" id="__tabbed_8_2" name="__tabbed_8"><input type="radio" id="__tabbed_8_3" name="__tabbed_8"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_8_1">
@@ -14157,7 +14157,7 @@ inverse <span class="math notranslate nohighlight">\(b^{-1}\)</span> before cont
 <p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#:~:text=Extended%20Euclidean%20algorithm%20also%20refers,a%20and%20b%20are%20coprime.">Extended Euclidean Algorithm</a>,
 which was used in prime fields on integers, can be used for extension fields on polynomials. Given two polynomials <span class="math notranslate nohighlight">\(a(x)\)</span> and
 <span class="math notranslate nohighlight">\(b(x)\)</span>, the Extended Euclidean Algorithm finds the polynomials <span class="math notranslate nohighlight">\(s(x)\)</span> and <span class="math notranslate nohighlight">\(t(x)\)</span> such that
-<span class="math notranslate nohighlight">\(a(x)s(x) + b(x)t(x) = \textrm{gcd}(a(x), b(x))\)</span>. This algorithm is implemented in <a class="reference internal" href="../../api/galois.egcd/" title="galois.egcd (Python function) — Finds the multiplicands of $a$ and $b$ such that $a s + b t = mathrm{gcd}(a, b)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">egcd()</span></code></a>.</p>
+<span class="math notranslate nohighlight">\(a(x)s(x) + b(x)t(x) = \gcd(a(x), b(x))\)</span>. This algorithm is implemented in <a class="reference internal" href="../../api/galois.egcd/" title="galois.egcd (Python function) — Finds the multiplicands of $a$ and $b$ such that $a s + b t = mathrm{gcd}(a, b)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">egcd()</span></code></a>.</p>
 <p>If <span class="math notranslate nohighlight">\(a(x) = x + 1\)</span> is a field element of <span class="math notranslate nohighlight">\(\mathrm{GF}(3^2)\)</span> and <span class="math notranslate nohighlight">\(b(x) = f(x)\)</span> is the irreducible polynomial, then
 <span class="math notranslate nohighlight">\(s(x) = a^{-1}\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(3^2)\)</span>. Note, the GCD will always be 1 because <span class="math notranslate nohighlight">\(f(x)\)</span> is irreducible.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="go"># Returns (gcd, s, t)</span>
@@ -14317,7 +14317,7 @@ Power</label></div>
 <p>A property of finite fields is that some elements produce the non-zero elements of the field by their powers.</p>
 <p>A <em>primitive element</em> <span class="math notranslate nohighlight">\(g\)</span> of <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> is an element such that <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m) = \{0, 1, g, g^2, \dots, g^{p^m - 2}\}\)</span>.
 The non-zero elements <span class="math notranslate nohighlight">\(\{1, g, g^2, \dots, g^{p^m - 2}\}\)</span> form the cyclic multiplicative group <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)^{\times}\)</span>.
-A primitive element has multiplicative order <span class="math notranslate nohighlight">\(\textrm{ord}(g) = p^m - 1\)</span>.</p>
+A primitive element has multiplicative order <span class="math notranslate nohighlight">\(\operatorname{ord}(g) = p^m - 1\)</span>.</p>
 <h3 id="a-primitive-element">A primitive element<a class="headerlink" href="#a-primitive-element" title="Link to this heading">¶</a></h3>
 <p>In <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a>, a primitive element of a finite field is provided by the <a class="reference internal" href="../../api/galois.FieldArray.primitive_element/" title="galois.FieldArray.primitive_element (Python property) — A primitive element of the finite field $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">primitive_element</span></code></a>
 class property.</p>
@@ -14460,7 +14460,7 @@ multiplicative order <span class="math notranslate nohighlight">\(p^m - 1\)</spa
 <h3 id="non-primitive-elements">Non-primitive elements<a class="headerlink" href="#non-primitive-elements" title="Link to this heading">¶</a></h3>
 <p>All other elements of the field cannot generate the multiplicative group. They have multiplicative
 orders less than <span class="math notranslate nohighlight">\(p^m - 1\)</span>.</p>
-<p>For example, the element <span class="math notranslate nohighlight">\(e = x + 1\)</span> is not a primitive element. It has <span class="math notranslate nohighlight">\(\textrm{ord}(e) = 4\)</span>.
+<p>For example, the element <span class="math notranslate nohighlight">\(e = x + 1\)</span> is not a primitive element. It has <span class="math notranslate nohighlight">\(\operatorname{ord}(e) = 4\)</span>.
 Notice elements <span class="math notranslate nohighlight">\(x\)</span>, <span class="math notranslate nohighlight">\(x + 2\)</span>, <span class="math notranslate nohighlight">\(2x\)</span>, and <span class="math notranslate nohighlight">\(2x + 1\)</span> are not represented by the powers of <span class="math notranslate nohighlight">\(e\)</span>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="15:3">
 <input checked type="radio" id="__tabbed_15_1" name="__tabbed_15"><input type="radio" id="__tabbed_15_2" name="__tabbed_15"><input type="radio" id="__tabbed_15_3" name="__tabbed_15"><div class="tabbed-labels docutils">
@@ -14525,7 +14525,7 @@ Power</label></div>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Aug 06, 2023
+    Dec 05, 2026
   </span>
 
     

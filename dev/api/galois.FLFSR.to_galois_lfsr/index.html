@@ -3495,7 +3495,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11842,7 +11842,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13470,30 +13470,31 @@ You're not viewing the latest version.
 <p>Let <span class="math notranslate nohighlight">\(Y(x)\)</span> be the polynomial formed from the next <span class="math notranslate nohighlight">\(n\)</span> outputs of the Fibonacci LFSR,
 where <span class="math notranslate nohighlight">\(n\)</span> is the order.</p>
 <p><div class="math notranslate nohighlight">
-\[Y(x) = y[0] + y[1] x + ... + y[n-1] x^{n-1}\]</div>
+\[Y(x) = y[0] x^{n-1} + y[1] x^{n-2} + \dots + y[n-1]\]</div>
 </p>
 <p>Here we take <span class="math notranslate nohighlight">\(y[0], ..., y[n-1]\)</span> to be the next <span class="math notranslate nohighlight">\(n\)</span> outputs, which in this implementation are exactly the
 current state reversed.</p>
 <p>Let <span class="math notranslate nohighlight">\(P(x)\)</span> be the characteristic polynomial of the LFSR. In the Galois model, the state polynomial
 <span class="math notranslate nohighlight">\(G(x)\)</span> represents the element</p>
 <p><div class="math notranslate nohighlight">
-\[G(x) = g_0 + g_1 x + ... + g_{n-1} x^{n-1} \in GF(q)[x] / (P(x)),\]</div>
+\[G(x) = g_0 + g_1 x + \dots + g_{n-1} x^{n-1} \in \mathrm{GF}(q)[x] / (P(x)),\]</div>
 </p>
-<p>and one clock of the LFSR corresponds to multiplication by <span class="math notranslate nohighlight">\(x \mod P(x)\)</span>.</p>
+<p>and one clock of the LFSR corresponds to multiplication by <span class="math notranslate nohighlight">\(x\)</span> modulo <span class="math notranslate nohighlight">\(P(x)\)</span>.
+Write <span class="math notranslate nohighlight">\(\operatorname{quo}(A, B)\)</span> for the quotient in polynomial division of <span class="math notranslate nohighlight">\(A\)</span> by <span class="math notranslate nohighlight">\(B\)</span>.</p>
 <p><div class="math notranslate nohighlight">
-\[G_{t+1}(x) = x G_t(x) \mod P(x)\]</div>
-
-<div class="math notranslate nohighlight">
-\[y[t] = \left\lfloor \frac{x G_t(x)}{P(x)} \right\rfloor\]</div>
+\[G_{t+1}(x) = x G_t(x) \bmod P(x)\]</div>
+</p>
+<p><div class="math notranslate nohighlight">
+\[y[t] = \operatorname{quo}(x G_t(x), P(x))\]</div>
 </p>
 <p>If we start from an initial Galois state <span class="math notranslate nohighlight">\(G_0(x)\)</span> and clock <span class="math notranslate nohighlight">\(n\)</span> times, we have</p>
 <p><div class="math notranslate nohighlight">
 \[x^n G_0(x) = Y(x) P(x) + G_n(x),\]</div>
 </p>
 <p>where <span class="math notranslate nohighlight">\(\deg(G_n) &lt; n\)</span>. Taking the polynomial quotient by <span class="math notranslate nohighlight">\(x^n\)</span> and using
-<span class="math notranslate nohighlight">\(\left\lfloor G_n(x) / x^n \right\rfloor = 0\)</span>, we obtain</p>
+<span class="math notranslate nohighlight">\(\operatorname{quo}(G_n(x), x^n) = 0\)</span>, we obtain</p>
 <p><div class="math notranslate nohighlight">
-\[G_0(x) = \left\lfloor \frac{Y(x) P(x)}{x^n} \right\rfloor.\]</div>
+\[G_0(x) = \operatorname{quo}(Y(x) P(x), x^n).\]</div>
 </p>
 <p>This method constructs <span class="math notranslate nohighlight">\(Y(x)\)</span> from the Fibonacci state, computes <span class="math notranslate nohighlight">\(G_0(x)\)</span> from the formula above,
 and then uses the coefficients of <span class="math notranslate nohighlight">\(G_0(x)\)</span> as the initial state of an equivalent Galois LFSR.</p>

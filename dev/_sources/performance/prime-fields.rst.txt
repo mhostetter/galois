@@ -3,7 +3,7 @@ Prime Fields
 
 This page compares the performance of :obj:`galois` to native NumPy when performing finite field
 multiplication in $\mathrm{GF}(p)$. Native NumPy can perform finite field multiplication in $\mathrm{GF}(p)$
-because prime fields are very simple. Multiplication is simply $xy\ \textrm{mod}\ p$.
+because prime fields are very simple. Multiplication is simply $xy \bmod p$.
 
 Lookup table performance
 ------------------------

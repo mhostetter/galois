@@ -3508,7 +3508,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -3523,7 +3523,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11852,7 +11852,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13480,7 +13480,7 @@ You're not viewing the latest version.
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight py">
 <span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">FieldArray.</span></span><span class="sig-name descname"><span class="pre">multiplicative_order</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span></span></dt>
-<dd><p>Computes the multiplicative order <span class="math notranslate nohighlight">\(\textrm{ord}(x)\)</span> of each element in <span class="math notranslate nohighlight">\(x\)</span>.</p>
+<dd><p>Computes the multiplicative order <span class="math notranslate nohighlight">\(\operatorname{ord}(x)\)</span> of each element in <span class="math notranslate nohighlight">\(x\)</span>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p>An integer array of the multiplicative order of each element in <span class="math notranslate nohighlight">\(x\)</span>. The return value is a single
@@ -13492,10 +13492,10 @@ no power of 0 that ever results in 1.</p>
 </dd>
 </dl>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
-<p>The multiplicative order <span class="math notranslate nohighlight">\(\textrm{ord}(x) = a\)</span> of <span class="math notranslate nohighlight">\(x\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> is the
+<p>The multiplicative order <span class="math notranslate nohighlight">\(\operatorname{ord}(x) = a\)</span> of <span class="math notranslate nohighlight">\(x\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> is the
 smallest power <span class="math notranslate nohighlight">\(a\)</span> such that <span class="math notranslate nohighlight">\(x^a = 1\)</span>. If <span class="math notranslate nohighlight">\(a = p^m - 1\)</span>, <span class="math notranslate nohighlight">\(a\)</span> is said to be a
 generator of the multiplicative group <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)^\times\)</span>.</p>
-<p>Note, <a class="reference internal" href="#" title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><code class="xref py py-func docutils literal notranslate"><span class="pre">multiplicative_order()</span></code></a> should not be confused with <a class="reference internal" href="../galois.FieldArray.order/" title="galois.FieldArray.order (Python property) — The order $p^m$ of the Galois field $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">order</span></code></a>. The former returns the
+<p>Note, <a class="reference internal" href="#" title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><code class="xref py py-func docutils literal notranslate"><span class="pre">multiplicative_order()</span></code></a> should not be confused with <a class="reference internal" href="../galois.FieldArray.order/" title="galois.FieldArray.order (Python property) — The order $p^m$ of the Galois field $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">order</span></code></a>. The former returns the
 multiplicative order of <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> elements. The latter is a property of the field, namely
 the finite field’s order or size.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
@@ -13552,7 +13552,7 @@ Power</label></div>
 </div>
 </div>
 </div>
-</div><p>The elements with <span class="math notranslate nohighlight">\(\textrm{ord}(x) = 8\)</span> are multiplicative generators of
+</div><p>The elements with <span class="math notranslate nohighlight">\(\operatorname{ord}(x) = 8\)</span> are multiplicative generators of
 <span class="math notranslate nohighlight">\(\mathrm{GF}(3^2)^\times\)</span>, which are also called primitive elements.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:3">
 <input checked type="radio" id="__tabbed_2_1" name="__tabbed_2"><input type="radio" id="__tabbed_2_2" name="__tabbed_2"><input type="radio" id="__tabbed_2_3" name="__tabbed_2"><div class="tabbed-labels docutils">

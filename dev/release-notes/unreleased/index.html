@@ -3490,7 +3490,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11760,7 +11760,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13426,6 +13426,10 @@ You're not viewing the latest version.
 <li><p>Fixed <code class="docutils literal notranslate"><span class="pre">np.log()</span></code> of a 0-D <code class="docutils literal notranslate"><span class="pre">FieldArray</span></code> scalar raising <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> in fields that use the <code class="docutils literal notranslate"><span class="pre">&quot;python-calculate&quot;</span></code> ufunc mode (for example <code class="docutils literal notranslate"><span class="pre">np.log(galois.GF(2**61</span> <span class="pre">-</span> <span class="pre">1)(3))</span></code>). <code class="docutils literal notranslate"><span class="pre">FieldArray.log()</span></code> was fixed for scalars in <a class="reference external" href="https://github.com/mhostetter/galois/issues/599">#599</a>; <code class="docutils literal notranslate"><span class="pre">np.log()</span></code> takes a different path.</p></li>
 </ul>
 <h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Corrected mathematical descriptions of primality tests, polynomial roots, lookup tables, LFSRs, and Reed-Solomon codes.</p></li>
+<li><p>Standardized mathematical operator and modular arithmetic notation.</p></li>
+</ul>
 <h3 id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>

@@ -3602,7 +3602,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11872,7 +11872,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13556,7 +13556,7 @@ of each field element.</p>
 </code></pre></div>
 </div>
 <p>Generate a representation table for <span class="math notranslate nohighlight">\(\mathrm{GF}(3^3)\)</span>. Since <span class="math notranslate nohighlight">\(x^3 + 2x + 1\)</span> is a primitive
-polynomial, <span class="math notranslate nohighlight">\(x\)</span> is a primitive element of the field. Notice, <span class="math notranslate nohighlight">\(\textrm{ord}(x) = 26\)</span>.</p>
+polynomial, <span class="math notranslate nohighlight">\(x\)</span> is a primitive element of the field. Notice, <span class="math notranslate nohighlight">\(\operatorname{ord}(x) = 26\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">repr_table</span><span class="p">())</span>
 <span class="go"> Power     Polynomial      Vector    Integer </span>
 <span class="go">------- --------------- ----------- ---------</span>
@@ -13593,7 +13593,7 @@ polynomial, <span class="math notranslate nohighlight">\(x\)</span> is a primiti
 </code></pre></div>
 </div>
 <p>Generate a representation table for <span class="math notranslate nohighlight">\(\mathrm{GF}(3^3)\)</span> using a different primitive element
-<span class="math notranslate nohighlight">\(2x^2 + 2x + 2\)</span>. Notice, <span class="math notranslate nohighlight">\(\textrm{ord}(2x^2 + 2x + 2) = 26\)</span>.</p>
+<span class="math notranslate nohighlight">\(2x^2 + 2x + 2\)</span>. Notice, <span class="math notranslate nohighlight">\(\operatorname{ord}(2x^2 + 2x + 2) = 26\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">repr_table</span><span class="p">(</span><span class="s2">"2x^2 + 2x + 2"</span><span class="p">))</span>
 <span class="go">       Power            Polynomial      Vector    Integer </span>
 <span class="go">-------------------- --------------- ----------- ---------</span>
@@ -13630,7 +13630,7 @@ polynomial, <span class="math notranslate nohighlight">\(x\)</span> is a primiti
 </code></pre></div>
 </div>
 <p>Generate a representation table for <span class="math notranslate nohighlight">\(\mathrm{GF}(3^3)\)</span> using a non-primitive element <span class="math notranslate nohighlight">\(x^2\)</span>.
-Notice, <span class="math notranslate nohighlight">\(\textrm{ord}(x^2) = 13 \ne 26\)</span>.</p>
+Notice, <span class="math notranslate nohighlight">\(\operatorname{ord}(x^2) = 13 \ne 26\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">repr_table</span><span class="p">(</span><span class="s2">"x^2"</span><span class="p">))</span>
 <span class="go">  Power       Polynomial      Vector    Integer </span>
 <span class="go">---------- --------------- ----------- ---------</span>

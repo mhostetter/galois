@@ -3574,7 +3574,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11844,7 +11844,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13493,13 +13493,13 @@ field are listed in <a class="reference internal" href="../../api/galois.FieldAr
 <p>The lookup table compilation mode <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-lookup"</span></code> uses exponential, logarithm, and Zech logarithm lookup tables
 to speed up arithmetic computations. These tables are built once at <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-obj docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass-creation time
 during the call to <a class="reference internal" href="../../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a>.</p>
-<p>The exponential and logarithm lookup tables map every finite field element to a power of the primitive element
-<span class="math notranslate nohighlight">\(\alpha\)</span>.</p>
+<p>The exponential and logarithm lookup tables map nonzero finite field elements to powers of the primitive element
+<span class="math notranslate nohighlight">\(\alpha\)</span>. The exponents are taken modulo <span class="math notranslate nohighlight">\(q - 1\)</span>, where <span class="math notranslate nohighlight">\(q\)</span> is the field order.</p>
 <p><div class="math notranslate nohighlight">
 \[x = \alpha^i\]</div>
 </p>
 <p><div class="math notranslate nohighlight">
-\[\textrm{log}_{\alpha}(x) = i\]</div>
+\[\log_{\alpha}(x) = i\]</div>
 </p>
 <p>With these lookup tables, many arithmetic operations are simplified. For instance, multiplication of two finite field
 elements is reduced to three lookups and one integer addition.</p>
@@ -13511,15 +13511,15 @@ x \cdot y
 \end{split}\]</div>
 </p>
 <p>The <a class="reference external" href="https://en.wikipedia.org/wiki/Zech%27s_logarithm">Zech logarithm</a> is defined below. A similar lookup table is
-created for it.</p>
+created for it. It is defined only when <span class="math notranslate nohighlight">\(1 + \alpha^i \ne 0\)</span>.</p>
 <p><div class="math notranslate nohighlight">
 \[1 + \alpha^i = \alpha^{Z(i)}\]</div>
 </p>
 <p><div class="math notranslate nohighlight">
-\[Z(i) = \textrm{log}_{\alpha}(1 + \alpha^i)\]</div>
+\[Z(i) = \log_{\alpha}(1 + \alpha^i)\]</div>
 </p>
 <p>With Zech logarithms, addition of two finite field elements becomes three lookups, one integer addition, and one
-integer subtraction.</p>
+integer subtraction when <span class="math notranslate nohighlight">\(x\)</span> and <span class="math notranslate nohighlight">\(y\)</span> are nonzero and <span class="math notranslate nohighlight">\(x + y \ne 0\)</span>. Zero operands and a zero sum are handled separately.</p>
 <p><div class="math notranslate nohighlight">
 \[\begin{split}
 x + y
@@ -13607,7 +13607,7 @@ and only if a cached version is not available.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Aug 06, 2023
+    Dec 05, 2026
   </span>
 
     

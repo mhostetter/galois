@@ -3495,7 +3495,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11870,7 +11870,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13541,23 +13541,24 @@ degree-<span class="math notranslate nohighlight">\(d\)</span> polynomial</p>
 <p><div class="math notranslate nohighlight">
 \[f(x) = a_{d}x^{d} + a_{d-1}x^{d-1} + \dots + a_1x + a_0,\]</div>
 </p>
-<p>where <span class="math notranslate nohighlight">\(k \le d\)</span>. Then, <span class="math notranslate nohighlight">\(f(x)\)</span> can be factored as</p>
+<p>where <span class="math notranslate nohighlight">\(k \le d\)</span>. The roots in the field give the factorization</p>
 <p><div class="math notranslate nohighlight">
-\[f(x) = (x - r_1)^{m_1} (x - r_2)^{m_2} \dots (x - r_k)^{m_k},\]</div>
+\[f(x) = h(x) \prod_{i=1}^{k} (x - r_i)^{m_i},\]</div>
 </p>
-<p>where <span class="math notranslate nohighlight">\(m_i\)</span> is the multiplicity of root <span class="math notranslate nohighlight">\(r_i\)</span> and <span class="math notranslate nohighlight">\(d = \sum_{i=1}^{k} m_i\)</span>.</p>
+<p>where <span class="math notranslate nohighlight">\(m_i\)</span> is the multiplicity of root <span class="math notranslate nohighlight">\(r_i\)</span> and <span class="math notranslate nohighlight">\(h(x)\)</span> has no roots in the field.
+In particular, <span class="math notranslate nohighlight">\(\sum_{i=1}^{k} m_i \le d\)</span>.</p>
 <p>The Galois field elements can be represented as
 <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m) = \{0, 1, \alpha, \alpha^2, \dots, \alpha^{p^m-2}\}\)</span>, where <span class="math notranslate nohighlight">\(\alpha\)</span> is a
 primitive element of <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span>.</p>
 <p>0 is a root of <span class="math notranslate nohighlight">\(f(x)\)</span> if <span class="math notranslate nohighlight">\(a_0 = 0\)</span>. 1 is a root of <span class="math notranslate nohighlight">\(f(x)\)</span> if
 <span class="math notranslate nohighlight">\(\sum_{j=0}^{d} a_j = 0\)</span>. The remaining elements of <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> are powers of
 <span class="math notranslate nohighlight">\(\alpha\)</span>. The following equations calculate <span class="math notranslate nohighlight">\(f(\alpha^i)\)</span>, where <span class="math notranslate nohighlight">\(\alpha^i\)</span> is a
-root of <span class="math notranslate nohighlight">\(f(x)\)</span> if <span class="math notranslate nohighlight">\(f(\alpha^i) = 0\)</span>.</p>
+root of <span class="math notranslate nohighlight">\(f(x)\)</span> if <span class="math notranslate nohighlight">\(f(\alpha^i) = 0\)</span>. Define <span class="math notranslate nohighlight">\(\lambda_{i,j} = a_j(\alpha^i)^j\)</span>.</p>
 <p><div class="math notranslate nohighlight">
 \[\begin{split}
 f(\alpha^i)
 &amp;= a_{d}(\alpha^i)^{d} + \dots + a_1(\alpha^i) + a_0 \\
-&amp;\overset{\Delta}{=} \lambda_{i,d} + \dots + \lambda_{i,1} + \lambda_{i,0} \\
+&amp;= \lambda_{i,d} + \dots + \lambda_{i,1} + \lambda_{i,0} \\
 &amp;= \sum_{j=0}^{d} \lambda_{i,j}
 \end{split}\]</div>
 </p>

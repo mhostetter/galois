@@ -3495,7 +3495,7 @@ You're not viewing the latest version.
     <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $textrm{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
+    <span title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><span>multiplicative_<wbr>order</span></span>
     
   </span>
   
@@ -11852,7 +11852,7 @@ You're not viewing the latest version.
     <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
   
   <span class="md-ellipsis">
-    <span title="galois.ilog (Python function) — Computes $x = lfloortextrm{log}_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
+    <span title="galois.ilog (Python function) — Computes $x = lfloorlog_b(n)rfloor$ such that $b^x le n &lt; b^{x + 1}$."><span>ilog</span></span>
     
   </span>
   
@@ -13500,7 +13500,7 @@ lower degree. If <span class="math notranslate nohighlight">\(f(x)\)</span> is n
 algebraically closed, such irreducible polynomials exist.</p>
 <p>This function implements Rabin’s irreducibility test. It says a degree-<span class="math notranslate nohighlight">\(m\)</span> polynomial <span class="math notranslate nohighlight">\(f(x)\)</span>
 over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> for prime power <span class="math notranslate nohighlight">\(q\)</span> is irreducible if and only if
-<span class="math notranslate nohighlight">\(f(x) \mid (x^{q^m} - x)\)</span> and <span class="math notranslate nohighlight">\(\textrm{gcd}(f(x),\ x^{q^{m_i}} - x) = 1\)</span> for
+<span class="math notranslate nohighlight">\(f(x) \mid (x^{q^m} - x)\)</span> and <span class="math notranslate nohighlight">\(\gcd(f(x),\ x^{q^{m_i}} - x) = 1\)</span> for
 <span class="math notranslate nohighlight">\(1 \le i \le k\)</span>, where <span class="math notranslate nohighlight">\(m_i = m/p_i\)</span> for the <span class="math notranslate nohighlight">\(k\)</span> prime divisors <span class="math notranslate nohighlight">\(p_i\)</span> of <span class="math notranslate nohighlight">\(m\)</span>.</p>
 <p class="rubric" id="references">References<a class="headerlink" href="#references" title="Permalink to this headline">¶</a></p>
 <ul class="simple">
@@ -13524,13 +13524,13 @@ over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> for pr
 </code></pre></div>
 </div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">g</span>
-<span class="gh">Out[4]: </span><span class="go">Poly(x^2 + 10x + 15, GF(2^4))</span>
+<span class="gh">Out[4]: </span><span class="go">Poly(x^2 + 11x + 6, GF(2^4))</span>
 
 <span class="gp">In [5]: </span><span class="n">h</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">h</span>
-<span class="gh">Out[5]: </span><span class="go">Poly(x^3 + 4x^2 + x + 1, GF(2^4))</span>
+<span class="gh">Out[5]: </span><span class="go">Poly(x^3 + 15x^2 + 7x + 8, GF(2^4))</span>
 
 <span class="gp">In [6]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">g</span> <span class="o">*</span> <span class="n">h</span><span class="p">;</span> <span class="n">f</span>
-<span class="gh">Out[6]: </span><span class="go">Poly(x^5 + 14x^4 + 2x^2 + 5x + 15, GF(2^4))</span>
+<span class="gh">Out[6]: </span><span class="go">Poly(x^5 + 4x^4 + 2x^3 + 8x^2 + 6x + 5, GF(2^4))</span>
 
 <span class="gp">In [7]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">is_irreducible</span><span class="p">()</span>
 </code></pre></div>
