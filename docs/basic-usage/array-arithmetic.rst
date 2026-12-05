@@ -373,6 +373,18 @@ Expand any section for more details.
         b = GF([23, 5, 15, 12]); b
         np.outer(a, b)
 
+.. example:: Kronecker product: `np.kron(A, B)`
+    :collapsible:
+
+    The Kronecker product forms a block matrix by multiplying each element of `A` by the entire matrix `B`.
+
+    .. ipython:: python
+
+        GF = galois.GF(31)
+        A = GF([[1, 2], [3, 4]]); A
+        B = GF([[0, 5], [6, 7]]); B
+        np.kron(A, B)
+
 .. example:: Matrix multiplication: `A @ B == np.matmul(A, B)`
     :collapsible:
 
