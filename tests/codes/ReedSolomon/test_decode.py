@@ -9,7 +9,7 @@ import pytest
 
 import galois
 
-from ..conftest import verify_decode, verify_decode_shortened
+from .._helpers import verify_decode, verify_decode_shortened
 
 
 @pytest.mark.parametrize("is_systematic", (True, False))
