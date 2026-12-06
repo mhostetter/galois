@@ -1,8 +1,5 @@
 """
-A pytest module to test polynomial arithmetic using the "binary" and "sparse" implementations.
-
-We don't need to verify the arithmetic is correct (that was already done in test_arithmetic.py). We
-just need to make sure the arithmetic is the same for the different implementations.
+Test internal polynomial arithmetic implementations.
 """
 
 import random

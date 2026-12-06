@@ -1,5 +1,5 @@
 """
-A pytest module to test Galois field polynomial instantiation.
+Test Poly init behavior.
 """
 
 import random
@@ -57,6 +57,7 @@ def test_exceptions():
         galois.Poly([1, 0, 1], field="invalid-type")
     with pytest.raises(TypeError):
         galois.Poly("invalid-type")
+
     with pytest.raises(ValueError):
         galois.Poly(np.array([[1, 0, 1], [1, 1, 1]]))
     with pytest.raises(ValueError):
@@ -64,7 +65,7 @@ def test_exceptions():
 
 
 @pytest.mark.parametrize("type1", [list, tuple, np.array, galois.FieldArray])
-def test_coeffs(type1, config):
+def test_coefficients(type1, config):
     GF = config["GF"]
     if type1 is not galois.FieldArray:
         p = galois.Poly(type1(config["coeffs"]), field=GF)
@@ -74,7 +75,7 @@ def test_coeffs(type1, config):
 
 
 @pytest.mark.parametrize("type1", [list, tuple, np.array, galois.FieldArray])
-def test_leading_zero_coeffs(type1, config):
+def test_leading_zero_coefficients(type1, config):
     GF = config["GF"]
     if type1 is not galois.FieldArray:
         p = galois.Poly(type1(config["lz_coeffs"]), field=GF)
@@ -84,7 +85,7 @@ def test_leading_zero_coeffs(type1, config):
 
 
 @pytest.mark.parametrize("type1", [list, tuple, np.array, galois.FieldArray])
-def test_ascending_coeffs(type1, config):
+def test_ascending_coefficients(type1, config):
     GF = config["GF"]
     if type1 is not galois.FieldArray:
         p = galois.Poly(type1(config["coeffs"][::-1]), field=GF, order="asc")
@@ -94,7 +95,7 @@ def test_ascending_coeffs(type1, config):
 
 
 @pytest.mark.parametrize("type1", [list, tuple, np.array])
-def test_negative_coeffs(type1, config):
+def test_negative_coefficients(type1, config):
     GF = config["GF"]
     p = galois.Poly(type1(config["neg_coeffs"]), field=GF)
     check_attributes(p, config)

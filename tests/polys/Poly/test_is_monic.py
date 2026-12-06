@@ -1,0 +1,9 @@
+"""
+Test Poly is monic behavior.
+"""
+
+
+def test_vectors(poly_is_monic):
+    X, Z = poly_is_monic["X"], poly_is_monic["Z"]
+    for x, z in zip(X, Z):
+        assert x.is_monic == z
