@@ -24,6 +24,7 @@ def test_exceptions():
         galois.GLFSR(c.reverse().coeffs)
     with pytest.raises(TypeError):
         galois.GLFSR(c.reverse(), state=1)
+
     with pytest.raises(ValueError):
         f_coeffs = c.reverse().coeffs
         f_coeffs[-1] = 2  # Needs to be 1
