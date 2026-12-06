@@ -1,24 +1,58 @@
-.. image:: ../logo/galois-heading.png
-   :align: center
+.. container:: galois-home-hero
+
+   .. image:: ../logo/galois-logo.png
+      :align: center
+      :alt: Galois
+      :class: galois-heading-light
+
+   .. image:: ../logo/galois-logo-white.svg
+      :align: center
+      :alt: Galois
+      :class: galois-heading-dark
+
+   .. container:: galois-home-tagline
+
+      Finite field arithmetic for NumPy
+
+   .. container:: galois-home-actions
+
+      :doc:`Get started <getting-started>` :doc:`Browse the API <api>`
 
 .. raw:: html
 
-   <br>
-   <div align=center>
-      <a href="https://pypi.org/project/galois"><img src="https://img.shields.io/pypi/v/galois"></a>
-      <a href="https://pypi.org/project/galois"><img src="https://img.shields.io/pypi/pyversions/galois"></a>
-      <a href="https://pypi.org/project/galois"><img src="https://img.shields.io/pypi/wheel/galois"></a>
-   </div>
-   <div align=center>
-      <a href="https://pypistats.org/packages/galois"><img src="https://img.shields.io/pypi/dm/galois"></a>
-      <a href="https://pypi.org/project/galois"><img src="https://img.shields.io/pypi/l/galois"></a>
-      <a href="https://twitter.com/galois_py"><img src="https://img.shields.io/static/v1?label=follow&message=@galois_py&color=blue&logo=twitter"></a>
-   </div>
-   <div align=center>
-      <a href="https://github.com/mhostetter/galois/actions/workflows/lint.yaml"><img src="https://github.com/mhostetter/galois/actions/workflows/lint.yaml/badge.svg?branch=main"></a>
-      <a href="https://github.com/mhostetter/galois/actions/workflows/build.yaml"><img src="https://github.com/mhostetter/galois/actions/workflows/build.yaml/badge.svg?branch=main"></a>
-      <a href="https://github.com/mhostetter/galois/actions/workflows/test.yaml"><img src="https://github.com/mhostetter/galois/actions/workflows/test.yaml/badge.svg?branch=main"></a>
-      <a href="https://codecov.io/gh/mhostetter/galois"><img src="https://codecov.io/gh/mhostetter/galois/branch/main/graph/badge.svg?token=3FJML79ZUK"></a>
+   <div class="galois-badges">
+      <div class="galois-badge-row" role="group" aria-label="Package information">
+         <a href="https://pypi.org/project/galois">
+            <img alt="Latest PyPI release" src="https://img.shields.io/pypi/v/galois?label=PyPI&amp;labelColor=39382e&amp;color=fbbf24">
+         </a>
+         <a href="https://pypi.org/project/galois">
+            <img alt="Supported Python versions" src="https://img.shields.io/pypi/pyversions/galois?label=Python&amp;labelColor=39382e&amp;color=ffad52">
+         </a>
+         <a href="https://pypi.org/project/galois">
+            <img alt="Wheel availability" src="https://img.shields.io/pypi/wheel/galois?label=Wheel&amp;labelColor=39382e">
+         </a>
+         <a href="https://pypi.org/project/galois">
+            <img alt="Package license" src="https://img.shields.io/pypi/l/galois?label=License&amp;labelColor=39382e&amp;color=ba393b">
+         </a>
+         <a href="https://pypistats.org/packages/galois">
+            <img alt="Monthly PyPI downloads" src="https://img.shields.io/pypi/dm/galois?label=Downloads&amp;labelColor=39382e&amp;color=64e8b1">
+         </a>
+      </div>
+      <div class="galois-badge-row" role="group" aria-label="Project status">
+         <a href="https://github.com/mhostetter/galois/actions/workflows/lint.yaml">
+            <img alt="Lint workflow status" src="https://img.shields.io/github/actions/workflow/status/mhostetter/galois/lint.yaml?branch=main&amp;label=Lint&amp;labelColor=39382e">
+         </a>
+         <a href="https://github.com/mhostetter/galois/actions/workflows/build.yaml">
+            <img alt="Build workflow status" src="https://img.shields.io/github/actions/workflow/status/mhostetter/galois/build.yaml?branch=main&amp;label=Build&amp;labelColor=39382e">
+         </a>
+         <a href="https://github.com/mhostetter/galois/actions/workflows/test.yaml">
+            <img alt="Test workflow status" src="https://img.shields.io/github/actions/workflow/status/mhostetter/galois/test.yaml?branch=main&amp;label=Tests&amp;labelColor=39382e">
+         </a>
+         <a href="https://codecov.io/gh/mhostetter/galois">
+            <img alt="Code coverage on main" src="https://img.shields.io/codecov/c/github/mhostetter/galois/main?label=Coverage&amp;labelColor=39382e">
+         </a>
+      </div>
+      <a class="galois-follow" href="https://twitter.com/galois_py">Follow @galois_py</a>
    </div>
 
 The :obj:`galois` library is a Python 3 package that extends NumPy arrays to operate over finite fields.

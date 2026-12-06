@@ -1,25 +1,23 @@
-# Logo
+# Galois logos
 
-The symbol in the logo has two references. The first is to NumPy's logo and its 3-D array, symbolic of the library's main
-function of array processing. The second is to a Rubik's cube, which is a canonical example of a mathematical group. Groups
-were first discovered and coined by Evariste Galois in the 1830s.
+The cube recalls NumPy's array mark and the Rubik's Cube as an example of a mathematical group. The orbit surrounds the lowercase wordmark, with the cube replacing the letter o. The wordmark uses custom vector lettering based on the brand reference. The heading tagline uses DejaVu Sans Oblique outlines.
 
-## Fonts
+| Color | Hex | Role |
+| --- | --- | --- |
+| Forest | `#0B4D3B` | Wordmark and light-theme text |
+| Deep forest | `#064E3B` | Navigation and social background |
+| Emerald | `#10B981` | Orbit and accents |
+| Mint | `#34D399` | Highlights and dark-theme links |
+| Gold | `#FBBF24` | Cube top and emphasis |
+| Orange | `#F97316` | Cube side and wordmark dot |
+| Red | `#EF4444` | Cube side and error accents |
+| Pale mint | `#D1FAE5` | Tinted surfaces |
 
-* Primary: MathJax San Serif
-* Secondary: Lohit Telugu
-
-## Color palette
-
-* Primary: #344FA1
-* Secondary: #3F3697
-* Tertiary: #3D84B8
-
-https://colorhunt.co/palette/f0ebcc3d84b8344fa13f3697
-
-## Versions
-
-* `galois-heading.png` exported with 640 pixel height
-* `galois-github-social.png` exported with 1280x640 pixels
-* `galois-logo.png` exported with 480 pixel height
-* `galois-logo-small.png` exported with 120 pixel height
+| Asset | Format and size |
+| --- | --- |
+| `galois-logo` | SVG and 3000 × 1125 PNG |
+| `galois-logo-white` | SVG with a light wordmark for dark surfaces |
+| `galois-logo-small` | 1200 × 450 PNG |
+| `galois-heading` | 3000 × 750 PNG with tagline |
+| `galois-favicon-color`, `galois-favicon-white` | 512 × 512 PNG each |
+| `galois-github-social` | SVG and 1280 × 640 PNG |
