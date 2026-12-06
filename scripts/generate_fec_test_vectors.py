@@ -214,7 +214,7 @@ def add_bch_lut(folder, q, m, n, d, alpha=None, c=1, systematic=True, rng=1):
 
 
 def make_bch_luts():
-    folder = os.path.join(PATH, "data", "bch")
+    folder = os.path.join(PATH, "test_vectors", "bch")
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)
@@ -338,7 +338,7 @@ def add_reed_solomon_lut(folder, q, n, d, alpha=None, c=1, systematic=True, rng=
 
 
 def make_reed_solomon_luts():
-    folder = os.path.join(PATH, "data", "reed_solomon")
+    folder = os.path.join(PATH, "test_vectors", "reed_solomon")
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)

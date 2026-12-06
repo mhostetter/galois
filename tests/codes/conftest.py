@@ -23,7 +23,7 @@ def get_filenames(path: pathlib.Path) -> list[str]:
     return filenames
 
 
-PATH = pathlib.Path(__file__).parent / "data"
+PATH = pathlib.Path(__file__).parent / "test_vectors"
 
 BCH_PATH = PATH / "bch"
 BCH_FILENAMES = get_filenames(BCH_PATH)
