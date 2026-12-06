@@ -11,7 +11,7 @@ import pytest
 
 import galois
 
-from .luts.primitive_polys import PRIMITIVE_POLYS
+from .test_vectors.luts.primitive_polys import PRIMITIVE_POLYS
 
 
 def test_primitive_poly_exceptions():
