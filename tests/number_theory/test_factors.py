@@ -18,6 +18,8 @@ Sage:
     print("]\n")
 """
 
+import pytest
+
 import galois
 
 FACTORS_SMALL = [
@@ -125,6 +127,14 @@ FACTORS_MEDIUM = [
     (880686661576, [2, 13309, 8271533], [3, 1, 1]),
     (165263155482, [2, 3, 199, 239, 271, 2137], [1, 1, 1, 1, 1, 1]),
 ]
+
+
+def test_exceptions():
+    with pytest.raises(TypeError):
+        galois.factors(2.0)
+    for n in [-1, 0, 1]:
+        with pytest.raises(ValueError):
+            galois.factors(n)
 
 
 def test_small():

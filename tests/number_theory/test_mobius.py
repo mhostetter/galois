@@ -16,7 +16,6 @@ def test_exceptions():
 
 def test_oeis_a008683():
     # https://oeis.org/A008683
-    N = list(range(1, 31))
     MU = [1, -1, -1, 0, -1, 1, -1, 0, 0, 1, -1, 0, -1, 1, 1, 0, -1, 0, -1, 0, 1, 1, -1, 0, 0, 1, 0, 0, -1, -1, -1, 0, 1, 1, 1, 0, -1, 1, 1, 0, -1, -1, -1, 0, 0, 1, -1, 0, 0, 0, 1, 0, -1, 0, 1, 0, 1, 1, -1, 0, -1, 1, 0, 0, 1, -1, -1, 0, 1, -1, -1, 0, -1, 1, 0, 0, 1, -1]  # fmt: skip
-    for n, mu in zip(N, MU):
+    for n, mu in enumerate(MU, start=1):
         assert galois.mobius(n) == mu

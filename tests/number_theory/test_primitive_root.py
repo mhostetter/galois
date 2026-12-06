@@ -31,6 +31,20 @@ def test_exceptions():
         galois.primitive_root(31, method="invalid")
 
 
+def test_search_range_and_methods():
+    assert galois.primitive_root(17, start=3, stop=11) == 3
+    assert galois.primitive_root(17, start=3, stop=11, method="max") == 10
+    assert galois.primitive_root(17, start=6, stop=7, method="random") == 6
+
+
+@pytest.mark.parametrize("method", ["min", "max", "random"])
+def test_no_root_in_range(method):
+    with pytest.raises(RuntimeError):
+        galois.primitive_root(17, start=4, stop=5, method=method)
+    with pytest.raises(RuntimeError):
+        galois.primitive_root(8, method=method)
+
+
 def test_oeis_a046145():
     # https://oeis.org/A046145
     ns = range(1, 101)

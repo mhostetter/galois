@@ -67,6 +67,15 @@ def test_known_values():
     assert list(galois.primitive_roots(30)) == []
 
 
+@pytest.mark.parametrize(
+    "n, start, stop, expected",
+    [(17, 3, 11, [3, 5, 6, 7, 10]), (14, 3, 5, [3]), (14, 4, 6, [5]), (17, 8, 10, [])],
+)
+def test_search_range_and_reverse(n, start, stop, expected):
+    assert list(galois.primitive_roots(n, start=start, stop=stop)) == expected
+    assert list(galois.primitive_roots(n, start=start, stop=stop, reverse=True)) == expected[::-1]
+
+
 def test_oeis_a046144():
     # https://oeis.org/A046144
     ns = list(range(1, 92))

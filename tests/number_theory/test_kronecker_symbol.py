@@ -14,6 +14,14 @@ def test_exceptions():
         galois.kronecker_symbol(3, 7.0)
 
 
+@pytest.mark.parametrize(
+    "a, n, expected",
+    [(0, 0, 0), (1, 0, 1), (-1, 0, 1), (2, 0, 0), (0, 1, 1), (-3, -1, -1), (3, -2, -1), (-3, -2, 1)],
+)
+def test_zero_and_negative_denominators(a, n, expected):
+    assert galois.kronecker_symbol(a, n) == expected
+
+
 def test_oeis_a102283():
     # https://oeis.org/A102283
     assert [galois.kronecker_symbol(n, 3) for n in range(105)] == [0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1, 0, 1, -1]  # fmt: skip

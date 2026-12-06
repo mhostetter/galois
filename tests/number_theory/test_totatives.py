@@ -12,6 +12,16 @@ def test_exceptions():
         galois.totatives(20.0)
     with pytest.raises(ValueError):
         galois.totatives(-1)
+    with pytest.raises(ValueError):
+        galois.totatives(0)
+
+
+@pytest.mark.parametrize(
+    "n, expected",
+    [(1, [0]), (2, [1]), (7, [1, 2, 3, 4, 5, 6]), (12, [1, 5, 7, 11])],
+)
+def test_known_values(n, expected):
+    assert galois.totatives(n) == expected
 
 
 def test_oeis_a000010():

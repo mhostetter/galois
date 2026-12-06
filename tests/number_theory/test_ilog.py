@@ -26,3 +26,11 @@ def test_known_values(ilog):
         assert galois.ilog(x, b) == z
 
     assert galois.ilog(10, 10) == 1
+
+
+@pytest.mark.parametrize("base, exponent", [(2, 100), (10, 25), (97, 8)])
+def test_near_integer_powers(base, exponent):
+    power = base**exponent
+    assert galois.ilog(power - 1, base) == exponent - 1
+    assert galois.ilog(power, base) == exponent
+    assert galois.ilog(power + 1, base) == exponent

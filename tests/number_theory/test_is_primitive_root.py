@@ -16,6 +16,8 @@ def test_exceptions():
         galois.is_primitive_root(3, 0)
     with pytest.raises(ValueError):
         galois.is_primitive_root(15, 13)
+    with pytest.raises(ValueError):
+        galois.is_primitive_root(0, 7)
 
 
 def test_known_values():
@@ -26,3 +28,11 @@ def test_known_values():
             assert galois.is_primitive_root(g, n)
         else:
             assert not galois.is_primitive_root(g, n)
+
+
+@pytest.mark.parametrize(
+    "g, n, expected",
+    [(1, 2, True), (3, 14, True), (5, 14, True), (2, 14, False), (3, 8, False), (5, 8, False)],
+)
+def test_composite_moduli(g, n, expected):
+    assert galois.is_primitive_root(g, n) is expected
