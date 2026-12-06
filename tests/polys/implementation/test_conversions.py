@@ -1,5 +1,5 @@
 """
-A pytest module to test the polynomial conversion functions.
+Test internal polynomial conversions.
 """
 
 import random

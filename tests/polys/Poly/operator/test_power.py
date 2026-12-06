@@ -1,145 +1,35 @@
 """
-A pytest module to test polynomial arithmetic over Galois fields.
+Test Poly power behavior.
 """
 
-import numpy as np
 import pytest
 
 import galois
 
 
-def test_add(poly_add):
-    GF, X, Y, Z = poly_add["GF"], poly_add["X"], poly_add["Y"], poly_add["Z"]
-    for x, y, z_truth in zip(X, Y, Z):
-        z = x + y
-        assert z == z_truth
-        assert isinstance(z, galois.Poly)
-        assert z.field is GF
-        assert type(z.coeffs) is GF
+def test_exceptions():
+    GF = galois.GF(7)
+    f = galois.Poly.Random(10, field=GF)
+    g = galois.Poly.Random(7, field=GF)
+    power = 20
+
+    with pytest.raises(TypeError):
+        pow(f.coeffs, power, g)
+    with pytest.raises(TypeError):
+        pow(f, float(power), g)
+
+    with pytest.raises(ValueError):
+        # TODO: Should this be a TypeError or ValueError?
+        pow(f, power, g.coeffs)
+    with pytest.raises(ValueError):
+        pow(f, -power, g)
+
+    with pytest.raises(TypeError):
+        # TODO: Should this be a TypeError or ValueError?
+        pow(f, -power, galois.Poly(g.coeffs, field=galois.GF(31)))
 
 
-def test_right_add(poly_add):
-    GF = poly_add["GF"]
-    a = GF.Random()
-    b_poly = galois.Poly.Random(5, field=GF)
-    assert a + b_poly == galois.Poly(a) + b_poly
-
-
-def test_subtract(poly_subtract):
-    GF, X, Y, Z = poly_subtract["GF"], poly_subtract["X"], poly_subtract["Y"], poly_subtract["Z"]
-    for x, y, z_truth in zip(X, Y, Z):
-        z = x - y
-        assert z == z_truth
-        assert isinstance(z, galois.Poly)
-        assert z.field is GF
-        assert type(z.coeffs) is GF
-
-
-def test_right_subtract(poly_subtract):
-    GF = poly_subtract["GF"]
-    a = GF.Random()
-    b_poly = galois.Poly.Random(5, field=GF)
-    assert a - b_poly == galois.Poly(a) - b_poly
-
-
-def test_multiply(poly_multiply):
-    GF, X, Y, Z = poly_multiply["GF"], poly_multiply["X"], poly_multiply["Y"], poly_multiply["Z"]
-    for x, y, z_truth in zip(X, Y, Z):
-        z = x * y
-        assert z == z_truth
-        assert isinstance(z, galois.Poly)
-        assert z.field is GF
-        assert type(z.coeffs) is GF
-
-
-def test_right_multiply(poly_multiply):
-    GF = poly_multiply["GF"]
-    a = GF.Random()
-    b_poly = galois.Poly.Random(5, field=GF)
-    assert a * b_poly == galois.Poly(a) * b_poly
-
-
-def test_scalar_multiply(poly_scalar_multiply):
-    GF, X, Y, Z = (
-        poly_scalar_multiply["GF"],
-        poly_scalar_multiply["X"],
-        poly_scalar_multiply["Y"],
-        poly_scalar_multiply["Z"],
-    )
-    for x, y, z_truth in zip(X, Y, Z):
-        z = x * y
-        assert z == z_truth
-        assert isinstance(z, galois.Poly)
-        assert z.field is GF
-        assert type(z.coeffs) is GF
-
-        z = y * x
-        assert z == z_truth
-        assert isinstance(z, galois.Poly)
-        assert z.field is GF
-        assert type(z.coeffs) is GF
-
-
-def test_divide(poly_divmod):
-    GF, X, Y, Q = poly_divmod["GF"], poly_divmod["X"], poly_divmod["Y"], poly_divmod["Q"]
-    for x, y, q_truth in zip(X, Y, Q):
-        q = x // y
-        assert q == q_truth
-        assert isinstance(q, galois.Poly)
-        assert q.field is GF
-        assert type(q.coeffs) is GF
-
-
-def test_right_divide(poly_divmod):
-    GF = poly_divmod["GF"]
-    a = GF.Random()
-    b_poly = galois.Poly.Random(5, field=GF)
-    assert a // b_poly == galois.Poly(a) // b_poly
-
-
-def test_mod(poly_divmod):
-    # NOTE: Test modulo separately because there's a separate method to compute it without the quotient for
-    #       space spacings.
-    GF, X, Y, R = poly_divmod["GF"], poly_divmod["X"], poly_divmod["Y"], poly_divmod["R"]
-    for x, y, r_truth in zip(X, Y, R):
-        r = x % y
-        assert r == r_truth
-        assert isinstance(r, galois.Poly)
-        assert r.field is GF
-        assert type(r.coeffs) is GF
-
-
-def test_right_mod(poly_divmod):
-    GF = poly_divmod["GF"]
-    a = GF.Random()
-    b_poly = galois.Poly.Random(5, field=GF)
-    assert a % b_poly == galois.Poly(a) % b_poly
-
-
-def test_divmod(poly_divmod):
-    GF, X, Y, Q, R = poly_divmod["GF"], poly_divmod["X"], poly_divmod["Y"], poly_divmod["Q"], poly_divmod["R"]
-    for x, y, q_truth, r_truth in zip(X, Y, Q, R):
-        q, r = divmod(x, y)
-
-        assert q == q_truth
-        assert isinstance(q, galois.Poly)
-        assert q.field is GF
-        assert type(q.coeffs) is GF
-
-        assert r == r_truth
-        assert isinstance(r, galois.Poly)
-        assert r.field is GF
-        assert type(r.coeffs) is GF
-
-
-def test_right_divmod(poly_divmod):
-    GF = poly_divmod["GF"]
-    a = GF.Random()
-    b_poly = galois.Poly.Random(5, field=GF)
-    assert divmod(a, b_poly) == divmod(galois.Poly(a), b_poly)
-
-
-def test_power(poly_power):
+def test_vectors(poly_power):
     GF, X, Y, Z = poly_power["GF"], poly_power["X"], poly_power["Y"], poly_power["Z"]
     for x, Zs in zip(X, Z):
         for y, z_truth in zip(Y, Zs):
@@ -150,7 +40,7 @@ def test_power(poly_power):
             assert type(z.coeffs) is GF
 
 
-def test_modular_power(poly_modular_power):
+def test_modular(poly_modular_power):
     GF, X, E, M, Z = (
         poly_modular_power["GF"],
         poly_modular_power["X"],
@@ -167,7 +57,7 @@ def test_modular_power(poly_modular_power):
 
 
 @pytest.mark.parametrize("order", [2, 7, 2**3])
-def test_modular_power_zero_exponent(order):
+def test_modular_zero_exponent(order):
     GF = galois.GF(order)
     f = galois.Poly([1, 0, 1, 1], field=GF)
     g = galois.Poly([1, 1, 1], field=GF)
@@ -181,7 +71,7 @@ def test_modular_power_zero_exponent(order):
         assert z.field is GF
 
 
-def test_modular_power_large_exponent_jit():
+def test_modular_large_exponent_jit():
     """
     Sage:
         F = GF(2^8, repr="int")
@@ -210,7 +100,7 @@ def test_modular_power_large_exponent_jit():
     assert pow(f, 2**70 + 105030405, g) == galois.Poly.Str("180*x^4 + 206*x^3 + 223*x^2 + 126*x + 175", field=GF)
 
 
-def test_modular_power_large_exponent_python():
+def test_modular_large_exponent_python():
     """
     Sage:
         F = GF(2^100, repr="int")
@@ -293,7 +183,7 @@ def test_modular_power_large_exponent_python():
     )
 
 
-def test_issue_575():
+def test_modular_large_prime_field():
     """
     See https://github.com/mhostetter/galois/issues/575.
     """
@@ -314,49 +204,3 @@ def test_issue_575():
         "97661575619289570424072420644193169832*x^15 + 158683227271471979725329664609117305900*x^14 + 68118918578164531989541871695684656481*x^13 + 74153679112194500935187900336352481204*x^12 + 98103517594704083831206249427788473583*x^11 + 384203419287968855056783654177111760*x^10 + 107982071926494068748045344457273659121*x^9 + 85002501899307478985386615989321885588*x^8 + 136345485510529110083575026157787468670*x^7 + 30005450666198123572855807608582402253*x^6 + 151164510835507036985291331889538157661*x^5 + 74103785581398823624222571749250731406*x^4 + 98823362957504732263269825373023428613*x^3 + 112465297236985690465068546771113621185*x^2 + 31807498133499870757448586129935697677*x + 28264254681331602756413169577031806687",
         field=GF,
     )
-
-
-def test_evaluate_constant(poly_evaluate):
-    GF, X, Y, Z = poly_evaluate["GF"], poly_evaluate["X"], poly_evaluate["Y"], poly_evaluate["Z"]
-    for i in range(len(X)):
-        j = np.random.default_rng().integers(0, Y.size)
-        x = X[i]  # Polynomial
-        y = Y[j]  # GF element
-        z = x(y)  # GF element
-        assert z == Z[i, j]
-        assert type(z) is GF
-
-
-def test_evaluate_vector(poly_evaluate):
-    GF, X, Y, Z = poly_evaluate["GF"], poly_evaluate["X"], poly_evaluate["Y"], poly_evaluate["Z"]
-    for i in range(len(X)):
-        x = X[i]  # Polynomial
-        y = Y  # GF array
-        z = x(y)  # GF array
-        assert np.array_equal(z, Z[i, :])
-        assert type(z) is GF
-
-
-def test_evaluate_matrix(poly_evaluate_matrix):
-    GF, X, Y, Z = (
-        poly_evaluate_matrix["GF"],
-        poly_evaluate_matrix["X"],
-        poly_evaluate_matrix["Y"],
-        poly_evaluate_matrix["Z"],
-    )
-    for i in range(len(X)):
-        x = X[i]  # Polynomial
-        y = Y[i]  # GF square matrix
-        z = x(y, elementwise=False)  # GF square matrix
-        assert np.array_equal(z, Z[i])
-        assert type(z) is GF
-
-
-def test_evaluate_poly(poly_evaluate_poly):
-    GF, X, Y, Z = poly_evaluate_poly["GF"], poly_evaluate_poly["X"], poly_evaluate_poly["Y"], poly_evaluate_poly["Z"]
-    for x, y, z_truth in zip(X, Y, Z):
-        z = x(y)
-        assert z == z_truth
-        assert isinstance(z, galois.Poly)
-        assert z.field == GF
-        assert type(z.coeffs) is GF
