@@ -13593,7 +13593,8 @@ which corresponds to <code class="code highlight python docutils literal highlig
 satisfy <span class="math notranslate nohighlight">\(p &gt; \max(x)\)</span> and <span class="math notranslate nohighlight">\(p = mN + 1\)</span> (i.e., the size of the transform <span class="math notranslate nohighlight">\(N\)</span> must
 divide <span class="math notranslate nohighlight">\(p - 1\)</span>). The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> which corresponds to the smallest <span class="math notranslate nohighlight">\(p\)</span> that satisfies
 the criteria. However, if <span class="math notranslate nohighlight">\(x\)</span> is a <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span> array, then <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> corresponds to
-<span class="math notranslate nohighlight">\(p\)</span> from the specified field.</p>
+<span class="math notranslate nohighlight">\(p\)</span> from the specified field. In that case, <span class="math notranslate nohighlight">\(N\)</span> must divide <span class="math notranslate nohighlight">\(p - 1\)</span>. To auto-select the
+modulus instead, pass <code class="code highlight python docutils literal highlight-python"><span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span></code>.</p>
 </dd>
 </dl>
 </dd>
