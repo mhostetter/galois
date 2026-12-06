@@ -24,6 +24,8 @@ def test_exceptions():
         galois.GLFSR(c.reverse().coeffs)
     with pytest.raises(TypeError):
         galois.GLFSR(c.reverse(), state=1)
+    with pytest.raises(TypeError):
+        galois.GLFSR.Taps([1, 2, 3, 4])
 
     with pytest.raises(ValueError):
         f_coeffs = c.reverse().coeffs
@@ -86,6 +88,9 @@ def test_reset_exceptions():
     with pytest.raises(TypeError):
         lfsr.reset(1)
 
+    with pytest.raises(ValueError, match="must have size"):
+        lfsr.reset([1, 2, 3])
+
 
 @pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
 def test_reset_initial_state(c):
@@ -124,6 +129,25 @@ def test_step_zero(c):
     y = lfsr.step(0)
     assert y.size == 0
     assert type(y) is lfsr.field
+    assert np.array_equal(lfsr.state, lfsr.initial_state)
+
+
+@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
+def test_state_snapshots(c):
+    state = c.field([1, 2, 3, 4])
+    lfsr = galois.GLFSR(c.reverse(), state=state)
+    state[:] = 0
+    lfsr.initial_state[:] = 0
+    lfsr.state[:] = 0
+
+    assert np.array_equal(lfsr.initial_state, [1, 2, 3, 4])
+    assert np.array_equal(lfsr.state, [1, 2, 3, 4])
+
+    lfsr.reset([4, 3, 2, 1])
+    assert np.array_equal(lfsr.initial_state, [1, 2, 3, 4])
+    lfsr.reset()
+    lfsr.step()
+    assert np.array_equal(lfsr.initial_state, [1, 2, 3, 4])
 
 
 @pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
@@ -158,66 +182,56 @@ def test_step_backwards_forwards(c):
     assert np.array_equal(lfsr.state, lfsr.initial_state)
 
 
-def test_step_gf2_extension_field():
-    """
-    The states of the degree-n Galois LFSR over GF(q) generate the GF(q^n) extension field with the characteristic polynomial as its
-    irreducible polynomial.
-    """
-    c = galois.conway_poly(2, 4)
-    state = [1, 0, 0, 0]
-    lfsr = galois.GLFSR(c.reverse(), state=state)
+@pytest.mark.parametrize("order", [2, 3])
+def test_step_extension_field(order):
+    c = galois.conway_poly(order, 4)
+    lfsr = galois.GLFSR(c.reverse(), state=[1, 0, 0, 0])
 
-    GF = galois.GF(2**4, irreducible_poly=c)
+    GF = galois.GF(order**4, irreducible_poly=c)
     alpha = GF.primitive_element
 
     for i in range(50):
-        np.array_equal(lfsr.state[::-1], (alpha**i).vector())
+        assert np.array_equal(lfsr.state[::-1], (alpha**i).vector())
         lfsr.step()
 
 
-def test_step_gf3_extension_field():
-    """
-    The states of the degree-n Galois LFSR over GF(q) generate the GF(q^n) extension field with the characteristic polynomial as its
-    irreducible polynomial.
-    """
-    c = galois.conway_poly(3, 4)
-    state = [1, 0, 0, 0]
-    lfsr = galois.GLFSR(c.reverse(), state=state)
+def test_step_over_extension_field():
+    GF = galois.GF(2**3)
+    c = galois.Poly([1, 2, 3], field=GF)
+    x = galois.Poly.Identity(GF)
+    state = galois.Poly([5, 4], field=GF)
+    lfsr = galois.GLFSR(c.reverse(), state=[4, 5])
 
-    GF = galois.GF(3**4, irreducible_poly=c)
-    alpha = GF.primitive_element
-
-    for i in range(50):
-        np.array_equal(lfsr.state[::-1], (alpha**i).vector())
-        lfsr.step()
-
-
-# TODO: Figure out how to compare and/or construct GF((p^m)^n)
-
-# def test_step_gf2_3_extension_field():
-#     """
-#     The states of the degree-n Galois LFSR over GF(q) generate the GF(q^n) extension field with the characteristic polynomial as its
-#     irreducible polynomial.
-#     """
-#     c = galois.conway_poly(2, 4)
-#     c = galois.Poly(c.coeffs, field=galois.GF(2**3))  # Lift c(x) to GF(2^3)
-#     state = [1, 0, 0, 0]
-#     lfsr = galois.GLFSR(c.reverse(), state=state)
-
-#     GF = galois.GF(2**(3*4), irreducible_poly=galois.conway_poly(2, 3*4))
-#     alpha = GF.primitive_element
-
-#     for i in range(50):
-#         np.array_equal(lfsr.state[::-1], (alpha**i).vector())
-#         lfsr.step()
+    for _ in range(10):
+        quotient, state = divmod(x * state, c)
+        assert lfsr.step() == quotient.coeffs[0]
+        assert np.array_equal(lfsr.state, state.coefficients(c.degree, order="asc"))
 
 
 @pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
 def test_to_fibonacci_lfsr(c):
-    galois_lfsr = galois.GLFSR(c.reverse())
+    galois_lfsr = galois.GLFSR(c.reverse(), state=[1, 2, 3, 4])
+    galois_lfsr.step(3)
+    state = galois_lfsr.state
+
     fibonacci_lfsr = galois_lfsr.to_fibonacci_lfsr()
+
+    assert np.array_equal(galois_lfsr.state, state)
+    assert fibonacci_lfsr.feedback_poly == galois_lfsr.feedback_poly
 
     y1 = galois_lfsr.step(100)
     y2 = fibonacci_lfsr.step(100)
 
     assert np.array_equal(y1, y2)
+
+
+@pytest.mark.xfail(raises=IndexError, strict=True, reason="A one-step output is scalar and cannot be reversed")
+def test_to_fibonacci_lfsr_order_one():
+    GF = galois.GF(7)
+    c = galois.Poly([1, 2], field=GF)
+    galois_lfsr = galois.GLFSR(c.reverse(), state=[3])
+
+    fibonacci_lfsr = galois_lfsr.to_fibonacci_lfsr()
+
+    assert np.array_equal(galois_lfsr.state, [3])
+    assert np.array_equal(fibonacci_lfsr.step(8), galois_lfsr.step(8))

@@ -170,33 +170,6 @@ def test_gf2_3_random():
     assert c == galois.Poly.Str("x^5 + 7*x^4 + 2*x^3 + 2*x^2 + 7*x + 2", field=GF)
 
 
-# def test_gf2_3_random_other():
-#     """
-#     Random sequences with characteristic polynomial with degree less than 5
-
-#     Sage:
-#         F = GF(2^3, repr="int")
-#         y = [randint(0, 8) for _ in range(10)]
-#         y = [F.fetch_int(k) for k in y]
-#         c = berlekamp_massey(y)
-#         print(y)
-#         print(c)
-#     """
-#     GF = galois.GF(2**3)
-
-#     y = GF([0, 5, 0, 3, 7, 0, 4, 6, 7, 6])
-#     c = galois.berlekamp_massey(y)
-#     assert c == galois.Poly.Str("x^2 + 4*x + 6", field=GF)
-
-#     y = GF([4, 0, 2, 0, 7, 2, 0, 0, 2, 1])
-#     c = galois.berlekamp_massey(y)
-#     assert c == galois.Poly.Str("x^4 + 3*x^3 + 3", field=GF)
-
-#     y = GF([7, 2, 6, 0, 5, 4, 2, 1, 2, 7])
-#     c = galois.berlekamp_massey(y)
-#     assert c == galois.Poly.Str("x^4 + 6*x^3 + 6*x^2 + 6*x + 7", field=GF)
-
-
 def test_gf3_3_random():
     """
     Python:
@@ -252,26 +225,30 @@ def test_galois_lfsr_primitive(order):
     assert np.array_equal(lfsr_2.initial_state, lfsr.initial_state)
 
 
-# @pytest.mark.parametrize("order", [2, 3, 2**3, 3**3])
-# def test_fibonacci_lfsr_random(order):
-#     GF = galois.GF(order)
-#     y = GF.Random(20)
+@pytest.mark.parametrize("order, multiplier", [(2**3, 2), (2**100, 2**70)])
+def test_degree_one_recurrence(order, multiplier):
+    GF = galois.GF(order)
+    ratio = GF(multiplier)
+    y = ratio ** np.arange(8)
+    c = galois.Poly([1, -ratio], field=GF)
 
-#     lfsr = galois.berlekamp_massey(y, output="fibonacci")
-#     assert type(lfsr) is galois.FLFSR
-#     z = lfsr.step(20)
-#     assert np.array_equal(z, y)
+    assert galois.berlekamp_massey(y, output="characteristic") == c
+    assert galois.berlekamp_massey(y, output="connection") == c.reverse()
+
+    for output, cls in [("fibonacci", galois.FLFSR), ("galois", galois.GLFSR)]:
+        lfsr = galois.berlekamp_massey(y, output=output)
+        assert type(lfsr) is cls
+        assert lfsr.characteristic_poly == c
+        assert np.array_equal(lfsr.step(y.size), y)
 
 
-# @pytest.mark.parametrize("order", [2, 3, 2**3, 3**3])
-# def test_galois_lfsr_random(order):
-#     GF = galois.GF(order)
-#     y = GF.Random(20)
+@pytest.mark.parametrize("length", [0, 8])
+def test_zero_complexity_polynomials(length):
+    GF = galois.GF(3)
+    y = GF.Zeros(length)
 
-#     lfsr = galois.berlekamp_massey(y, output="galois")
-#     assert type(lfsr) is galois.GLFSR
-#     z = lfsr.step(20)
-#     assert np.array_equal(z, y)
+    assert galois.berlekamp_massey(y, output="characteristic") == galois.Poly.One(GF)
+    assert galois.berlekamp_massey(y, output="connection") == galois.Poly.One(GF)
 
 
 def _annihilates(c, y):
@@ -288,8 +265,10 @@ def test_linear_complexity_with_zero_final_tap():
     c = galois.berlekamp_massey(y)
     assert c == galois.Poly([1, 0], field=GF)
     assert _annihilates(c, y)
-    with pytest.raises(ValueError):
-        galois.berlekamp_massey(y, output="fibonacci")
+    assert galois.berlekamp_massey(y, output="connection") == galois.Poly.One(GF)
+    for output in ("fibonacci", "galois"):
+        with pytest.raises(ValueError, match="zero final tap"):
+            galois.berlekamp_massey(y, output=output)
 
     # A transient first symbol followed by y[t] = 5 * y[t-1]
     GF = galois.GF(7)
