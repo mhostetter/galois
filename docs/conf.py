@@ -33,13 +33,17 @@ setattr(builtins, "__sphinx_build__", True)
 import numpy
 import sphinx
 import sphinx.roles
+from docutils import nodes
+from sphinx import addnodes
+from sphinx_immaterial import html_translator_mixin, nav_adapt
+from sphinx_immaterial.apidoc.object_description_options import get_object_description_options
 
 import galois
 
 # -- Project information -----------------------------------------------------
 
 project = "galois"
-copyright = "2020-2025, Matt Hostetter"
+copyright = "2020-2027, Matt Hostetter"
 author = "Matt Hostetter"
 version = galois.__version__
 
@@ -104,9 +108,6 @@ html_static_path = ["_static"]
 html_css_files = [
     "extra.css",
 ]
-html_js_files = [
-    ('galois-overrides.js', {'loading_method': 'async'})
-]
 
 # Define a custom inline Python syntax highlighting literal
 rst_prolog = """
@@ -122,7 +123,7 @@ highlight_language = "python"
 
 html_title = "galois"
 html_favicon = "../logo/galois-favicon-color.png"
-html_logo = "../logo/galois-favicon-white.png"
+html_logo = "../logo/galois-logo-white.svg"
 
 # Sphinx Immaterial theme options
 html_theme_options = {
@@ -166,8 +167,8 @@ html_theme_options = {
         {
             "media": "(prefers-color-scheme: light)",
             "scheme": "default",
-            "primary": "indigo",
-            "accent": "indigo",
+            "primary": "galois",
+            "accent": "galois",
             "toggle": {
                 "icon": "material/weather-night",
                 "name": "Switch to dark mode",
@@ -176,8 +177,8 @@ html_theme_options = {
         {
             "media": "(prefers-color-scheme: dark)",
             "scheme": "slate",
-            "primary": "black",
-            "accent": "indigo",
+            "primary": "galois",
+            "accent": "galois",
             "toggle": {
                 "icon": "material/weather-sunny",
                 "name": "Switch to light mode",
@@ -339,7 +340,7 @@ sphinx_immaterial_custom_admonitions = [
         "title": "Question",
         "classes": ["collapsible"],
         "icon": "fontawesome/solid/question",
-        "color": (108, 117, 125),  # --sd-color-secondary
+        "color": (16, 185, 129),  # Emerald
         "override": True,
     },
     {
@@ -347,7 +348,7 @@ sphinx_immaterial_custom_admonitions = [
         "title": "See also",
         "classes": ["collapsible"],
         "icon": "fontawesome/solid/magnifying-glass",
-        "color": (108, 117, 125),  # --sd-color-secondary
+        "color": (16, 185, 129),  # Emerald
         "override": True,
     },
     {
@@ -364,26 +365,26 @@ sphinx_immaterial_custom_admonitions = [
         # This needs to be defined here so the icon is available when referenced in _templates/base.html
         "name": "star",
         "icon": "fontawesome/regular/star",
-        "color": (255, 233, 3),  # Gold
+        "color": (251, 191, 36),  # Gold
     },
     {
         "name": "nomenclature",
         "title": "Variable nomenclature",
         "classes": ["collapsible"],
         "icon": "fontawesome/solid/arrow-down-a-z",
-        "color": (108, 117, 125),  # --sd-color-secondary
+        "color": (16, 185, 129),  # Emerald
     },
     {
         "name": "fast-performance",
         "title": "Faster performance",
         "icon": "material/speedometer",
-        "color": (47, 177, 112),  # Green: --md-code-hl-string-color
+        "color": (52, 211, 153),  # Mint
     },
     {
         "name": "slow-performance",
         "title": "Slower performance",
         "icon": "material/speedometer-slow",
-        "color": (230, 105, 91),  # Red: --md-code-hl-number-color
+        "color": (239, 68, 68),  # Red
     },
 ]
 
@@ -563,16 +564,164 @@ def monkey_patch_numpy_typing_ndarray():
     numpy.typing.NDArray = NDArray
 
 
+def get_class_member_kind(object_name, objtype):
+    """Identify class-level descriptors without evaluating them."""
+    if objtype not in {"method", "property"} or not object_name.startswith("galois."):
+        return None
+
+    owner_name, _, member_name = object_name.removeprefix("galois.").rpartition(".")
+    owner = getattr(galois, owner_name, None)
+    if not isinstance(owner, type):
+        return None
+
+    member = inspect.getattr_static(owner, member_name, None)
+    if objtype == "method" and isinstance(member, classmethod):
+        return "classmethod"
+    if objtype == "property" and isinstance(member, property):
+        if member is inspect.getattr_static(type(owner), member_name, None):
+            return "classproperty"
+    return None
+
+
+def monkey_patch_sidebar_class_members():
+    """Add badges for class-level members to Sphinx Immaterial navigation."""
+    add_objinfo = nav_adapt._add_objinfo_to_entry
+
+    def add_class_member_badge(env, objinfo, entry):
+        add_objinfo(env, objinfo, entry)
+        if objinfo.domain_name != "py":
+            return
+        kind = get_class_member_kind(objinfo.name, objinfo.objtype)
+        if kind == "classmethod":
+            icon_class, text, label = "procedure", "CM", "Python class method"
+        elif kind == "classproperty":
+            icon_class, text, label = "alias", "CP", "Python class property"
+        else:
+            return
+        entry.icon_html = (
+            f'<span class="objinfo-icon objinfo-icon__{icon_class} objinfo-icon__{kind}" '
+            f'aria-label="{label}" title="{label}">{text}</span>'
+        )
+
+    nav_adapt._add_objinfo_to_entry = add_class_member_badge
+
+
+def label_signature_kinds(app, domain, objtype, contentnode):
+    """Label API signatures before apigen shortens summaries."""
+    if domain != "py" or objtype not in {"data", "function", "method", "property"}:
+        return
+
+    for signature in contentnode.parent.children:
+        if not isinstance(signature, addnodes.desc_signature):
+            continue
+        kind = objtype
+        if kind == "property":
+            object_name = f'{signature.get("module", "")}.{signature.get("fullname", "")}'
+            if get_class_member_kind(object_name, kind) == "classproperty":
+                for annotation in signature.children:
+                    if not isinstance(annotation, addnodes.desc_annotation):
+                        break
+                    for keyword in annotation.findall(addnodes.desc_sig_keyword):
+                        if keyword.astext() == "property":
+                            keyword[:] = [nodes.Text("classproperty")]
+                            annotation["classes"].append("galois-classproperty-label")
+            continue
+        if kind == "data" and signature.get("module") == "galois.typing":
+            kind = "type"
+        if kind not in {"function", "method", "type"}:
+            continue
+        parameters = next(signature.findall(addnodes.desc_parameterlist), None)
+        if parameters is not None:
+            signature["galois_original_parameters"] = parameters.deepcopy()
+        if kind == "method" and signature.get("fullname", "").endswith(".__init__"):
+            continue
+
+        index = 0
+        for child in signature.children:
+            if not isinstance(child, addnodes.desc_annotation):
+                break
+            index += 1
+        annotations = {child.astext().strip(): child for child in signature.children[:index]}
+        if "classmethod" in annotations:
+            label = annotations["classmethod"]
+            if "galois-classmethod-label" not in label["classes"]:
+                label["classes"].append("galois-classmethod-label")
+            continue
+        if "staticmethod" in annotations or kind in annotations:
+            continue
+
+        label = addnodes.desc_annotation(classes=[f"galois-{kind}-label"])
+        label += addnodes.desc_sig_keyword(kind, kind)
+        label += addnodes.desc_sig_space()
+        signature.insert(index, label)
+
+
+def compact_summary_parameters(app, domain, objtype, contentnode):
+    """Show every summary parameter and its default without annotations."""
+    for signature in contentnode.parent.children:
+        if not isinstance(signature, addnodes.desc_signature):
+            continue
+        original = signature.attributes.pop("galois_original_parameters", None)
+        if original is None or "summary" not in signature.parent["classes"]:
+            continue
+        parameters = next(signature.findall(addnodes.desc_parameterlist), None)
+        if parameters is None:
+            continue
+
+        compact = list(original.children)
+        if compact and compact[0].astext() == "self":
+            compact.pop(0)
+
+        for parameter in compact:
+            if not isinstance(parameter, addnodes.desc_parameter):
+                continue
+            default = next(
+                (literal for literal in parameter.findall(nodes.literal) if "default_value" in literal["classes"]),
+                None,
+            )
+            for index, child in enumerate(parameter):
+                if isinstance(child, addnodes.desc_sig_punctuation) and child.astext() == ":":
+                    del parameter[index:]
+                    if default is not None:
+                        parameter += addnodes.desc_sig_operator("=", "=")
+                        parameter += default
+                    break
+
+        parameters[:] = compact
+
+        # Measure again after restoring the full summary parameter list.
+        limit = get_object_description_options(app.env, domain, objtype)["wrap_signatures_column_limit"]
+        if compact and len(signature.astext()) > limit:
+            parameters["galois_wrap_summary"] = True
+
+
+@html_translator_mixin.override
+def visit_desc_parameterlist(self, node, super_func):
+    super_func(self, node)
+    if node.get("galois_wrap_summary"):
+        self.body.append('<span class="galois-summary-parameters">')
+
+
+@html_translator_mixin.override
+def depart_desc_parameterlist(self, node, super_func):
+    if node.get("galois_wrap_summary"):
+        self.body.append("</span>")
+    super_func(self, node)
+
+
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
 
     monkey_patch_parse_see_also()
     monkey_patch_numpy_typing_ndarray()
+    monkey_patch_sidebar_class_members()
     app.connect("autodoc-skip-member", autodoc_skip_member)
     app.connect("autodoc-process-bases", autodoc_process_bases)
     app.connect("autodoc-process-signature", autodoc_process_signature)
+    # Apigen shortens summary signatures at priority 999 on this event.
+    app.connect("object-description-transform", label_signature_kinds, priority=800)
+    app.connect("object-description-transform", compact_summary_parameters, priority=1000)
 
     app.add_autodoc_attrgetter(galois._fields._meta.FieldArrayMeta, fieldarraymeta_attrgetter)
     app.add_autodoc_attrgetter(galois._domains._meta.ArrayMeta, fieldarraymeta_attrgetter)
-    app.add_js_file("galois-overrides.js", loading_method="blocking")
