@@ -1,5 +1,5 @@
 """
-A pytest module to test the Fibonacci LFSR implementation.
+Test Fibonacci LFSR step().
 """
 
 import numpy as np
@@ -7,113 +7,10 @@ import pytest
 
 import galois
 
-# These two polys allow for testing JIT compiled and pure-Python implementations
-CHARACTERISTIC_POLYS = [
-    galois.primitive_poly(7, 4),
-    galois.Poly.Str(
-        "x^4 + 414029366129716807589746234643x^3 + 713840634647528950143955598853x^2 + 178965232760409569156590479285x + 574717025925479275195710910921",
-        field=galois.GF(2**100),
-    ),
-]
+from .._lfsr import CHARACTERISTIC_POLYS
 
 
 def test_exceptions():
-    c = galois.primitive_poly(7, 4)
-
-    with pytest.raises(TypeError):
-        galois.FLFSR(c.reverse().coeffs)
-    with pytest.raises(TypeError):
-        galois.FLFSR(c.reverse(), state=1)
-    with pytest.raises(TypeError):
-        galois.FLFSR.Taps([1, 2, 3, 4])
-
-    with pytest.raises(ValueError):
-        f_coeffs = c.reverse().coeffs
-        f_coeffs[-1] = 2  # Needs to be 1
-        f = galois.Poly(f_coeffs)
-        galois.FLFSR(f)
-    with pytest.raises(ValueError):
-        galois.FLFSR(c.reverse(), state=[1, 2, 3, 4, 5])
-
-
-def test_from_taps():
-    GF = galois.GF(7)
-    T = GF([1, 2, 3, 4])
-    lfsr = galois.FLFSR.Taps(T)
-    assert lfsr.characteristic_poly == galois.Poly([1, -1, -2, -3, -4], field=GF)
-    assert lfsr.feedback_poly == galois.Poly([-4, -3, -2, -1, 1], field=GF)
-
-
-def test_repr():
-    c = galois.primitive_poly(7, 4)
-    lfsr = galois.FLFSR(c.reverse())
-    assert repr(lfsr) == "<Fibonacci LFSR: f(x) = 1 + x^2 + 3x^3 + 5x^4 over GF(7)>"
-
-
-def test_str():
-    c = galois.primitive_poly(7, 4)
-    lfsr = galois.FLFSR(c.reverse())
-    assert (
-        str(lfsr)
-        == "Fibonacci LFSR:\n  field: GF(7)\n  feedback_poly: 1 + x^2 + 3x^3 + 5x^4\n  characteristic_poly: x^4 + x^2 + 3x + 5\n  taps: [0 6 4 2]\n  order: 4\n  state: [1 1 1 1]\n  initial_state: [1 1 1 1]"
-    )
-
-
-@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
-def test_initial_state(c):
-    default_state = [1, 1, 1, 1]
-    lfsr = galois.FLFSR(c.reverse())
-    assert np.array_equal(lfsr.initial_state, default_state)
-    assert np.array_equal(lfsr.state, default_state)
-
-    state = [1, 2, 3, 4]
-    lfsr = galois.FLFSR(c.reverse(), state=state)
-    assert np.array_equal(lfsr.initial_state, state)
-    assert np.array_equal(lfsr.state, state)
-
-
-@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
-def test_feedback_and_characteristic_poly(c):
-    f = c.reverse()
-    lfsr = galois.FLFSR(f)
-    assert lfsr.feedback_poly == f
-    assert lfsr.characteristic_poly == c
-    assert lfsr.feedback_poly == lfsr.characteristic_poly.reverse()
-
-
-def test_reset_exceptions():
-    c = galois.primitive_poly(7, 4)
-    lfsr = galois.FLFSR(c.reverse())
-
-    with pytest.raises(TypeError):
-        lfsr.reset(1)
-
-    with pytest.raises(ValueError, match="must have size"):
-        lfsr.reset([1, 2, 3])
-
-
-@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
-def test_reset_initial_state(c):
-    lfsr = galois.FLFSR(c.reverse())
-
-    assert np.array_equal(lfsr.state, lfsr.initial_state)
-    lfsr.step(10)
-    assert not np.array_equal(lfsr.state, lfsr.initial_state)
-    lfsr.reset()
-    assert np.array_equal(lfsr.state, lfsr.initial_state)
-
-
-@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
-def test_reset_specific_state(c):
-    lfsr = galois.FLFSR(c.reverse())
-    state = [1, 2, 3, 4]
-
-    assert not np.array_equal(lfsr.state, state)
-    lfsr.reset(state)
-    assert np.array_equal(lfsr.state, state)
-
-
-def test_step_exceptions():
     c = galois.primitive_poly(7, 4)
     lfsr = galois.FLFSR(c.reverse())
 
@@ -129,24 +26,6 @@ def test_step_zero(c):
     assert y.size == 0
     assert type(y) is lfsr.field
     assert np.array_equal(lfsr.state, lfsr.initial_state)
-
-
-@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
-def test_state_snapshots(c):
-    state = c.field([1, 2, 3, 4])
-    lfsr = galois.FLFSR(c.reverse(), state=state)
-    state[:] = 0
-    lfsr.initial_state[:] = 0
-    lfsr.state[:] = 0
-
-    assert np.array_equal(lfsr.initial_state, [1, 2, 3, 4])
-    assert np.array_equal(lfsr.state, [1, 2, 3, 4])
-
-    lfsr.reset([4, 3, 2, 1])
-    assert np.array_equal(lfsr.initial_state, [1, 2, 3, 4])
-    lfsr.reset()
-    lfsr.step()
-    assert np.array_equal(lfsr.initial_state, [1, 2, 3, 4])
 
 
 @pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
@@ -457,53 +336,3 @@ def test_step_gf3_3_reducible():
 
     assert np.array_equal(y, y_truth)
     assert type(y) is lfsr.field
-
-
-@pytest.mark.parametrize("c", CHARACTERISTIC_POLYS)
-def test_to_galois_lfsr(c):
-    fibonacci_lfsr = galois.FLFSR(c.reverse(), state=[1, 2, 3, 4])
-    fibonacci_lfsr.step(3)
-    state = fibonacci_lfsr.state
-
-    galois_lfsr = fibonacci_lfsr.to_galois_lfsr()
-
-    assert np.array_equal(fibonacci_lfsr.state, state)
-    assert galois_lfsr.feedback_poly == fibonacci_lfsr.feedback_poly
-
-    y1 = fibonacci_lfsr.step(100)
-    y2 = galois_lfsr.step(100)
-
-    assert np.array_equal(y1, y2)
-
-
-@pytest.mark.parametrize("order", [2, 3, 2**3, 3**3])
-def test_to_galois_lfsr_primitive(order):
-    c = galois.primitive_poly(order, 4)
-
-    fibonacci_lfsr = galois.FLFSR(c.reverse())
-    galois_lfsr = fibonacci_lfsr.to_galois_lfsr()
-
-    y1 = fibonacci_lfsr.step(100)
-    y2 = galois_lfsr.step(100)
-
-    assert np.array_equal(y1, y2)
-
-
-@pytest.mark.parametrize("order", [2, 3, 2**3, 3**3])
-def test_to_galois_lfsr_reducible(order):
-    GF = galois.GF(order)
-    while True:
-        coeffs = GF.Random(5)
-        coeffs[0] = 1
-        coeffs[-1] = GF.Random(low=1)
-        c = galois.Poly(coeffs)
-        if not c.is_irreducible():
-            break
-
-    fibonacci_lfsr = galois.FLFSR(c.reverse())
-    galois_lfsr = fibonacci_lfsr.to_galois_lfsr()
-
-    y1 = fibonacci_lfsr.step(100)
-    y2 = galois_lfsr.step(100)
-
-    assert np.array_equal(y1, y2)
