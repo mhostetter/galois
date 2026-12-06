@@ -39,6 +39,22 @@ def test_ntt_exceptions():
         galois.ntt([1, 2, 3, 4], modulus=3 * 256 + 2)
 
 
+def test_ntt_field_array_default_modulus():
+    # For a GF(p) array, the modulus defaults to p, so the size must divide p - 1 (#542)
+    x = galois.GF(2)([0, 1, 0, 1, 1, 1, 1, 0, 0, 0])
+    with pytest.raises(ValueError, match=r"GF\(2\) array, so 'modulus' defaults to 2.*pass x\.view\(np\.ndarray\)"):
+        galois.ntt(x)
+    with pytest.raises(ValueError, match=r"GF\(3\) array, so 'modulus' defaults to 3"):
+        galois.ntt(galois.GF(3)([1, 2, 0, 1, 2, 0, 1, 2, 0, 1]))
+    with pytest.raises(ValueError, match=r"size 8 must divide modulus - 1 = 12"):
+        galois.ntt(galois.GF(13)([1, 2, 3, 4]), size=8)
+
+    # The workarounds suggested by the error
+    X = galois.ntt(x, modulus=11)
+    assert np.array_equal(X, [5, 1, 10, 9, 2, 10, 5, 4, 5, 4])
+    assert np.array_equal(galois.ntt(x.view(np.ndarray)), X)
+
+
 @pytest.mark.parametrize(["x", "p", "X"], NTT_LUTS)
 def test_ntt(x, p, X):
     GF = galois.GF(p)
@@ -89,6 +105,20 @@ def test_intt_exceptions():
         galois.intt([10, 643, 767, 122], size=3)
     with pytest.raises(ValueError):
         galois.intt([10, 643, 767, 122], modulus=13)
+
+
+def test_intt_field_array_default_modulus():
+    # For a GF(p) array, the modulus defaults to p, so the size must divide p - 1 (#542)
+    X = galois.GF(2)([1, 0, 1, 1])
+    with pytest.raises(ValueError, match=r"GF\(2\) array, so 'modulus' defaults to 2.*pass X\.view\(np\.ndarray\)"):
+        galois.intt(X)
+    with pytest.raises(ValueError, match=r"size 8 must divide modulus - 1 = 12"):
+        galois.intt(galois.GF(13)([10, 8, 11, 1]), size=8)
+
+    # The workaround suggested by the error round-trips with the NTT
+    x = galois.GF(2)([0, 1, 0, 1, 1, 1, 1, 0, 0, 0])
+    X = galois.ntt(x.view(np.ndarray))
+    assert np.array_equal(galois.intt(X), x)
 
 
 @pytest.mark.parametrize(["x", "p", "X"], NTT_LUTS)
