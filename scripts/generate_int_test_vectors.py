@@ -31,7 +31,7 @@ from sage.all import (
 from sage.crypto.util import carmichael_lambda
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests")
-FOLDER = os.path.join(PATH, "data")
+FOLDER = os.path.join(PATH, "number_theory", "test_vectors")
 if os.path.exists(FOLDER):
     shutil.rmtree(FOLDER)
 os.mkdir(FOLDER)
