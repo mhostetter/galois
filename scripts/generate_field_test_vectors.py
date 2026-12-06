@@ -737,7 +737,7 @@ def make_luts(field, sub_folder, seed, sparse=False):
     ###############################################################################
     # Polynomial arithmetic
     ###############################################################################
-    folder = os.path.join(PATH, "polys", "data", sub_folder)
+    folder = os.path.join(PATH, "polys", "test_vectors", sub_folder)
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)

@@ -9,8 +9,8 @@ import pytest
 
 import galois
 
-from .luts.irreducible_polys import IRREDUCIBLE_POLYS
-from .luts.irreducible_polys_min import IRREDUCIBLE_POLYS_MIN
+from .test_vectors.luts.irreducible_polys import IRREDUCIBLE_POLYS
+from .test_vectors.luts.irreducible_polys_min import IRREDUCIBLE_POLYS_MIN
 
 
 def test_irreducible_poly_exceptions():

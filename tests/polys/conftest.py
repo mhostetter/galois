@@ -20,8 +20,7 @@ from ..fields.conftest import field, field_folder
 
 def read_pickle(field_folder, filename):
     GF, folder = field_folder
-    # Convert from folder in fields/data/ to polys/data/
-    folder = os.path.join(folder, "..", "..", "..", "polys", "data", os.path.basename(folder))
+    folder = os.path.join(os.path.dirname(__file__), "test_vectors", os.path.basename(folder))
     with open(os.path.join(folder, filename), "rb") as f:
         d = pickle.load(f)
     return GF, d

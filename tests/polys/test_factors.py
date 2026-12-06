@@ -8,7 +8,7 @@ import pytest
 
 import galois
 
-from .luts.poly_factors import POLY_FACTORS
+from .test_vectors.luts.poly_factors import POLY_FACTORS
 
 
 def test_factors_exceptions():
