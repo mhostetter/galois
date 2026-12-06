@@ -14,142 +14,19 @@ import galois
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
-FIELDS = [
-    # Binary field
-    pytest.param("GF(2)"),
-    # Binary extension fields
-    pytest.param("GF(2^2)"),
-    pytest.param("GF(2^3)"),
-    pytest.param("GF(2^8)"),
-    pytest.param("GF(2^32)"),
-    pytest.param("GF(2^100)"),
-    # Prime fields
-    pytest.param("GF(5)"),
-    pytest.param("GF(7)"),
-    pytest.param("GF(31)"),
-    pytest.param("GF(3191)"),
-    pytest.param("GF(2147483647)"),
-    pytest.param("GF(36893488147419103183)"),
-    # Prime extension fields
-    pytest.param("GF(7^3)"),
-    pytest.param("GF(109987^4)"),
-]
 
-FIELDS_DIFF_MODES = [
-    # Binary field
-    pytest.param("GF(2)-jit-calculate"),
-    pytest.param("GF(2)-python-calculate"),
-    # Binary extension fields
-    pytest.param("GF(2^2)-jit-lookup"),
-    pytest.param("GF(2^2)-jit-calculate"),
-    pytest.param("GF(2^3)-jit-lookup"),
-    pytest.param("GF(2^3)-jit-calculate"),
-    pytest.param("GF(2^8)-jit-lookup"),
-    pytest.param("GF(2^8)-jit-calculate"),
-    pytest.param("GF(2^8, 283, 19)-jit-lookup"),
-    pytest.param("GF(2^8, 283, 19)-jit-calculate"),
-    pytest.param("GF(2^32)-jit-calculate"),
-    pytest.param("GF(2^100)-python-calculate"),
-    # Prime fields
-    pytest.param("GF(5)-jit-lookup"),
-    pytest.param("GF(5)-jit-calculate"),
-    pytest.param("GF(5)-python-calculate"),
-    pytest.param("GF(7)-jit-lookup"),
-    pytest.param("GF(7)-jit-calculate"),
-    pytest.param("GF(7)-python-calculate"),
-    pytest.param("GF(31)-jit-lookup"),
-    pytest.param("GF(31)-jit-calculate"),
-    pytest.param("GF(3191)-jit-lookup"),
-    pytest.param("GF(3191)-jit-calculate"),
-    pytest.param("GF(2147483647)-jit-calculate"),
-    pytest.param("GF(36893488147419103183)-python-calculate"),
-    # Prime extension fields
-    pytest.param("GF(7^3)-jit-lookup"),
-    pytest.param("GF(7^3)-jit-calculate"),
-    pytest.param("GF(7^3, 643, 244)-jit-lookup"),
-    pytest.param("GF(7^3, 643, 244)-jit-calculate"),
-    pytest.param("GF(109987^4)-python-calculate"),
-]
-
-
-def construct_field(folder):
-    if len(folder.split("-")) >= 2:
-        folder, ufunc_mode = folder.split("-", maxsplit=1)
-    else:
-        ufunc_mode = "auto"
-
-    if folder == "GF(2)":
-        GF = galois.GF(2, compile=ufunc_mode)
-
-    elif folder == "GF(5)":
-        GF = galois.GF(5, compile=ufunc_mode)
-    elif folder == "GF(7)":
-        GF = galois.GF(7, compile=ufunc_mode)
-    elif folder == "GF(31)":
-        GF = galois.GF(31, compile=ufunc_mode)
-    elif folder == "GF(3191)":
-        GF = galois.GF(3191, compile=ufunc_mode)
-    elif folder == "GF(2147483647)":
-        GF = galois.GF(2147483647, compile=ufunc_mode)
-    elif folder == "GF(36893488147419103183)":
-        GF = galois.GF(36893488147419103183, compile=ufunc_mode)
-
-    elif folder == "GF(2^2)":
-        GF = galois.GF(2**2, compile=ufunc_mode)
-    elif folder == "GF(2^3)":
-        GF = galois.GF(2**3, compile=ufunc_mode)
-    elif folder == "GF(2^8)":
-        GF = galois.GF(2**8, compile=ufunc_mode)
-    elif folder == "GF(2^8, 283, 19)":
-        GF = galois.GF(2**8, irreducible_poly=283, primitive_element=19, compile=ufunc_mode)
-    elif folder == "GF(2^32)":
-        GF = galois.GF(2**32, compile=ufunc_mode)
-    elif folder == "GF(2^100)":
-        GF = galois.GF(2**100, compile=ufunc_mode)
-
-    elif folder == "GF(7^3)":
-        GF = galois.GF(7**3, compile=ufunc_mode)
-    elif folder == "GF(7^3, 643, 244)":
-        GF = galois.GF(7**3, irreducible_poly=643, primitive_element=244, compile=ufunc_mode)
-    elif folder == "GF(109987^4)":
-        GF = galois.GF(109987**4, compile=ufunc_mode)
-
-    else:
-        raise AssertionError(f"Test data folder {folder} not found")
-
-    return GF, ufunc_mode, os.path.join(PATH, folder)
-
-
-def read_json(field_folder, filename):
-    GF, folder = field_folder
-    with open(os.path.join(folder, filename), "rb") as f:
+def read_json(field_case, filename):
+    GF, case_name = field_case
+    with open(os.path.join(PATH, case_name, filename), "rb") as f:
         d = json.load(f)
     return GF, d
 
 
-def read_pickle(field_folder, filename):
-    GF, folder = field_folder
-    with open(os.path.join(folder, filename), "rb") as f:
+def read_pickle(field_case, filename):
+    GF, case_name = field_case
+    with open(os.path.join(PATH, case_name, filename), "rb") as f:
         d = pickle.load(f)
     return GF, d
-
-
-###############################################################################
-# Fixtures for iterating over each finite field
-###############################################################################
-
-
-@pytest.fixture(scope="session", params=FIELDS)
-def field(request):
-    folder = request.param
-    return construct_field(folder)[0]
-
-
-@pytest.fixture(scope="session", params=FIELDS_DIFF_MODES)
-def field_folder(request):
-    folder = request.param
-    field, _, folder = construct_field(folder)
-    return field, folder
 
 
 ###############################################################################
@@ -158,8 +35,8 @@ def field_folder(request):
 
 
 @pytest.fixture(scope="session")
-def field_properties(field_folder):
-    GF, d = read_json(field_folder, "properties.json")
+def field_properties(field_case):
+    GF, d = read_json(field_case, "properties.json")
     d["GF"] = GF
     d["characteristic"] = d["characteristic"]
     d["degree"] = d["degree"]
@@ -170,8 +47,8 @@ def field_properties(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_add(field_folder):
-    GF, d = read_pickle(field_folder, "add.pkl")
+def field_add(field_case):
+    GF, d = read_pickle(field_case, "add.pkl")
     d["GF"] = GF
     X, Y = np.meshgrid(d["X"], d["Y"], indexing="ij")
     d["X"] = GF(X)
@@ -181,8 +58,8 @@ def field_add(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_subtract(field_folder):
-    GF, d = read_pickle(field_folder, "subtract.pkl")
+def field_subtract(field_case):
+    GF, d = read_pickle(field_case, "subtract.pkl")
     d["GF"] = GF
     X, Y = np.meshgrid(d["X"], d["Y"], indexing="ij")
     d["X"] = GF(X)
@@ -192,8 +69,8 @@ def field_subtract(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_multiply(field_folder):
-    GF, d = read_pickle(field_folder, "multiply.pkl")
+def field_multiply(field_case):
+    GF, d = read_pickle(field_case, "multiply.pkl")
     d["GF"] = GF
     X, Y = np.meshgrid(d["X"], d["Y"], indexing="ij")
     d["X"] = GF(X)
@@ -203,8 +80,8 @@ def field_multiply(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_divide(field_folder):
-    GF, d = read_pickle(field_folder, "divide.pkl")
+def field_divide(field_case):
+    GF, d = read_pickle(field_case, "divide.pkl")
     d["GF"] = GF
     X, Y = np.meshgrid(d["X"], d["Y"], indexing="ij")
     d["X"] = GF(X)
@@ -214,8 +91,8 @@ def field_divide(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_additive_inverse(field_folder):
-    GF, d = read_pickle(field_folder, "additive_inverse.pkl")
+def field_additive_inverse(field_case):
+    GF, d = read_pickle(field_case, "additive_inverse.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = GF(d["Z"])
@@ -223,8 +100,8 @@ def field_additive_inverse(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_multiplicative_inverse(field_folder):
-    GF, d = read_pickle(field_folder, "multiplicative_inverse.pkl")
+def field_multiplicative_inverse(field_case):
+    GF, d = read_pickle(field_case, "multiplicative_inverse.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = GF(d["Z"])
@@ -232,8 +109,8 @@ def field_multiplicative_inverse(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_scalar_multiply(field_folder):
-    GF, d = read_pickle(field_folder, "scalar_multiply.pkl")
+def field_scalar_multiply(field_case):
+    GF, d = read_pickle(field_case, "scalar_multiply.pkl")
     d["GF"] = GF
     X, Y = np.meshgrid(d["X"], d["Y"], indexing="ij")
     d["X"] = GF(X)
@@ -243,8 +120,8 @@ def field_scalar_multiply(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_power(field_folder):
-    GF, d = read_pickle(field_folder, "power.pkl")
+def field_power(field_case):
+    GF, d = read_pickle(field_case, "power.pkl")
     d["GF"] = GF
     X, Y = np.meshgrid(d["X"], d["Y"], indexing="ij")
     d["X"] = GF(X)
@@ -254,8 +131,8 @@ def field_power(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_log(field_folder):
-    GF, d = read_pickle(field_folder, "log.pkl")
+def field_log(field_case):
+    GF, d = read_pickle(field_case, "log.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = d["Z"]
@@ -268,8 +145,8 @@ def field_log(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_convolve(field_folder):
-    GF, d = read_pickle(field_folder, "convolve.pkl")
+def field_convolve(field_case):
+    GF, d = read_pickle(field_case, "convolve.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Y"] = [GF(y) for y in d["Y"]]
@@ -283,8 +160,8 @@ def field_convolve(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_matrix_multiply(field_folder):
-    GF, d = read_pickle(field_folder, "matrix_multiply.pkl")
+def field_matrix_multiply(field_case):
+    GF, d = read_pickle(field_case, "matrix_multiply.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Y"] = [GF(y) for y in d["Y"]]
@@ -293,8 +170,8 @@ def field_matrix_multiply(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_row_reduce(field_folder):
-    GF, d = read_pickle(field_folder, "row_reduce.pkl")
+def field_row_reduce(field_case):
+    GF, d = read_pickle(field_case, "row_reduce.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [GF(z) for z in d["Z"]]
@@ -302,8 +179,8 @@ def field_row_reduce(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_lu_decompose(field_folder):
-    GF, d = read_pickle(field_folder, "lu_decompose.pkl")
+def field_lu_decompose(field_case):
+    GF, d = read_pickle(field_case, "lu_decompose.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["L"] = [GF(l) for l in d["L"]]
@@ -312,8 +189,8 @@ def field_lu_decompose(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_plu_decompose(field_folder):
-    GF, d = read_pickle(field_folder, "plu_decompose.pkl")
+def field_plu_decompose(field_case):
+    GF, d = read_pickle(field_case, "plu_decompose.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["P"] = [GF(p) for p in d["P"]]
@@ -323,8 +200,8 @@ def field_plu_decompose(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_matrix_inverse(field_folder):
-    GF, d = read_pickle(field_folder, "matrix_inverse.pkl")
+def field_matrix_inverse(field_case):
+    GF, d = read_pickle(field_case, "matrix_inverse.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [GF(z) for z in d["Z"]]
@@ -332,8 +209,8 @@ def field_matrix_inverse(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_matrix_determinant(field_folder):
-    GF, d = read_pickle(field_folder, "matrix_determinant.pkl")
+def field_matrix_determinant(field_case):
+    GF, d = read_pickle(field_case, "matrix_determinant.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = GF(d["Z"])
@@ -341,8 +218,8 @@ def field_matrix_determinant(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_matrix_solve(field_folder):
-    GF, d = read_pickle(field_folder, "matrix_solve.pkl")
+def field_matrix_solve(field_case):
+    GF, d = read_pickle(field_case, "matrix_solve.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Y"] = [GF(y) for y in d["Y"]]
@@ -351,8 +228,8 @@ def field_matrix_solve(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_row_space(field_folder):
-    GF, d = read_pickle(field_folder, "row_space.pkl")
+def field_row_space(field_case):
+    GF, d = read_pickle(field_case, "row_space.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [GF(z) for z in d["Z"]]
@@ -360,8 +237,8 @@ def field_row_space(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_column_space(field_folder):
-    GF, d = read_pickle(field_folder, "column_space.pkl")
+def field_column_space(field_case):
+    GF, d = read_pickle(field_case, "column_space.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [GF(z) for z in d["Z"]]
@@ -369,8 +246,8 @@ def field_column_space(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_left_null_space(field_folder):
-    GF, d = read_pickle(field_folder, "left_null_space.pkl")
+def field_left_null_space(field_case):
+    GF, d = read_pickle(field_case, "left_null_space.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [GF(z) for z in d["Z"]]
@@ -378,8 +255,8 @@ def field_left_null_space(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_null_space(field_folder):
-    GF, d = read_pickle(field_folder, "null_space.pkl")
+def field_null_space(field_case):
+    GF, d = read_pickle(field_case, "null_space.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [GF(z) for z in d["Z"]]
@@ -392,8 +269,8 @@ def field_null_space(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_additive_order(field_folder):
-    GF, d = read_pickle(field_folder, "additive_order.pkl")
+def field_additive_order(field_case):
+    GF, d = read_pickle(field_case, "additive_order.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = d["Z"]
@@ -401,8 +278,8 @@ def field_additive_order(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_multiplicative_order(field_folder):
-    GF, d = read_pickle(field_folder, "multiplicative_order.pkl")
+def field_multiplicative_order(field_case):
+    GF, d = read_pickle(field_case, "multiplicative_order.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = d["Z"]
@@ -410,8 +287,8 @@ def field_multiplicative_order(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_characteristic_poly_element(field_folder):
-    GF, d = read_pickle(field_folder, "characteristic_poly_element.pkl")
+def field_characteristic_poly_element(field_case):
+    GF, d = read_pickle(field_case, "characteristic_poly_element.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = [galois.Poly(p, field=GF.prime_subfield) for p in d["Z"]]
@@ -419,8 +296,8 @@ def field_characteristic_poly_element(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_characteristic_poly_matrix(field_folder):
-    GF, d = read_pickle(field_folder, "characteristic_poly_matrix.pkl")
+def field_characteristic_poly_matrix(field_case):
+    GF, d = read_pickle(field_case, "characteristic_poly_matrix.pkl")
     d["GF"] = GF
     d["X"] = [GF(x) for x in d["X"]]
     d["Z"] = [galois.Poly(p, field=GF) for p in d["Z"]]
@@ -428,8 +305,8 @@ def field_characteristic_poly_matrix(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_minimal_poly_element(field_folder):
-    GF, d = read_pickle(field_folder, "minimal_poly_element.pkl")
+def field_minimal_poly_element(field_case):
+    GF, d = read_pickle(field_case, "minimal_poly_element.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = [galois.Poly(p, field=GF.prime_subfield) for p in d["Z"]]
@@ -437,8 +314,8 @@ def field_minimal_poly_element(field_folder):
 
 
 # @pytest.fixture(scope="session")
-# def field_minimal_poly_matrix(field_folder):
-#     GF, d = read_pickle(field_folder, "minimal_poly_matrix.pkl")
+# def field_minimal_poly_matrix(field_case):
+#     GF, d = read_pickle(field_case, "minimal_poly_matrix.pkl")
 #     d["GF"] = GF
 #     d["X"] = [GF(x) for x in d["X"]]
 #     d["Z"] = [galois.Poly(p, field=GF) for p in d["Z"]]
@@ -446,8 +323,8 @@ def field_minimal_poly_element(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_trace(field_folder):
-    GF, d = read_pickle(field_folder, "field_trace.pkl")
+def field_trace(field_case):
+    GF, d = read_pickle(field_case, "field_trace.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = GF.prime_subfield(d["Z"])
@@ -455,8 +332,8 @@ def field_trace(field_folder):
 
 
 @pytest.fixture(scope="session")
-def field_norm(field_folder):
-    GF, d = read_pickle(field_folder, "field_norm.pkl")
+def field_norm(field_case):
+    GF, d = read_pickle(field_case, "field_norm.pkl")
     d["GF"] = GF
     d["X"] = GF(d["X"])
     d["Z"] = GF.prime_subfield(d["Z"])

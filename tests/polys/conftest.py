@@ -1,7 +1,6 @@
 """
 A pytest conftest module that provides pytest fixtures for galois/polys/ tests.
 """
-# ruff: noqa: F401, F811
 
 import os
 import pickle
@@ -11,16 +10,14 @@ import pytest
 
 import galois
 
-from ..fields.conftest import field, field_folder
-
 ###############################################################################
 # Helper functions
 ###############################################################################
 
 
-def read_pickle(field_folder, filename):
-    GF, folder = field_folder
-    folder = os.path.join(os.path.dirname(__file__), "test_vectors", os.path.basename(folder))
+def read_pickle(field_case, filename):
+    GF, case_name = field_case
+    folder = os.path.join(os.path.dirname(__file__), "test_vectors", case_name)
     with open(os.path.join(folder, filename), "rb") as f:
         d = pickle.load(f)
     return GF, d
@@ -32,8 +29,8 @@ def read_pickle(field_folder, filename):
 
 
 @pytest.fixture(scope="session")
-def poly_add(field_folder):
-    GF, d = read_pickle(field_folder, "add.pkl")
+def poly_add(field_case):
+    GF, d = read_pickle(field_case, "add.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [galois.Poly(p, field=GF) for p in d["Y"]]
@@ -42,8 +39,8 @@ def poly_add(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_subtract(field_folder):
-    GF, d = read_pickle(field_folder, "subtract.pkl")
+def poly_subtract(field_case):
+    GF, d = read_pickle(field_case, "subtract.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [galois.Poly(p, field=GF) for p in d["Y"]]
@@ -52,8 +49,8 @@ def poly_subtract(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_multiply(field_folder):
-    GF, d = read_pickle(field_folder, "multiply.pkl")
+def poly_multiply(field_case):
+    GF, d = read_pickle(field_case, "multiply.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [galois.Poly(p, field=GF) for p in d["Y"]]
@@ -62,8 +59,8 @@ def poly_multiply(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_scalar_multiply(field_folder):
-    GF, d = read_pickle(field_folder, "scalar_multiply.pkl")
+def poly_scalar_multiply(field_case):
+    GF, d = read_pickle(field_case, "scalar_multiply.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = d["Y"]
@@ -72,8 +69,8 @@ def poly_scalar_multiply(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_divmod(field_folder):
-    GF, d = read_pickle(field_folder, "divmod.pkl")
+def poly_divmod(field_case):
+    GF, d = read_pickle(field_case, "divmod.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [galois.Poly(p, field=GF) for p in d["Y"]]
@@ -83,8 +80,8 @@ def poly_divmod(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_power(field_folder):
-    GF, d = read_pickle(field_folder, "power.pkl")
+def poly_power(field_case):
+    GF, d = read_pickle(field_case, "power.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = d["Y"]
@@ -93,8 +90,8 @@ def poly_power(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_evaluate(field_folder):
-    GF, d = read_pickle(field_folder, "evaluate.pkl")
+def poly_evaluate(field_case):
+    GF, d = read_pickle(field_case, "evaluate.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = GF(d["Y"])
@@ -103,8 +100,8 @@ def poly_evaluate(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_evaluate_matrix(field_folder):
-    GF, d = read_pickle(field_folder, "evaluate_matrix.pkl")
+def poly_evaluate_matrix(field_case):
+    GF, d = read_pickle(field_case, "evaluate_matrix.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [GF(y) for y in d["Y"]]
@@ -113,8 +110,8 @@ def poly_evaluate_matrix(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_evaluate_poly(field_folder):
-    GF, d = read_pickle(field_folder, "evaluate_poly.pkl")
+def poly_evaluate_poly(field_case):
+    GF, d = read_pickle(field_case, "evaluate_poly.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [galois.Poly(p, field=GF) for p in d["Y"]]
@@ -128,8 +125,8 @@ def poly_evaluate_poly(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_reverse(field_folder):
-    GF, d = read_pickle(field_folder, "reverse.pkl")
+def poly_reverse(field_case):
+    GF, d = read_pickle(field_case, "reverse.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Z"] = [galois.Poly(p, field=GF) for p in d["Z"]]
@@ -137,8 +134,8 @@ def poly_reverse(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_roots(field_folder):
-    GF, d = read_pickle(field_folder, "roots.pkl")
+def poly_roots(field_case):
+    GF, d = read_pickle(field_case, "roots.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["R"] = [GF(r) for r in d["R"]]
@@ -147,8 +144,8 @@ def poly_roots(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_derivative(field_folder):
-    GF, d = read_pickle(field_folder, "derivative.pkl")
+def poly_derivative(field_case):
+    GF, d = read_pickle(field_case, "derivative.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = d["Y"]
@@ -162,8 +159,8 @@ def poly_derivative(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_egcd(field_folder):
-    GF, d = read_pickle(field_folder, "egcd.pkl")
+def poly_egcd(field_case):
+    GF, d = read_pickle(field_case, "egcd.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Y"] = [galois.Poly(p, field=GF) for p in d["Y"]]
@@ -174,8 +171,8 @@ def poly_egcd(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_lcm(field_folder):
-    GF, d = read_pickle(field_folder, "lcm.pkl")
+def poly_lcm(field_case):
+    GF, d = read_pickle(field_case, "lcm.pkl")
     d["GF"] = GF
     d["X"] = [[galois.Poly(p, field=GF) for p in X] for X in d["X"]]
     d["Z"] = [galois.Poly(p, field=GF) for p in d["Z"]]
@@ -183,8 +180,8 @@ def poly_lcm(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_prod(field_folder):
-    GF, d = read_pickle(field_folder, "prod.pkl")
+def poly_prod(field_case):
+    GF, d = read_pickle(field_case, "prod.pkl")
     d["GF"] = GF
     d["X"] = [[galois.Poly(p, field=GF) for p in X] for X in d["X"]]
     d["Z"] = [galois.Poly(p, field=GF) for p in d["Z"]]
@@ -192,8 +189,8 @@ def poly_prod(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_crt(field_folder):
-    GF, d = read_pickle(field_folder, "crt.pkl")
+def poly_crt(field_case):
+    GF, d = read_pickle(field_case, "crt.pkl")
     d["GF"] = GF
     d["X"] = [[galois.Poly(p, field=GF) for p in X] for X in d["X"]]
     d["Y"] = [[galois.Poly(p, field=GF) for p in Y] for Y in d["Y"]]
@@ -202,8 +199,8 @@ def poly_crt(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_modular_power(field_folder):
-    GF, d = read_pickle(field_folder, "modular_power.pkl")
+def poly_modular_power(field_case):
+    GF, d = read_pickle(field_case, "modular_power.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["E"] = d["E"]
@@ -213,8 +210,8 @@ def poly_modular_power(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_lagrange_poly(field_folder):
-    GF, d = read_pickle(field_folder, "lagrange_poly.pkl")
+def poly_lagrange_poly(field_case):
+    GF, d = read_pickle(field_case, "lagrange_poly.pkl")
     d["GF"] = GF
     d["X"] = [GF(X) for X in d["X"]]
     d["Y"] = [GF(Y) for Y in d["Y"]]
@@ -228,8 +225,8 @@ def poly_lagrange_poly(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_is_monic(field_folder):
-    GF, d = read_pickle(field_folder, "is_monic.pkl")
+def poly_is_monic(field_case):
+    GF, d = read_pickle(field_case, "is_monic.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Z"] = d["Z"]
@@ -237,8 +234,8 @@ def poly_is_monic(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_is_irreducible(field_folder):
-    GF, d = read_pickle(field_folder, "is_irreducible.pkl")
+def poly_is_irreducible(field_case):
+    GF, d = read_pickle(field_case, "is_irreducible.pkl")
     d["GF"] = GF
     d["IS"] = [galois.Poly(p, field=GF) for p in d["IS"]]
     d["IS_NOT"] = [galois.Poly(p, field=GF) for p in d["IS_NOT"]]
@@ -246,8 +243,8 @@ def poly_is_irreducible(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_is_primitive(field_folder):
-    GF, d = read_pickle(field_folder, "is_primitive.pkl")
+def poly_is_primitive(field_case):
+    GF, d = read_pickle(field_case, "is_primitive.pkl")
     d["GF"] = GF
     d["IS"] = [galois.Poly(p, field=GF) for p in d["IS"]]
     d["IS_NOT"] = [galois.Poly(p, field=GF) for p in d["IS_NOT"]]
@@ -255,8 +252,8 @@ def poly_is_primitive(field_folder):
 
 
 @pytest.fixture(scope="session")
-def poly_is_square_free(field_folder):
-    GF, d = read_pickle(field_folder, "is_square_free.pkl")
+def poly_is_square_free(field_case):
+    GF, d = read_pickle(field_case, "is_square_free.pkl")
     d["GF"] = GF
     d["X"] = [galois.Poly(p, field=GF) for p in d["X"]]
     d["Z"] = d["Z"]
