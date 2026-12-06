@@ -12,7 +12,7 @@ import pytest
 import galois
 
 
-def test_berlekamp_massey_exceptions():
+def test_exceptions():
     GF = galois.GF(2)
     s = GF([0, 0, 1, 1, 0, 1, 1, 1, 0, 1])
 
