@@ -6,7 +6,7 @@ import pytest
 
 import galois
 
-from ..conftest import verify_encode, verify_encode_shortened
+from .._helpers import verify_encode, verify_encode_shortened
 
 
 @pytest.mark.parametrize("is_systematic", (True, False))
