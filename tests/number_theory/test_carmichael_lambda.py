@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.carmichael_lambda(20.0)
+
     with pytest.raises(ValueError):
         galois.carmichael_lambda(-1)
 

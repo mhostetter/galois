@@ -12,6 +12,7 @@ def test_exceptions():
         galois.is_primitive_root(3.0, 13)
     with pytest.raises(TypeError):
         galois.is_primitive_root(3, 13.0)
+
     with pytest.raises(ValueError):
         galois.is_primitive_root(3, 0)
     with pytest.raises(ValueError):

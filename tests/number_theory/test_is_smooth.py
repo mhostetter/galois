@@ -12,6 +12,7 @@ def test_exceptions():
         galois.is_smooth(10.0, 2)
     with pytest.raises(TypeError):
         galois.is_smooth(10, 2.0)
+
     with pytest.raises(ValueError):
         galois.is_smooth(10, 1)
 

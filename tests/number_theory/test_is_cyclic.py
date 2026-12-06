@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.is_cyclic(20.0)
+
     with pytest.raises(ValueError):
         galois.is_cyclic(-1)
 

@@ -12,6 +12,7 @@ def test_exceptions():
         galois.prod(1, 2.0, 3)
     with pytest.raises(TypeError):
         galois.prod(1, 2, 3.0)
+
     with pytest.raises(ValueError):
         galois.prod()
 

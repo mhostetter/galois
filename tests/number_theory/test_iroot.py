@@ -12,6 +12,7 @@ def test_exceptions():
         galois.iroot(9.0, 3)
     with pytest.raises(TypeError):
         galois.iroot(9, 3.0)
+
     with pytest.raises(ValueError):
         galois.iroot(-9, 3)
     with pytest.raises(ValueError):
@@ -25,6 +26,8 @@ def test_known_values(iroot):
     for x, r, z in zip(X, R, Z):
         assert galois.iroot(x, r) == z
 
+
+def test_identity_and_zero():
     assert galois.iroot(10, 1) == 10
     assert galois.iroot(0, 2) == 0
 

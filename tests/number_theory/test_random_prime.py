@@ -14,6 +14,7 @@ def test_exceptions():
         galois.random_prime(10.0)
     with pytest.raises(TypeError):
         galois.random_prime(10, seed=1.0)
+
     with pytest.raises(ValueError):
         galois.random_prime(0)
     with pytest.raises(ValueError):

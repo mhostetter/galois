@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.prev_prime(20.0)
+
     with pytest.raises(ValueError):
         galois.prev_prime(1)
 

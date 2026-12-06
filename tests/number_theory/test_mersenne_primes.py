@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.mersenne_primes(10.0)
+
     with pytest.raises(ValueError):
         galois.mersenne_primes(0)
     with pytest.raises(ValueError):

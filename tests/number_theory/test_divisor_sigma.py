@@ -2,7 +2,16 @@
 Tests for galois.divisor_sigma.
 """
 
+import pytest
+
 import galois
+
+
+def test_exceptions():
+    with pytest.raises(TypeError):
+        galois.divisor_sigma(9.0)
+    with pytest.raises(TypeError):
+        galois.divisor_sigma(9, k="2")
 
 
 def test_oeis_a000005():

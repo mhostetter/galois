@@ -12,6 +12,7 @@ def test_exceptions():
         galois.legendre_symbol(3.0, 7)
     with pytest.raises(TypeError):
         galois.legendre_symbol(3, 7.0)
+
     with pytest.raises(ValueError):
         galois.legendre_symbol(3, 4)
     with pytest.raises(ValueError):

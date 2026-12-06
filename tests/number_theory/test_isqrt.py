@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.isqrt(3.0)
+
     with pytest.raises(ValueError):
         galois.isqrt(-3)
 

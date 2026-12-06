@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.euler_phi(20.0)
+
     with pytest.raises(ValueError):
         galois.euler_phi(-1)
 

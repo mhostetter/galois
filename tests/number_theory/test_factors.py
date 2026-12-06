@@ -132,6 +132,7 @@ FACTORS_MEDIUM = [
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.factors(2.0)
+
     for n in [-1, 0, 1]:
         with pytest.raises(ValueError):
             galois.factors(n)

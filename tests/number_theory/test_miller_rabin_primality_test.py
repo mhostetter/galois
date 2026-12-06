@@ -31,12 +31,15 @@ def test_known_values():
     primes = random.choices(galois.primes(10_000_000), k=10)
     assert [galois.miller_rabin_primality_test(p) for p in primes] == [True] * len(primes)
 
+
+def test_strong_liars_and_witnesses():
     strong_liars = [9, 10, 12, 16, 17, 22, 29, 38, 53, 62, 69, 74, 75, 79, 81, 82]
     witnesses = [a for a in range(2, 90) if a not in strong_liars]
     assert [galois.miller_rabin_primality_test(91, a=a) for a in strong_liars] == [True] * len(strong_liars)
     assert [galois.miller_rabin_primality_test(91, a=a) for a in witnesses] == [False] * len(witnesses)
 
-    # 105 has no strong liars
+
+def test_no_strong_liars():
     witnesses = list(range(2, 104))
     assert [galois.miller_rabin_primality_test(105, a=a) for a in witnesses] == [False] * len(witnesses)
 

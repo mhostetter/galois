@@ -17,6 +17,7 @@ def test_exceptions():
         galois.crt([0, 3.0, 4], [3, 4, 5])
     with pytest.raises(TypeError):
         galois.crt([0, 3, 4], [3, 4.0, 5])
+
     with pytest.raises(ValueError):
         galois.crt([0, 3, 4], [3, 4, 5, 7])
     with pytest.raises(ValueError):

@@ -9,6 +9,11 @@ import pytest
 import galois
 
 
+def test_exceptions():
+    with pytest.raises(TypeError):
+        galois.divisors(12.0)
+
+
 @pytest.mark.parametrize("n", [0, 1, 2, 3, 4, 5, 31, 13 * 7, 120, 120 * 7])
 def test_known_values(n):
     assert galois.divisors(n) == [d for d in range(1, n + 1) if n % d == 0]

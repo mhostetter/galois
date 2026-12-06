@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.kth_prime(20.0)
+
     with pytest.raises(ValueError):
         galois.kth_prime(0)
     with pytest.raises(ValueError):

@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.totatives(20.0)
+
     with pytest.raises(ValueError):
         galois.totatives(-1)
     with pytest.raises(ValueError):

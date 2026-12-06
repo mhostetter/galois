@@ -10,6 +10,7 @@ import galois
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.mobius(20.0)
+
     with pytest.raises(ValueError):
         galois.mobius(-1)
 

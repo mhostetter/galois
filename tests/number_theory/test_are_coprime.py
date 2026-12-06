@@ -14,6 +14,7 @@ def test_exceptions():
         galois.are_coprime(3, 4.0, 5)
     with pytest.raises(TypeError):
         galois.are_coprime(3, 4, 5.0)
+
     with pytest.raises(ValueError):
         galois.are_coprime()
 

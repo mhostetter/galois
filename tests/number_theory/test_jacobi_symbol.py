@@ -12,6 +12,7 @@ def test_exceptions():
         galois.jacobi_symbol(3.0, 7)
     with pytest.raises(TypeError):
         galois.jacobi_symbol(3, 7.0)
+
     with pytest.raises(ValueError):
         galois.jacobi_symbol(3, 4)
     with pytest.raises(ValueError):
