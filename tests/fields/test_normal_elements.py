@@ -11,7 +11,7 @@ import galois
 from .luts.normal_elements import NORMAL_ELEMENTS
 
 
-def test_normal_element_exceptions():
+def test_exceptions():
     p = galois.conway_poly(2, 8)
 
     with pytest.raises(TypeError):

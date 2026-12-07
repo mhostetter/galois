@@ -9,7 +9,7 @@ from ..conftest import invalid_dtype, valid_dtype
 
 
 @pytest.mark.parametrize("shape", [(), (4,), (4, 4)])
-def test_exceptions_invalid_dtype(field, shape):
+def test_exceptions(field, shape):
     dtype = invalid_dtype(field)
     with pytest.raises(TypeError):
         field.Zeros(shape, dtype=dtype)

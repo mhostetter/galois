@@ -3,10 +3,19 @@ A pytest module to test proper FieldArray broadcasting.
 """
 
 import numpy as np
+import pytest
 
 from ...conftest import randint
 
 # NOTE: We don't need to verify the arithmetic is correct here, that was done in test_field_arithmetic.py
+
+
+def test_exceptions(field):
+    a = field.Ones(2)
+    b = field.Ones(3)
+
+    with pytest.raises(ValueError):
+        a + b
 
 
 def test_scalar_scalar(field):

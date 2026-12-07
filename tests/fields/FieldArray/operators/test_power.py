@@ -12,7 +12,7 @@ import galois
 from ...conftest import randint
 
 
-def test_exceptions_zero_to_negative_power(field):
+def test_exceptions(field):
     x = field.Random(10)
     x[0] = 0  # Ensure one value is zero
     with pytest.raises(ZeroDivisionError):

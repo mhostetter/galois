@@ -8,7 +8,7 @@ import pytest
 import galois
 
 
-def test_fft_exceptions():
+def test_exceptions():
     GF = galois.GF(2**8)
     x = GF([1, 2, 3, 4, 5])
     with pytest.raises(ValueError):

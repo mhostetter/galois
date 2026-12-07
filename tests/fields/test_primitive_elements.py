@@ -11,7 +11,7 @@ import galois
 from .luts.primitive_elements import PRIMITIVE_ELEMENTS
 
 
-def test_primitive_element_exceptions():
+def test_exceptions():
     p = galois.conway_poly(2, 8)
 
     with pytest.raises(TypeError):

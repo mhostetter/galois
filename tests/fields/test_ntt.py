@@ -18,7 +18,7 @@ NTT_LUTS = [
 ]
 
 
-def test_ntt_exceptions():
+def test_exceptions():
     with pytest.raises(TypeError):
         galois.ntt(1)
     with pytest.raises(TypeError):

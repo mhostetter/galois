@@ -10,6 +10,12 @@ from ...conftest import randint
 # TODO: Test using "out" keyword argument
 
 
+def test_exceptions(field):
+    a = field.Random(10)
+    with pytest.raises(ValueError):
+        np.negative.reduce(a)
+
+
 class TestReduce:
     """
     Tests the `reduce` method.
@@ -22,11 +28,6 @@ class TestReduce:
         for ai in a[1:]:
             b_truth = b_truth + ai
         assert b == b_truth
-
-    def test_negative(self, field):
-        a = field.Random(10)
-        with pytest.raises(ValueError):
-            np.negative.reduce(a)
 
     def test_subtract(self, field):
         a = field.Random(10)

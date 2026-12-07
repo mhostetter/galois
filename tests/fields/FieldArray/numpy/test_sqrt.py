@@ -42,6 +42,12 @@ import pytest
 import galois
 
 
+def test_exceptions():
+    GF = galois.GF(13)
+    with pytest.raises(ArithmeticError):
+        np.sqrt(GF(2))
+
+
 def test_binary_field():
     GF = galois.GF(2)
     x = GF([0, 1])
@@ -137,12 +143,6 @@ def test_scalar(order):
         assert type(y) is GF
         assert y.ndim == 0
         assert y == np.sqrt(GF([xi]))[0]
-
-
-def test_scalar_non_square():
-    GF = galois.GF(13)
-    with pytest.raises(ArithmeticError):
-        np.sqrt(GF(2))
 
 
 def test_scalar_python_calculate():

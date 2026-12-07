@@ -16,6 +16,15 @@ from ...conftest import array_equal, randint
 ###############################################################################
 
 
+def test_exceptions(field):
+    for dtype in [field.dtypes[0], field.dtypes[-1]]:
+        shape = (2, 4)
+        a = field.Random(shape, dtype=dtype)
+        b = field.order
+        with pytest.raises(ValueError):
+            np.insert(a, 1, b, axis=1)
+
+
 def test_copy(field):
     dtype = random.choice(field.dtypes)
     shape = (2, 3)
@@ -325,15 +334,6 @@ def test_insert_int(field):
     assert array_equal(c[:, 2:], a[:, 1:])
     assert type(c) is field
     assert c.dtype == dtype
-
-
-def test_insert_int_out_of_range(field):
-    for dtype in [field.dtypes[0], field.dtypes[-1]]:
-        shape = (2, 4)
-        a = field.Random(shape, dtype=dtype)
-        b = field.order
-        with pytest.raises(ValueError):
-            np.insert(a, 1, b, axis=1)
 
 
 def test_insert_int_list(field):

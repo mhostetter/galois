@@ -7,6 +7,31 @@ import pytest
 
 import galois
 
+ATTRIBUTES = [
+    "name",
+    "characteristic",
+    "degree",
+    "order",
+    "irreducible_poly",
+    "is_primitive_poly",
+    "primitive_element",
+    "primitive_elements",
+    "is_prime_field",
+    "is_extension_field",
+    "prime_subfield",
+    "dtypes",
+    "element_repr",
+    "ufunc_mode",
+    "ufunc_modes",
+]
+
+
+@pytest.mark.parametrize("attribute", ATTRIBUTES)
+def test_exceptions(attribute):
+    GF = galois.GF2
+    with pytest.raises(AttributeError):
+        setattr(GF, attribute, None)
+
 
 def test_repr_str():
     GF = galois.GF(7)
@@ -63,32 +88,6 @@ def test_dtypes(field):
         assert field.dtypes == [np.object_]
     else:
         raise AssertionError(f"There is an untested field, {field}")
-
-
-ATTRIBUTES = [
-    "name",
-    "characteristic",
-    "degree",
-    "order",
-    "irreducible_poly",
-    "is_primitive_poly",
-    "primitive_element",
-    "primitive_elements",
-    "is_prime_field",
-    "is_extension_field",
-    "prime_subfield",
-    "dtypes",
-    "element_repr",
-    "ufunc_mode",
-    "ufunc_modes",
-]
-
-
-@pytest.mark.parametrize("attribute", ATTRIBUTES)
-def test_cant_set_attribute(attribute):
-    GF = galois.GF2
-    with pytest.raises(AttributeError):
-        setattr(GF, attribute, None)
 
 
 def test_is_primitive_poly():

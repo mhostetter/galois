@@ -5,6 +5,17 @@ Test finite-field multiply.
 import random
 
 import numpy as np
+import pytest
+
+import galois
+
+
+def test_exceptions():
+    a = galois.GF(5)([1, 2])
+    b = galois.GF(7)([1, 2])
+
+    with pytest.raises(TypeError):
+        a * b
 
 
 def test_vectors(field_multiply):

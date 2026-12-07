@@ -7,7 +7,7 @@ import pytest
 from ..conftest import invalid_dtype, valid_dtype
 
 
-def test_exceptions_invalid_dtype(field):
+def test_exceptions(field):
     dtype = invalid_dtype(field)
     size = 4
     with pytest.raises(TypeError):

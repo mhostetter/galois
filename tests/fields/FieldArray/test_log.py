@@ -10,7 +10,7 @@ import pytest
 import galois
 
 
-def test_exceptions_zero(field):
+def test_exceptions(field):
     with pytest.raises(ArithmeticError):
         x = field(0)
         np.log(x)
