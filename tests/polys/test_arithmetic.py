@@ -3,6 +3,7 @@ A pytest module to test polynomial arithmetic over Galois fields.
 """
 
 import numpy as np
+import pytest
 
 import galois
 
@@ -163,6 +164,21 @@ def test_modular_power(poly_modular_power):
         assert isinstance(z, galois.Poly)
         assert z.field is GF
         assert type(z.coeffs) is GF
+
+
+@pytest.mark.parametrize("order", [2, 7, 2**3])
+def test_modular_power_zero_exponent(order):
+    GF = galois.GF(order)
+    f = galois.Poly([1, 0, 1, 1], field=GF)
+    g = galois.Poly([1, 1, 1], field=GF)
+    c = galois.Poly([1], field=GF)
+
+    assert pow(f, 0, g) == galois.Poly([1], field=GF)
+    for e in [0, 1, 5]:
+        z = pow(f, e, c)
+        assert z == galois.Poly([0], field=GF)
+        assert isinstance(z, galois.Poly)
+        assert z.field is GF
 
 
 def test_modular_power_large_exponent_jit():

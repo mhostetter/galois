@@ -36,7 +36,7 @@ class ReedSolomon(_CyclicCode):
         pass only the first $(k - s)$ message symbols to :func:`encode`, and provide only the first $(n - s)$
         received symbols to :func:`decode`. This produces the standard shortened RS construction.
 
-    Reed-Solomon codes admit two mathematically equivalent interpretations: the BCH (cyclic, root-based)
+    Reed-Solomon codes admit two related interpretations: the BCH (cyclic, root-based)
     formulation and the polynomial evaluation formulation. This implementation follows the BCH construction,
     which realizes RS codes as cyclic codes whose generator polynomials are specified by a consecutive set of
     roots in an extension field.
@@ -60,18 +60,18 @@ class ReedSolomon(_CyclicCode):
     The resulting cyclic code has length $n$, generator degree $\deg g(x) = n - k$, and therefore dimension
     $k = n - \deg g(x)$. Its minimum distance satisfies $d = n - k + 1$, i.e., the code is MDS.
 
-    **Evaluation-code interpretation (equivalent).**
-    For completeness: RS codes may also be defined by evaluating a message polynomial
-    $m(x) = m_0 + m_1 x + \cdots + m_{k-1} x^{k-1}$ at a set of $n$ distinct points in $\mathrm{GF}(q)$, typically
-    $\{\alpha^0, \alpha^1, \ldots, \alpha^{n-1}\}$. In this viewpoint,
+    **Evaluation-code interpretation.**
+    The same cyclic code can be described as a generalized evaluation code. For a polynomial
+    $f(x)$ of degree less than $k$, evaluate at the powers of the primitive $n$-th root $\alpha$
+    and scale the coordinates:
 
     $$
-    (\, m(\alpha^0), m(\alpha^1), \ldots, m(\alpha^{n-1}) \,) \in \mathrm{GF}(q)^n
+    \bigl(\alpha^{i(1-c)} f(\alpha^i)\bigr)_{i=0}^{n-1} \in \mathrm{GF}(q)^n.
     $$
 
-    is the codeword corresponding to $m(x)$. Choosing the evaluation points as consecutive powers of a primitive
-    element yields a cyclic RS code whose generator matches the BCH construction above. Thus the BCH formulation
-    used here is fully consistent with the general algebraic interpretation of Reed-Solomon codes.
+    These coordinates are the coefficients in ascending order of a codeword polynomial divisible by $g(x)$.
+    When $c = 1$, the scaling factors are all one. The polynomial $f(x)$ here need not be the message polynomial
+    used by the encoder.
 
     Examples:
         Construct a $\textrm{RS}(15, 9)$ code.
@@ -493,7 +493,7 @@ class ReedSolomon(_CyclicCode):
 
         $$\mathbf{s} = [r(\alpha^c),\ \dots,\ r(\alpha^{c+d-2})] \in \mathrm{GF}(q)^{d-1}$$
 
-        $$s(x) = r(x)\ \textrm{mod}\ g(x) \in \mathrm{GF}(q)[x]$$
+        $$s(x) = r(x) \bmod g(x) \in \mathrm{GF}(q)[x]$$
 
         A syndrome of zeros indicates the received codeword is a valid codeword and there are no errors. If the
         syndrome is non-zero, the decoder will find an error-locator polynomial $\sigma(x)$ and the corresponding

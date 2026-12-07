@@ -26,10 +26,11 @@ def ntt(
         size: The size $N$ of the NTT transform, must be at least the length of $x$. The default is `None`
             which corresponds to `len(x)`. If `size` is larger than the length of $x$, $x$ is zero-padded.
         modulus: The prime modulus $p$ that defines the field $\mathrm{GF}(p)$. The prime modulus must
-            satisfy $p > \textrm{max}(x)$ and $p = mN + 1$ (i.e., the size of the transform $N$ must
+            satisfy $p > \max(x)$ and $p = mN + 1$ (i.e., the size of the transform $N$ must
             divide $p - 1$). The default is `None` which corresponds to the smallest $p$ that satisfies
             the criteria. However, if $x$ is a $\mathrm{GF}(p)$ array, then `None` corresponds to
-            $p$ from the specified field.
+            $p$ from the specified field. In that case, $N$ must divide $p - 1$. To auto-select the
+            modulus instead, pass `x.view(np.ndarray)`.
 
     Returns:
         The NTT $X$ of the input $x$, with length $N$. The output is a $\mathrm{GF}(p)$ array.
@@ -66,14 +67,14 @@ def ntt(
         - https://www.geeksforgeeks.org/python-number-theoretic-transformation/
 
     Examples:
-        The default modulus is the smallest $p$ such that $p > \textrm{max}(x)$ and $p = mN + 1$.
+        The default modulus is the smallest $p$ such that $p > \max(x)$ and $p = mN + 1$.
         With the input $x = [1, 2, 3, 4]$ and $N = 4$, the default modulus is $p = 5$.
 
         .. ipython:: python
 
             galois.ntt([1, 2, 3, 4])
 
-        However, other moduli satisfy $p > \textrm{max}(x)$ and $p = mN + 1$. For instance, $p = 13$
+        However, other moduli satisfy $p > \max(x)$ and $p = mN + 1$. For instance, $p = 13$
         and $p = 17$. Notice the NTT outputs are different with different moduli. So it is important to perform
         forward and reverse NTTs with the same modulus.
 
@@ -112,9 +113,6 @@ def ntt(
     if isinstance(x, FieldArray) and not type(x).is_prime_field:
         raise ValueError(f"If argument 'x' is a FieldArray, it must be a prime field, not {type(x)}.")
 
-    if modulus is None and isinstance(x, FieldArray):
-        modulus = type(x).characteristic
-
     return _ntt(x, size=size, modulus=modulus, forward=True)
 
 
@@ -133,10 +131,11 @@ def intt(
         size: The size $N$ of the INTT transform, must be at least the length of $X$. The default is `None`
             which corresponds to `len(X)`. If `size` is larger than the length of $X$, $X$ is zero-padded.
         modulus: The prime modulus $p$ that defines the field $\mathrm{GF}(p)$. The prime modulus must
-            satisfy $p > \textrm{max}(X)$ and $p = mN + 1$ (i.e., the size of the transform $N$
+            satisfy $p > \max(X)$ and $p = mN + 1$ (i.e., the size of the transform $N$
             must divide $p - 1$). The default is `None` which corresponds to the smallest $p$ that
-            satisfies the criteria. However, if $x$ is a $\mathrm{GF}(p)$ array, then `None` corresponds
-            to $p$ from the specified field.
+            satisfies the criteria. However, if $X$ is a $\mathrm{GF}(p)$ array, then `None` corresponds
+            to $p$ from the specified field. In that case, $N$ must divide $p - 1$. To auto-select the
+            modulus instead, pass `X.view(np.ndarray)`.
         scaled: Indicates to scale the INTT output by $N$. The default is `True`. If `True`,
             $x = \mathrm{INTT}(\mathrm{NTT}(x))$. If `False`, $Nx = \mathrm{INTT}(\mathrm{NTT}(x))$.
 
@@ -176,14 +175,14 @@ def intt(
         - https://www.geeksforgeeks.org/python-number-theoretic-transformation/
 
     Examples:
-        The default modulus is the smallest $p$ such that $p > \textrm{max}(X)$ and $p = mN + 1$.
+        The default modulus is the smallest $p$ such that $p > \max(X)$ and $p = mN + 1$.
         With the input $X = [0, 4, 3, 2]$ and $N = 4$, the default modulus is $p = 5$.
 
         .. ipython:: python
 
             galois.intt([0, 4, 3, 2])
 
-        However, other moduli satisfy $p > \textrm{max}(X)$ and $p = mN + 1$. For instance, $p = 13$
+        However, other moduli satisfy $p > \max(X)$ and $p = mN + 1$. For instance, $p = 13$
         and $p = 17$. Notice the INTT outputs are different with different moduli. So it is important to perform
         forward and reverse NTTs with the same modulus.
 
@@ -230,9 +229,6 @@ def intt(
     if isinstance(X, FieldArray) and not type(X).is_prime_field:
         raise ValueError(f"If argument 'X' is a FieldArray, it must be a prime field, not {type(X)}.")
 
-    if modulus is None and isinstance(X, FieldArray):
-        modulus = type(X).characteristic
-
     return _ntt(X, size=size, modulus=modulus, forward=False, scaled=scaled)
 
 
@@ -245,6 +241,11 @@ def _ntt(x, size=None, modulus=None, forward=True, scaled=True):
     # The size N of the input/output sequence
     if size is None:
         size = len(x)
+
+    # If x is a GF(p) array, the default modulus is p from the specified field
+    modulus_from_field = modulus is None and isinstance(x, FieldArray)
+    if modulus_from_field:
+        modulus = type(x).characteristic
 
     # The prime modulus `p = m*N + 1` that defines the prime field GF(p)
     if modulus is None:
@@ -259,6 +260,13 @@ def _ntt(x, size=None, modulus=None, forward=True, scaled=True):
     if not is_prime(modulus):
         raise ValueError(f"Argument 'modulus' must be prime, {modulus} is not.")
     if not (modulus - 1) % size == 0:
+        if modulus_from_field:
+            name = "x" if forward else "X"
+            raise ValueError(
+                f"The input is a GF({modulus}) array, so 'modulus' defaults to {modulus}. But the transform "
+                f"size {size} must divide modulus - 1 = {modulus - 1}. Pass a valid 'modulus' explicitly, "
+                f"or pass {name}.view(np.ndarray) to auto-select one."
+            )
         raise ValueError("Argument 'modulus' must equal m * size + 1, where 'size' is the size of the NTT transform.")
     if not modulus > np.max(x):
         raise ValueError(

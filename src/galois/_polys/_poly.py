@@ -726,11 +726,12 @@ class Poly:
 
             $$f(x) = a_{d}x^{d} + a_{d-1}x^{d-1} + \dots + a_1x + a_0,$$
 
-            where $k \le d$. Then, $f(x)$ can be factored as
+            where $k \le d$. The roots in the field give the factorization
 
-            $$f(x) = (x - r_1)^{m_1} (x - r_2)^{m_2} \dots (x - r_k)^{m_k},$$
+            $$f(x) = h(x) \prod_{i=1}^{k} (x - r_i)^{m_i},$$
 
-            where $m_i$ is the multiplicity of root $r_i$ and $d = \sum_{i=1}^{k} m_i$.
+            where $m_i$ is the multiplicity of root $r_i$ and $h(x)$ has no roots in the field.
+            In particular, $\sum_{i=1}^{k} m_i \le d$.
 
             The Galois field elements can be represented as
             $\mathrm{GF}(p^m) = \{0, 1, \alpha, \alpha^2, \dots, \alpha^{p^m-2}\}$, where $\alpha$ is a
@@ -739,12 +740,12 @@ class Poly:
             0 is a root of $f(x)$ if $a_0 = 0$. 1 is a root of $f(x)$ if
             $\sum_{j=0}^{d} a_j = 0$. The remaining elements of $\mathrm{GF}(p^m)$ are powers of
             $\alpha$. The following equations calculate $f(\alpha^i)$, where $\alpha^i$ is a
-            root of $f(x)$ if $f(\alpha^i) = 0$.
+            root of $f(x)$ if $f(\alpha^i) = 0$. Define $\lambda_{i,j} = a_j(\alpha^i)^j$.
 
             $$
             f(\alpha^i)
             &= a_{d}(\alpha^i)^{d} + \dots + a_1(\alpha^i) + a_0 \\
-            &\overset{\Delta}{=} \lambda_{i,d} + \dots + \lambda_{i,1} + \lambda_{i,0} \\
+            &= \lambda_{i,d} + \dots + \lambda_{i,1} + \lambda_{i,0} \\
             &= \sum_{j=0}^{d} \lambda_{i,j}
             $$
 
@@ -1445,6 +1446,9 @@ class Poly:
         verify_isinstance(exponent, int)
         if not exponent >= 0:
             raise ValueError(f"Can only exponentiate polynomials to non-negative integers, not {exponent}.")
+
+        if exponent == 0 and modulus is not None:
+            return Poly([1], field=self.field) % modulus
 
         if "binary" in types:
             a = _convert_to_integer(self, self.field)

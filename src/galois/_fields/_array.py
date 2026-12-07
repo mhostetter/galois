@@ -4,6 +4,7 @@ A module that defines the abstract base class FieldArray.
 
 from __future__ import annotations
 
+import math
 from typing import Generator
 
 import numpy as np
@@ -11,6 +12,7 @@ from typing_extensions import Literal, Self
 
 from .._domains import Array, _linalg
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
+from .._math import egcd
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors
@@ -22,6 +24,10 @@ from ._meta import FieldArrayMeta
 DOCSTRING_MAP = {
     "Array": "FieldArray",
 }
+
+# Elementwise integer helpers that work for int64 and for arbitrarily large Python integers
+_GCD = np.frompyfunc(math.gcd, 2, 1)
+_INVERSE_MOD = np.frompyfunc(lambda a, m: egcd(int(a), int(m))[1] % int(m), 2, 1)  # pow(a, -1, m) needs Python 3.8
 
 
 @export
@@ -937,7 +943,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 print(GF.properties)
 
             Generate a representation table for $\mathrm{GF}(3^3)$. Since $x^3 + 2x + 1$ is a primitive
-            polynomial, $x$ is a primitive element of the field. Notice, $\textrm{ord}(x) = 26$.
+            polynomial, $x$ is a primitive element of the field. Notice, $\operatorname{ord}(x) = 26$.
 
             .. ipython:: python
 
@@ -945,7 +951,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF("x").multiplicative_order()
 
             Generate a representation table for $\mathrm{GF}(3^3)$ using a different primitive element
-            $2x^2 + 2x + 2$. Notice, $\textrm{ord}(2x^2 + 2x + 2) = 26$.
+            $2x^2 + 2x + 2$. Notice, $\operatorname{ord}(2x^2 + 2x + 2) = 26$.
 
             .. ipython:: python
 
@@ -953,7 +959,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF("2x^2 + 2x + 2").multiplicative_order()
 
             Generate a representation table for $\mathrm{GF}(3^3)$ using a non-primitive element $x^2$.
-            Notice, $\textrm{ord}(x^2) = 13 \ne 26$.
+            Notice, $\operatorname{ord}(x^2) = 13 \ne 26$.
 
             .. ipython:: python
 
@@ -1291,7 +1297,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     def multiplicative_order(self) -> int | np.ndarray:
         r"""
-        Computes the multiplicative order $\textrm{ord}(x)$ of each element in $x$.
+        Computes the multiplicative order $\operatorname{ord}(x)$ of each element in $x$.
 
         Returns:
             An integer array of the multiplicative order of each element in $x$. The return value is a single
@@ -1302,7 +1308,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 no power of 0 that ever results in 1.
 
         Notes:
-            The multiplicative order $\textrm{ord}(x) = a$ of $x$ in $\mathrm{GF}(p^m)$ is the
+            The multiplicative order $\operatorname{ord}(x) = a$ of $x$ in $\mathrm{GF}(p^m)$ is the
             smallest power $a$ such that $x^a = 1$. If $a = p^m - 1$, $a$ is said to be a
             generator of the multiplicative group $\mathrm{GF}(p^m)^\times$.
 
@@ -1320,7 +1326,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 order = x.multiplicative_order(); order
                 x ** order
 
-            The elements with $\textrm{ord}(x) = 8$ are multiplicative generators of
+            The elements with $\operatorname{ord}(x) = 8$ are multiplicative generators of
             $\mathrm{GF}(3^2)^\times$, which are also called primitive elements.
 
             .. ipython-with-reprs:: int,poly,power
@@ -1550,10 +1556,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             Given an $m \times n$ matrix $\mathbf{A}$ over $\mathrm{GF}(q)$, the *row space* of
             $\mathbf{A}$ is the vector space $\{\mathbf{x} \in \mathrm{GF}(q)^n\}$ defined by all linear
             combinations of the rows of $\mathbf{A}$. The row space has at most dimension
-            $\textrm{min}(m, n)$.
+            $\min(m, n)$.
 
             The row space has properties $\mathcal{R}(\mathbf{A}) = \mathcal{C}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{R}(\mathbf{A})) + \textrm{dim}(\mathcal{LN}(\mathbf{A})) = m$.
+            $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
             The :func:`row_space` method defines basis vectors (its rows) that span the row space of
@@ -1601,10 +1607,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             Given an $m \times n$ matrix $\mathbf{A}$ over $\mathrm{GF}(q)$, the *column space* of
             $\mathbf{A}$ is the vector space $\{\mathbf{x} \in \mathrm{GF}(q)^m\}$ defined by all linear
             combinations of the columns of $\mathbf{A}$. The column space has at most dimension
-            $\textrm{min}(m, n)$.
+            $\min(m, n)$.
 
             The column space has properties $\mathcal{C}(\mathbf{A}) = \mathcal{R}(\mathbf{A}^T)$  and
-            $\textrm{dim}(\mathcal{C}(\mathbf{A})) + \textrm{dim}(\mathcal{N}(\mathbf{A})) = n$.
+            $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
             The :func:`column_space` method defines basis vectors (its rows) that span the column space of
@@ -1650,7 +1656,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             rows of $\mathbf{A}$, i.e. $\mathbf{x}\mathbf{A} = \mathbf{0}$.
 
             The left null space has properties $\mathcal{LN}(\mathbf{A}) = \mathcal{N}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{R}(\mathbf{A})) + \textrm{dim}(\mathcal{LN}(\mathbf{A})) = m$.
+            $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
             The :func:`left_null_space` method defines basis vectors (its rows) that span the left null space of
@@ -1716,7 +1722,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             columns of $\mathbf{A}$, i.e. $\mathbf{A}\mathbf{x} = \mathbf{0}$.
 
             The null space has properties $\mathcal{N}(\mathbf{A}) = \mathcal{LN}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{C}(\mathbf{A})) + \textrm{dim}(\mathcal{N}(\mathbf{A})) = n$.
+            $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
             The :func:`null_space` method defines basis vectors (its rows) that span the null space of
@@ -2129,18 +2135,16 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         Computes the discrete logarithm of the array $x$ base $\beta$.
 
         Arguments:
-            base: A primitive element or elements $\beta$ of the finite field that is the base of the logarithm.
-                The default is `None` which uses :obj:`~FieldArray.primitive_element`.
-
-                .. slow-performance::
-
-                    If the :obj:`FieldArray` is configured to use lookup tables (`ufunc_mode == "jit-lookup"`) and
-                    this method is invoked with a base different from :obj:`~FieldArray.primitive_element`, then
-                    explicit calculation will be used (which is slower than using lookup tables).
+            base: A nonzero element or elements $\beta$ of the finite field that is the base of the logarithm.
+                The default is `None` which uses :obj:`~FieldArray.primitive_element`. If $\beta$ is not a primitive
+                element, $x$ must be in the cyclic subgroup generated by $\beta$.
 
         Returns:
-            An integer array $i$ of powers of $\beta$ such that $\beta^i = x$. The return array
-            shape obeys NumPy broadcasting rules.
+            An integer array $i$ of powers of $\beta$ such that $\beta^i = x$, with $0 \le i < \operatorname{ord}(\beta)$.
+            The return array shape obeys NumPy broadcasting rules.
+
+        Raises:
+            ArithmeticError: If $x$ or $\beta$ is 0, or if $x$ is not a power of $\beta$.
 
         Examples:
             Compute the logarithm of $x$ with default base $\alpha$, which is the specified primitive
@@ -2177,26 +2181,58 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 bases = GF.primitive_elements
                 i = x.log(bases); i
                 assert np.all(bases ** i == x)
+
+            The base does not need to be a primitive element. Then $x$ must be a power of $\beta$, and the
+            logarithm is computed in the cyclic subgroup generated by $\beta$.
+
+            .. ipython-with-reprs:: int,poly,power
+
+                beta = GF.primitive_element ** 22; beta
+                beta.multiplicative_order()
+                x = beta ** 7; x
+                i = x.log(beta); i
+                assert beta ** i == x
         """
         x = self
         field = type(self)
         if base is None:
-            base = field.primitive_element
-        elif not isinstance(base, field):
+            return field._log_primitive(x)
+        if not isinstance(base, field):
             base = field(base)  # This will perform type checking
+        if np.any(base == 0):
+            raise ArithmeticError("Cannot compute the discrete logarithm base 0 in a Galois field.")
 
+        # Write x = alpha^a and beta = alpha^b for the primitive element alpha, which is the base of the lookup
+        # tables and of the logarithm algorithms. With n = order - 1 and g = gcd(b, n), beta generates the cyclic
+        # subgroup generated by alpha^g, which has order n / g. So x is a power of beta exactly when g divides a,
+        # and then beta^i = x for i = (a / g) * (b / g)^-1 mod (n / g).
+        n = field.order - 1
+        dtype = np.int64 if n < 2**31 else np.object_  # Keep products of two residues exact
+        a = np.asarray(field._log_primitive(x)).astype(dtype)
+        b = np.asarray(field._log_primitive(base)).astype(dtype)
+        g = np.asarray(_GCD(b, n)).astype(dtype)
+        if np.any(a % g != 0):
+            raise ArithmeticError("Cannot compute the discrete logarithm because x is not a power of the base.")
+        m = n // g
+        b_inv = np.asarray(_INVERSE_MOD(b // g, m)).astype(dtype)
+        output = (a // g) * b_inv % m
+
+        if output.ndim == 0:
+            return int(output)
+        if output.dtype == np.object_:
+            output = output.astype(int)
+        return output
+
+    @classmethod
+    def _log_primitive(cls, x: Self) -> int | np.ndarray:
+        """
+        Computes the discrete logarithm base the primitive element, which the lookup tables and the logarithm
+        algorithms use.
+        """
         kwargs = {}
-        inputs = [x, base]
-        inputs, kwargs = field._log._view_inputs_as_ndarray(inputs, kwargs)
-        if field.ufunc_mode == "jit-lookup" and not np.array_equal(base, field.primitive_element):
-            # Must explicitly use calculation and not lookup tables if the base of the logarithm isn't the base
-            # used in the lookup tables.
-            ufunc = field._log.jit_calculate
-        else:
-            ufunc = field._log.ufunc
-        output = ufunc(*inputs, **kwargs)
-
-        # TODO: Could add a method keyword argument to the function to allow different modes.
+        inputs = [x, cls.primitive_element]
+        inputs, kwargs = cls._log._view_inputs_as_ndarray(inputs, kwargs)
+        output = cls._log.ufunc(*inputs, **kwargs)
 
         if np.isscalar(output):
             output = int(output)
