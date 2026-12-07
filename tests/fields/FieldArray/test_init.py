@@ -7,7 +7,7 @@ import pytest
 
 import galois
 
-from .conftest import array_equal, invalid_dtype, valid_dtype
+from ..conftest import array_equal, invalid_dtype, valid_dtype
 
 
 def test_cant_instantiate_GF():

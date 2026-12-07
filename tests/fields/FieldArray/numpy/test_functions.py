@@ -9,7 +9,7 @@ import random
 import numpy as np
 import pytest
 
-from .conftest import array_equal, randint
+from ...conftest import array_equal, randint
 
 ###############################################################################
 # Basic operations

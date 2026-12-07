@@ -5,7 +5,7 @@ A pytest module to test ufunc methods on FieldArrays.
 import numpy as np
 import pytest
 
-from .conftest import randint
+from ...conftest import randint
 
 # TODO: Test using "out" keyword argument
 

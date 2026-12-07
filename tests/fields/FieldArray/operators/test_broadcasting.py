@@ -4,7 +4,7 @@ A pytest module to test proper FieldArray broadcasting.
 
 import numpy as np
 
-from .conftest import randint
+from ...conftest import randint
 
 # NOTE: We don't need to verify the arithmetic is correct here, that was done in test_field_arithmetic.py
 
