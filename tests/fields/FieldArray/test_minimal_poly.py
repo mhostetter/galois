@@ -10,6 +10,11 @@ import pytest
 import galois
 
 
+def test_exceptions(field):
+    with pytest.raises(ValueError):
+        field.Ones(5).minimal_poly()
+
+
 def test_element(field_minimal_poly_element):
     GF, X, Z = field_minimal_poly_element["GF"], field_minimal_poly_element["X"], field_minimal_poly_element["Z"]
     for x, z_truth in zip(X, Z):
@@ -17,11 +22,6 @@ def test_element(field_minimal_poly_element):
         x = x.astype(dtype)
         z = x.minimal_poly()
         assert z == z_truth
-
-    # Only 0-D arrays are allowed
-    with pytest.raises(ValueError):
-        A = GF.Random(5)
-        A.minimal_poly()
 
 
 @pytest.mark.parametrize(

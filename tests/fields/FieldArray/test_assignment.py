@@ -8,6 +8,12 @@ import pytest
 import galois
 
 
+def test_exceptions(field):
+    a = field.Random(10)
+    with pytest.raises(TypeError):
+        a[0] = 1.0
+
+
 class TestScalarIndex:
     """
     Tests for assigning to a FieldArray using a scalar index.
@@ -16,11 +22,6 @@ class TestScalarIndex:
     def test_valid(self, field):
         a = field.Random(10)
         a[0] = 1
-
-    def test_invalid_type(self, field):
-        a = field.Random(10)
-        with pytest.raises(TypeError):
-            a[0] = 1.0
 
     def test_out_of_range(self, field):
         a = field.Random(10)

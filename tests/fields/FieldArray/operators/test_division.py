@@ -10,7 +10,7 @@ import pytest
 from ...conftest import randint
 
 
-def test_exceptions_int_scalar(field):
+def test_exceptions(field):
     x = field.Random(10, low=1)
     y = int(randint(1, field.order, 1, field.dtypes[-1]))
     with pytest.raises(TypeError):

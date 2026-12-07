@@ -8,6 +8,24 @@ import pytest
 import galois
 
 
+def test_exceptions():
+    with pytest.raises(TypeError):
+        galois.GF(2.0**8)
+    with pytest.raises(TypeError):
+        galois.GF(2**8, verify=1)
+    with pytest.raises(TypeError):
+        galois.GF(2**8, compile=True)
+    with pytest.raises(TypeError):
+        galois.GF(2**8, repr=True)
+
+    with pytest.raises(ValueError):
+        galois.GF(2**3 * 5**3)
+    with pytest.raises(ValueError):
+        galois.GF(2**8, compile="invalid-argument")
+    with pytest.raises(ValueError):
+        galois.GF(2**8, repr="invalid-argument")
+
+
 @pytest.mark.parametrize("characteristic,degree", [(2, 1), (2, 8), (3, 1), (3, 5)])
 def test_defaults(characteristic, degree):
     GF = galois.GF(characteristic**degree)
@@ -85,24 +103,6 @@ def test_can_modify_element_repr():
     assert GF.element_repr == "poly"
     GF.repr()  # Reset to default
     assert GF.element_repr == "int"
-
-
-def test_basic_exceptions():
-    with pytest.raises(TypeError):
-        galois.GF(2.0**8)
-    with pytest.raises(TypeError):
-        galois.GF(2**8, verify=1)
-    with pytest.raises(TypeError):
-        galois.GF(2**8, compile=True)
-    with pytest.raises(TypeError):
-        galois.GF(2**8, repr=True)
-
-    with pytest.raises(ValueError):
-        galois.GF(2**3 * 5**3)
-    with pytest.raises(ValueError):
-        galois.GF(2**8, compile="invalid-argument")
-    with pytest.raises(ValueError):
-        galois.GF(2**8, repr="invalid-argument")
 
 
 def test_irreducible_poly_exceptions():

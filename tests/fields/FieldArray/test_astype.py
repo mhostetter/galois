@@ -7,6 +7,13 @@ import pytest
 from ..conftest import DTYPES
 
 
+def test_exceptions(field):
+    a = field.Random(10)
+    for dtype in [d for d in DTYPES if d not in field.dtypes]:
+        with pytest.raises(TypeError):
+            a.astype(dtype)
+
+
 class TestAsType:
     """
     Tests for converting array dtypes.
@@ -18,9 +25,3 @@ class TestAsType:
             b = a.astype(dtype)
             assert type(b) is field
             assert b.dtype == dtype
-
-    def test_invalid_dtypes(self, field):
-        a = field.Random(10)
-        for dtype in [d for d in DTYPES if d not in field.dtypes]:
-            with pytest.raises(TypeError):
-                a.astype(dtype)

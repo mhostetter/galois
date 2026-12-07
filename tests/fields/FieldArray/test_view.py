@@ -6,6 +6,12 @@ import numpy as np
 import pytest
 
 
+def test_exceptions(field):
+    v = np.array([0, 1, 0, 1], dtype=float)
+    with pytest.raises(TypeError):
+        v.view(field)
+
+
 class TestView:
     """
     Tests for viewing arrays.
@@ -23,11 +29,6 @@ class TestView:
             v = np.array([0, 1, 0, 1], dtype=np.int8)
             with pytest.raises(TypeError):
                 v.view(field)
-
-    def test_non_valid_dtype(self, field):
-        v = np.array([0, 1, 0, 1], dtype=float)
-        with pytest.raises(TypeError):
-            v.view(field)
 
     def test_valid_dtypes_out_of_range_values(self, field):
         for dtype in field.dtypes:

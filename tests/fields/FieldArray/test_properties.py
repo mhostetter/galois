@@ -5,8 +5,18 @@ A pytest module to test various Galois field properties.
 import random
 
 import numpy as np
+import pytest
 
 import galois
+
+
+def test_exceptions():
+    field = galois.GF(7)
+
+    with pytest.raises(ValueError):
+        field.primitive_root_of_unity(4)
+    with pytest.raises(ValueError):
+        field.primitive_roots_of_unity(4)
 
 
 def test_properties(field_properties):

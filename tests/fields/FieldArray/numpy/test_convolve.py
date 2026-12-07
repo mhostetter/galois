@@ -5,6 +5,17 @@ A pytest module to test the accuracy of FieldArray advanced arithmetic.
 import random
 
 import numpy as np
+import pytest
+
+import galois
+
+
+def test_exceptions():
+    a = galois.GF(5)([1, 2])
+    b = galois.GF(7)([1, 2])
+
+    with pytest.raises(TypeError):
+        np.convolve(a, b)
 
 
 def test_convolve(field_convolve):

@@ -89,7 +89,7 @@ RANDOM_REPRODUCIBLE = {
 
 
 @pytest.mark.parametrize("seed", ["hi", -1, 3.14, (1, 2, 3)])
-def test_exceptions_invalid_seed(field, seed):
+def test_exceptions(field, seed):
     shape = (4, 4)
     with pytest.raises(ValueError):
         field.Random(shape, seed=seed)
