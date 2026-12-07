@@ -1,0 +1,245 @@
+---
+tocdepth: 2
+---
+
+# v0.4
+
+## v0.4.0
+
+*Released July 2, 2024*
+
+### Changes
+
+- Added support for NumPy 2.0. ([#550](https://github.com/mhostetter/galois/pull/550))
+- Added support for Numba 0.60. ([#550](https://github.com/mhostetter/galois/pull/550))
+
+### Contributors
+
+- Iyán Méndez Veiga ([@iyanmv](https://github.com/iyanmv))
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.1
+
+*Released July 6, 2024*
+
+### Changes
+
+- Fixed multithreading incompatibility. Previously only one thread could read from the SQLite databases. ([#558](https://github.com/mhostetter/galois/pull/558))
+- Clarified `Poly` string representation when underlying field is non-primitive and uses the `"poly"` element representation. ([#329](https://github.com/mhostetter/galois/issues/329))
+- Fixed typo in error message. ([#557](https://github.com/mhostetter/galois/pull/557))
+- Made minor documentation improvements.
+
+### Contributors
+
+- Semjon Kravtšenko ([@semjon00](https://github.com/semjon00))
+- [@MrVeka](https://github.com/MrVeka)
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.2
+
+*Released September 5, 2024*
+
+### Changes
+
+- Added support for NumPy 2.1. ([#567](https://github.com/mhostetter/galois/issues/567))
+  - *Correction:* NumPy 2.1 is still unsupported because Numba 0.60 doesn't include support.
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.3
+
+*Released December 9, 2024*
+
+### Changes
+
+- Fixed occasional bug in polynomial modular exponentiation. ([#575](https://github.com/mhostetter/galois/issues/575))
+- Fixed occasional bug in square root calculation in extension fields with even degree. ([#573](https://github.com/mhostetter/galois/issues/573))
+
+### Contributors
+
+- TDQuering ([@TDQuering](https://github.com/TDQuering))
+- maple ([@maple3142](https://github.com/maple3142))
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.4
+
+*Released January 21, 2025*
+
+### Changes
+
+- Added support for Python 3.13. ([#587](https://github.com/mhostetter/galois/pull/587))
+- Added support for NumPy 2.1. ([#587](https://github.com/mhostetter/galois/pull/587))
+- Added support for Numba 0.61. ([#587](https://github.com/mhostetter/galois/pull/587))
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.5
+
+*Released April 13, 2025*
+
+### Changes
+
+- Improved performance of linear algebra over finite fields with prime order. This is achieved by using floating-point
+  BLAS implementations, where possible. A 10-100x performance improvement is seen. ([#596](https://github.com/mhostetter/galois/pull/596))
+- Upgraded documentation styling.
+
+### Contributors
+
+- Bogdan Reznychenko ([@theodotk](https://github.com/theodotk))
+- [@rafaelha](https://github.com/rafaelha)
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.6
+
+*Released April 30, 2025*
+
+### Changes
+
+- Improved performance further of linear algebra over finite fields with prime order. ([#598](https://github.com/mhostetter/galois/pull/598))
+- Improved `TypeError` description for arithmetic on `FieldArray` instances with same order but different irreducible polynomials. ([#602](https://github.com/mhostetter/galois/pull/602))
+- Fixed bug in `.log()` of scalar 0-dim `FieldArray`s. ([#600](https://github.com/mhostetter/galois/pull/600))
+- Fixed bug in typing of `IterableLike`, which didn't support lists of `NDArray`. ([#602](https://github.com/mhostetter/galois/pull/602))
+
+### Contributors
+
+- Frank Yellin ([@fyellin](https://github.com/fyellin))
+- [@rafaelha](https://github.com/rafaelha)
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.7
+
+*Released November 7, 2025*
+
+### Changes
+
+- Added support for Numba 0.62. ([#618](https://github.com/mhostetter/galois/pull/618))
+- Added support for shortened non-systematic `BCH` and `ReedSolomon` codes. ([#607](https://github.com/mhostetter/galois/pull/607))
+
+### Contributors
+
+- Frank Yellin ([@fyellin](https://github.com/fyellin))
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.8
+
+*Released December 17, 2025*
+
+### Changes
+
+- Added erasure decoding to BCH and Reed-Solomon codes. ([#621](https://github.com/mhostetter/galois/pull/621))
+- Added computation of the minimal polynomial of a square matrix. ([#621](https://github.com/mhostetter/galois/pull/621))
+- Added the Möbius function in `galois.mobius()`. ([#621](https://github.com/mhostetter/galois/pull/621))
+- Added normal element functions `galois.normal_element()`, `galois.normal_elements()`, and
+  `galois.is_normal_element()`. ([#621](https://github.com/mhostetter/galois/pull/621))
+- Added `galois.Poly.Like()` constructor. ([#621](https://github.com/mhostetter/galois/pull/621))
+- Added support for N-d matrix multiplication. ([#621](https://github.com/mhostetter/galois/pull/621))
+- Fixed minor bugs.
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.9
+
+*Released December 21, 2025*
+
+### Changes
+
+- Added support for Python 3.14.
+- Added future-proofing for upcoming NumPy 2.4 support. ([#637](https://github.com/mhostetter/galois/pull/637))
+
+### Contributors
+
+- Iyán Méndez Veiga ([@iyanmv](https://github.com/iyanmv))
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.10
+
+*Released January 1, 2026*
+
+### Breaking changes
+
+- Deprecated `galois.Field()` for removal in v0.5.0. ([#633](https://github.com/mhostetter/galois/issues/633))
+
+### Features
+
+- Make `FieldArray` subclasses hashable based on their properties. ([#639](https://github.com/mhostetter/galois/pull/639))
+- Improved FFT speed (~1.6x speedup) in `np.fft.fft()` with mixed-radix Cooley-Tukey algorithm. ([#620](https://github.com/mhostetter/galois/pull/620))
+
+### Fixes
+
+- Fixed bug where `FieldArray` instances couldn't be unpickled if the `FieldArray` class had not yet be created. ([#639](https://github.com/mhostetter/galois/pull/639))
+
+### Contributors
+
+- Frank Yellin ([@fyellin](https://github.com/fyellin))
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.11
+
+*Released May 2, 2026*
+
+### Fixes
+
+- Fixed bug in `Poly.equal_degree_factors()` for characteristic 2, causing very slow performance. ([#655](https://github.com/mhostetter/galois/pull/655))
+- Fixed bug in `galois.perfect_power()`. ([#656](https://github.com/mhostetter/galois/pull/656))
+- Fixed bug to prevent `int64` overflow in lookup-table exponentiation. ([#656](https://github.com/mhostetter/galois/pull/656))
+- Fixed bug to use distinct prime bases in `galois.miller_rabin_primality_test()`. ([#656](https://github.com/mhostetter/galois/pull/656))
+
+### Contributors
+
+- Bas Westerbaan ([@bwesterb](https://github.com/bwesterb))
+- David Hotham ([@dimbleby](https://github.com/dimbleby))
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+
+## v0.4.12
+
+*Released December 1, 2026*
+
+### Fixes
+
+- Fixed `FieldArray.characteristic_poly()` and `FieldArray.minimal_poly()` raising `IndexError` for 1x1 matrices. ([#660](https://github.com/mhostetter/galois/pull/660))
+- Fixed `FieldArray.minimal_poly()` of a matrix returning a polynomial with an extra power of a repeated factor. ([#663](https://github.com/mhostetter/galois/pull/663))
+- Fixed `berlekamp_massey()` dropping the linear complexity when the connection polynomial's final coefficient is 0. `output="fibonacci"` and `"galois"` now raise `ValueError` for sequences that no LFSR of that length can generate. ([#665](https://github.com/mhostetter/galois/pull/665))
+- Improved the error message when calling `galois.GF()` without required positional arguments. ([#659](https://github.com/mhostetter/galois/pull/659))
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+- Bing Gao ([@binggao1230](https://github.com/binggao1230))
+- Richard Lu ([@0xrichardlu](https://github.com/0xrichardlu))
+- Maks Verver ([@maksverver](https://github.com/maksverver))
+
+## v0.4.13
+
+*Released December 7, 2026*
+
+### Features
+
+- Added support for `np.kron()` on Galois field arrays.
+- Added support for non-primitive bases in `FieldArray.log()`. The logarithm is computed in the cyclic subgroup generated by the base and is in `[0, ord(base))`. Previously such bases silently returned incorrect exponents. `ArithmeticError` is raised if `x` is not a power of the base or if the base is 0. ([#674](https://github.com/mhostetter/galois/pull/674))
+
+### Fixes
+
+- Fixed `pow(f, 0, modulus)` returning 1 instead of 0 when `modulus` is a nonzero constant polynomial. The result is now reduced modulo `modulus`, as for positive exponents and for integers.
+- Fixed polynomial division by the zero polynomial over $\mathrm{GF}(2)$, which raised `AssertionError` instead of `ZeroDivisionError`, and `pow(f, exponent, modulus)` with a zero modulus over $\mathrm{GF}(2)$, which silently returned the unreduced power.
+- Fixed `galois.lcm()` raising `ZeroDivisionError` when an argument is zero. It now returns 0 (or the zero polynomial), consistent with `galois.gcd(0, 0) == 0` and `math.lcm()`.
+- Fixed `np.sqrt()` of a 0-D `FieldArray` scalar: it raised `ValueError` in fields of order `q = 1 (mod 4)` (for example `np.sqrt(galois.GF(13)(4))`) and returned a plain NumPy integer instead of a `FieldArray` in fields of order `q = 3 (mod 4)`.
+- Fixed `np.log()` of a 0-D `FieldArray` scalar raising `AttributeError` in fields that use the `"python-calculate"` ufunc mode (for example `np.log(galois.GF(2**61 - 1)(3))`). `FieldArray.log()` was fixed for scalars in [#599](https://github.com/mhostetter/galois/issues/599); `np.log()` takes a different path.
+- Improved the error raised by `galois.ntt()` and `galois.intt()` when the input is a $\mathrm{GF}(p)$ array whose transform size does not divide $p - 1$. The error blamed the `modulus` argument even when it was not passed. It now explains that the modulus defaults to $p$ and suggests passing a valid `modulus` or `x.view(np.ndarray)`. ([#542](https://github.com/mhostetter/galois/issues/542))
+
+### Documentation
+
+- Corrected mathematical descriptions of primality tests, polynomial roots, lookup tables, LFSRs, and Reed-Solomon codes.
+- Standardized mathematical operator and modular arithmetic notation.
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+- Richard Lu ([@0xrichardlu](https://github.com/0xrichardlu))
+- [@NoVa-LuNo](https://github.com/NoVa-LuNo)
+- Kainã ([@KainanP](https://github.com/KainanP))
