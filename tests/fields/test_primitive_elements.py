@@ -8,7 +8,7 @@ import pytest
 
 import galois
 
-from .luts.primitive_elements import PRIMITIVE_ELEMENTS
+from .test_vectors.luts.primitive_elements import PRIMITIVE_ELEMENTS
 
 
 def test_exceptions():
