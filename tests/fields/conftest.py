@@ -12,7 +12,7 @@ import pytest
 
 import galois
 
-PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_vectors")
 
 
 def read_json(field_case, filename):

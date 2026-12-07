@@ -8,7 +8,7 @@ import pytest
 
 import galois
 
-from .luts.normal_elements import NORMAL_ELEMENTS
+from .test_vectors.luts.normal_elements import NORMAL_ELEMENTS
 
 
 def test_exceptions():
