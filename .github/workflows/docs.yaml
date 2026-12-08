@@ -50,6 +50,14 @@ jobs:
       - name: Run Sphinx to build docs
         run: sphinx-build -b dirhtml -v docs/ docs/build/
 
+      - name: Verify the unreleased notes were rendered
+        run: |
+          test -f docs/build/release-notes/unreleased/index.html
+          if grep -Fq 'This page is generated from release-note fragments during the documentation build.' docs/build/release-notes/unreleased/index.html; then
+            echo "Unreleased notes were not generated"
+            exit 1
+          fi
+
       # Tarring is needed because upload-artifact does not preserve case sensitivity
       - name: Tar files
         run: tar -czvf docs.tar.gz -C docs/build/ .
