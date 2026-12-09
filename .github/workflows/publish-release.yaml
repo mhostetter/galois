@@ -1,0 +1,104 @@
+name: Publish release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Revalidate release notes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Validate the release notes
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python3 scripts/validate_release.py "$RELEASE_TAG" > release_notes.md
+
+  build:
+    name: Rebuild the tagged package
+    needs: preflight
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yaml
+    secrets: inherit
+
+  publish:
+    name: Publish to package indexes
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Check whether this version was already published
+        id: published
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          python3 - "$version" >> "$GITHUB_OUTPUT" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+
+          version = sys.argv[1]
+          for name, url in (
+              ("pypi", f"https://pypi.org/pypi/galois/{version}/json"),
+              ("testpypi", f"https://test.pypi.org/pypi/galois/{version}/json"),
+          ):
+              try:
+                  with urllib.request.urlopen(url, timeout=15):
+                      exists = True
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+                  exists = False
+              print(f"{name}={str(exists).lower()}")
+          PY
+
+      - name: Publish to TestPyPI
+        if: steps.published.outputs.testpypi != 'true' && steps.published.outputs.pypi != 'true'
+        uses: pypa/gh-action-pypi-publish@v1.13.0
+        with:
+          user: __token__
+          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
+          verbose: true
+
+      - name: Publish to PyPI
+        if: steps.published.outputs.pypi != 'true'
+        uses: pypa/gh-action-pypi-publish@v1.13.0
+        with:
+          user: __token__
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          packages-dir: dist/
+          verbose: true
+
+  docs:
+    name: Deploy reviewed release documentation
+    needs: publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/docs.yaml
+    with:
+      publish: true
+    secrets: inherit

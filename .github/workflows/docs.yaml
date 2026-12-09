@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main, develop]
   workflow_call:
+    inputs:
+      publish:
+        description: Publish the built documentation to GitHub Pages
+        required: false
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       tag:
@@ -50,6 +56,15 @@ jobs:
       - name: Run Sphinx to build docs
         run: sphinx-build -b dirhtml -v docs/ docs/build/
 
+      - name: Verify the unreleased notes were rendered
+        if: github.ref == 'refs/heads/develop' || github.event_name == 'pull_request'
+        run: |
+          test -f docs/build/release-notes/unreleased/index.html
+          grep -Eq 'No unreleased changes|Breaking changes|Features|Fixes|Performance|Documentation' docs/build/release-notes/unreleased/index.html
+
+      - name: Test release-note tooling
+        run: python3 -m unittest discover -s tests -p "test_release_notes.py"
+
       # Tarring is needed because upload-artifact does not preserve case sensitivity
       - name: Tar files
         run: tar -czvf docs.tar.gz -C docs/build/ .
@@ -65,7 +80,7 @@ jobs:
     name: Publish
     needs: build
     # Only publish new docs to GitHub pages if on a pre-release branch or tagged released version
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_call' || github.event_name == 'workflow_dispatch'}}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/develop') || github.event_name == 'workflow_dispatch' || (inputs.publish && startsWith(github.ref, 'refs/tags/')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -88,34 +103,38 @@ jobs:
           import re
 
           github_ref = os.environ.get('GITHUB_REF')
+          github_event_name = os.environ.get("GITHUB_EVENT_NAME")
           print("github_ref:", github_ref)
 
-          github_event_name = os.environ.get("GITHUB_EVENT_NAME")
-          print("github_event_name:", github_event_name)
-
           workflow_dispatch_tag = os.environ.get("WORKFLOW_DISPATCH_TAG")
-          print("workflow_dispatch_tag:", workflow_dispatch_tag)
 
-          if github_event_name == "push" and github_ref == "refs/heads/develop":
+          if github_ref == "refs/heads/develop" and github_event_name in ("push", "workflow_call"):
               name = "dev"
-          elif github_event_name == "push" and github_ref.startswith("refs/tags/"):
+          elif github_ref.startswith("refs/tags/"):
               name = github_ref.split("refs/tags/")[1]
           elif github_event_name == "workflow_dispatch":
               name = workflow_dispatch_tag
           else:
-              raise RuntimeError
+              raise RuntimeError(f"Unsupported documentation ref: {github_ref}")
+
+          if name != "dev" and not re.fullmatch(r"v\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?", name):
+              raise RuntimeError(f"Unsupported documentation version: {name}")
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"name={name}")
 
       - name: Clear old version folder
+        env:
+          DOCS_FOLDER: ${{ steps.folder.outputs.name }}
         run: |
-          rm -rf ${{ steps.folder.outputs.name }}
-          mkdir ${{ steps.folder.outputs.name }}
+          rm -rf -- "$DOCS_FOLDER"
+          mkdir -- "$DOCS_FOLDER"
 
       # Un-tarring is needed because upload-artifact does not preserve case sensitivity
       - name: Untar files
-        run: tar -xzvf docs.tar.gz -C ${{ steps.folder.outputs.name }}
+        env:
+          DOCS_FOLDER: ${{ steps.folder.outputs.name }}
+        run: tar -xzvf docs.tar.gz -C "$DOCS_FOLDER"
 
       - name: Remove artifacts
         run: rm docs.tar.gz

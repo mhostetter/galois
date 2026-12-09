@@ -10,3 +10,4 @@ ipympl
 myst-nb == 1.2.0
 pickleshare == 0.7.5  # Needed by ipykernel
 packaging  # For version parsing in docs build
+towncrier == 24.8.0

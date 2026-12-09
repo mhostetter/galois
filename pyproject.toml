@@ -58,7 +58,46 @@ dependencies = [
 ]
 dynamic = ["version"]
 
-# [project.optional-dependencies]
+[project.optional-dependencies]
+release = ["packaging", "towncrier == 24.8.0"]
+
+[tool.towncrier]
+name = "galois"
+directory = "release-notes/fragments"
+filename = "docs/release-notes/v{version}.md"
+single_file = false
+template = "release-notes/template.md"
+title_format = false
+issue_format = "[#{issue}](https://github.com/mhostetter/galois/pull/{issue})"
+issue_pattern = "[0-9]+"
+wrap = false
+all_bullets = true
+ignore = ["README.md"]
+
+[[tool.towncrier.type]]
+directory = "breaking"
+name = "Breaking changes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "feature"
+name = "Features"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fix"
+name = "Fixes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "performance"
+name = "Performance"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "doc"
+name = "Documentation"
+showcontent = true
 
 [project.urls]
 Homepage = "https://github.com/mhostetter/galois"

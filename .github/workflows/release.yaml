@@ -9,18 +9,43 @@ permissions:
   contents: write
 
 jobs:
+  preflight:
+    name: Validate release tag and notes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+
+      - name: Validate the release notes
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 scripts/validate_release.py "$RELEASE_TAG" > release_notes.md
+
   build:
     name: Build the package
+    needs: preflight
+    permissions:
+      contents: read
     uses: ./.github/workflows/build.yaml
     secrets: inherit
 
   docs:
     name: Build the docs
+    needs: preflight
+    permissions:
+      contents: write
     uses: ./.github/workflows/docs.yaml
+    with:
+      publish: false
     secrets: inherit
 
   release:
     name: Create GitHub release
+    needs: [preflight, build, docs]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -30,58 +55,35 @@ jobs:
           fetch-depth: 0  # Fetch all commits and tags
           ref: ${{ github.ref }}
 
-      - name: Get current version
-        id: current
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
+      - name: Prepare release body
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 scripts/validate_release.py "$RELEASE_TAG" > release_notes.md
 
-      - name: Get previous version
-        id: previous
+      - name: Check existing release state
+        id: release_state
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          version=$(git tag --sort=-version:refname | head -n 2 | tail -1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Construct release notes
-        run: |
-          # cp docs/release-notes/${{ steps.current.outputs.version }}.md release_notes.md
-          echo -e "\n## Commits\n" > release_notes.md
-          git log --oneline ${{ steps.previous.outputs.version }}..${{ steps.current.outputs.version }} >> release_notes.md
+          if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > release_state.txt 2>/dev/null; then
+            if [ "$(cat release_state.txt)" = "true" ]; then
+              echo "create_draft=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "create_draft=false" >> "$GITHUB_OUTPUT"
+              echo "Release $RELEASE_TAG is already published; leaving it unchanged."
+            fi
+          else
+            echo "create_draft=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Create GitHub release
+        if: steps.release_state.outputs.create_draft == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.current.outputs.version }}
-          name: galois ${{ steps.current.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          name: galois ${{ github.ref_name }}
           body_path: release_notes.md
           draft: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  publish:
-    name: Publish on PyPI
-    needs: [build, release]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-
-      - name: Publish to TestPyPI
-        uses: pypa/gh-action-pypi-publish@v1.13.0
-        with:
-          user: __token__
-          password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          repository-url: https://test.pypi.org/legacy/
-          packages-dir: dist/
-          verbose: true
-
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@v1.13.0
-        with:
-          user: __token__
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          packages-dir: dist/
-          verbose: true

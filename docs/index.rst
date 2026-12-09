@@ -164,13 +164,7 @@ If this library was useful to you in your research, please cite us. Following th
    :caption: Release Notes
    :hidden:
 
-   release-notes/versioning.rst
-   release-notes/unreleased.md
-   release-notes/v0.4.md
-   release-notes/v0.3.md
-   release-notes/v0.2.md
-   release-notes/v0.1.md
-   release-notes/v0.0.md
+   release-notes/index.rst
 
 .. toctree::
    :caption: Index
