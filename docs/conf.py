@@ -14,8 +14,10 @@
 import inspect
 import os
 import re
+import subprocess
 import sys
 import typing
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath("."))
 sys.path.insert(0, os.path.abspath(".."))
@@ -33,6 +35,7 @@ setattr(builtins, "__sphinx_build__", True)
 import numpy
 import sphinx
 import sphinx.roles
+from packaging.version import Version
 
 import galois
 
@@ -228,6 +231,80 @@ autodoc_type_aliases = {
 ipython_execlines = ["import math", "import numpy as np", "import galois"]
 
 myst_enable_extensions = ["dollarmath"]
+
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
+RELEASE_NOTES_DIR = Path(__file__).resolve().parent / "release-notes"
+
+
+def _is_development_build():
+    return Version(galois.__version__).is_devrelease
+
+
+if not _is_development_build():
+    exclude_patterns.append("release-notes/unreleased.md")
+
+
+def _release_note_pages():
+    pages = []
+    for path in RELEASE_NOTES_DIR.glob("v*.md"):
+        try:
+            version = Version(path.stem[1:])
+        except ValueError:
+            continue
+        if len(version.release) == 3:
+            pages.append((version, path.stem))
+    return sorted(pages, reverse=True)
+
+
+def render_release_notes(app, docname, source):
+    if docname == "release-notes/unreleased":
+        contributors = re.search(
+            r"<!-- CONTRIBUTORS:START -->(.*?)<!-- CONTRIBUTORS:END -->",
+            source[0],
+            flags=re.DOTALL,
+        )
+        draft = subprocess.run(
+            [
+                "towncrier",
+                "build",
+                "--draft",
+                "--version",
+                "Unreleased",
+                "--date",
+                "",
+            ],
+            cwd=REPOSITORY_ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        if contributors and contributors.group(1).strip():
+            draft += "\n\n" + contributors.group(1).strip()
+        source[0] = draft + "\n"
+    elif docname == "release-notes/index":
+        links = []
+        toctree = ["   versioning"]
+        if _is_development_build():
+            links.append("* :doc:`Unreleased notes <release-notes/unreleased>`")
+            toctree.append("   unreleased")
+        links.append("* :doc:`Versioning policy <release-notes/versioning>`")
+        for _, name in _release_note_pages():
+            links.append(f"* :doc:`{name} <release-notes/{name}>`")
+            toctree.append(f"   {name}")
+        for series in sorted(RELEASE_NOTES_DIR.glob("v*.*.md")):
+            if len(series.stem.split(".")) == 2:
+                toctree.append(f"   {series.stem}")
+        source[0] = source[0].replace(".. RELEASE_NOTE_LINKS", "\n".join(links))
+        source[0] = source[0].replace(".. RELEASE_NOTE_TOCTREE", "\n".join(toctree))
+
+
+def refresh_release_notes(app, env, added, changed, removed):
+    # Fragment contents and release pages are generated/discovered inputs.
+    pages = ["release-notes/index"]
+    if _is_development_build():
+        pages.append("release-notes/unreleased")
+    return pages
+
 
 mathjax_config = {
     "tex2jax": {
@@ -566,6 +643,8 @@ def monkey_patch_numpy_typing_ndarray():
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
+    app.connect("source-read", render_release_notes)
+    app.connect("env-get-outdated", refresh_release_notes)
 
     monkey_patch_parse_see_also()
     monkey_patch_numpy_typing_ndarray()

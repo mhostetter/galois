@@ -12,8 +12,10 @@ What does this change do, and why?
 
 ## Release notes
 
-- [ ] Not user-facing (no entry needed)
-- [ ] Added entry to `docs/release-notes/unreleased.md`
+- [ ] Added a release-note fragment
+- [ ] Not user-facing (no release note needed)
+
+See the [release notes guide](https://mhostetter.github.io/galois/latest/development/release-notes/) for instructions.
 
 ## Testing
 

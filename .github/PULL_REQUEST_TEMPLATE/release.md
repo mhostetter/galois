@@ -1,17 +1,15 @@
-## Release PR (develop → main)
+## Release PR (prepared release commit → main)
 
 ### Version
 
-- Target tag: `vX.Y.Z`
-- Release type:
-  - [ ] Patch (0.4.x)
-  - [ ] Minor/Major (0.5.0)
+- Target tag: `vX.Y.Z` (prepared from a merged release-preparation commit on `develop`)
 
 ### Release notes
 
-- [ ] Promoted `docs/release-notes/unreleased.md` → versioned notes (e.g., `docs/release-notes/v0.4.md`)
-- [ ] Reset `docs/release-notes/unreleased.md` for the next cycle
-- [ ] Docs build looks good (dev + versioned)
+- [ ] Prepared notes with `python scripts/prepare_release.py X.Y.Z [--date YYYY-MM-DD]`
+- [ ] Reviewed the generated `docs/release-notes/vX.Y.Z.md`, including contributor credits
+- [ ] This branch starts at the release-preparation merge commit and excludes later `develop` commits
+- [ ] Docs build looks good
 
 ### Checks
 
@@ -20,8 +18,8 @@
 
 ### Post-merge steps
 
-- [ ] Tag `vX.Y.Z` on `main` and push tag
-- [ ] Verify GitHub Pre-Release created (automation)
-- [ ] Copy release notes into GitHub Release and publish
+- [ ] Tag the release PR merge commit on `main` as `vX.Y.Z` and push the tag
+- [ ] Review and publish the generated GitHub draft release
+- [ ] Confirm the release-published workflow published the package to TestPyPI and PyPI
 - [ ] Verify docs published for `vX.Y.Z` and `latest` points to it
-- [ ] Verify new version published to PyPI
+- [ ] Merge `main` back into `develop` to synchronize the release merge

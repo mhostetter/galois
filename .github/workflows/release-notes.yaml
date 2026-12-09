@@ -1,0 +1,36 @@
+name: Release notes
+
+on:
+  pull_request_target:
+    branches: [develop]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Validate release-note decision
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Towncrier
+        run: python3 -m pip install towncrier==24.8.0
+
+      - name: Fetch PR commit as data
+        env:
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git fetch --no-tags "https://github.com/${PR_HEAD_REPO}.git" "$PR_HEAD_SHA"
+
+      - name: Validate PR decision and changed fragments
+        run: python3 scripts/check_release_notes.py "$GITHUB_EVENT_PATH"

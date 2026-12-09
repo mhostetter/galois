@@ -29,6 +29,12 @@ The documentation is built by running the `sphinx-build` command.
 
 The HTML output is located in `docs/build/`. The home page is `docs/build/index.html`.
 
+Release notes
+-------------
+
+See the :doc:`release notes and release guide <release-notes>` for fragment
+and release-preparation instructions.
+
 Serve the docs
 --------------
 
