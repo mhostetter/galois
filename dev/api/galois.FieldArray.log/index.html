@@ -13551,10 +13551,10 @@ Power</label></div>
 <span class="gh">Out[2]: </span><span class="go">GF(3, order=3^5)</span>
 
 <span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[3]: </span><span class="go">GF([119, 133, 220,  71,  42, 209, 143,  12,  47,  41], order=3^5)</span>
+<span class="gh">Out[3]: </span><span class="go">GF([184,  43,  34, 219, 137, 208,   2, 184,  75,   7], order=3^5)</span>
 
 <span class="gp">In [4]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[4]: </span><span class="go">array([118, 202, 205, 182, 210,  58,  26,  70,  36, 216])</span>
+<span class="gh">Out[4]: </span><span class="go">array([156,  30, 198, 110,  67,  98, 121, 156,  89, 126])</span>
 
 <span class="gp">In [5]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13568,13 +13568,14 @@ Power</label></div>
 
 <span class="gp">In [8]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[8]: </span>
-<span class="go">GF([      α^3 + α^2 + 2α,                  α^4,     2α^4 + 2α^2 + 2α,</span>
-<span class="go">             α^2 + α + 2,            2α^2 + 2α, α^4 + 2α^3 + α^2 + α,</span>
-<span class="go">     2α^3 + 2α^2 + α + 2,      α^3 + 2α^2 + 2α,   α^4 + 2α^3 + α + 1,</span>
-<span class="go">    α^4 + α^3 + 2α^2 + 1], order=3^5)</span>
+<span class="go">GF([       α^4 + 2α^2 + 2α + 2, 2α^4 + 2α^3 + 2α^2 + α + 1,</span>
+<span class="go">               α^4 + 2α^2 + 2α,      α^4 + 2α^3 + 2α^2 + 1,</span>
+<span class="go">          α^4 + α^3 + 2α^2 + 1,                   2α^2 + 2,</span>
+<span class="go">                     α^4 + α^3,                    α^2 + 2,</span>
+<span class="go">               α^3 + 2α^2 + 2α,             α^4 + α^3 + 2α], order=3^5)</span>
 
 <span class="gp">In [9]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[9]: </span><span class="go">array([210,   4,  94, 209, 191,  62, 151, 223,  59,  25])</span>
+<span class="gh">Out[9]: </span><span class="go">array([105, 186, 150, 154,  25, 167,  72,  74, 223, 231])</span>
 
 <span class="gp">In [10]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13588,11 +13589,11 @@ Power</label></div>
 
 <span class="gp">In [13]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[13]: </span>
-<span class="go">GF([α^152,  α^83, α^147, α^217,  α^19, α^169, α^180, α^104, α^223, α^201],</span>
+<span class="go">GF([ α^16, α^128, α^207,   α^8, α^165,   α^9, α^170, α^240, α^150,  α^35],</span>
 <span class="go">   order=3^5)</span>
 
 <span class="gp">In [14]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[14]: </span><span class="go">array([152,  83, 147, 217,  19, 169, 180, 104, 223, 201])</span>
+<span class="gh">Out[14]: </span><span class="go">array([ 16, 128, 207,   8, 165,   9, 170, 240, 150,  35])</span>
 
 <span class="gp">In [15]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13617,7 +13618,7 @@ Power</label></div>
 <span class="gh">Out[17]: </span><span class="go">GF(242, order=3^5)</span>
 
 <span class="gp">In [18]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[18]: </span><span class="go">array([ 78,  41, 163, 183, 161,  31,  86, 168,  81, 213])</span>
+<span class="gh">Out[18]: </span><span class="go">array([212,   2, 111, 106,  99,  89,  14,  34, 112, 131])</span>
 
 <span class="gp">In [19]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13628,7 +13629,7 @@ Power</label></div>
 <span class="gh">Out[20]: </span><span class="go">GF(2α^4 + 2α^3 + 2α^2 + 2α + 2, order=3^5)</span>
 
 <span class="gp">In [21]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[21]: </span><span class="go">array([ 78,  41, 163, 183, 161,  31,  86, 168,  81, 213])</span>
+<span class="gh">Out[21]: </span><span class="go">array([212,   2, 111, 106,  99,  89,  14,  34, 112, 131])</span>
 
 <span class="gp">In [22]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13639,7 +13640,7 @@ Power</label></div>
 <span class="gh">Out[23]: </span><span class="go">GF(α^185, order=3^5)</span>
 
 <span class="gp">In [24]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[24]: </span><span class="go">array([ 78,  41, 163, 183, 161,  31,  86, 168,  81, 213])</span>
+<span class="gh">Out[24]: </span><span class="go">array([212,   2, 111, 106,  99,  89,  14,  34, 112, 131])</span>
 
 <span class="gp">In [25]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13656,21 +13657,21 @@ Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [26]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[26]: </span><span class="go">GF(220, order=3^5)</span>
+<span class="gh">Out[26]: </span><span class="go">GF(69, order=3^5)</span>
 
 <span class="gp">In [27]: </span><span class="n">bases</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
 
 <span class="gp">In [28]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[28]: </span>
-<span class="go">array([205,  17,  41, 163, 181, 207, 135, 141,  69, 219,  81, 149, 167,</span>
-<span class="go">       175,  61,  19,  35,   3, 129,  67, 107, 133,  45,  47,  23, 193,</span>
-<span class="go">       119, 239,  83,  31, 179, 235,  73,  27, 155, 229, 117,  89,  91,</span>
-<span class="go">       189,  85,  75, 159,  29, 195, 109,  25,  79,  53, 157, 221, 137,</span>
-<span class="go">         5,  59,   9, 105, 233, 227, 171,  65, 241,  39, 191,  97, 213,</span>
-<span class="go">       185, 111,  63,  21,  37, 217, 139, 211, 147, 103,  43, 199, 161,</span>
-<span class="go">       153, 127, 151, 113, 125,  71,  87, 101, 215, 197, 203, 237,  49,</span>
-<span class="go">       225,  13, 177, 169,  15, 223,   1, 173, 115,  95,  51, 123, 131,</span>
-<span class="go">        57, 183,   7,  93, 201, 145])</span>
+<span class="go">array([ 18, 116,  52, 130,  82, 174, 124, 108,  58, 142,  26,   6, 200,</span>
+<span class="go">        98, 160,  30,  68, 234, 140, 144, 118, 210, 122,  36, 100,  50,</span>
+<span class="go">        86,   8, 182, 240, 168, 180, 128, 170, 232, 196, 172, 166,  80,</span>
+<span class="go">       222,  96,  42,  60,  84, 206,  32,  14, 112,  20, 146,  56,  38,</span>
+<span class="go">       148,   4, 218, 204,  24,  40,  28, 230, 164, 138, 136,  64, 158,</span>
+<span class="go">       152, 188,  74, 186, 224, 228, 194,   2,  92,  48, 208,  34, 216,</span>
+<span class="go">        76, 226, 162, 102,  70, 214,  10, 134,  72, 120, 104,  94, 192,</span>
+<span class="go">       126,  46,  12, 114, 202, 212,  78, 184,  16, 150, 106, 156,  54,</span>
+<span class="go">        90, 238,  62, 236, 190, 178])</span>
 
 <span class="gp">In [29]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13678,21 +13679,21 @@ Power</label></div>
 </div>
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[30]: </span><span class="go">GF(α^4 + α^3 + α + 1, order=3^5)</span>
+<span class="gh">Out[30]: </span><span class="go">GF(2α^3 + α + 1, order=3^5)</span>
 
 <span class="gp">In [31]: </span><span class="n">bases</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
 
 <span class="gp">In [32]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[32]: </span>
-<span class="go">array([ 34,   4, 152, 138, 128,   6,  46, 204,   2,  80,  76,  92,  82,</span>
-<span class="go">       212, 114, 218, 236, 200, 130,  30, 196,  74,  96,  68, 162, 202,</span>
-<span class="go">        28,  42,  48,  50, 156,  98, 188, 106,   8, 182,  56, 206, 178,</span>
-<span class="go">        16,  20, 160, 194,  78, 174, 168, 134, 104, 226, 222,  52,  18,</span>
-<span class="go">       172, 142, 116, 224, 126, 210,  26,  58,  14, 180, 230,  94, 164,</span>
-<span class="go">        72, 140,  86, 190, 208, 108, 232, 192, 120,  10, 124, 118, 166,</span>
-<span class="go">        36, 158,  64, 112, 186, 216, 234,  38, 136, 146,  62,  70,  40,</span>
-<span class="go">       238,  60, 184,  54,  32,  24, 228, 240,  84, 122,  12, 214, 102,</span>
-<span class="go">       170, 100, 144, 150,  90, 148])</span>
+<span class="go">array([ 28,  46,  54,  14,  20, 190, 166, 168, 144, 194, 148,  90,  96,</span>
+<span class="go">        18, 222, 208,  52, 122, 164, 224,  76,   4, 136,  56,  48,  24,</span>
+<span class="go">        80, 120,  68, 212, 100,  38, 226, 130,  92,  36, 160,  70, 232,</span>
+<span class="go">       184, 230, 146, 174,  50, 186, 238, 210, 228,  58,  12, 114,  86,</span>
+<span class="go">        42,  60, 124, 156, 118, 116, 178,  62,  40, 134, 104, 234, 192,</span>
+<span class="go">       102, 158, 142, 128, 214,  32,   6,  30, 170, 236, 216,  26,  94,</span>
+<span class="go">       172,   2,  10,  78,  82,  64, 150,  74, 112, 106, 108, 200, 218,</span>
+<span class="go">       196, 206, 180,  16, 126,  34, 202,  98, 240,  72, 138, 162,  84,</span>
+<span class="go">       140, 182, 204, 152, 188,   8])</span>
 
 <span class="gp">In [33]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13700,21 +13701,21 @@ Power</label></div>
 </div>
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [34]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[34]: </span><span class="go">GF(α^206, order=3^5)</span>
+<span class="gh">Out[34]: </span><span class="go">GF(α^147, order=3^5)</span>
 
 <span class="gp">In [35]: </span><span class="n">bases</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
 
 <span class="gp">In [36]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[36]: </span>
-<span class="go">array([206,  10, 138, 224,  78, 136, 236,  26, 126, 200, 190, 230,  84,</span>
-<span class="go">        46, 164, 182, 106,  16, 204, 196,   6,  64, 240, 170,  42, 142,</span>
-<span class="go">        70, 226, 120,   4, 148, 124, 228, 144,  20,  92, 140, 152,  82,</span>
-<span class="go">        40,  50, 158, 122,  74,  72, 178, 214,  18, 202, 192, 130, 166,</span>
-<span class="go">       188, 234,  48,  76, 194, 162, 186,  24, 156, 208, 212, 114, 168,</span>
-<span class="go">       180, 108,  94, 112,  36,  28,  96, 238,  58, 146,  68, 174,  52,</span>
-<span class="go">        90,  32, 160,  38, 102,  56, 222, 216,  98,   2,  34,  54, 100,</span>
-<span class="go">       232, 150, 218,  14,  80,  60,  86, 116, 210, 184,  30, 172, 134,</span>
-<span class="go">        62,   8, 118,  12, 104, 128])</span>
+<span class="go">array([147, 181, 223,  13, 105, 211,  85,  35, 151, 111,  51,  49, 141,</span>
+<span class="go">       155, 137,   3,  31, 217, 135,  87, 157,  21, 109, 173, 131,   5,</span>
+<span class="go">        57,  25, 115, 145,  41, 139,  37,  17, 241, 189, 235,  65, 129,</span>
+<span class="go">       119, 179, 101, 127,  81,  69, 221, 195, 229, 123,  63, 175, 149,</span>
+<span class="go">        39,  73, 167,  93,  75, 125,  27,  23,  89, 159, 183,  79, 161,</span>
+<span class="go">       233,  43, 201,  67,  95,  47, 213,  97, 227,  29,  45, 197, 191,</span>
+<span class="go">       177,  71, 113, 107,   7, 215,   1, 207, 225, 133,  83, 203, 237,</span>
+<span class="go">        61,  53, 219, 205, 117, 239, 153,  91, 171,  15,  59, 185, 199,</span>
+<span class="go">         9, 169, 103, 193,  19, 163])</span>
 
 <span class="gp">In [37]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
