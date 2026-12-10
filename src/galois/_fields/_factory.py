@@ -7,7 +7,6 @@ from __future__ import annotations
 import copyreg
 import sys
 import types
-import warnings
 from typing import Any, Dict, Tuple, Type, overload
 
 from typing_extensions import Literal
@@ -302,66 +301,6 @@ def GF(
         )
 
     return field
-
-
-@overload
-def Field(
-    order: int,
-    *,
-    irreducible_poly: PolyLike | None = None,
-    primitive_element: int | PolyLike | None = None,
-    verify: bool = True,
-    compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
-    repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
-
-
-@overload
-def Field(
-    characteristic: int,
-    degree: int,
-    *,
-    irreducible_poly: PolyLike | None = None,
-    primitive_element: int | PolyLike | None = None,
-    verify: bool = True,
-    compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
-    repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
-
-
-@export
-def Field(
-    *args,
-    irreducible_poly=None,
-    primitive_element=None,
-    verify=True,
-    compile=None,
-    repr=None,
-):
-    """
-    Deprecated alias of :func:`~galois.GF`.
-
-    .. deprecated:: 0.4.10
-       Use :func:`~galois.GF` instead. This alias will be removed in 0.5.0.
-
-    Group:
-        galois-fields
-    """
-
-    warnings.warn(
-        "galois.Field() is deprecated and will be removed in 0.5.0; use galois.GF() instead.",
-        category=DeprecationWarning,
-        stacklevel=2,
-    )
-
-    return GF(
-        *args,
-        irreducible_poly=irreducible_poly,
-        primitive_element=primitive_element,
-        verify=verify,
-        compile=compile,
-        repr=repr,
-    )
 
 
 def _GF_prime(
