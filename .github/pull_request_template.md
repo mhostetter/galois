@@ -13,7 +13,7 @@ What does this change do, and why?
 ## Release notes
 
 - [ ] Not user-facing (no entry needed)
-- [ ] Added entry to `docs/release-notes/unreleased.md`
+- [ ] Added a fragment in `release-notes/fragments/` (see [release notes guide](https://github.com/mhostetter/galois/blob/develop/docs/development/release-notes.md))
 
 ## Testing
 

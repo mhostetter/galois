@@ -1,0 +1,21 @@
+name: Release notes
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate fragments and PR decision
+        run: python3 scripts/release_notes.py check-pr "$GITHUB_EVENT_PATH"
+      - name: Test release note tooling
+        run: python3 -m unittest scripts.test_release_notes

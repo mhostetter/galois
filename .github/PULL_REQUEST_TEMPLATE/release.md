@@ -1,4 +1,4 @@
-## Release PR (develop → main)
+## Release PR (prepared release commit → main)
 
 ### Version
 
@@ -9,8 +9,8 @@
 
 ### Release notes
 
-- [ ] Promoted `docs/release-notes/unreleased.md` → versioned notes (e.g., `docs/release-notes/v0.4.md`)
-- [ ] Reset `docs/release-notes/unreleased.md` for the next cycle
+- [ ] Prepared and reviewed release notes on `develop` with `python scripts/release_notes.py prepare vX.Y.Z --date YYYY-MM-DD`
+- [ ] Created this release branch at the prepared commit, excluding later changes on `develop`
 - [ ] Docs build looks good (dev + versioned)
 
 ### Checks
@@ -21,7 +21,7 @@
 ### Post-merge steps
 
 - [ ] Tag `vX.Y.Z` on `main` and push tag
-- [ ] Verify GitHub Pre-Release created (automation)
-- [ ] Copy release notes into GitHub Release and publish
+- [ ] Verify GitHub draft release contains the versioned notes and publish it
 - [ ] Verify docs published for `vX.Y.Z` and `latest` points to it
 - [ ] Verify new version published to PyPI
+- [ ] Merge `main` back into `develop` if needed

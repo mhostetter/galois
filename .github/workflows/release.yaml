@@ -30,29 +30,17 @@ jobs:
           fetch-depth: 0  # Fetch all commits and tags
           ref: ${{ github.ref }}
 
-      - name: Get current version
-        id: current
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Get previous version
-        id: previous
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 2 | tail -1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
       - name: Construct release notes
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          # cp docs/release-notes/${{ steps.current.outputs.version }}.md release_notes.md
-          echo -e "\n## Commits\n" > release_notes.md
-          git log --oneline ${{ steps.previous.outputs.version }}..${{ steps.current.outputs.version }} >> release_notes.md
+          python3 scripts/release_notes.py extract "$RELEASE_TAG" > release_notes.md
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.current.outputs.version }}
-          name: galois ${{ steps.current.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          name: galois ${{ github.ref_name }}
           body_path: release_notes.md
           draft: true
         env:

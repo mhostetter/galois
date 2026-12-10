@@ -35,6 +35,18 @@ import sphinx
 import sphinx.roles
 
 import galois
+from scripts import release_notes
+
+
+def render_unreleased(app, docname, source):
+    if docname == "release-notes/unreleased":
+        source[0] = release_notes.unreleased()
+
+
+def refresh_unreleased(app, env, added, changed, removed):
+    # Fragment additions and removals are not Sphinx source-file changes.
+    return ["release-notes/unreleased"]
+
 
 # -- Project information -----------------------------------------------------
 
@@ -566,6 +578,8 @@ def monkey_patch_numpy_typing_ndarray():
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
+    app.connect("source-read", render_unreleased)
+    app.connect("env-get-outdated", refresh_unreleased)
 
     monkey_patch_parse_see_also()
     monkey_patch_numpy_typing_ndarray()

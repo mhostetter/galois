@@ -152,6 +152,7 @@ If this library was useful to you in your research, please cite us. Following th
    development/formatting.rst
    development/unit-tests.rst
    development/documentation.rst
+   development/release-notes.md
 
 .. toctree::
    :caption: API Reference
