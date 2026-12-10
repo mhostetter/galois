@@ -110,6 +110,7 @@ ignore = [
     "PLR0912", # too-many-branches
     "PLR0913", # too-many-arguments
     "PLR0915", # too-many-statements
+    "PLR0917", # too-many-positional-arguments
     "PLR2004", # magic-value-comparison
     "PLR5501", # collapsible-else-if
     "PLW0603", # global-statement
@@ -119,6 +120,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
+
+[tool.ruff.format]
+# Preserve Markdown examples, including interactive console transcripts.
+exclude = ["*.md"]
 
 [tool.pytest.ini_options]
 minversion = "6.2"

@@ -13,11 +13,11 @@ The latest released version of :obj:`galois` can be installed from `PyPI <https:
 Install from GitHub
 -------------------
 
-The latest code on `main` can be installed using `pip` in this way.
+Install the code on `main` with `pip`.
 
 .. code-block:: console
 
-   $ python3 -m pip install git+https://github.com/mhostetter/galois.git
+   $ python3 -m pip install git+https://github.com/mhostetter/galois.git@main
 
 Or from a specific branch.
 
@@ -29,19 +29,20 @@ Editable install from local folder
 ----------------------------------
 
 To actively develop the library, it is beneficial to `pip install` the library in an `editable <https://pip.pypa.io/en/stable/cli/pip_install/?highlight=--editable#editable-installs>`_
-fashion from a local folder. This allows any changes in the current directory to be immediately seen upon the next `import galois`.
+fashion from a local folder. This lets you try source changes in a fresh Python session without reinstalling the package.
 
-Clone the repo wherever you'd like.
+Clone the repository and change into its root directory. Run the remaining development commands from there.
 
 .. code-block:: console
 
     $ git clone https://github.com/mhostetter/galois.git
+    $ cd galois
 
 Install the local folder using the `-e` or `--editable` flag.
 
 .. code-block:: console
 
-    $ python3 -m pip install -e galois/
+    $ python3 -m pip install -e .
 
 Install the development dependencies
 ------------------------------------

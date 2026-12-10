@@ -1,15 +1,16 @@
 Unit Tests
 ==========
 
-The :obj:`galois` library uses `pytest <https://docs.pytest.org/en/7.0.x/>`_ for unit testing.
+The :obj:`galois` library uses `pytest <https://docs.pytest.org/en/stable/>`_ for unit testing.
 
 Install
 -------
 
-First, `pytest` needs to be installed on your system. Easily install it by installing the testing dependencies.
+Install the local package in editable mode and install the test dependencies from the repository root.
 
 .. code-block:: console
 
+   $ python3 -m pip install -e .
    $ python3 -m pip install -r requirements-test.txt
 
 Configuration
@@ -36,13 +37,13 @@ Or only run a specific test file.
 
 .. code-block:: console
 
-    $ python3 -m pytest tests/test_math.py
+    $ python3 -m pytest tests/number_theory/test_gcd.py
 
 Or only run a specific unit test.
 
 .. code-block:: console
 
-    $ python3 -m pytest tests/test_math.py::test_gcd
+    $ python3 -m pytest tests/number_theory/test_gcd.py::test_known_values
 
 Run from VS Code
 ----------------
@@ -67,6 +68,7 @@ The scripts that generate the test vectors are:
 
 - `scripts/generate_int_test_vectors.py`
 - `scripts/generate_field_test_vectors.py`
+- `scripts/generate_fec_test_vectors.py`
 
 The two primary third-party tools are `Sage <https://www.sagemath.org/>`_ and `SymPy <https://www.sympy.org/en/index.html>`_.
 
@@ -87,12 +89,15 @@ Install SymPy
 Generate test vectors
 .....................
 
-To re-generate the test vectors locally, run:
+Run the scripts from the repository root with a Python interpreter that can import SageMath and NumPy.
+The integer test vector script also requires SymPy. If SageMath has its own Python environment, install SymPy
+there and use `sage -python` in place of `python3`.
 
 .. code-block:: console
 
     $ python3 scripts/generate_int_test_vectors.py
     $ python3 scripts/generate_field_test_vectors.py
+    $ python3 scripts/generate_fec_test_vectors.py
 
 The scripts use random number generator seeds to generate reproducible test vectors. To generate *different*
 test vectors, modify the seeds. It's also easy to increase the number of test cases for any individual test.
