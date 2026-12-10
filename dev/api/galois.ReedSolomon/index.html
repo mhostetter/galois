@@ -5124,32 +5124,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Field/" class="md-nav__link">
-        
-  
-  
-    <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Field (Python function) — Deprecated alias of GF()."><span>Field</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.GF/" class="md-nav__link">
         
   
@@ -5184,7 +5158,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5201,14 +5175,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_4" id="__nav_6_2_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_4">
             <span class="md-nav__icon md-icon"></span>
             <span>Primitive elements</span>
           </label>
@@ -5317,7 +5291,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5334,14 +5308,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_6" id="__nav_6_2_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_5">
             <span class="md-nav__icon md-icon"></span>
             <span>Normal elements</span>
           </label>
@@ -13923,26 +13897,26 @@ used by the encoder.</p>
 </div>
 <p>Encode a message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">k</span><span class="p">);</span> <span class="n">m</span>
-<span class="gh">Out[3]: </span><span class="go">GF([ 9,  1, 12,  1,  3,  9,  2, 12, 12], order=2^4)</span>
+<span class="gh">Out[3]: </span><span class="go">GF([13,  3,  8, 13, 15,  0, 12,  2,  4], order=2^4)</span>
 
 <span class="gp">In [4]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
-<span class="gh">Out[4]: </span><span class="go">GF([ 9,  1, 12,  1,  3,  9,  2, 12, 12,  4,  2, 11, 13,  3, 15], order=2^4)</span>
+<span class="gh">Out[4]: </span><span class="go">GF([13,  3,  8, 13, 15,  0, 12,  2,  4,  1, 11,  5, 14,  1, 11], order=2^4)</span>
 </code></pre></div>
 </div>
 <p>Corrupt the codeword and decode the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="go"># Corrupt the first symbol in the codeword</span>
 <span class="gp">In [5]: </span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">^=</span> <span class="mi">13</span><span class="p">;</span> <span class="n">c</span>
-<span class="gh">Out[5]: </span><span class="go">GF([ 4,  1, 12,  1,  3,  9,  2, 12, 12,  4,  2, 11, 13,  3, 15], order=2^4)</span>
+<span class="gh">Out[5]: </span><span class="go">GF([ 0,  3,  8, 13, 15,  0, 12,  2,  4,  1, 11,  5, 14,  1, 11], order=2^4)</span>
 
 <span class="gp">In [6]: </span><span class="n">dec_m</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">);</span> <span class="n">dec_m</span>
-<span class="gh">Out[6]: </span><span class="go">GF([ 9,  1, 12,  1,  3,  9,  2, 12, 12], order=2^4)</span>
+<span class="gh">Out[6]: </span><span class="go">GF([13,  3,  8, 13, 15,  0, 12,  2,  4], order=2^4)</span>
 
 <span class="gp">In [7]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">dec_m</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <p>Instruct the decoder to return the number of corrected symbol errors.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="n">dec_m</span><span class="p">,</span> <span class="n">N</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">dec_m</span><span class="p">,</span> <span class="n">N</span>
-<span class="gh">Out[8]: </span><span class="go">(GF([ 9,  1, 12,  1,  3,  9,  2, 12, 12], order=2^4), 1)</span>
+<span class="gh">Out[8]: </span><span class="go">(GF([13,  3,  8, 13, 15,  0, 12,  2,  4], order=2^4), 1)</span>
 
 <span class="gp">In [9]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">dec_m</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>

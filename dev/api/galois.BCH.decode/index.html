@@ -5124,32 +5124,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Field/" class="md-nav__link">
-        
-  
-  
-    <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Field (Python function) — Deprecated alias of GF()."><span>Field</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.GF/" class="md-nav__link">
         
   
@@ -5184,7 +5158,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5201,14 +5175,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_4" id="__nav_6_2_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_4">
             <span class="md-nav__icon md-icon"></span>
             <span>Primitive elements</span>
           </label>
@@ -5317,7 +5291,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5334,14 +5308,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_6" id="__nav_6_2_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_5">
             <span class="md-nav__icon md-icon"></span>
             <span>Normal elements</span>
           </label>
@@ -13681,10 +13655,10 @@ Matrix (erasures)</label></div>
 <span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">field</span>
 
 <span class="gp">In [3]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">bch</span><span class="o">.</span><span class="n">k</span><span class="p">);</span> <span class="n">m</span>
-<span class="gh">Out[3]: </span><span class="go">GF([0, 1, 0, 1, 1, 0, 0], order=2)</span>
+<span class="gh">Out[3]: </span><span class="go">GF([0, 1, 1, 1, 1, 1, 1], order=2)</span>
 
 <span class="gp">In [4]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
-<span class="gh">Out[4]: </span><span class="go">GF([0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1], order=2)</span>
+<span class="gh">Out[4]: </span><span class="go">GF([0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1], order=2)</span>
 </code></pre></div>
 </div>
 <p>Corrupt <span class="math notranslate nohighlight">\(t\)</span> symbols of the codeword.</p>
@@ -13692,19 +13666,19 @@ Matrix (erasures)</label></div>
 <span class="gh">Out[5]: </span><span class="go">2</span>
 
 <span class="gp">In [6]: </span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">bch</span><span class="o">.</span><span class="n">t</span><span class="p">]</span> <span class="o">^=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">c</span>
-<span class="gh">Out[6]: </span><span class="go">GF([1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1], order=2)</span>
+<span class="gh">Out[6]: </span><span class="go">GF([1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1], order=2)</span>
 </code></pre></div>
 </div>
 <p>Decode the codeword and recover the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="n">d</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">);</span> <span class="n">d</span>
-<span class="gh">Out[7]: </span><span class="go">GF([0, 1, 0, 1, 1, 0, 0], order=2)</span>
+<span class="gh">Out[7]: </span><span class="go">GF([0, 1, 1, 1, 1, 1, 1], order=2)</span>
 
 <span class="gp">In [8]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <p>Decode the codeword, outputting the number of corrected errors, and recover the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">d</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">d</span><span class="p">,</span> <span class="n">e</span>
-<span class="gh">Out[9]: </span><span class="go">(GF([0, 1, 0, 1, 1, 0, 0], order=2), 2)</span>
+<span class="gh">Out[9]: </span><span class="go">(GF([0, 1, 1, 1, 1, 1, 1], order=2), 2)</span>
 
 <span class="gp">In [10]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>
@@ -13755,14 +13729,14 @@ Matrix (erasures)</label></div>
 <span class="gp">In [23]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">bch</span><span class="o">.</span><span class="n">k</span><span class="p">));</span> <span class="n">m</span>
 <span class="gh">Out[23]: </span>
 <span class="go">GF([[1, 1, 1, 0, 1, 1, 0],</span>
-<span class="go">    [0, 1, 1, 0, 1, 1, 1],</span>
-<span class="go">    [1, 0, 1, 0, 1, 0, 1]], order=2)</span>
+<span class="go">    [1, 1, 1, 1, 0, 1, 1],</span>
+<span class="go">    [0, 1, 1, 0, 0, 1, 0]], order=2)</span>
 
 <span class="gp">In [24]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
 <span class="gh">Out[24]: </span>
 <span class="go">GF([[1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1],</span>
-<span class="go">    [0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0],</span>
-<span class="go">    [1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1]], order=2)</span>
+<span class="go">    [1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1],</span>
+<span class="go">    [0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1]], order=2)</span>
 </code></pre></div>
 </div>
 <p>Corrupt the codeword. Add zero errors to the first codeword, one to the second, and two to the
@@ -13774,16 +13748,16 @@ third.</p>
 <span class="gp">In [27]: </span><span class="n">c</span>
 <span class="gh">Out[27]: </span>
 <span class="go">GF([[1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1],</span>
-<span class="go">    [1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0],</span>
-<span class="go">    [0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1]], order=2)</span>
+<span class="go">    [0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1],</span>
+<span class="go">    [1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1]], order=2)</span>
 </code></pre></div>
 </div>
 <p>Decode the codeword and recover the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [28]: </span><span class="n">d</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">);</span> <span class="n">d</span>
 <span class="gh">Out[28]: </span>
 <span class="go">GF([[1, 1, 1, 0, 1, 1, 0],</span>
-<span class="go">    [0, 1, 1, 0, 1, 1, 1],</span>
-<span class="go">    [1, 0, 1, 0, 1, 0, 1]], order=2)</span>
+<span class="go">    [1, 1, 1, 1, 0, 1, 1],</span>
+<span class="go">    [0, 1, 1, 0, 0, 1, 0]], order=2)</span>
 
 <span class="gp">In [29]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>
@@ -13792,8 +13766,8 @@ third.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="n">d</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">d</span><span class="p">,</span> <span class="n">e</span>
 <span class="gh">Out[30]: </span>
 <span class="go">(GF([[1, 1, 1, 0, 1, 1, 0],</span>
-<span class="go">     [0, 1, 1, 0, 1, 1, 1],</span>
-<span class="go">     [1, 0, 1, 0, 1, 0, 1]], order=2),</span>
+<span class="go">     [1, 1, 1, 1, 0, 1, 1],</span>
+<span class="go">     [0, 1, 1, 0, 0, 1, 0]], order=2),</span>
 <span class="go"> array([0, 1, 2]))</span>
 
 <span class="gp">In [31]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
@@ -13808,15 +13782,15 @@ third.</p>
 
 <span class="gp">In [34]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">bch</span><span class="o">.</span><span class="n">k</span> <span class="o">-</span> <span class="mi">3</span><span class="p">));</span> <span class="n">m</span>
 <span class="gh">Out[34]: </span>
-<span class="go">GF([[1, 0, 1, 1],</span>
-<span class="go">    [1, 1, 1, 1],</span>
-<span class="go">    [0, 0, 1, 1]], order=2)</span>
+<span class="go">GF([[0, 1, 1, 1],</span>
+<span class="go">    [0, 0, 1, 0],</span>
+<span class="go">    [1, 1, 0, 1]], order=2)</span>
 
 <span class="gp">In [35]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
 <span class="gh">Out[35]: </span>
-<span class="go">GF([[1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],</span>
-<span class="go">    [1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1],</span>
-<span class="go">    [0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0]], order=2)</span>
+<span class="go">GF([[0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0],</span>
+<span class="go">    [0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1],</span>
+<span class="go">    [1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0]], order=2)</span>
 </code></pre></div>
 </div>
 <p>Corrupt the codeword. Add zero errors to the first codeword, one to the second, and two to the
@@ -13827,17 +13801,17 @@ third.</p>
 
 <span class="gp">In [38]: </span><span class="n">c</span>
 <span class="gh">Out[38]: </span>
-<span class="go">GF([[1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1],</span>
-<span class="go">    [0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1],</span>
-<span class="go">    [1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0]], order=2)</span>
+<span class="go">GF([[0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0],</span>
+<span class="go">    [1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1],</span>
+<span class="go">    [0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0]], order=2)</span>
 </code></pre></div>
 </div>
 <p>Decode the codeword and recover the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [39]: </span><span class="n">d</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">);</span> <span class="n">d</span>
 <span class="gh">Out[39]: </span>
-<span class="go">GF([[1, 0, 1, 1],</span>
-<span class="go">    [1, 1, 1, 1],</span>
-<span class="go">    [0, 0, 1, 1]], order=2)</span>
+<span class="go">GF([[0, 1, 1, 1],</span>
+<span class="go">    [0, 0, 1, 0],</span>
+<span class="go">    [1, 1, 0, 1]], order=2)</span>
 
 <span class="gp">In [40]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>
@@ -13845,9 +13819,9 @@ third.</p>
 <p>Decode the codeword, outputting the number of corrected errors, and recover the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [41]: </span><span class="n">d</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">d</span><span class="p">,</span> <span class="n">e</span>
 <span class="gh">Out[41]: </span>
-<span class="go">(GF([[1, 0, 1, 1],</span>
-<span class="go">     [1, 1, 1, 1],</span>
-<span class="go">     [0, 0, 1, 1]], order=2),</span>
+<span class="go">(GF([[0, 1, 1, 1],</span>
+<span class="go">     [0, 0, 1, 0],</span>
+<span class="go">     [1, 1, 0, 1]], order=2),</span>
 <span class="go"> array([0, 1, 2]))</span>
 
 <span class="gp">In [42]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
@@ -13862,15 +13836,15 @@ third.</p>
 
 <span class="gp">In [45]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">bch</span><span class="o">.</span><span class="n">k</span><span class="p">));</span> <span class="n">m</span>
 <span class="gh">Out[45]: </span>
-<span class="go">GF([[1, 0, 0, 0, 1, 0, 0],</span>
-<span class="go">    [0, 1, 0, 0, 0, 0, 0],</span>
-<span class="go">    [1, 0, 1, 0, 0, 0, 0]], order=2)</span>
+<span class="go">GF([[1, 0, 0, 0, 1, 1, 0],</span>
+<span class="go">    [1, 0, 0, 0, 0, 1, 0],</span>
+<span class="go">    [1, 0, 0, 1, 1, 1, 1]], order=2)</span>
 
 <span class="gp">In [46]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
 <span class="gh">Out[46]: </span>
-<span class="go">GF([[1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0],</span>
-<span class="go">    [0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0],</span>
-<span class="go">    [1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0]], order=2)</span>
+<span class="go">GF([[1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1],</span>
+<span class="go">    [1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1],</span>
+<span class="go">    [1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1]], order=2)</span>
 </code></pre></div>
 </div>
 <p>Corrupt the codeword. Add one error to the first codeword, two to the second, and <span class="math notranslate nohighlight">\(d - 1\)</span> to the
@@ -13887,17 +13861,17 @@ third.</p>
 
 <span class="gp">In [52]: </span><span class="n">c</span>
 <span class="gh">Out[52]: </span>
-<span class="go">GF([[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0],</span>
-<span class="go">    [1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0],</span>
-<span class="go">    [0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0]], order=2)</span>
+<span class="go">GF([[0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1],</span>
+<span class="go">    [0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1],</span>
+<span class="go">    [0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1]], order=2)</span>
 </code></pre></div>
 </div>
 <p>Decode the codeword using known error locations (erasures) and recover the message.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [53]: </span><span class="n">d</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">erasures</span><span class="o">=</span><span class="n">erasures</span><span class="p">);</span> <span class="n">d</span>
 <span class="gh">Out[53]: </span>
-<span class="go">GF([[1, 0, 0, 0, 1, 0, 0],</span>
-<span class="go">    [0, 1, 0, 0, 0, 0, 0],</span>
-<span class="go">    [1, 0, 1, 0, 0, 0, 0]], order=2)</span>
+<span class="go">GF([[1, 0, 0, 0, 1, 1, 0],</span>
+<span class="go">    [1, 0, 0, 0, 0, 1, 0],</span>
+<span class="go">    [1, 0, 0, 1, 1, 1, 1]], order=2)</span>
 
 <span class="gp">In [54]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>
 </code></pre></div>
@@ -13906,9 +13880,9 @@ third.</p>
 that zero unknown errors were corrected, since all errors were provided as erasures.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [55]: </span><span class="n">d</span><span class="p">,</span> <span class="n">e</span> <span class="o">=</span> <span class="n">bch</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">erasures</span><span class="o">=</span><span class="n">erasures</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="kc">True</span><span class="p">);</span> <span class="n">d</span><span class="p">,</span> <span class="n">e</span>
 <span class="gh">Out[55]: </span>
-<span class="go">(GF([[1, 0, 0, 0, 1, 0, 0],</span>
-<span class="go">     [0, 1, 0, 0, 0, 0, 0],</span>
-<span class="go">     [1, 0, 1, 0, 0, 0, 0]], order=2),</span>
+<span class="go">(GF([[1, 0, 0, 0, 1, 1, 0],</span>
+<span class="go">     [1, 0, 0, 0, 0, 1, 0],</span>
+<span class="go">     [1, 0, 0, 1, 1, 1, 1]], order=2),</span>
 <span class="go"> array([0, 0, 0]))</span>
 
 <span class="gp">In [56]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span>

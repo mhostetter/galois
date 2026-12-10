@@ -12,11 +12,12 @@ The documentation dependencies are stored in `docs/requirements.txt`.
 .. literalinclude:: ../requirements.txt
    :caption: docs/requirements.txt
 
-Install the documentation dependencies by passing the `-r` switch to `pip install`.
+From the repository root, install the documentation dependencies and the local package.
 
 .. code-block:: console
 
    $ python3 -m pip install -r docs/requirements.txt
+   $ python3 -m pip install -e .
 
 Build the docs
 --------------
@@ -32,8 +33,7 @@ The HTML output is located in `docs/build/`. The home page is `docs/build/index.
 Serve the docs
 --------------
 
-Since the site is built to use directories (`*/getting-started/` not `*/getting-started.html`), it is necessary
-to serve the webpages locally with a webserver. This is easily done using the built-in Python `http` module.
+Serve the output with Python's built-in HTTP server so directory URLs such as `/getting-started/` resolve correctly.
 
 .. code-block:: console
 

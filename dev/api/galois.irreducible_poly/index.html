@@ -5124,32 +5124,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Field/" class="md-nav__link">
-        
-  
-  
-    <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Field (Python function) — Deprecated alias of GF()."><span>Field</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.GF/" class="md-nav__link">
         
   
@@ -5184,7 +5158,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5201,14 +5175,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_4" id="__nav_6_2_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_4">
             <span class="md-nav__icon md-icon"></span>
             <span>Primitive elements</span>
           </label>
@@ -5317,7 +5291,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5334,14 +5308,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_6" id="__nav_6_2_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_5">
             <span class="md-nav__icon md-icon"></span>
             <span>Normal elements</span>
           </label>
@@ -13669,7 +13643,7 @@ Under these conditions, this function returns very quickly.</p>
 <span class="gh">Out[2]: </span><span class="go">Poly(x^3 + 6x^2 + 6x + 4, GF(7))</span>
 
 <span class="gp">In [3]: </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">)</span>
-<span class="gh">Out[3]: </span><span class="go">Poly(x^3 + 2x^2 + 2x + 6, GF(7))</span>
+<span class="gh">Out[3]: </span><span class="go">Poly(x^3 + 3x^2 + 5x + 2, GF(7))</span>
 </code></pre></div>
 </div>
 <p>Find the lexicographically first monic irreducible polynomial with four terms.</p>
@@ -13686,12 +13660,12 @@ Under these conditions, this function returns very quickly.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
 <span class="gp">In [7]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[7]: </span><span class="go">Poly(x^5 + x^4 + 2x^3 + x^2 + x + 4, GF(7))</span>
+<span class="gh">Out[7]: </span><span class="go">Poly(x^5 + 3x^4 + 2x^2 + x + 3, GF(7))</span>
 
 <span class="gp">In [8]: </span><span class="k">assert</span> <span class="n">f</span><span class="o">.</span><span class="n">is_irreducible</span><span class="p">()</span>
 
 <span class="gp">In [9]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">f</span> <span class="o">*</span> <span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span> <span class="n">g</span>
-<span class="gh">Out[9]: </span><span class="go">Poly(3x^5 + 3x^4 + 6x^3 + 3x^2 + 3x + 5, GF(7))</span>
+<span class="gh">Out[9]: </span><span class="go">Poly(3x^5 + 2x^4 + 6x^2 + 3x + 2, GF(7))</span>
 
 <span class="gp">In [10]: </span><span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">is_irreducible</span><span class="p">()</span>
 </code></pre></div>

@@ -5223,32 +5223,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../api/galois.Field/" class="md-nav__link">
-        
-  
-  
-    <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Field (Python function) — Deprecated alias of GF()."><span>Field</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../api/galois.GF/" class="md-nav__link">
         
   
@@ -5283,7 +5257,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5300,14 +5274,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_4" id="__nav_6_2_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_4">
             <span class="md-nav__icon md-icon"></span>
             <span>Primitive elements</span>
           </label>
@@ -5416,7 +5390,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5433,14 +5407,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_6" id="__nav_6_2_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_5">
             <span class="md-nav__icon md-icon"></span>
             <span>Normal elements</span>
           </label>
@@ -13513,7 +13487,7 @@ You're not viewing the latest version.
 <p>The <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">galois</span></code></a> library uses <a class="reference external" href="https://docs.astral.sh/ruff/">Ruff</a> for static analysis, linting, and code
 formatting.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>First, <code class="code highlight python docutils literal highlight-python"><span class="n">ruff</span></code> needs to be installed on your system. Easily install it by installing the linting dependencies.</p>
+<p>Install the pinned Ruff version from the repository root. CI uses the same requirements file.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-lint.txt
 </code></pre></div>
 </div>
@@ -13550,6 +13524,7 @@ formatting.</p>
 <span class="w">    </span><span class="s2">"PLR0912"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-branches</span>
 <span class="w">    </span><span class="s2">"PLR0913"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-arguments</span>
 <span class="w">    </span><span class="s2">"PLR0915"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-statements</span>
+<span class="w">    </span><span class="s2">"PLR0917"</span><span class="p">,</span><span class="w"> </span><span class="c1"># too-many-positional-arguments</span>
 <span class="w">    </span><span class="s2">"PLR2004"</span><span class="p">,</span><span class="w"> </span><span class="c1"># magic-value-comparison</span>
 <span class="w">    </span><span class="s2">"PLR5501"</span><span class="p">,</span><span class="w"> </span><span class="c1"># collapsible-else-if</span>
 <span class="w">    </span><span class="s2">"PLW0603"</span><span class="p">,</span><span class="w"> </span><span class="c1"># global-statement</span>
@@ -13559,6 +13534,10 @@ formatting.</p>
 
 <span class="k">[tool.ruff.lint.per-file-ignores]</span>
 <span class="s2">"__init__.py"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"F401"</span><span class="p">,</span><span class="w"> </span><span class="s2">"F403"</span><span class="p">]</span>
+
+<span class="k">[tool.ruff.format]</span>
+<span class="c1"># Preserve Markdown examples, including interactive console transcripts.</span>
+<span class="n">exclude</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"*.md"</span><span class="p">]</span>
 </code></pre></div>
 </div>
 </div>
@@ -13568,7 +13547,7 @@ formatting.</p>
 </code></pre></div>
 </div>
 <h2 id="run-the-formatter">Run the formatter<a class="headerlink" href="#run-the-formatter" title="Link to this heading">¶</a></h2>
-<p>Run the Ruff formatter manually from the command line.</p>
+<p>Check formatting without changing files. To apply formatting, omit <code class="code highlight python docutils literal highlight-python"><span class="o">--</span><span class="n">check</span></code>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
 </code></pre></div>
 </div>
@@ -13590,15 +13569,16 @@ formatting.</p>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">end-of-file-fixer</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trailing-whitespace</span>
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/astral-sh/ruff-pre-commit</span>
-<span class="w">  </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v0.14.6</span>
+<span class="w">  </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v0.17.6</span>
 <span class="w">  </span><span class="nt">hooks</span><span class="p">:</span>
-<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff-check</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruff-format</span>
 </code></pre></div>
 </div>
 </div>
-<p>Enable <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> by installing the pre-commit hooks.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>pre-commit<span class="w"> </span>install
+<p>Install <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> and enable the hooks. The hook environments use Python 3.11, which must be available on your PATH.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>pre-commit
+<span class="gp">$ </span>pre-commit<span class="w"> </span>install
 </code></pre></div>
 </div>
 <p>Run <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> on all files.</p>
@@ -13612,7 +13592,8 @@ formatting.</p>
 <h2 id="run-from-vs-code">Run from VS Code<a class="headerlink" href="#run-from-vs-code" title="Link to this heading">¶</a></h2>
 <p>Install the <a class="reference external" href="https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff">Ruff extension</a> for VS Code.
 Included is a VS Code configuration file <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">vscode</span><span class="o">/</span><span class="n">settings</span><span class="o">.</span><span class="n">json</span></code>.
-VS Code will run the linter and formatter as you view and edit files.</p>
+The extension displays lint diagnostics while you edit and formats Python files on save.
+Use the command-line checks to verify results with the repository’s pinned Ruff version.</p>
 
 
 
@@ -13633,7 +13614,7 @@ VS Code will run the linter and formatter as you view and edit files.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 21, 2025
+    Dec 10, 2026
   </span>
 
     

@@ -5203,32 +5203,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../api/galois.Field/" class="md-nav__link">
-        
-  
-  
-    <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Field (Python function) — Deprecated alias of GF()."><span>Field</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../api/galois.GF/" class="md-nav__link">
         
   
@@ -5263,7 +5237,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5280,14 +5254,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_4" id="__nav_6_2_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_4">
             <span class="md-nav__icon md-icon"></span>
             <span>Primitive elements</span>
           </label>
@@ -5396,7 +5370,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5413,14 +5387,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_6" id="__nav_6_2_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_5">
             <span class="md-nav__icon md-icon"></span>
             <span>Normal elements</span>
           </label>
@@ -13476,8 +13450,8 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 <h2 id="install-from-github">Install from GitHub<a class="headerlink" href="#install-from-github" title="Link to this heading">¶</a></h2>
-<p>The latest code on <code class="code highlight python docutils literal highlight-python"><span class="n">main</span></code> can be installed using <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span></code> in this way.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/mhostetter/galois.git
+<p>Install the code on <code class="code highlight python docutils literal highlight-python"><span class="n">main</span></code> with <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span></code>.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/mhostetter/galois.git@main
 </code></pre></div>
 </div>
 <p>Or from a specific branch.</p>
@@ -13486,13 +13460,14 @@ You're not viewing the latest version.
 </div>
 <h2 id="editable-install-from-local-folder">Editable install from local folder<a class="headerlink" href="#editable-install-from-local-folder" title="Link to this heading">¶</a></h2>
 <p>To actively develop the library, it is beneficial to <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span> <span class="n">install</span></code> the library in an <a class="reference external" href="https://pip.pypa.io/en/stable/cli/pip_install/?highlight=--editable#editable-installs">editable</a>
-fashion from a local folder. This allows any changes in the current directory to be immediately seen upon the next <code class="code highlight python docutils literal highlight-python"><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span></code>.</p>
-<p>Clone the repo wherever you’d like.</p>
+fashion from a local folder. This lets you try source changes in a fresh Python session without reinstalling the package.</p>
+<p>Clone the repository and change into its root directory. Run the remaining development commands from there.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mhostetter/galois.git
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>galois
 </code></pre></div>
 </div>
 <p>Install the local folder using the <code class="code highlight python docutils literal highlight-python"><span class="o">-</span><span class="n">e</span></code> or <code class="code highlight python docutils literal highlight-python"><span class="o">--</span><span class="n">editable</span></code> flag.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>galois/
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
 </div>
 <h2 id="install-the-development-dependencies">Install the development dependencies<a class="headerlink" href="#install-the-development-dependencies" title="Link to this heading">¶</a></h2>
@@ -13501,7 +13476,7 @@ These dependencies are stored in <code class="code highlight python docutils lit
 <div class="literal-block-wrapper docutils container" id="id1">
 <div class="code-block-caption highlight"><span class="filename"><span class="caption-text">
 </span>requirements-lint.txt<a class="headerlink" href="#id1" title="Permalink to this code">¶</a></span></div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="n">ruff</span> <span class="o">==</span> <span class="mf">0.14.6</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="n">ruff</span> <span class="o">==</span> <span class="mf">0.17.6</span>
 </code></pre></div>
 </div>
 </div>
@@ -13542,7 +13517,7 @@ These dependencies are stored in <code class="code highlight python docutils lit
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Nov 27, 2025
+    Dec 10, 2026
   </span>
 
     

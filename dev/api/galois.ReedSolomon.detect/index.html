@@ -5124,32 +5124,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Field/" class="md-nav__link">
-        
-  
-  
-    <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Field (Python function) — Deprecated alias of GF()."><span>Field</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.GF/" class="md-nav__link">
         
   
@@ -5184,7 +5158,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_4" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5201,14 +5175,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_4" id="__nav_6_2_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_5">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_4">
             <span class="md-nav__icon md-icon"></span>
             <span>Primitive elements</span>
           </label>
@@ -5317,7 +5291,7 @@ You're not viewing the latest version.
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -5334,14 +5308,14 @@ You're not viewing the latest version.
             </a>
             
               
-              <label class="md-nav__link " for="__nav_6_2_6" id="__nav_6_2_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_6_2_5" id="__nav_6_2_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_2_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2_5">
             <span class="md-nav__icon md-icon"></span>
             <span>Normal elements</span>
           </label>
@@ -13530,10 +13504,10 @@ Matrix (shortened)</label></div>
 <span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">field</span>
 
 <span class="gp">In [3]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">k</span><span class="p">);</span> <span class="n">m</span>
-<span class="gh">Out[3]: </span><span class="go">GF([ 5,  7,  8,  5,  0,  5, 15, 14,  6], order=2^4)</span>
+<span class="gh">Out[3]: </span><span class="go">GF([ 0,  4, 12, 10, 14,  4,  9,  0,  2], order=2^4)</span>
 
 <span class="gp">In [4]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
-<span class="gh">Out[4]: </span><span class="go">GF([ 5,  7,  8,  5,  0,  5, 15, 14,  6, 12,  3, 10,  1, 10, 15], order=2^4)</span>
+<span class="gh">Out[4]: </span><span class="go">GF([ 0,  4, 12, 10, 14,  4,  9,  0,  2,  0, 15, 14,  3,  4,  2], order=2^4)</span>
 </code></pre></div>
 </div>
 <p>Detect no errors in the valid codeword.</p>
@@ -13546,10 +13520,10 @@ Matrix (shortened)</label></div>
 <span class="gh">Out[6]: </span><span class="go">7</span>
 
 <span class="gp">In [7]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">d</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">e</span>
-<span class="gh">Out[7]: </span><span class="go">GF([11, 12,  3, 11, 10,  1], order=2^4)</span>
+<span class="gh">Out[7]: </span><span class="go">GF([15,  7,  2,  4, 10,  7], order=2^4)</span>
 
 <span class="gp">In [8]: </span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">rs</span><span class="o">.</span><span class="n">d</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">e</span><span class="p">;</span> <span class="n">c</span>
-<span class="gh">Out[8]: </span><span class="go">GF([14, 11, 11, 14, 10,  4, 15, 14,  6, 12,  3, 10,  1, 10, 15], order=2^4)</span>
+<span class="gh">Out[8]: </span><span class="go">GF([15,  3, 14, 14,  4,  3,  9,  0,  2,  0, 15, 14,  3,  4,  2], order=2^4)</span>
 
 <span class="gp">In [9]: </span><span class="n">rs</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
 <span class="gh">Out[9]: </span><span class="go">True</span>
@@ -13563,10 +13537,10 @@ Matrix (shortened)</label></div>
 <span class="gp">In [11]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">field</span>
 
 <span class="gp">In [12]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">k</span> <span class="o">-</span> <span class="mi">4</span><span class="p">);</span> <span class="n">m</span>
-<span class="gh">Out[12]: </span><span class="go">GF([ 4, 14,  3,  0, 13], order=2^4)</span>
+<span class="gh">Out[12]: </span><span class="go">GF([14,  1,  1,  2, 12], order=2^4)</span>
 
 <span class="gp">In [13]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
-<span class="gh">Out[13]: </span><span class="go">GF([ 4, 14,  3,  0, 13, 12,  7,  9,  2,  6,  2], order=2^4)</span>
+<span class="gh">Out[13]: </span><span class="go">GF([14,  1,  1,  2, 12,  9,  1,  0, 12,  8, 15], order=2^4)</span>
 </code></pre></div>
 </div>
 <p>Detect no errors in the valid codeword.</p>
@@ -13579,10 +13553,10 @@ Matrix (shortened)</label></div>
 <span class="gh">Out[15]: </span><span class="go">7</span>
 
 <span class="gp">In [16]: </span><span class="n">e</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="n">rs</span><span class="o">.</span><span class="n">d</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">e</span>
-<span class="gh">Out[16]: </span><span class="go">GF([ 6, 10, 11, 14,  8, 15], order=2^4)</span>
+<span class="gh">Out[16]: </span><span class="go">GF([ 7, 11, 14,  8,  5, 14], order=2^4)</span>
 
 <span class="gp">In [17]: </span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="n">rs</span><span class="o">.</span><span class="n">d</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">e</span><span class="p">;</span> <span class="n">c</span>
-<span class="gh">Out[17]: </span><span class="go">GF([ 2,  4,  8, 14,  5,  3,  7,  9,  2,  6,  2], order=2^4)</span>
+<span class="gh">Out[17]: </span><span class="go">GF([ 9, 10, 15, 10,  9,  7,  1,  0, 12,  8, 15], order=2^4)</span>
 
 <span class="gp">In [18]: </span><span class="n">rs</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
 <span class="gh">Out[18]: </span><span class="go">True</span>
@@ -13597,15 +13571,15 @@ Matrix (shortened)</label></div>
 
 <span class="gp">In [21]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">rs</span><span class="o">.</span><span class="n">k</span><span class="p">));</span> <span class="n">m</span>
 <span class="gh">Out[21]: </span>
-<span class="go">GF([[ 4,  7,  3, 11,  8,  9, 13,  7,  2],</span>
-<span class="go">    [ 3, 11,  4,  6,  8, 14,  1,  3,  0],</span>
-<span class="go">    [14, 14, 15,  7,  4,  1,  2,  4,  0]], order=2^4)</span>
+<span class="go">GF([[ 4,  9,  5, 15,  5, 13, 12, 15,  5],</span>
+<span class="go">    [13,  9,  6,  5, 14,  9, 10,  8,  5],</span>
+<span class="go">    [ 3, 12,  0,  6,  5,  5,  6, 13, 12]], order=2^4)</span>
 
 <span class="gp">In [22]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
 <span class="gh">Out[22]: </span>
-<span class="go">GF([[ 4,  7,  3, 11,  8,  9, 13,  7,  2,  9, 14, 11,  8,  2,  1],</span>
-<span class="go">    [ 3, 11,  4,  6,  8, 14,  1,  3,  0,  6, 12,  6,  3, 15,  1],</span>
-<span class="go">    [14, 14, 15,  7,  4,  1,  2,  4,  0, 13,  0,  8, 15, 14, 12]],</span>
+<span class="go">GF([[ 4,  9,  5, 15,  5, 13, 12, 15,  5,  9,  3,  7, 14,  9,  9],</span>
+<span class="go">    [13,  9,  6,  5, 14,  9, 10,  8,  5,  1, 15,  2, 15,  0, 10],</span>
+<span class="go">    [ 3, 12,  0,  6,  5,  5,  6, 13, 12, 11,  6,  5,  0,  5,  0]],</span>
 <span class="go">   order=2^4)</span>
 </code></pre></div>
 </div>
@@ -13626,9 +13600,9 @@ Matrix (shortened)</label></div>
 
 <span class="gp">In [28]: </span><span class="n">c</span>
 <span class="gh">Out[28]: </span>
-<span class="go">GF([[ 9,  7,  3, 11,  8,  9, 13,  7,  2,  9, 14, 11,  8,  2,  1],</span>
-<span class="go">    [ 1, 14,  4,  6,  8, 14,  1,  3,  0,  6, 12,  6,  3, 15,  1],</span>
-<span class="go">    [12, 10,  4,  6,  9, 12,  2,  4,  0, 13,  0,  8, 15, 14, 12]],</span>
+<span class="go">GF([[ 7,  9,  5, 15,  5, 13, 12, 15,  5,  9,  3,  7, 14,  9,  9],</span>
+<span class="go">    [14,  0,  6,  5, 14,  9, 10,  8,  5,  1, 15,  2, 15,  0, 10],</span>
+<span class="go">    [ 2,  6,  2,  0,  0, 14,  6, 13, 12, 11,  6,  5,  0,  5,  0]],</span>
 <span class="go">   order=2^4)</span>
 
 <span class="gp">In [29]: </span><span class="n">rs</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
@@ -13644,15 +13618,15 @@ Matrix (shortened)</label></div>
 
 <span class="gp">In [32]: </span><span class="n">m</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="n">rs</span><span class="o">.</span><span class="n">k</span> <span class="o">-</span> <span class="mi">4</span><span class="p">));</span> <span class="n">m</span>
 <span class="gh">Out[32]: </span>
-<span class="go">GF([[15, 12,  4,  0,  4],</span>
-<span class="go">    [13, 10,  1,  7,  1],</span>
-<span class="go">    [14,  8,  6,  8,  0]], order=2^4)</span>
+<span class="go">GF([[ 7, 10, 10,  7,  1],</span>
+<span class="go">    [15,  3,  9,  8,  1],</span>
+<span class="go">    [ 5,  8,  4, 12,  3]], order=2^4)</span>
 
 <span class="gp">In [33]: </span><span class="n">c</span> <span class="o">=</span> <span class="n">rs</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">m</span><span class="p">);</span> <span class="n">c</span>
 <span class="gh">Out[33]: </span>
-<span class="go">GF([[15, 12,  4,  0,  4, 12,  9,  2,  7,  1,  0],</span>
-<span class="go">    [13, 10,  1,  7,  1, 14,  1,  0, 10,  4,  7],</span>
-<span class="go">    [14,  8,  6,  8,  0,  2, 10,  9,  1,  7,  6]], order=2^4)</span>
+<span class="go">GF([[ 7, 10, 10,  7,  1,  6,  0, 10,  7,  0,  5],</span>
+<span class="go">    [15,  3,  9,  8,  1, 10,  3,  7,  1,  4, 11],</span>
+<span class="go">    [ 5,  8,  4, 12,  3,  8,  7, 14,  1, 15,  6]], order=2^4)</span>
 </code></pre></div>
 </div>
 <p>Detect no errors in the valid codewords.</p>
@@ -13672,9 +13646,9 @@ Matrix (shortened)</label></div>
 
 <span class="gp">In [39]: </span><span class="n">c</span>
 <span class="gh">Out[39]: </span>
-<span class="go">GF([[ 7, 12,  4,  0,  4, 12,  9,  2,  7,  1,  0],</span>
-<span class="go">    [ 7,  6,  1,  7,  1, 14,  1,  0, 10,  4,  7],</span>
-<span class="go">    [15,  3,  3,  2,  9,  9, 10,  9,  1,  7,  6]], order=2^4)</span>
+<span class="go">GF([[ 6, 10, 10,  7,  1,  6,  0, 10,  7,  0,  5],</span>
+<span class="go">    [14, 13,  9,  8,  1, 10,  3,  7,  1,  4, 11],</span>
+<span class="go">    [ 3,  0,  8,  7,  5,  9,  7, 14,  1, 15,  6]], order=2^4)</span>
 
 <span class="gp">In [40]: </span><span class="n">rs</span><span class="o">.</span><span class="n">detect</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
 <span class="gh">Out[40]: </span><span class="go">array([ True,  True,  True])</span>
