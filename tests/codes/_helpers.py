@@ -131,7 +131,7 @@ def verify_decode(code: galois._codes._linear.LinearCode, N: int):
     assert type(decoded_messages) is GF
     assert np.array_equal(decoded_messages, MESSAGES)
 
-    decoded_messages, N_corrected = code.decode(RECEIVED_CODEWORDS, errors=True)
+    decoded_messages, N_corrected = code.decode(RECEIVED_CODEWORDS, return_errors=True)
     assert type(decoded_messages) is GF
     assert np.array_equal(decoded_messages, MESSAGES)
     assert np.array_equal(N_corrected, N_errors)
@@ -161,7 +161,7 @@ def verify_decode_shortened(code: galois._codes._linear.LinearCode, N: int):
     assert type(decoded_messages) is GF
     assert np.array_equal(decoded_messages, MESSAGES)
 
-    decoded_messages, N_corrected = code.decode(RECEIVED_CODEWORDS, errors=True)
+    decoded_messages, N_corrected = code.decode(RECEIVED_CODEWORDS, return_errors=True)
     assert type(decoded_messages) is GF
     assert np.array_equal(decoded_messages, MESSAGES)
     assert np.array_equal(N_corrected, N_errors)

@@ -122,7 +122,7 @@ class _LinearCode:
         codeword: ArrayLike,
         erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[False] = False,
+        return_errors: Literal[False] = False,
     ) -> FieldArray: ...
 
     @overload
@@ -131,10 +131,10 @@ class _LinearCode:
         codeword: ArrayLike,
         erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[True] = True,
+        return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
-    def decode(self, codeword, erasures=None, output="message", errors=False):
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
         r"""
         Decodes the codeword $\mathbf{c}$ into the message $\mathbf{m}$.
 
@@ -152,7 +152,7 @@ class _LinearCode:
                 where `True` indicates an erasure at that location. The default is `None`, which indicates no erasures.
             output: Specify whether to return the error-corrected message or entire codeword. The default is
                 `"message"`.
-            errors: Optionally specify whether to return the number of corrected errors. The default is `False`.
+            return_errors: Whether to return the number of corrected errors. The default is `False`.
                 If erasures are provided, the number of corrected errors does not include the number of erasures
                 corrected, only the number of unknown symbol errors corrected.
 
@@ -160,7 +160,7 @@ class _LinearCode:
             - If `output="message"`, the error-corrected message as either a $k$-length vector or
               $(N, k)$ matrix. If `output="codeword"`, the error-corrected codeword as either a $n$-length
               vector or $(N, n)$ matrix.
-            - If `errors=True`, returns the number of corrected symbol errors as either a scalar or $N$-length
+            - If `return_errors=True`, returns the number of corrected symbol errors as either a scalar or $N$-length
               array. Valid number of corrections are in $[0, t]$. If a codeword has too many errors and cannot
               be corrected, -1 will be returned.
         """
@@ -180,7 +180,7 @@ class _LinearCode:
         if is_codeword_1d:
             decoded, N_errors = decoded[0, :], int(N_errors[0])
 
-        if errors:
+        if return_errors:
             return decoded, N_errors
 
         return decoded
