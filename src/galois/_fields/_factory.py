@@ -58,7 +58,7 @@ def GF(
     repr=None,
 ):
     r"""
-    Creates a :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
+    Creates a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
 
     Arguments:
         order: The order $p^m$ of the field $\mathrm{GF}(p^m)$. The order must be a prime power.
@@ -69,7 +69,7 @@ def GF(
             that defines the finite field arithmetic. The default is `None` which uses the Conway polynomial
             $C_{p,m}$, see :func:`~galois.conway_poly`.
         primitive_element: Optionally specify a primitive element of the field. This value is used when building the
-            exponential and logarithm lookup tables and as the base of :obj:`numpy.log`. A primitive element is a
+            exponential and logarithm lookup tables and as the base of :func:`numpy.log`. A primitive element is a
             generator of the multiplicative group of the field.
 
             For prime fields $\mathrm{GF}(p)$, the primitive element must be an integer and is a primitive root
@@ -87,15 +87,15 @@ def GF(
             The default irreducible polynomial and primitive element are never verified because they are already known
             to be irreducible and a multiplicative generator, respectively.
         compile: The ufunc calculation mode. This can be modified after class construction with the
-            :func:`~galois.FieldArray.compile` method. See :doc:`/basic-usage/compilation-modes` for a further
+            :meth:`~galois.FieldArray.compile` method. See :doc:`/basic-usage/compilation-modes` for a further
             discussion.
 
-            - `None` (default): For a newly created :obj:`~galois.FieldArray` subclass, `None` corresponds to
-              `"auto"`. If the :obj:`~galois.FieldArray` subclass already exists, `None` does not modify its current
+            - `None` (default): For a newly created :class:`~galois.FieldArray` subclass, `None` corresponds to
+              `"auto"`. If the :class:`~galois.FieldArray` subclass already exists, `None` does not modify its current
               compilation mode.
             - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"` for
               larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-              :obj:`numpy.int64`.
+              :attr:`numpy.int64`.
             - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
               efficient computation. In the few cases where explicit calculation is faster than table lookup, explicit
               calculation is used.
@@ -103,31 +103,31 @@ def GF(
               mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally, the
               `"jit-calculate"` mode is slower than `"jit-lookup"`.
             - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-              whose elements cannot be represented with :obj:`numpy.int64` and instead use :obj:`numpy.object_`
-              with Python :obj:`int` (which has arbitrary precision). However, this mode can be used for any
+              whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
+              with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
               field, enabling the code to run without Numba JIT compilation.
 
         repr: The field element representation. This can be modified after class construction with the
-            :func:`~galois.FieldArray.repr` method. See :doc:`/basic-usage/element-representation` for a further
+            :meth:`~galois.FieldArray.repr` method. See :doc:`/basic-usage/element-representation` for a further
             discussion.
 
-            - `None` (default): For a newly created :obj:`~galois.FieldArray` subclass, `None` corresponds to `"int"`.
-              If the :obj:`~galois.FieldArray` subclass already exists, `None` does not modify its current element
+            - `None` (default): For a newly created :class:`~galois.FieldArray` subclass, `None` corresponds to `"int"`.
+              If the :class:`~galois.FieldArray` subclass already exists, `None` does not modify its current element
               representation.
             - `"int"`: Sets the element representation to the :ref:`integer representation <int-repr>`.
             - `"poly"`: Sets the element representation to the :ref:`polynomial representation <poly-repr>`.
             - `"power"`: Sets the element representation to the :ref:`power representation <power-repr>`.
 
     Returns:
-        A :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
+        A :class:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
 
     Notes:
-        :obj:`~galois.FieldArray` subclasses of the same type (order, irreducible polynomial, and primitive element)
+        :class:`~galois.FieldArray` subclasses of the same type (order, irreducible polynomial, and primitive element)
         are singletons. So, calling this class factory with arguments that correspond to the same subclass will return
         the same class object.
 
     Examples:
-        Create a :obj:`~galois.FieldArray` subclass for each type of finite field.
+        Create a :class:`~galois.FieldArray` subclass for each type of finite field.
 
         .. md-tab-set::
 
@@ -169,7 +169,7 @@ def GF(
                     GF = galois.GF(3**5)
                     print(GF.properties)
 
-        Create a :obj:`~galois.FieldArray` subclass for extension fields and specify their irreducible polynomials.
+        Create a :class:`~galois.FieldArray` subclass for extension fields and specify their irreducible polynomials.
 
         .. md-tab-set::
 

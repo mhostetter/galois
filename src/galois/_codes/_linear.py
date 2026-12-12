@@ -66,7 +66,7 @@ class _LinearCode:
                 .. info::
                     :title: Shortened codes
 
-                    For the shortened $[n-s,\ k-s,\ d]$ code, pass $k-s$ message symbols into :func:`encode` to return
+                    For the shortened $[n-s,\ k-s,\ d]$ code, pass $k-s$ message symbols into :meth:`encode` to return
                     the $n-s$ codeword symbols.
 
             output: Specify whether to return the codeword or parity symbols only. The default is `"codeword"`.
@@ -103,7 +103,7 @@ class _LinearCode:
                 .. info::
                     :title: Shortened codes
 
-                    For the shortened $[n-s,\ k-s,\ d]$ code, pass $n-s$ codeword symbols into :func:`detect`.
+                    For the shortened $[n-s,\ k-s,\ d]$ code, pass $n-s$ codeword symbols into :meth:`detect`.
 
         Returns:
             A boolean scalar or $N$-length array indicating if errors were detected in the corresponding codeword.
@@ -145,7 +145,7 @@ class _LinearCode:
                 .. info::
                     :title: Shortened codes
 
-                    For the shortened $[n-s,\ k-s,\ d]$ code, pass $n-s$ codeword symbols into :func:`decode`
+                    For the shortened $[n-s,\ k-s,\ d]$ code, pass $n-s$ codeword symbols into :meth:`decode`
                     to return the $k-s$ message symbols.
 
             erasures: Optionally specify the erasure locations as a boolean array with shape equal to the codeword,

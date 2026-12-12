@@ -449,7 +449,7 @@ class FLFSR(_LFSR):
                 Fibonacci LFSR will step backwards.
 
         Returns:
-            An array of output symbols of type :obj:`field` with size `abs(steps)`.
+            An array of output symbols of type :attr:`field` with size `abs(steps)`.
 
         Examples:
             Step the Fibonacci LFSR one output at a time. Notice the first $n$ outputs of a Fibonacci LFSR are
@@ -578,7 +578,7 @@ class FLFSR(_LFSR):
     @property
     def field(self) -> Type[FieldArray]:
         """
-        The :obj:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
+        The :class:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
 
         Examples:
             .. ipython:: python
@@ -1119,7 +1119,7 @@ class GLFSR(_LFSR):
                 Galois LFSR will step backwards.
 
         Returns:
-            An array of output symbols of type :obj:`field` with size `abs(steps)`.
+            An array of output symbols of type :attr:`field` with size `abs(steps)`.
 
         Examples:
             Step the Galois LFSR one output at a time.
@@ -1214,7 +1214,7 @@ class GLFSR(_LFSR):
     @property
     def field(self) -> Type[FieldArray]:
         """
-        The :obj:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
+        The :class:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
 
         Examples:
             .. ipython:: python

@@ -1,5 +1,5 @@
 """
-A pytest module to test the class factory function :obj:`galois.GF`.
+A pytest module to test the class factory function :func:`galois.GF`.
 """
 
 import numpy as np

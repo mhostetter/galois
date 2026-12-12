@@ -188,7 +188,7 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def is_primitive_poly(cls) -> bool:
         r"""
-        Indicates whether the :obj:`~galois.FieldArray.irreducible_poly` is a primitive polynomial.
+        Indicates whether the :attr:`~galois.FieldArray.irreducible_poly` is a primitive polynomial.
 
         Notes:
             If the irreducible polynomial is primitive, then $x$ is a primitive element of the finite field.
@@ -564,30 +564,30 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def dtypes(cls) -> list[np.dtype]:
         r"""
-        List of valid integer :obj:`numpy.dtype` values that are compatible with this finite field.
+        List of valid integer :class:`numpy.dtype` values that are compatible with this finite field.
 
         Notes:
             Creating an array with an unsupported dtype will raise a `TypeError` exception.
 
-            For finite fields whose elements cannot be represented with :obj:`numpy.int64`, the only valid data type
-            is :obj:`numpy.object_`.
+            For finite fields whose elements cannot be represented with :attr:`numpy.int64`, the only valid data type
+            is :class:`numpy.object_`.
 
         Examples:
-            For small finite fields, all integer data types are acceptable, with the exception of :obj:`numpy.uint64`.
-            This is because all arithmetic is done using :obj:`numpy.int64`.
+            For small finite fields, all integer data types are acceptable, with the exception of :attr:`numpy.uint64`.
+            This is because all arithmetic is done using :attr:`numpy.int64`.
 
             .. ipython:: python
 
                 GF = galois.GF(31); GF.dtypes
 
-            Some data types are too small for certain finite fields, such as :obj:`numpy.int16` for
+            Some data types are too small for certain finite fields, such as :attr:`numpy.int16` for
             $\mathrm{GF}(7^5)$.
 
             .. ipython:: python
 
                 GF = galois.GF(7**5); GF.dtypes
 
-            Large fields must use :obj:`numpy.object_` which uses Python :obj:`int` for its unlimited size.
+            Large fields must use :class:`numpy.object_` which uses Python :class:`int` for its unlimited size.
 
             .. ipython:: python
 
@@ -608,7 +608,7 @@ class FieldArrayMeta(ArrayMeta):
         The current finite field element representation.
 
         Notes:
-            This can be changed with :func:`~galois.FieldArray.repr`. See :doc:`/basic-usage/element-representation`
+            This can be changed with :meth:`~galois.FieldArray.repr`. See :doc:`/basic-usage/element-representation`
             for a further discussion.
 
         Examples:
@@ -620,7 +620,7 @@ class FieldArrayMeta(ArrayMeta):
                 x = GF.elements; x
                 GF.element_repr
 
-            Permanently modify the element representation by calling :func:`~galois.FieldArray.repr`.
+            Permanently modify the element representation by calling :meth:`~galois.FieldArray.repr`.
 
             .. ipython:: python
 
@@ -641,10 +641,10 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
         """
-        The current ufunc compilation mode for this :obj:`~galois.FieldArray` subclass.
+        The current ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
 
         Notes:
-            The ufuncs may be recompiled with :func:`~galois.FieldArray.compile`.
+            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
 
         Examples:
             Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
@@ -655,14 +655,14 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(2**16).ufunc_mode
 
             Fields with order greater than $2^{20}$ are compiled, by default, using explicit calculation for
-            memory savings. The field elements and arithmetic must still fit within :obj:`numpy.int64`.
+            memory savings. The field elements and arithmetic must still fit within :attr:`numpy.int64`.
 
             .. ipython:: python
 
                 galois.GF(2147483647).ufunc_mode
                 galois.GF(2**32).ufunc_mode
 
-            Fields whose elements and arithmetic cannot fit within :obj:`numpy.int64` use pure-Python explicit
+            Fields whose elements and arithmetic cannot fit within :attr:`numpy.int64` use pure-Python explicit
             calculation.
 
             .. ipython:: python
@@ -681,13 +681,13 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def ufunc_modes(cls) -> list[str]:
         """
-        All supported ufunc compilation modes for this :obj:`~galois.FieldArray` subclass.
+        All supported ufunc compilation modes for this :class:`~galois.FieldArray` subclass.
 
         Notes:
-            The ufuncs may be recompiled with :func:`~galois.FieldArray.compile`.
+            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
 
         Examples:
-            Fields whose elements and arithmetic can fit within :obj:`numpy.int64` can be JIT compiled
+            Fields whose elements and arithmetic can fit within :attr:`numpy.int64` can be JIT compiled
             to use either lookup tables or explicit calculation.
 
             .. ipython:: python
@@ -695,7 +695,7 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(65537).ufunc_modes
                 galois.GF(2**32).ufunc_modes
 
-            Fields whose elements and arithmetic cannot fit within :obj:`numpy.int64` may only use pure-Python explicit
+            Fields whose elements and arithmetic cannot fit within :attr:`numpy.int64` may only use pure-Python explicit
             calculation.
 
             .. ipython:: python
@@ -714,10 +714,10 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
         """
-        The default ufunc compilation mode for this :obj:`~galois.FieldArray` subclass.
+        The default ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
 
         Notes:
-            The ufuncs may be recompiled with :func:`~galois.FieldArray.compile`.
+            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
 
         Examples:
             Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
@@ -728,14 +728,14 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(2**16).default_ufunc_mode
 
             Fields with order greater than $2^{20}$ are compiled, by default, using explicit calculation for
-            memory savings. The field elements and arithmetic must still fit within :obj:`numpy.int64`.
+            memory savings. The field elements and arithmetic must still fit within :attr:`numpy.int64`.
 
             .. ipython:: python
 
                 galois.GF(2147483647).default_ufunc_mode
                 galois.GF(2**32).default_ufunc_mode
 
-            Fields whose elements and arithmetic cannot fit within :obj:`numpy.int64` use pure-Python explicit
+            Fields whose elements and arithmetic cannot fit within :attr:`numpy.int64` use pure-Python explicit
             calculation.
 
             .. ipython:: python

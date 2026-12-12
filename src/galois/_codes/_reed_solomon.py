@@ -33,8 +33,8 @@ class ReedSolomon(_CyclicCode):
         :title: Shortened codes
 
         To create the shortened $\mathrm{RS}(n - s, k - s)$ code, construct the full-length $\mathrm{RS}(n, k)$ code,
-        pass only the first $(k - s)$ message symbols to :func:`encode`, and provide only the first $(n - s)$
-        received symbols to :func:`decode`. This produces the standard shortened RS construction.
+        pass only the first $(k - s)$ message symbols to :meth:`encode`, and provide only the first $(n - s)$
+        received symbols to :meth:`decode`. This produces the standard shortened RS construction.
 
     Reed-Solomon codes admit two related interpretations: the BCH (cyclic, root-based)
     formulation and the polynomial evaluation formulation. This implementation follows the BCH construction,

@@ -11,7 +11,7 @@ polynomial $f(x)$.
 Extension field
 ---------------
 
-In this tutorial, we will consider the extension field $\mathrm{GF}(3^2)$. Using the :obj:`galois` library, the :obj:`~galois.FieldArray` subclass
+In this tutorial, we will consider the extension field $\mathrm{GF}(3^2)$. Using the :mod:`galois` library, the :class:`~galois.FieldArray` subclass
 `GF9` is created using the class factory :func:`~galois.GF`.
 
 .. ipython-with-reprs:: int,poly,power
@@ -35,7 +35,7 @@ The elements of $\mathrm{GF}(p^m)$ are polynomials over $\mathrm{GF}(p)$ with de
 Formally, they are all polynomials $a_{m-1}x^{m-1} + \dots + a_1x^1 +  a_0 \in \mathrm{GF}(p)[x]$. There are
 exactly $p^m$ elements.
 
-The elements of the finite field are retrieved in a 1-D array using the :func:`~galois.FieldArray.Elements` classmethod.
+The elements of the finite field are retrieved in a 1-D array using the :attr:`~galois.FieldArray.elements` class property.
 
 .. ipython-with-reprs:: int,poly,power
    :name: GF9
@@ -48,7 +48,7 @@ Irreducible polynomial
 Every extension field must be defined with respect to an irreducible polynomial $f(x)$. This polynomial defines the
 arithmetic of the field.
 
-When creating a :obj:`~galois.FieldArray` subclass in :obj:`galois`, if an irreducible polynomial is not explicitly specified, a default
+When creating a :class:`~galois.FieldArray` subclass in :mod:`galois`, if an irreducible polynomial is not explicitly specified, a default
 is chosen. The default is the Conway polynomial $C_{p,m}(x)$, which is irreducible *and* primitive. See :func:`~galois.conway_poly`
 for more information.
 
@@ -72,10 +72,10 @@ Addition, subtraction, and multiplication in $\mathrm{GF}(p^m)$ with irreducible
 addition, subtraction, and multiplication over $\mathrm{GF}(p)$ reduced modulo $f(x)$. Mathematically speaking, this is
 the quotient ring $\mathrm{GF}(p)[x] / (f(x))$.
 
-In this tutorial, consider two field elements $a = x + 2$ and $b = x + 1$. We will use :obj:`galois` to perform explicit polynomial
+In this tutorial, consider two field elements $a = x + 2$ and $b = x + 1$. We will use :mod:`galois` to perform explicit polynomial
 calculations and then extension field arithmetic.
 
-Here are $a$ and $b$ represented using :obj:`~galois.Poly` objects.
+Here are $a$ and $b$ represented using :class:`~galois.Poly` objects.
 
 .. ipython:: python
 
@@ -107,7 +107,7 @@ We can see that $a + b = (1 + 1)x + (2 + 1) = 2x$.
    a_poly + b_poly
    a + b
 
-The :obj:`galois` library includes the ability to display the arithmetic tables for any finite field. The table is only readable
+The :mod:`galois` library includes the ability to display the arithmetic tables for any finite field. The table is only readable
 for small fields, but nonetheless the capability is provided. Select a few computations at random and convince yourself the
 answers are correct.
 
@@ -181,7 +181,7 @@ $s(x) = a^{-1}$ in $\mathrm{GF}(3^2)$. Note, the GCD will always be 1 because $f
    # Returns (gcd, s, t)
    galois.egcd(b_poly, f)
 
-The :obj:`galois` library uses the Extended Euclidean Algorithm to compute multiplicative inverses (and division) in extension fields.
+The :mod:`galois` library uses the Extended Euclidean Algorithm to compute multiplicative inverses (and division) in extension fields.
 The inverse of $x + 1$ in $\mathrm{GF}(3^2)$ can be easily computed in the following way.
 
 .. ipython-with-reprs:: int,poly,power
@@ -225,7 +225,7 @@ A primitive element has multiplicative order $\operatorname{ord}(g) = p^m - 1$.
 A primitive element
 ...................
 
-In :obj:`galois`, a primitive element of a finite field is provided by the :obj:`~galois.FieldArray.primitive_element`
+In :mod:`galois`, a primitive element of a finite field is provided by the :attr:`~galois.FieldArray.primitive_element`
 class property.
 
 .. ipython-with-reprs:: int,poly,power
@@ -234,8 +234,8 @@ class property.
    print(GF9.properties)
    g = GF9.primitive_element; g
 
-The :obj:`galois` package allows you to easily display all powers of an element and their equivalent polynomial, vector, and integer
-representations using :func:`~galois.FieldArray.repr_table`.
+The :mod:`galois` package allows you to easily display all powers of an element and their equivalent polynomial, vector, and integer
+representations using :meth:`~galois.FieldArray.repr_table`.
 
 Here is the representation table using the default generator $g = x$. Notice its multiplicative order is $p^m - 1$.
 
@@ -248,7 +248,7 @@ Other primitive elements
 ........................
 
 There are multiple primitive elements of any finite field. All primitive elements are provided in the
-:obj:`~galois.FieldArray.primitive_elements` class property.
+:attr:`~galois.FieldArray.primitive_elements` class property.
 
 .. ipython-with-reprs:: int,poly,power
    :name: GF9

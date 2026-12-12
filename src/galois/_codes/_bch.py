@@ -37,8 +37,8 @@ class BCH(_CyclicCode):
         :title: Shortened codes
 
         To create the shortened $\mathrm{BCH}(n-s, k-s)$ code, construct the full-length $\mathrm{BCH}(n, k)$
-        parent code, then pass only the first $(k - s)$ message symbols to :func:`encode` and provide only the
-        first $(n - s)$ received symbols to :func:`decode`. This produces the standard shortened BCH construction.
+        parent code, then pass only the first $(k - s)$ message symbols to :meth:`encode` and provide only the
+        first $(n - s)$ received symbols to :meth:`decode`. This produces the standard shortened BCH construction.
 
     The classical narrow-sense BCH construction begins with the following setup. Let $n \mid (q^m - 1)$ for some
     positive integer $m$, so that the multiplicative group of $\mathrm{GF}(q^m)$ contains a primitive $n$-th root

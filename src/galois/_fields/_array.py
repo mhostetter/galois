@@ -33,15 +33,15 @@ _INVERSE_MOD = np.frompyfunc(lambda a, m: egcd(int(a), int(m))[1] % int(m), 2, 1
 @export
 class FieldArray(Array, metaclass=FieldArrayMeta):
     r"""
-    An abstract :obj:`~numpy.ndarray` subclass over $\mathrm{GF}(p^m)$.
+    An abstract :class:`~numpy.ndarray` subclass over $\mathrm{GF}(p^m)$.
 
     .. abstract::
 
-        :obj:`~galois.FieldArray` is an abstract base class and cannot be instantiated directly. Instead,
-        :obj:`~galois.FieldArray` subclasses are created using the class factory :func:`~galois.GF`.
+        :class:`~galois.FieldArray` is an abstract base class and cannot be instantiated directly. Instead,
+        :class:`~galois.FieldArray` subclasses are created using the class factory :func:`~galois.GF`.
 
     Examples:
-        Create a :obj:`~galois.FieldArray` subclass over $\mathrm{GF}(3^5)$ using the class factory
+        Create a :class:`~galois.FieldArray` subclass over $\mathrm{GF}(3^5)$ using the class factory
         :func:`~galois.GF`.
 
         .. ipython-with-reprs:: int,poly,power
@@ -50,7 +50,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             issubclass(GF, galois.FieldArray)
             print(GF.properties)
 
-        Create a :obj:`~galois.FieldArray` instance using `GF`'s constructor.
+        Create a :class:`~galois.FieldArray` instance using `GF`'s constructor.
 
         .. ipython-with-reprs:: int,poly,power
 
@@ -90,15 +90,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         Arguments:
             x: A finite field scalar or array.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
             copy: The `copy` keyword argument from :func:`numpy.array`. The default is `True`.
             order: The `order` keyword argument from :func:`numpy.array`. The default is `"K"`.
             ndmin: The `ndmin` keyword argument from :func:`numpy.array`. The default is 0.
 
         Examples:
-            Create a :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
+            Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
 
             .. ipython-with-reprs:: int,poly,power
 
@@ -345,9 +345,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             element: An element $a$ of $\mathrm{GF}(q)$.
             rows: The number of rows $m$ in the Vandermonde matrix.
             cols: The number of columns $n$ in the Vandermonde matrix.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
 
         Returns:
             A $m \times n$ Vandermonde matrix.
@@ -395,15 +395,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             array: An array over $\mathrm{GF}(p)$ with last dimension $m$. An array with shape
                 `(n1, n2, m)` has output shape `(n1, n2)`. By convention, the vectors are ordered from degree
                 $m-1$ to degree 0.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
 
         Returns:
             An array over $\mathrm{GF}(p^m)$.
 
         Notes:
-            This method is the inverse of the :func:`vector` method.
+            This method is the inverse of the :meth:`vector` method.
 
         Examples:
             .. ipython-with-reprs:: int,poly,power
@@ -446,15 +446,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         $\mathrm{GF}(p)$.
 
         Arguments:
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
 
         Returns:
             An array over $\mathrm{GF}(p)$ with last dimension $m$.
 
         Notes:
-            This method is the inverse of the :func:`Vector` constructor. For an array with shape `(n1, n2)`,
+            This method is the inverse of the :meth:`Vector` constructor. For an array with shape `(n1, n2)`,
             the output shape is `(n1, n2, m)`. By convention, the vectors are ordered from degree $m-1$
             to degree 0.
 
@@ -797,14 +797,14 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         Recompile the just-in-time compiled ufuncs for a new calculation mode.
 
-        This function updates :obj:`ufunc_mode`.
+        This function updates :attr:`ufunc_mode`.
 
         Arguments:
             mode: The ufunc calculation mode.
 
                 - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
                   for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :obj:`numpy.int64`.
+                  :attr:`numpy.int64`.
                 - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
                   efficient computation. In the few cases where explicit calculation is faster than table lookup,
                   explicit calculation is used.
@@ -812,8 +812,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                   mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally,
                   the `"jit-calculate"` mode is slower than `"jit-lookup"`.
                 - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-                  whose elements cannot be represented with :obj:`numpy.int64` and instead use :obj:`numpy.object_`
-                  with Python :obj:`int` (which has arbitrary precision). However, this mode can be used for any
+                  whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
+                  with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
                   field, enabling the code to run without Numba JIT compilation.
 
         Group:
@@ -827,7 +827,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
         r"""
-        Sets the element representation for all arrays from this :obj:`~galois.FieldArray` subclass.
+        Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
 
         Arguments:
             element_repr: The field element representation to be set.
@@ -838,7 +838,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
                 .. slow-performance::
 
-                    To display elements in the power representation, :obj:`galois` must compute the discrete logarithm
+                    To display elements in the power representation, :mod:`galois` must compute the discrete logarithm
                     of each element displayed. For large fields or fields using
                     :ref:`explicit calculation <explicit-calculation>`, this process can take a while. However, when
                     using :ref:`lookup tables <lookup-tables>` this representation is just as fast as the others.
@@ -848,7 +848,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             disregard the return value.
 
         Notes:
-            This function updates :obj:`~galois.FieldArray.element_repr`.
+            This function updates :attr:`~galois.FieldArray.element_repr`.
 
         Examples:
             The default element representation is the integer representation.
@@ -858,7 +858,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF = galois.GF(3**2)
                 x = GF.elements; x
 
-            Permanently set the element representation by calling :func:`repr`.
+            Permanently set the element representation by calling :meth:`repr`.
 
             .. md-tab-set::
 
@@ -878,7 +878,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                         @suppress
                         GF.repr()
 
-            Temporarily modify the element representation by using :func:`repr` as a context manager.
+            Temporarily modify the element representation by using :meth:`repr` as a context manager.
 
             .. md-tab-set::
 
@@ -924,7 +924,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         Arguments:
             element: An element to use as the exponent base in the power representation. The default is `None` which
-                corresponds to :obj:`~galois.FieldArray.primitive_element`.
+                corresponds to :attr:`~galois.FieldArray.primitive_element`.
             sort: The sorting method for the table. The default is `"power"`. Sorting by `"power"` will order the rows
                 of the table by ascending powers of `element`. Sorting by any of the others will order the rows in
                 lexicographical polynomial/vector order, which is equivalent to ascending order of the integer
@@ -935,7 +935,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             of each field element.
 
         Examples:
-            Create a :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(3^3)$.
+            Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^3)$.
 
             .. ipython:: python
 
@@ -1312,8 +1312,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             smallest power $a$ such that $x^a = 1$. If $a = p^m - 1$, $a$ is said to be a
             generator of the multiplicative group $\mathrm{GF}(p^m)^\times$.
 
-            Note, :func:`multiplicative_order` should not be confused with :obj:`order`. The former returns the
-            multiplicative order of :obj:`~galois.FieldArray` elements. The latter is a property of the field, namely
+            Note, :meth:`multiplicative_order` should not be confused with :attr:`order`. The former returns the
+            multiplicative order of :class:`~galois.FieldArray` elements. The latter is a property of the field, namely
             the finite field's order or size.
 
         Examples:
@@ -1562,7 +1562,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
-            The :func:`row_space` method defines basis vectors (its rows) that span the row space of
+            The :meth:`row_space` method defines basis vectors (its rows) that span the row space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1613,7 +1613,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
-            The :func:`column_space` method defines basis vectors (its rows) that span the column space of
+            The :meth:`column_space` method defines basis vectors (its rows) that span the column space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1659,7 +1659,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
-            The :func:`left_null_space` method defines basis vectors (its rows) that span the left null space of
+            The :meth:`left_null_space` method defines basis vectors (its rows) that span the left null space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1725,7 +1725,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
-            The :func:`null_space` method defines basis vectors (its rows) that span the null space of
+            The :meth:`null_space` method defines basis vectors (its rows) that span the null space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -2136,7 +2136,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         Arguments:
             base: A nonzero element or elements $\beta$ of the finite field that is the base of the logarithm.
-                The default is `None` which uses :obj:`~FieldArray.primitive_element`. If $\beta$ is not a primitive
+                The default is `None` which uses :attr:`~FieldArray.primitive_element`. If $\beta$ is not a primitive
                 element, $x$ must be in the cyclic subgroup generated by $\beta$.
 
         Returns:
@@ -2158,7 +2158,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 i = x.log(); i
                 assert np.array_equal(alpha ** i, x)
 
-            With the default argument, :func:`numpy.log` and :func:`~FieldArray.log` are equivalent.
+            With the default argument, :func:`numpy.log` and :meth:`~FieldArray.log` are equivalent.
 
             .. ipython:: python
 

@@ -24,11 +24,11 @@ from ._meta import ArrayMeta
 @export
 class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclass=ArrayMeta):
     r"""
-    An abstract :obj:`~numpy.ndarray` subclass over a Galois field or Galois ring.
+    An abstract :class:`~numpy.ndarray` subclass over a Galois field or Galois ring.
 
     .. abstract::
 
-        :obj:`~galois.Array` is an abstract base class for :obj:`~galois.FieldArray` and cannot be
+        :class:`~galois.Array` is an abstract base class for :class:`~galois.FieldArray` and cannot be
         instantiated directly.
 
     Group:
@@ -162,10 +162,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Creates an array of all zeros.
 
         Arguments:
-            shape: A NumPy-compliant :obj:`~numpy.ndarray.shape` tuple.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            shape: A NumPy-compliant :attr:`~numpy.ndarray.shape` tuple.
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             An array of zeros.
@@ -180,10 +180,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Creates an array of all ones.
 
         Arguments:
-            shape: A NumPy-compliant :obj:`~numpy.ndarray.shape` tuple.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            shape: A NumPy-compliant :attr:`~numpy.ndarray.shape` tuple.
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             An array of ones.
@@ -207,9 +207,9 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             start: The starting element (inclusive).
             stop: The stopping element (exclusive).
             step: The increment between elements. The default is 1.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             A 1-D array of a range of elements.
@@ -243,15 +243,15 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Creates an array with random elements.
 
         Arguments:
-            shape: A NumPy-compliant :obj:`~numpy.ndarray.shape` tuple. The default is `()` which represents a scalar.
+            shape: A NumPy-compliant :attr:`~numpy.ndarray.shape` tuple. The default is `()` which represents a scalar.
             low: The smallest element (inclusive). The default is 0.
-            high: The largest element (exclusive). The default is `None` which represents :obj:`~galois.Array.order`.
+            high: The largest element (exclusive). The default is `None` which represents :attr:`~galois.Array.order`.
             seed: Non-negative integer used to initialize the PRNG. The default is `None` which means that
                 unpredictable entropy will be pulled from the OS to be used as the seed.
-                A :obj:`numpy.random.Generator` can also be passed.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+                A :class:`numpy.random.Generator` can also be passed.
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             An array of random elements.
@@ -304,9 +304,9 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
         Arguments:
             size: The size $n$ along one dimension of the identity matrix.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             A 2-D identity matrix with shape `(size, size)`.
@@ -324,14 +324,14 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         """
         Recompile the just-in-time compiled ufuncs for a new calculation mode.
 
-        This function updates :obj:`ufunc_mode`.
+        This function updates :attr:`ufunc_mode`.
 
         Arguments:
             mode: The ufunc calculation mode.
 
                 - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
                   for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :obj:`numpy.int64`.
+                  :attr:`numpy.int64`.
                 - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
                   efficient computation. In the few cases where explicit calculation is faster than table lookup,
                   explicit calculation is used.
@@ -339,8 +339,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
                   mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally,
                   the `"jit-calculate"` mode is slower than `"jit-lookup"`.
                 - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-                  whose elements cannot be represented with :obj:`numpy.int64` and instead use :obj:`numpy.object_`
-                  with Python :obj:`int` (which has arbitrary precision). However, this mode can be used for any
+                  whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
+                  with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
                   field, enabling the code to run without Numba JIT compilation.
         """
         verify_isinstance(mode, str)
@@ -368,7 +368,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
         r"""
-        Sets the element representation for all arrays from this :obj:`~galois.FieldArray` subclass.
+        Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
 
         Arguments:
             element_repr: The field element representation.
@@ -379,7 +379,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
                 .. slow-performance::
 
-                    To display elements in the power representation, :obj:`galois` must compute the discrete logarithm
+                    To display elements in the power representation, :mod:`galois` must compute the discrete logarithm
                     of each element displayed. For large fields or fields using
                     :ref:`explicit calculation <explicit-calculation>`, this process can take a while. However, when
                     using :ref:`lookup tables <lookup-tables>` this representation is just as fast as the others.
@@ -389,7 +389,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             disregard the return value.
 
         Notes:
-            This function updates :obj:`~galois.FieldArray.element_repr`.
+            This function updates :attr:`~galois.FieldArray.element_repr`.
         """
         verify_literal(element_repr, ["int", "poly", "power"])
 
