@@ -1,0 +1,36 @@
+name: Full compatibility tests
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, reopened, synchronize, labeled]
+  schedule:
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  nightly:
+    name: Nightly (${{ matrix.branch }})
+    if: github.event_name == 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [main, develop]
+    uses: ./.github/workflows/test-matrix.yaml
+    with:
+      mode: full
+      source-ref: ${{ matrix.branch }}
+
+  # Core PR checks run in test.yaml, including when this workflow adds the other combinations.
+  pull-request:
+    name: Extended PR tests
+    if: >-
+      github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'ci: full matrix') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'ci: full matrix')
+    uses: ./.github/workflows/test-matrix.yaml
+    with:
+      mode: extended

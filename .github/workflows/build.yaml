@@ -6,6 +6,19 @@ on:
   pull_request:
     branches: [main, develop]
   workflow_call:
+    inputs:
+      source-ref:
+        description: Branch or commit to build (defaults to the triggering ref)
+        type: string
+      artifact-name:
+        description: Name of the uploaded distribution artifact
+        type: string
+        default: dist
+    outputs:
+      commit:
+        value: ${{ jobs.build-wheel.outputs.commit }}
+      artifact-name:
+        value: ${{ jobs.build-wheel.outputs.artifact-name }}
 
 permissions:
   contents: read
@@ -14,9 +27,14 @@ jobs:
   build-wheel:
     name: Wheel
     runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.checkout.outputs.commit }}
+      artifact-name: ${{ inputs.artifact-name || 'dist' }}
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
+          ref: ${{ inputs.source-ref }}
           fetch-depth: 0  # Fetch all commits and tags, needed for intermediate versions
 
       - name: Set up Python 3.13
@@ -46,6 +64,6 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: dist
+          name: ${{ inputs.artifact-name || 'dist' }}
           path: dist/
           retention-days: 30

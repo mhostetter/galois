@@ -1,0 +1,179 @@
+name: Test matrix
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: Test selection (coverage, core, extended, or full)
+        type: string
+        required: true
+      source-ref:
+        description: Branch to test for a scheduled run
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-wheel:
+    name: Build the wheel
+    uses: ./.github/workflows/build.yaml
+    with:
+      source-ref: ${{ inputs.source-ref }}
+      artifact-name: ${{ inputs.source-ref && format('dist-{0}', inputs.source-ref) || 'dist' }}
+
+  select:
+    name: Select compatibility jobs
+    if: inputs.mode != 'coverage'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Select OS, Python, and dependency combinations
+        id: matrix
+        env:
+          TEST_MODE: ${{ inputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          mode = os.environ["TEST_MODE"]
+          assert mode in {"core", "extended", "full"}, mode
+
+          rows = []
+          for platform in ("ubuntu-22.04", "windows-2022", "macos-15"):
+              for minor in range(7, 15):
+                  for deps in ("Min", "Latest"):
+                      # Minimum Numba wheels are Linux/Windows only.
+                      # Apple Silicon Python starts at 3.9.
+                      if platform == "macos-15" and (deps == "Min" or minor < 9):
+                          continue
+                      core = (
+                          (deps == "Min" and minor == 7)
+                          or (deps == "Latest" and minor == 14)
+                          or (platform == "macos-15" and minor == 9)
+                      )
+                      scope = "core" if core else "extended"
+                      if mode in (scope, "full"):
+                          rows.append({"os": platform, "python": f"3.{minor}", "deps": deps})
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("matrix=" + json.dumps({"include": rows}), file=output)
+          PY
+
+  coverage:
+    name: Coverage
+    if: inputs.mode != 'extended'
+    needs: build-wheel
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source-ref && needs.build-wheel.outputs.commit || '' }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: |
+            requirements-test.txt
+            pyproject.toml
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build-wheel.outputs.artifact-name }}
+          path: dist/
+
+      - name: Install test dependencies and the wheel
+        run: |
+          python -m pip install -r requirements-test.txt
+          python -m pip install --upgrade dist/galois-*.whl
+
+      - name: Test with pytest
+        env:
+          NUMBA_NUM_THREADS: '1'
+        run: python -m pytest -n auto --cov=galois --cov-report=xml tests/
+
+      - name: Upload coverage report
+        uses: codecov/codecov-action@v5
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          verbose: true
+          override_branch: ${{ inputs.source-ref }}
+          override_commit: ${{ inputs.source-ref && needs.build-wheel.outputs.commit || '' }}
+
+  compatibility:
+    name: '${{ matrix.deps }} (${{ matrix.os }}, ${{ matrix.python }})'
+    if: inputs.mode != 'coverage'
+    needs: [build-wheel, select]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source-ref && needs.build-wheel.outputs.commit || '' }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements-min.txt
+            requirements-test.txt
+            pyproject.toml
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build-wheel.outputs.artifact-name }}
+          path: dist/
+
+      - name: Find the wheel
+        uses: tj-actions/glob@v15
+        id: wheel
+        with:
+          files: galois-*.whl
+          working-directory: dist/
+
+      - name: Install minimum package dependencies
+        if: matrix.deps == 'Min'
+        run: python -m pip install -r requirements-min.txt
+
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Install the wheel
+        if: matrix.deps == 'Min'
+        env:
+          WHEEL: dist/${{ steps.wheel.outputs.paths }}
+        shell: bash
+        run: python -m pip install "$WHEEL"
+
+      - name: Install the wheel with upgraded dependencies
+        if: matrix.deps == 'Latest'
+        env:
+          WHEEL: dist/${{ steps.wheel.outputs.paths }}
+        shell: bash
+        run: python -m pip install --upgrade "$WHEEL"
+
+      - name: Test with pytest on Linux
+        if: runner.os == 'Linux'
+        env:
+          NUMBA_NUM_THREADS: '1'
+        run: python -m pytest -n auto tests/
+
+      - name: Test with pytest
+        if: runner.os != 'Linux'
+        run: python -m pytest -n auto tests/
