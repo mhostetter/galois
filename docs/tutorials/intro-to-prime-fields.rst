@@ -20,7 +20,7 @@ This tutorial will focus on prime fields.
 Prime field
 -----------
 
-In this tutorial, we will consider the prime field $\mathrm{GF}(7)$. Using the :obj:`galois` library, the :obj:`~galois.FieldArray`
+In this tutorial, we will consider the prime field $\mathrm{GF}(7)$. Using the :mod:`galois` library, the :class:`~galois.FieldArray`
 subclass `GF7` is created using the class factory :func:`~galois.GF`.
 
 .. ipython-with-reprs:: int,power
@@ -44,7 +44,7 @@ Elements
 The elements of the finite field $\mathrm{GF}(p)$ are naturally represented as the integers
 $\{0, 1, \dots, p - 1\}$.
 
-The elements of the finite field are retrieved in a 1-D array using the :func:`~galois.FieldArray.Elements` classmethod.
+The elements of the finite field are retrieved in a 1-D array using the :attr:`~galois.FieldArray.elements` class property.
 
 .. ipython-with-reprs:: int,power
    :name: GF7
@@ -57,7 +57,7 @@ Arithmetic
 Addition, subtraction, and multiplication in $\mathrm{GF}(p)$ is equivalent to integer addition, subtraction,
 and multiplication reduced modulo $p$. Mathematically speaking, this is the integer ring $\mathbb{Z} / p\mathbb{Z}$.
 
-In this tutorial, consider two field elements $a = 3$ and $b = 5$. We will use :obj:`galois` to perform explicit modular
+In this tutorial, consider two field elements $a = 3$ and $b = 5$. We will use :mod:`galois` to perform explicit modular
 integer arithmetic and then prime field arithmetic.
 
 Here are $a$ and $b$ represented as Python integers.
@@ -89,7 +89,7 @@ We can see that $3 + 5 \equiv 1\pmod{7}$. So accordingly, $3 + 5 = 1$ in $\mathr
    a + b
 
 
-The :obj:`galois` library includes the ability to display the arithmetic tables for any finite field. The table is only readable
+The :mod:`galois` library includes the ability to display the arithmetic tables for any finite field. The table is only readable
 for small fields, but nonetheless the capability is provided. Select a few computations at random and convince yourself the
 answers are correct.
 
@@ -155,7 +155,7 @@ in $\mathrm{GF}(7)$. Note, the GCD will always be 1 because $y$ is prime.
    # Returns (gcd, s, t)
    galois.egcd(b_int, p)
 
-The :obj:`galois` library uses the Extended Euclidean Algorithm to compute multiplicative inverses (and division) in prime fields.
+The :mod:`galois` library uses the Extended Euclidean Algorithm to compute multiplicative inverses (and division) in prime fields.
 The inverse of 5 in $\mathrm{GF}(7)$ can be easily computed in the following way.
 
 .. ipython-with-reprs:: int,power
@@ -214,7 +214,7 @@ Finding primitive roots mod $p$ is implemented in :func:`~galois.primitive_root`
 A primitive element
 ...................
 
-In :obj:`galois`, a primitive element of a finite field is provided by the :obj:`~galois.FieldArray.primitive_element`
+In :mod:`galois`, a primitive element of a finite field is provided by the :attr:`~galois.FieldArray.primitive_element`
 class property.
 
 .. ipython-with-reprs:: int,power
@@ -223,8 +223,8 @@ class property.
    print(GF7.properties)
    g = GF7.primitive_element; g
 
-The :obj:`galois` package allows you to easily display all powers of an element and their equivalent polynomial, vector, and integer
-representations using :func:`~galois.FieldArray.repr_table`. Let's ignore the polynomial and vector representations for now.
+The :mod:`galois` package allows you to easily display all powers of an element and their equivalent polynomial, vector, and integer
+representations using :meth:`~galois.FieldArray.repr_table`. Let's ignore the polynomial and vector representations for now.
 They will become useful for extension fields.
 
 Here is the representation table using the default generator $g = 3$. Notice its multiplicative order is $p - 1$.
@@ -238,7 +238,7 @@ Other primitive elements
 ........................
 
 There are multiple primitive elements of any finite field. All primitive elements are provided in the
-:obj:`~galois.FieldArray.primitive_elements` class property.
+:attr:`~galois.FieldArray.primitive_elements` class property.
 
 .. ipython-with-reprs:: int,power
    :name: GF7

@@ -7,23 +7,23 @@ See :doc:`Basic Usage </basic-usage/array-classes>` for more detailed discussion
 Install the package
 -------------------
 
-The latest version of :obj:`galois` can be installed from `PyPI <https://pypi.org/project/galois/>`_ using `pip`.
+The latest version of :mod:`galois` can be installed from `PyPI <https://pypi.org/project/galois/>`_ using `pip`.
 
 .. code-block:: console
 
    $ python3 -m pip install galois
 
-Import the :obj:`galois` package in Python.
+Import the :mod:`galois` package in Python.
 
 .. ipython:: python
 
    import galois
    galois.__version__
 
-Create a :obj:`~galois.FieldArray` subclass
+Create a :class:`~galois.FieldArray` subclass
 -------------------------------------------
 
-Next, create a :obj:`~galois.FieldArray` subclass for the specific finite field you'd like to work in. This is created using
+Next, create a :class:`~galois.FieldArray` subclass for the specific finite field you'd like to work in. This is created using
 the :func:`~galois.GF` class factory. In this example, we are working in $\mathrm{GF}(3^5)$.
 
 .. ipython:: python
@@ -31,7 +31,7 @@ the :func:`~galois.GF` class factory. In this example, we are working in $\mathr
    GF = galois.GF(3**5)
    print(GF.properties)
 
-The :obj:`~galois.FieldArray` subclass `GF` is a subclass of :obj:`~numpy.ndarray` that performs all arithmetic in the Galois field
+The :class:`~galois.FieldArray` subclass `GF` is a subclass of :class:`~numpy.ndarray` that performs all arithmetic in the Galois field
 $\mathrm{GF}(3^5)$, not in $\mathbb{R}$.
 
 .. ipython:: python
@@ -41,23 +41,23 @@ $\mathrm{GF}(3^5)$, not in $\mathbb{R}$.
 
 See :doc:`/basic-usage/array-classes` for more details.
 
-Create two :obj:`~galois.FieldArray` instances
+Create two :class:`~galois.FieldArray` instances
 ----------------------------------------------
 
-Next, create a new :obj:`~galois.FieldArray` `x` by passing an :obj:`~galois.typing.ArrayLike` object to `GF`'s constructor.
+Next, create a new :class:`~galois.FieldArray` `x` by passing an :data:`~galois.typing.ArrayLike` object to `GF`'s constructor.
 
 .. ipython:: python
 
    x = GF([236, 87, 38, 112]); x
 
-The array `x` is an instance of :obj:`~galois.FieldArray` and also an instance of :obj:`~numpy.ndarray`.
+The array `x` is an instance of :class:`~galois.FieldArray` and also an instance of :class:`~numpy.ndarray`.
 
 .. ipython:: python
 
    isinstance(x, galois.FieldArray)
    isinstance(x, np.ndarray)
 
-Create a second :obj:`~galois.FieldArray` `y` by converting an existing NumPy array (without copying it) by invoking
+Create a second :class:`~galois.FieldArray` `y` by converting an existing NumPy array (without copying it) by invoking
 `.view()`. When finished working in the finite field, view it back as a NumPy array with `.view(np.ndarray)`.
 
 .. ipython:: python
@@ -75,7 +75,7 @@ The representation of finite field elements can be set to either the integer (`"
 or power (`"power"`) representation. The default representation is the integer representation since integers are natural when
 working with integer NumPy arrays.
 
-Set the element representation by passing the `repr` keyword argument to :func:`~galois.GF` or by calling the :func:`~galois.FieldArray.repr`
+Set the element representation by passing the `repr` keyword argument to :func:`~galois.GF` or by calling the :meth:`~galois.FieldArray.repr`
 classmethod. Choose whichever element representation is most convenient.
 
 .. ipython:: python

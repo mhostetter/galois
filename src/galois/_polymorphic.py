@@ -577,13 +577,13 @@ def factors(value):
                 Steps:
 
                 1. Apply the Square-Free Factorization algorithm to factor the monic polynomial into square-free
-                   polynomials. See :func:`Poly.square_free_factors`.
+                   polynomials. See :meth:`Poly.square_free_factors`.
                 2. Apply the Distinct-Degree Factorization algorithm to factor each square-free polynomial into a
-                   product of factors with the same degree. See :func:`Poly.distinct_degree_factors`.
+                   product of factors with the same degree. See :meth:`Poly.distinct_degree_factors`.
                 3. Apply the Equal-Degree Factorization algorithm to factor the product of factors of equal degree into
-                   their irreducible factors. See :func:`Poly.equal_degree_factors`.
+                   their irreducible factors. See :meth:`Poly.equal_degree_factors`.
 
-                This factorization is also available in :func:`Poly.factors`.
+                This factorization is also available in :meth:`Poly.factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
@@ -679,7 +679,7 @@ def is_square_free(value):
 
                 $$f(x) = \prod_{i=1}^{k} g_i(x)^{e_i} = \prod_{i=1}^{k} g_i(x) .$$
 
-                This test is also available in :func:`Poly.is_square_free`.
+                This test is also available in :meth:`Poly.is_square_free`.
 
     Examples:
         .. md-tab-set::

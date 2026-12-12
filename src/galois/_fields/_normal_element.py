@@ -35,7 +35,7 @@ def is_normal_element(element: PolyLike, irreducible_poly: Poly) -> bool:
     Arguments:
         element:
             A polynomial $g(x)$ over $\mathrm{GF}(q)$ with degree less than $m$. This may be any
-            :obj:`~galois.typing.PolyLike` and will be converted to a :class:`~galois.Poly` over the same field
+            :data:`~galois.typing.PolyLike` and will be converted to a :class:`~galois.Poly` over the same field
             as `irreducible_poly`. The corresponding field element is the residue class
             $g(\alpha)$ in $\mathrm{GF}(q)[x] / (f(x))$, where $\alpha$ is the image of $x$ modulo
             $f(x)$.

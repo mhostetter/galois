@@ -1,7 +1,7 @@
 Formatting
 ==========
 
-The :obj:`galois` library uses `Ruff <https://docs.astral.sh/ruff/>`_ for static analysis, linting, and code
+The :mod:`galois` library uses `Ruff <https://docs.astral.sh/ruff/>`_ for static analysis, linting, and code
 formatting.
 
 Install

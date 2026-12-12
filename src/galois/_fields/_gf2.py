@@ -119,15 +119,15 @@ class GF2(
     primitive_element=1,
 ):
     r"""
-    A :obj:`~galois.FieldArray` subclass over $\mathrm{GF}(2)$.
+    A :class:`~galois.FieldArray` subclass over $\mathrm{GF}(2)$.
 
     .. info::
 
-        This class is a pre-generated :obj:`~galois.FieldArray` subclass generated with `galois.GF(2)` and is
+        This class is a pre-generated :class:`~galois.FieldArray` subclass generated with `galois.GF(2)` and is
         included in the API for convenience.
 
     Examples:
-        This class is equivalent, and in fact identical, to the :obj:`~galois.FieldArray` subclass returned from the
+        This class is equivalent, and in fact identical, to the :class:`~galois.FieldArray` subclass returned from the
         class factory :func:`~galois.GF`.
 
         .. ipython::
@@ -140,7 +140,7 @@ class GF2(
 
             In [4]: print(galois.GF2.properties)
 
-        Create a :obj:`~galois.FieldArray` instance using :obj:`~galois.GF2`'s constructor.
+        Create a :class:`~galois.FieldArray` instance using :class:`~galois.GF2`'s constructor.
 
         .. ipython:: python
 

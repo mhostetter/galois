@@ -86,10 +86,10 @@ class Poly:
             coeffs: The polynomial coefficients $\{a_d, a_{d-1}, \dots, a_1, a_0\}$.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over.
 
-                - :obj:`None` (default): If the coefficients are an :obj:`~galois.Array`, they won't be modified.
+                - :data:`None` (default): If the coefficients are an :class:`~galois.Array`, they won't be modified.
                   If the coefficients are not explicitly in a Galois field, they are assumed to be from
                   $\mathrm{GF}(2)$ and are converted using `galois.GF2(coeffs)`.
-                - :obj:`~galois.Array` subclass: The coefficients are explicitly converted to this Galois field
+                - :class:`~galois.Array` subclass: The coefficients are explicitly converted to this Galois field
                   using `field(coeffs)`.
 
             order: The interpretation of the coefficient degrees.
@@ -133,12 +133,12 @@ class Poly:
     @classmethod
     def Like(cls, poly_like: PolyLike, field: Type[Array] | None = None) -> Self:
         r"""
-        Constructs a polynomial over $\mathrm{GF}(p^m)$ from a :obj:`~galois.typing.PolyLike` object.
+        Constructs a polynomial over $\mathrm{GF}(p^m)$ from a :data:`~galois.typing.PolyLike` object.
 
         Arguments:
             poly_like: A poly-like object.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :obj:`~galois.GF2`.
+                corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x)$.
@@ -176,7 +176,7 @@ class Poly:
 
         Arguments:
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None`
-                which corresponds to :obj:`~galois.GF2`.
+                which corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x) = 0$.
@@ -204,7 +204,7 @@ class Poly:
 
         Arguments:
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :obj:`~galois.GF2`.
+                corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x) = 1$.
@@ -232,7 +232,7 @@ class Poly:
 
         Arguments:
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :obj:`~galois.GF2`.
+                corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x) = x$.
@@ -267,9 +267,9 @@ class Poly:
             degree: The degree of the polynomial.
             seed: Non-negative integer used to initialize the PRNG. The default is `None` which means that
                 unpredictable entropy will be pulled from the OS to be used as the seed.
-                A :obj:`numpy.random.Generator` can also be passed.
+                A :class:`numpy.random.Generator` can also be passed.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :obj:`~galois.GF2`.
+                corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x)$.
@@ -326,13 +326,13 @@ class Poly:
         Arguments:
             string: The string representation of the polynomial $f(x)$.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :obj:`~galois.GF2`.
+                corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x)$.
 
         Notes:
-            :func:`~galois.Poly.Str` and :func:`~galois.Poly.__str__` are inverse operations.
+            :meth:`~galois.Poly.Str` and :meth:`~galois.Poly.__str__` are inverse operations.
 
             The string parsing rules include:
 
@@ -376,13 +376,13 @@ class Poly:
         Arguments:
             integer: The integer representation of the polynomial $f(x)$.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :obj:`~galois.GF2`.
+                corresponds to :class:`~galois.GF2`.
 
         Returns:
             The polynomial $f(x)$.
 
         Notes:
-            :func:`~galois.Poly.Int` and :func:`~galois.Poly.__int__` are inverse operations.
+            :meth:`~galois.Poly.Int` and :meth:`~galois.Poly.__int__` are inverse operations.
 
         Examples:
             Construct a polynomial over $\mathrm{GF}(2)$ from its integer representation.
@@ -459,10 +459,10 @@ class Poly:
                 all ones.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over.
 
-                - :obj:`None` (default): If the coefficients are an :obj:`~galois.Array`, they won't be modified.
+                - :data:`None` (default): If the coefficients are an :class:`~galois.Array`, they won't be modified.
                   If the coefficients are not explicitly in a Galois field, they are assumed to be from
                   $\mathrm{GF}(2)$ and are converted using `galois.GF2(coeffs)`.
-                - :obj:`~galois.Array` subclass: The coefficients are explicitly converted to this Galois field
+                - :class:`~galois.Array` subclass: The coefficients are explicitly converted to this Galois field
                   using `field(coeffs)`.
 
         Returns:
@@ -548,10 +548,10 @@ class Poly:
                 all ones.
             field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over.
 
-                - :obj:`None` (default): If the roots are an :obj:`~galois.Array`, they won't be modified. If the
+                - :data:`None` (default): If the roots are an :class:`~galois.Array`, they won't be modified. If the
                   roots are not explicitly in a Galois field, they are assumed to be from $\mathrm{GF}(2)$ and
                   are converted using `galois.GF2(roots)`.
-                - :obj:`~galois.Array` subclass: The roots are explicitly converted to this Galois field using
+                - :class:`~galois.Array` subclass: The roots are explicitly converted to this Galois field using
                   `field(roots)`.
 
         Returns:
@@ -625,7 +625,7 @@ class Poly:
 
         Arguments:
             size: The fixed size of the coefficient array. Zeros will be added for higher-order terms. This value
-                must be at least `degree + 1` or a :obj:`ValueError` will be raised. The default is `None`
+                must be at least `degree + 1` or a :exc:`ValueError` will be raised. The default is `None`
                 which corresponds to `degree + 1`.
             order: The order of the coefficient degrees, either descending (default) or ascending.
 
@@ -633,7 +633,7 @@ class Poly:
             An array of the polynomial coefficients with length `size`, either in descending order or ascending order.
 
         Notes:
-            This accessor is similar to the :obj:`coeffs` property, but it has more settings.
+            This accessor is similar to the :attr:`coeffs` property, but it has more settings.
             By default, `Poly.coeffs == Poly.coefficients()`.
 
         Examples:
@@ -962,7 +962,7 @@ class Poly:
             Use :func:`~galois.set_printoptions` to display the polynomial coefficients in degree-ascending order.
 
         Notes:
-            :func:`~galois.Poly.Str` and :func:`~galois.Poly.__str__` are inverse operations.
+            :meth:`~galois.Poly.Str` and :meth:`~galois.Poly.__str__` are inverse operations.
 
         Examples:
             .. ipython:: python
@@ -993,7 +993,7 @@ class Poly:
         The integer representation of the polynomial.
 
         Notes:
-            :func:`~galois.Poly.Int` and :func:`~galois.Poly.__int__` are inverse operations.
+            :meth:`~galois.Poly.Int` and :meth:`~galois.Poly.__int__` are inverse operations.
 
             For the polynomial $f(x) =  a_d x^d + a_{d-1} x^{d-1} + \dots + a_1 x + a_0$ over the field
             $\mathrm{GF}(p^m)$, the integer representation is
@@ -1034,7 +1034,7 @@ class Poly:
             at: A finite field scalar or array $x_0$ to evaluate the polynomial at or the polynomial
                 $g(x)$ to evaluate the polynomial composition $f(g(x))$.
             field: The Galois field to evaluate the polynomial over. The default is `None` which represents
-                the polynomial's current field, i.e. :obj:`field`.
+                the polynomial's current field, i.e. :attr:`field`.
             elementwise: Indicates whether to evaluate $x_0$ element-wise. The default is `True`. If `False`
                 (only valid for square matrices), the polynomial indeterminate $x$ is exponentiated using matrix
                 powers (repeated matrix multiplication).
@@ -1149,7 +1149,7 @@ class Poly:
                 b = galois.Poly([3, 0, 5], field=galois.GF(7**2)); b
                 assert a != b
 
-            Comparison with :obj:`~galois.typing.PolyLike` objects is allowed for convenience.
+            Comparison with :data:`~galois.typing.PolyLike` objects is allowed for convenience.
 
             .. ipython:: python
 
@@ -1470,7 +1470,7 @@ class Poly:
     @property
     def field(self) -> Type[Array]:
         """
-        The :obj:`~galois.Array` subclass for the finite field the coefficients are over.
+        The :class:`~galois.Array` subclass for the finite field the coefficients are over.
 
         Examples:
             .. ipython:: python
@@ -1520,7 +1520,7 @@ class Poly:
         The coefficients of the polynomial in degree-descending order.
 
         Notes:
-            The entries of :obj:`coeffs` are paired with :obj:`degrees`.
+            The entries of :attr:`coeffs` are paired with :attr:`degrees`.
 
         Examples:
             .. ipython:: python
@@ -1551,7 +1551,7 @@ class Poly:
         An array of the polynomial degrees in descending order.
 
         Notes:
-            The entries of :obj:`coeffs` are paired with :obj:`degrees`.
+            The entries of :attr:`coeffs` are paired with :attr:`degrees`.
 
         Examples:
             .. ipython:: python
@@ -1577,7 +1577,7 @@ class Poly:
         The non-zero coefficients of the polynomial in degree-descending order.
 
         Notes:
-            The entries of :obj:`nonzero_coeffs` are paired with :obj:`nonzero_degrees`.
+            The entries of :attr:`nonzero_coeffs` are paired with :attr:`nonzero_degrees`.
 
         Examples:
             .. ipython:: python
@@ -1604,7 +1604,7 @@ class Poly:
         An array of the polynomial degrees that have non-zero coefficients in descending order.
 
         Notes:
-            The entries of :obj:`nonzero_coeffs` are paired with :obj:`nonzero_degrees`.
+            The entries of :attr:`nonzero_coeffs` are paired with :attr:`nonzero_degrees`.
 
         Examples:
             .. ipython:: python

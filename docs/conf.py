@@ -35,6 +35,7 @@ import sphinx
 import sphinx.roles
 from docutils import nodes
 from sphinx import addnodes
+from sphinx.ext.intersphinx import resolve_reference_detect_inventory
 from sphinx_immaterial import html_translator_mixin, nav_adapt
 from sphinx_immaterial.apidoc.object_description_options import get_object_description_options
 
@@ -724,6 +725,17 @@ def restore_gf_overload_parameter_anchors(app, doctree):
             doctree.set_id(term)
 
 
+def resolve_numpy_log_reference(app, env, node, contnode):
+    """Resolve the callable reference using NumPy's data inventory entry."""
+    if (node.get("refdomain"), node.get("reftype"), node.get("reftarget")) != ("py", "func", "numpy.log"):
+        return None
+
+    reference = node.copy()
+    reference["reftype"] = "data"
+    reference["refexplicit"] = True
+    return resolve_reference_detect_inventory(env, reference, contnode)
+
+
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
@@ -733,6 +745,7 @@ def setup(app):
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
+    app.connect("missing-reference", resolve_numpy_log_reference)
     app.connect("autodoc-skip-member", autodoc_skip_member)
     app.connect("autodoc-process-bases", autodoc_process_bases)
     app.connect("autodoc-process-signature", autodoc_process_signature)

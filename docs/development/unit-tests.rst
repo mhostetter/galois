@@ -1,7 +1,7 @@
 Unit Tests
 ==========
 
-The :obj:`galois` library uses `pytest <https://docs.pytest.org/en/stable/>`_ for unit testing.
+The :mod:`galois` library uses `pytest <https://docs.pytest.org/en/stable/>`_ for unit testing.
 
 Install
 -------

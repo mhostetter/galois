@@ -170,7 +170,7 @@ class ArrayMeta(abc.ABCMeta):
     @property
     def dtypes(cls) -> list[np.dtype]:
         """
-        List of valid integer :obj:`numpy.dtype` values that are compatible with this Galois field or Galois ring.
+        List of valid integer :class:`numpy.dtype` values that are compatible with this Galois field or Galois ring.
         """
         return cls._dtypes
 

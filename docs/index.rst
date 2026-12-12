@@ -55,10 +55,10 @@
       <a class="galois-follow" href="https://twitter.com/galois_py">Follow @galois_py</a>
    </div>
 
-The :obj:`galois` library is a Python 3 package that extends NumPy arrays to operate over finite fields.
+The :mod:`galois` library is a Python 3 package that extends NumPy arrays to operate over finite fields.
 
-The user creates a :obj:`~galois.FieldArray` subclass using `GF = galois.GF(p**m)`. `GF` is a subclass of :obj:`numpy.ndarray`
-and its constructor `x = GF(array_like)` mimics the signature of :func:`numpy.array`. The :obj:`~galois.FieldArray` `x` is operated
+The user creates a :class:`~galois.FieldArray` subclass using `GF = galois.GF(p**m)`. `GF` is a subclass of :class:`numpy.ndarray`
+and its constructor `x = GF(array_like)` mimics the signature of :func:`numpy.array`. The :class:`~galois.FieldArray` `x` is operated
 on like any other NumPy array except all arithmetic is performed in $\mathrm{GF}(p^m)$, rather than the real numbers
 $\mathbb{R}$.
 
@@ -80,13 +80,13 @@ Features
 
 - Supports all Galois fields $\mathrm{GF}(p^m)$, including arbitrarily large fields.
 - **Faster** than native NumPy. `GF(x) * GF(y)` is often faster than `(x * y) % p` for $\mathrm{GF}(p)$.
-- Seamless integration with NumPy -- normal NumPy functions work on :obj:`~galois.FieldArray` instances.
-- Linear algebra over finite fields using normal :obj:`numpy.linalg` functions.
+- Seamless integration with NumPy -- normal NumPy functions work on :class:`~galois.FieldArray` instances.
+- Linear algebra over finite fields using normal :mod:`numpy.linalg` functions.
 - Linear transforms over finite fields, such as the FFT with :func:`numpy.fft.fft` and the NTT with :func:`~galois.ntt`.
 - Functions to generate irreducible, primitive, and Conway polynomials.
-- Univariate polynomials over finite fields with :obj:`~galois.Poly`.
-- Forward error correction codes with :obj:`~galois.BCH` and :obj:`~galois.ReedSolomon`.
-- Fibonacci and Galois linear-feedback shift registers over any finite field with :obj:`~galois.FLFSR` and :obj:`~galois.GLFSR`.
+- Univariate polynomials over finite fields with :class:`~galois.Poly`.
+- Forward error correction codes with :class:`~galois.BCH` and :class:`~galois.ReedSolomon`.
+- Fibonacci and Galois linear-feedback shift registers over any finite field with :class:`~galois.FLFSR` and :class:`~galois.GLFSR`.
 - Various number theoretic functions.
 - Integer factorization and accompanying algorithms.
 - Prime number generation and primality testing.
@@ -101,7 +101,7 @@ Roadmap
 Acknowledgements
 ----------------
 
-The :obj:`galois` library is an extension of, and completely dependent on, `NumPy <https://numpy.org/>`_. It also heavily
+The :mod:`galois` library is an extension of, and completely dependent on, `NumPy <https://numpy.org/>`_. It also heavily
 relies on `Numba <https://numba.pydata.org/>`_ and the `LLVM just-in-time compiler <https://llvm.org/>`_ for optimizing performance
 of the finite field arithmetic.
 
