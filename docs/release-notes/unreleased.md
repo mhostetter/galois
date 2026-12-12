@@ -12,6 +12,8 @@ tocdepth: 2
 
 ### Features
 
+- Added support for Python 3.15. ([#686](https://github.com/mhostetter/galois/issues/686))
+
 ### Fixes
 
 ### Documentation
