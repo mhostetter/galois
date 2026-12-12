@@ -81,7 +81,7 @@ def test_errors_and_erasures(q_m):
         errors[error_idxs] = True
         c[errors] += bch.field.Random(1, low=1)  # Introduce errors
 
-        decoded_message, n_corrected = bch.decode(c, erasures=erasures, errors=True)
+        decoded_message, n_corrected = bch.decode(c, erasures=erasures, return_errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors
 
@@ -113,6 +113,6 @@ def test_errors_and_erasures_shortened(q_m):
         errors[error_idxs] = True
         c[errors] += bch.field.Random(1, low=1)  # Introduce errors
 
-        decoded_message, n_corrected = bch.decode(c, erasures=erasures, errors=True)
+        decoded_message, n_corrected = bch.decode(c, erasures=erasures, return_errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors

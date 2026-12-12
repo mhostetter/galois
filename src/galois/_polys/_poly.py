@@ -703,22 +703,22 @@ class Poly:
         return Poly(self.coeffs[::-1])
 
     @overload
-    def roots(self, multiplicity: Literal[False] = False) -> Array: ...
+    def roots(self, return_multiplicities: Literal[False] = False) -> Array: ...
 
     @overload
-    def roots(self, multiplicity: Literal[True]) -> tuple[Array, np.ndarray]: ...
+    def roots(self, return_multiplicities: Literal[True]) -> tuple[Array, np.ndarray]: ...
 
-    def roots(self, multiplicity=False):
+    def roots(self, return_multiplicities=False):
         r"""
         Calculates the roots $r$ of the polynomial $f(x)$, such that $f(r) = 0$.
 
         Arguments:
-            multiplicity: Optionally return the multiplicity of each root. The default is `False` which only returns
-                the unique roots.
+            return_multiplicities: Whether to return the multiplicity of each root. The default is `False`, which
+                returns only the unique roots.
 
         Returns:
             - An array of roots of $f(x)$. The roots are ordered in increasing order.
-            - The multiplicity of each root. This is only returned if `multiplicity=True`.
+            - The multiplicity of each root. This is only returned if `return_multiplicities=True`.
 
         Notes:
             This implementation uses Chien's search to find the roots $\{r_1, r_2, \dots, r_k\}$ of the
@@ -766,7 +766,7 @@ class Poly:
 
                 f = galois.Poly.Roots([1, 0], multiplicities=[7, 3]); f
                 f.roots()
-                f.roots(multiplicity=True)
+                f.roots(return_multiplicities=True)
 
             Find the roots of a polynomial over $\mathrm{GF}(3^5)$.
 
@@ -775,13 +775,13 @@ class Poly:
                 GF = galois.GF(3**5)
                 f = galois.Poly.Roots([18, 227, 153], multiplicities=[5, 7, 3], field=GF); f
                 f.roots()
-                f.roots(multiplicity=True)
+                f.roots(return_multiplicities=True)
         """
-        verify_isinstance(multiplicity, bool)
+        verify_isinstance(return_multiplicities, bool)
 
         roots = _dense.roots_jit(self.field)(self.nonzero_degrees, self.nonzero_coeffs)
 
-        if not multiplicity:
+        if not return_multiplicities:
             return roots
 
         multiplicities = np.array([_root_multiplicity(self, root) for root in roots])

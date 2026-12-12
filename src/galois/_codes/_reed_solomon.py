@@ -101,7 +101,7 @@ class ReedSolomon(_CyclicCode):
 
         .. ipython:: python
 
-            dec_m, N = rs.decode(c, errors=True); dec_m, N
+            dec_m, N = rs.decode(c, return_errors=True); dec_m, N
             assert np.array_equal(dec_m, m)
 
     Group:
@@ -471,7 +471,7 @@ class ReedSolomon(_CyclicCode):
         codeword: ArrayLike,
         erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[False] = False,
+        return_errors: Literal[False] = False,
     ) -> FieldArray: ...
 
     @overload
@@ -480,7 +480,7 @@ class ReedSolomon(_CyclicCode):
         codeword: ArrayLike,
         erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[True] = True,
+        return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
     @extend_docstring(
@@ -531,7 +531,7 @@ class ReedSolomon(_CyclicCode):
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
+                        d, e = rs.decode(c, return_errors=True); d, e
                         assert np.array_equal(d, m)
 
                 .. md-tab-item:: Vector (shortened)
@@ -563,7 +563,7 @@ class ReedSolomon(_CyclicCode):
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
+                        d, e = rs.decode(c, return_errors=True); d, e
                         assert np.array_equal(d, m)
 
                 .. md-tab-item:: Matrix
@@ -598,7 +598,7 @@ class ReedSolomon(_CyclicCode):
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
+                        d, e = rs.decode(c, return_errors=True); d, e
                         assert np.array_equal(d, m)
 
                 .. md-tab-item:: Matrix (shortened)
@@ -633,7 +633,7 @@ class ReedSolomon(_CyclicCode):
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
+                        d, e = rs.decode(c, return_errors=True); d, e
                         assert np.array_equal(d, m)
 
                 .. md-tab-item:: Matrix (erasures)
@@ -672,12 +672,12 @@ class ReedSolomon(_CyclicCode):
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, erasures=erasures, errors=True); d, e
+                        d, e = rs.decode(c, erasures=erasures, return_errors=True); d, e
                         assert np.array_equal(d, m)
         """,
     )
-    def decode(self, codeword, erasures=None, output="message", errors=False):
-        return super().decode(codeword, erasures=erasures, output=output, errors=errors)
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
+        return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
     def _decode_codeword(self, codeword: FieldArray, erasures: npt.NDArray | None) -> tuple[FieldArray, np.ndarray]:
         func = reed_solomon_decode_jit(self.field, self.field)
