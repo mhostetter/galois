@@ -4,7 +4,7 @@ Array Classes
 The :mod:`galois` library subclasses :class:`~numpy.ndarray` to provide arithmetic over Galois fields and rings (future).
 
 :class:`~galois.Array` subclasses
--------------------------------
+---------------------------------
 
 The main abstract base class is :class:`~galois.Array`. It has two abstract subclasses: :class:`~galois.FieldArray` and
 `RingArray` (future). None of these abstract classes may be instantiated directly. Instead, specific
@@ -12,7 +12,7 @@ subclasses for $\mathrm{GF}(p^m)$ and $\mathrm{GR}(p^e, m)$ are created at runti
 and `GR()` (future).
 
 :class:`~galois.FieldArray` subclasses
-------------------------------------
+--------------------------------------
 
 A :class:`~galois.FieldArray` subclass is created using the class factory function :func:`~galois.GF`.
 
@@ -85,7 +85,7 @@ with :attr:`~galois.FieldArray.irreducible_poly`.
     GF.irreducible_poly
 
 :class:`~galois.FieldArray` instances
------------------------------------
+-------------------------------------
 
 A :class:`~galois.FieldArray` instance is created using `GF`'s constructor.
 
