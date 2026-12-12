@@ -13,8 +13,8 @@ the finite field $\mathrm{GF}(3^5)$.
 Create a scalar
 ---------------
 
-A single finite field element (a scalar) is a 0-D :obj:`~galois.FieldArray`. They are created by passing a single
-:obj:`~galois.typing.ElementLike` object to `GF`'s constructor. A finite field scalar may also be created by exponentiating
+A single finite field element (a scalar) is a 0-D :class:`~galois.FieldArray`. They are created by passing a single
+:data:`~galois.typing.ElementLike` object to `GF`'s constructor. A finite field scalar may also be created by exponentiating
 the primitive element to a scalar power.
 
 .. ipython-with-reprs:: int,poly,power
@@ -29,7 +29,7 @@ Create a new array
 Array-like objects
 ..................
 
-A :obj:`~galois.FieldArray` can be created from various :obj:`~galois.typing.ArrayLike` objects.
+A :class:`~galois.FieldArray` can be created from various :data:`~galois.typing.ArrayLike` objects.
 A finite field array may also be created by exponentiating the primitive element to a an array of powers.
 
 .. ipython-with-reprs:: int,poly,power
@@ -42,13 +42,13 @@ Polynomial coefficients
 .......................
 
 Rather than strings, the polynomial coefficients may be passed into `GF`'s constructor as length-$m$ vectors using
-the :func:`~galois.FieldArray.Vector` classmethod.
+the :meth:`~galois.FieldArray.Vector` classmethod.
 
 .. ipython-with-reprs:: int,poly,power
 
    GF.Vector([[0, 0, 1, 2, 2], [0, 0, 0, 1, 1]])
 
-The :func:`~galois.FieldArray.vector` method is the opposite operation. It converts extension field elements from $\mathrm{GF}(p^m)$
+The :meth:`~galois.FieldArray.vector` method is the opposite operation. It converts extension field elements from $\mathrm{GF}(p^m)$
 into length-$m$ vectors over $\mathrm{GF}(p)$.
 
 .. ipython-with-reprs:: int,poly,power
@@ -58,7 +58,7 @@ into length-$m$ vectors over $\mathrm{GF}(p)$.
 NumPy array
 ...........
 
-An integer NumPy array may also be passed into `GF`. The default keyword argument `copy=True` of the :obj:`~galois.FieldArray`
+An integer NumPy array may also be passed into `GF`. The default keyword argument `copy=True` of the :class:`~galois.FieldArray`
 constructor will create a copy of the array.
 
 .. ipython-with-reprs:: int,poly,power
@@ -71,10 +71,10 @@ constructor will create a copy of the array.
 View an existing array
 ----------------------
 
-Instead of creating a :obj:`~galois.FieldArray` explicitly, you can convert an existing NumPy array into a :obj:`~galois.FieldArray`
+Instead of creating a :class:`~galois.FieldArray` explicitly, you can convert an existing NumPy array into a :class:`~galois.FieldArray`
 temporarily and work with it in-place.
 
-Simply call `.view(GF)` to *view* the NumPy array as a :obj:`~galois.FieldArray`. When finished working in the
+Simply call `.view(GF)` to *view* the NumPy array as a :class:`~galois.FieldArray`. When finished working in the
 finite field, call `.view(np.ndarray)` to *view* it back to a NumPy array.
 
 .. ipython-with-reprs:: int,poly,power
@@ -87,12 +87,12 @@ finite field, call `.view(np.ndarray)` to *view* it back to a NumPy array.
 Classmethods
 ------------
 
-Several classmethods are provided in :obj:`~galois.FieldArray` to assist with creating arrays.
+Several classmethods are provided in :class:`~galois.FieldArray` to assist with creating arrays.
 
 Constant arrays
 ...............
 
-The :func:`~galois.FieldArray.Zeros` and :func:`~galois.FieldArray.Ones` classmethods provide constant arrays that are
+The :meth:`~galois.FieldArray.Zeros` and :meth:`~galois.FieldArray.Ones` classmethods provide constant arrays that are
 useful for initializing empty arrays.
 
 .. ipython-with-reprs:: int,poly,power
@@ -104,13 +104,13 @@ useful for initializing empty arrays.
    :title: There is no :func:`numpy.empty` equivalent.
    :collapsible:
 
-   This is because :obj:`~galois.FieldArray` instances must have values in $[0, p^m)$. Empty NumPy arrays have whatever values
+   This is because :class:`~galois.FieldArray` instances must have values in $[0, p^m)$. Empty NumPy arrays have whatever values
    are currently in memory, and therefore would fail those bounds checks during instantiation.
 
 Ordered arrays
 ..............
 
-The :func:`~galois.FieldArray.Range` classmethod produces a range of elements similar to :func:`numpy.arange`. The integer `start`
+The :meth:`~galois.FieldArray.Range` classmethod produces a range of elements similar to :func:`numpy.arange`. The integer `start`
 and `stop` values are the :ref:`integer representation <int-repr>` of the polynomial field elements.
 
 .. ipython-with-reprs:: int,poly,power
@@ -121,7 +121,7 @@ and `stop` values are the :ref:`integer representation <int-repr>` of the polyno
 Random arrays
 .............
 
-The :func:`~galois.FieldArray.Random` classmethod provides a random array of the specified shape. This is convenient
+The :meth:`~galois.FieldArray.Random` classmethod provides a random array of the specified shape. This is convenient
 for testing. The integer `low` and `high` values are the :ref:`integer representation <int-repr>` of
 the polynomial field elements.
 
@@ -133,8 +133,8 @@ the polynomial field elements.
 Class properties
 ----------------
 
-Certain class properties, such as :obj:`~galois.FieldArray.elements`, :obj:`~galois.FieldArray.units`, :obj:`~galois.FieldArray.squares`,
-and :obj:`~galois.FieldArray.primitive_elements`, provide an array of elements with the specified properties.
+Certain class properties, such as :attr:`~galois.FieldArray.elements`, :attr:`~galois.FieldArray.units`, :attr:`~galois.FieldArray.squares`,
+and :attr:`~galois.FieldArray.primitive_elements`, provide an array of elements with the specified properties.
 
 .. ipython-with-reprs:: int,poly,power
 
@@ -147,7 +147,7 @@ and :obj:`~galois.FieldArray.primitive_elements`, provide an array of elements w
 Data types
 ----------
 
-:obj:`~galois.FieldArray` instances support a fixed set of NumPy data types (:obj:`numpy.dtype`). The data type must be
+:class:`~galois.FieldArray` instances support a fixed set of NumPy data types (:class:`numpy.dtype`). The data type must be
 able to store all the field elements (in their :ref:`integer representation <int-repr>`).
 
 Valid data types
@@ -161,14 +161,14 @@ For small finite fields, like $\mathrm{GF}(2^4)$, every NumPy integer data type 
     GF.dtypes
 
 For medium finite fields, like $\mathrm{GF}(2^{10})$, some NumPy integer data types are not supported. Here,
-:obj:`numpy.uint8` and :obj:`numpy.int8` are not supported.
+:attr:`numpy.uint8` and :attr:`numpy.int8` are not supported.
 
 .. ipython:: python
 
     GF = galois.GF(2**10)
     GF.dtypes
 
-For large finite fields, like $\mathrm{GF}(2^{100})$, only the "object" data type (:obj:`numpy.object_`) is
+For large finite fields, like $\mathrm{GF}(2^{100})$, only the "object" data type (:class:`numpy.object_`) is
 supported. This uses arrays of Python objects, rather than integer data types. The Python objects used are Python integers,
 which have unlimited size.
 
@@ -181,7 +181,7 @@ Default data type
 .................
 
 When arrays are created, unless otherwise specified, they use the default data type. The default data type is
-the smallest unsigned data type (the first in the :obj:`~galois.FieldArray.dtypes` list).
+the smallest unsigned data type (the first in the :attr:`~galois.FieldArray.dtypes` list).
 
 .. ipython:: python
 
@@ -200,7 +200,7 @@ the smallest unsigned data type (the first in the :obj:`~galois.FieldArray.dtype
 Changing data types
 ...................
 
-The data type may be explicitly set during array creation by setting the `dtype` keyword argument of the :obj:`~galois.FieldArray`
+The data type may be explicitly set during array creation by setting the `dtype` keyword argument of the :class:`~galois.FieldArray`
 constructor.
 
 .. ipython:: python
@@ -220,8 +220,8 @@ Arrays may also have their data types changed using `.astype()`. The data type m
 NumPy functions
 ---------------
 
-Most native NumPy functions work on :obj:`~galois.FieldArray` instances as expected. For example, reshaping a `(10,)`-shape array
-into a `(2, 5)`-shape array works as desired and returns a :obj:`~galois.FieldArray` instance.
+Most native NumPy functions work on :class:`~galois.FieldArray` instances as expected. For example, reshaping a `(10,)`-shape array
+into a `(2, 5)`-shape array works as desired and returns a :class:`~galois.FieldArray` instance.
 
 .. ipython:: python
 
@@ -229,7 +229,7 @@ into a `(2, 5)`-shape array works as desired and returns a :obj:`~galois.FieldAr
    x = GF.Random(10, seed=1); x
    np.reshape(x, (2, 5))
 
-However, some functions have a `subok` keyword argument. This indicates whether to return a :obj:`numpy.ndarray` subclass
+However, some functions have a `subok` keyword argument. This indicates whether to return a :class:`numpy.ndarray` subclass
 from the function. Most notably, :func:`numpy.copy` defaults `subok` to `False`.
 
 .. ipython:: python
@@ -239,7 +239,7 @@ from the function. Most notably, :func:`numpy.copy` defaults `subok` to `False`.
    np.copy(x)
    np.copy(x, subok=True)
 
-The :func:`numpy.ndarray.copy` method will, however, return a subclass. Be mindful of the `subok` keyword argument.
+The :meth:`numpy.ndarray.copy` method will, however, return a subclass. Be mindful of the `subok` keyword argument.
 
 .. ipython:: python
 

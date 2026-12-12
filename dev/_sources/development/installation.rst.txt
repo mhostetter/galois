@@ -4,7 +4,7 @@ Installation
 Install from PyPI
 -----------------
 
-The latest released version of :obj:`galois` can be installed from `PyPI <https://pypi.org/project/galois/>`_ using `pip`.
+The latest released version of :mod:`galois` can be installed from `PyPI <https://pypi.org/project/galois/>`_ using `pip`.
 
 .. code-block:: console
 

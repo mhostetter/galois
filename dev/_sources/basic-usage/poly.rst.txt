@@ -1,7 +1,7 @@
 Polynomials
 ===========
 
-Univariate polynomials over finite fields are supported with the :obj:`~galois.Poly` class.
+Univariate polynomials over finite fields are supported with the :class:`~galois.Poly` class.
 
 Create a polynomial
 -------------------
@@ -13,7 +13,7 @@ Create a polynomial by specifying its coefficients in degree-descending order an
    GF = galois.GF(2**8)
    galois.Poly([1, 0, 0, 55, 23], field=GF)
 
-Or pass a :obj:`~galois.FieldArray` of coefficients without explicitly specifying the finite field.
+Or pass a :class:`~galois.FieldArray` of coefficients without explicitly specifying the finite field.
 
 .. ipython:: python
 
@@ -34,8 +34,8 @@ Or pass a :obj:`~galois.FieldArray` of coefficients without explicitly specifyin
 Element representation
 ----------------------
 
-As with :obj:`~galois.FieldArray` instances, the finite field element representation of the polynomial coefficients may be changed
-by setting the `repr` keyword argument of :func:`~galois.GF` or using the :func:`~galois.FieldArray.repr` classmethod.
+As with :class:`~galois.FieldArray` instances, the finite field element representation of the polynomial coefficients may be changed
+by setting the `repr` keyword argument of :func:`~galois.GF` or using the :meth:`~galois.FieldArray.repr` classmethod.
 
 .. ipython:: python
 
@@ -57,16 +57,16 @@ See :doc:`element-representation` for more details.
 Alternate constructors
 ----------------------
 
-There are several additional ways to create a polynomial. These alternate constructors are included as classmethods in :obj:`~galois.Poly`.
+There are several additional ways to create a polynomial. These alternate constructors are included as classmethods in :class:`~galois.Poly`.
 By convention, alternate constructors use `PascalCase` while other classmethods use `snake_case`.
 
-Create a polynomial by specifying its non-zero degrees and coefficients using :func:`~galois.Poly.Degrees`.
+Create a polynomial by specifying its non-zero degrees and coefficients using :meth:`~galois.Poly.Degrees`.
 
 .. ipython:: python
 
    galois.Poly.Degrees([1000, 1], coeffs=[1, 179], field=GF)
 
-Create a polynomial from its integer representation using :func:`~galois.Poly.Int`. Additionally, one may create a polynomial from
+Create a polynomial from its integer representation using :meth:`~galois.Poly.Int`. Additionally, one may create a polynomial from
 a binary, octal, or hexadecimal string of its integer representation.
 
 .. md-tab-set::
@@ -95,20 +95,20 @@ a binary, octal, or hexadecimal string of its integer representation.
 
          galois.Poly.Int(int("0xf700a275", 16), field=galois.GF(2**8))
 
-Create a polynomial from its string representation using :func:`~galois.Poly.Str`.
+Create a polynomial from its string representation using :meth:`~galois.Poly.Str`.
 
 .. ipython:: python
 
    galois.Poly.Str("x^5 + 143", field=GF)
 
-Create a polynomial from its roots using :func:`~galois.Poly.Roots`.
+Create a polynomial from its roots using :meth:`~galois.Poly.Roots`.
 
 .. ipython:: python
 
    f = galois.Poly.Roots([137, 22, 51], field=GF); f
    f.roots()
 
-The :func:`~galois.Poly.Zero`, :func:`~galois.Poly.One`, and :func:`~galois.Poly.Identity` classmethods create common,
+The :meth:`~galois.Poly.Zero`, :meth:`~galois.Poly.One`, and :meth:`~galois.Poly.Identity` classmethods create common,
 simple polynomials. They are included for convenience.
 
 .. ipython:: python
@@ -117,7 +117,7 @@ simple polynomials. They are included for convenience.
    galois.Poly.One(GF)
    galois.Poly.Identity(GF)
 
-Random polynomials of a given degree are easily created with :func:`~galois.Poly.Random`.
+Random polynomials of a given degree are easily created with :meth:`~galois.Poly.Random`.
 
 .. ipython:: python
 
@@ -128,7 +128,7 @@ Methods
 
 Polynomial objects have several methods that modify or perform operations on the polynomial. Below are some examples.
 
-Compute the derivative of a polynomial using :func:`~galois.Poly.derivative`.
+Compute the derivative of a polynomial using :meth:`~galois.Poly.derivative`.
 
 .. ipython:: python
 
@@ -136,7 +136,7 @@ Compute the derivative of a polynomial using :func:`~galois.Poly.derivative`.
    f = galois.Poly([1, 0, 5, 2, 3], field=GF); f
    f.derivative()
 
-Compute the roots of a polynomial using :func:`~galois.Poly.roots`.
+Compute the roots of a polynomial using :meth:`~galois.Poly.roots`.
 
 .. ipython:: python
 
@@ -147,8 +147,8 @@ Properties
 
 Polynomial objects have several instance properties. Below are some examples.
 
-Find the non-zero degrees and coefficients of the polynomial using :obj:`~galois.Poly.nonzero_degrees`
-and :obj:`~galois.Poly.nonzero_coeffs`.
+Find the non-zero degrees and coefficients of the polynomial using :attr:`~galois.Poly.nonzero_degrees`
+and :attr:`~galois.Poly.nonzero_coeffs`.
 
 .. ipython:: python
 
@@ -157,7 +157,7 @@ and :obj:`~galois.Poly.nonzero_coeffs`.
    f.nonzero_degrees
    f.nonzero_coeffs
 
-Find the integer equivalent of the polynomial using `int()`, see :func:`~galois.Poly.__int__`. Additionally, one may
+Find the integer equivalent of the polynomial using `int()`, see :meth:`~galois.Poly.__int__`. Additionally, one may
 convert a polynomial into the binary, octal, or hexadecimal string of its integer representation.
 
 .. md-tab-set::
@@ -198,7 +198,7 @@ Get the string representation of the polynomial using `str()`.
 Special polynomials
 -------------------
 
-The :obj:`galois` library also includes several functions to find certain *special* polynomials. Below are some examples.
+The :mod:`galois` library also includes several functions to find certain *special* polynomials. Below are some examples.
 
 Find one or all irreducible polynomials with :func:`~galois.irreducible_poly` and :func:`~galois.irreducible_polys`.
 

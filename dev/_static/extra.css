@@ -1,31 +1,411 @@
-/* Set the colors for the light theme */
-/* [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #344FA1;
-  --md-accent-fg-color: #4564C3;
-} */
+/* Brand colors shared by both Sphinx Immaterial palettes. */
+[data-md-color-scheme] {
+  --galois-graphite: #272824;
+  --galois-charcoal: #1c1d1b;
+  --galois-emerald: #10b981;
+  --galois-mint: #34d399;
+  --galois-gold: #fbbf24;
+  --galois-orange: #f97316;
+  --galois-red: #ef4444;
+  --galois-parameter-blue: #9bbfdf;
 
-/* Set the colors for the dark theme */
-/* [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #EAA915;
-  --md-accent-fg-color: #EEBA44;
-} */
-
-/* [data-md-color-scheme="slate"] .md-header {
-  background-color: var(--md-primary-fg-color);
+  --md-hue: 38deg;
+  --md-primary-fg-color: var(--galois-graphite);
+  --md-primary-fg-color--light: #34352e;
+  --md-primary-fg-color--dark: var(--galois-charcoal);
+  --md-primary-bg-color: #faf6ed;
+  --md-primary-bg-color--light: #dfd6c3;
+  --md-footer-bg-color: var(--galois-graphite);
+  --md-footer-bg-color--dark: var(--galois-charcoal);
+  --md-footer-fg-color: #faf6ed;
+  --md-footer-fg-color--light: #e9dfcb;
+  --md-footer-fg-color--lighter: #cbbfa5;
+  --md-typeset-color: var(--md-default-fg-color);
+  --md-code-fg-color: var(--md-default-fg-color);
+  --md-code-hl-name-color: var(--md-code-fg-color);
+  --md-code-hl-generic-color: var(--md-code-hl-comment-color);
+  --md-code-hl-punctuation-color: var(--md-code-fg-color);
+  --md-code-hl-variable-color: var(--md-code-fg-color);
+  --md-code-hl-operator-color: var(--md-code-hl-punctuation-color);
+  --md-code-hl-special-color: var(--md-code-hl-keyword-color);
+  --md-admonition-bg-color: var(--md-default-bg-color);
+  --md-admonition-fg-color: var(--md-default-fg-color);
+  --md-typeset-table-color--light: var(--md-accent-fg-color--transparent);
+  --md-typeset-kbd-color: var(--md-code-bg-color);
+  --md-typeset-kbd-border-color: var(--md-typeset-table-color);
+  --md-typeset-kbd-accent-color: var(--md-default-bg-color);
+  --md-warning-bg-color: #fef3c7;
+  --md-warning-fg-color: #713f12;
+  --md-graphviz-node-bg-color: var(--md-code-bg-color);
+  --md-graphviz-node-fg-color: var(--md-default-fg-color);
+  --md-graphviz-edge-color: var(--md-default-fg-color--light);
+  --md-graphviz-a-hover-color: var(--md-accent-fg-color);
+  --objinfo-icon-bg-default: var(--md-code-bg-color);
+  --objinfo-icon-fg-default: var(--md-default-fg-color);
+  --objinfo-icon-fg-alias: var(--md-code-hl-constant-color);
+  --objinfo-icon-fg-data: var(--galois-code-class);
+  --objinfo-icon-fg-procedure: var(--md-code-hl-function-color);
+  --objinfo-icon-fg-sub-data: var(--galois-api-parameter);
+  --sd-color-primary: var(--md-typeset-a-color);
+  --sd-color-secondary: var(--md-default-fg-color--light);
+  --sd-color-success: var(--md-code-hl-string-color);
+  --sd-color-info: var(--galois-api-type);
+  --sd-color-warning: var(--md-code-hl-constant-color);
+  --sd-color-danger: var(--md-code-hl-number-color);
 }
 
-[data-md-color-scheme="slate"] .md-tabs {
-  background-color: var(--md-primary-fg-color);
-} */
-
-/* @media screen and (max-width: 76.1875em) */
-/* .md-nav--primary .md-nav__title[for=__drawer] {
-  background-color: #344FA1;
+[data-md-color-scheme="default"] {
+  --galois-callout-warning: #87570e;
+  --galois-callout-caution: #9a470e;
+  --galois-hero-start: #f7f0e1;
+  --galois-hero-end: #eee2ca;
+  --galois-action-bg: #ddb565;
+  --galois-action-fg: #292319;
+  --md-default-bg-color: #faf6ed;
+  --md-default-bg-color--light: #f4eddf;
+  --md-default-bg-color--lighter: #eee4d3;
+  --md-default-bg-color--lightest: #e6d9c2;
+  --md-default-fg-color: #272824;
+  --md-default-fg-color--light: #565148;
+  --md-default-fg-color--lighter: #62594c;
+  --md-default-fg-color--lightest: #c2b69e;
+  --md-typeset-a-color: #77531d;
+  --md-accent-fg-color: #895b16;
+  --md-accent-fg-color--transparent: #a9792c24;
+  --md-accent-bg-color: #fffaf0;
+  --md-accent-bg-color--light: #fffaf0b3;
+  --md-code-bg-color: #f2ebdd;
+  --galois-api-parameter: #385c7d;
+  --galois-api-default: #a33e36;
+  --galois-api-type: #54554d;
+  --galois-code-class: #8a5b13;
+  --galois-kind-class-fill: var(--galois-mint);
+  --galois-kind-function-fill: var(--galois-gold);
+  --galois-kind-method-fill: var(--galois-mint);
+  --galois-kind-typedef-fill: #a6aaa2;
+  --galois-kind-value-fill: var(--galois-red);
+  --galois-kind-class-text: var(--galois-kind-method-text);
+  --galois-kind-function-text: var(--galois-code-class);
+  --galois-kind-method-text: #00664b;
+  --galois-kind-classmethod-fill: #76c6e2;
+  --galois-kind-classmethod-text: #225b75;
+  --galois-kind-classproperty-fill: #bb9ade;
+  --galois-kind-classproperty-text: #664586;
+  --galois-kind-value-text: var(--galois-api-default);
+  --galois-code-prompt: #626358;
+  --md-code-hl-color: #efdeb9;
+  --md-code-hl-color--light: #a9792c28;
+  --md-code-hl-keyword-color: #70512c;
+  --md-code-hl-function-color: #79520f;
+  --md-code-hl-string-color: #396344;
+  --md-code-hl-number-color: #984638;
+  --md-code-hl-constant-color: #a33e36;
+  --md-code-hl-comment-color: #626358;
+  --md-typeset-table-color: #dacbb0;
+  --md-typeset-ins-color: #b9f0d1;
+  --md-typeset-del-color: #ffd9d5;
+  --md-typeset-mark-color: #fef0b0;
 }
 
-.md-source {
-  background-color: #344FA1;
-} */
+[data-md-color-scheme="slate"] {
+  --galois-callout-warning: #efbe65;
+  --galois-callout-caution: #f3a576;
+  --galois-hero-start: #332e23;
+  --galois-hero-end: #232620;
+  --galois-action-bg: #ddb565;
+  --galois-action-fg: #292319;
+  --md-default-bg-color: #1c1d1b;
+  --md-default-bg-color--light: #242521;
+  --md-default-bg-color--lighter: #2a2b25;
+  --md-default-bg-color--lightest: #34352e;
+  --md-default-fg-color: #f3ebdb;
+  --md-default-fg-color--light: #d2cab9;
+  --md-default-fg-color--lighter: #b5ae9e;
+  --md-default-fg-color--lightest: #656359;
+  --md-typeset-a-color: #e4bd76;
+  --md-accent-fg-color: #f2cc85;
+  --md-accent-fg-color--transparent: #ddb56526;
+  --md-accent-bg-color: #1c1d1b;
+  --md-accent-bg-color--light: #1c1d1bb3;
+  --md-code-bg-color: #282922;
+  --galois-api-parameter: var(--galois-parameter-blue);
+  --galois-api-default: #ffab9e;
+  --galois-api-type: #c3c0b2;
+  --galois-code-class: #ebbb68;
+  --galois-kind-class-fill: #81dfb4;
+  --galois-kind-function-fill: #f5d17f;
+  --galois-kind-method-fill: #81dfb4;
+  --galois-kind-typedef-fill: #b9bbb3;
+  --galois-kind-value-fill: var(--galois-api-default);
+  --galois-kind-class-text: var(--galois-kind-class-fill);
+  --galois-kind-function-text: var(--galois-kind-function-fill);
+  --galois-kind-method-text: var(--galois-kind-method-fill);
+  --galois-kind-classmethod-fill: #9bcce6;
+  --galois-kind-classmethod-text: #9bcce6;
+  --galois-kind-classproperty-fill: #cba7f3;
+  --galois-kind-classproperty-text: #cba7f3;
+  --galois-kind-value-text: var(--galois-kind-value-fill);
+  --objinfo-icon-fg-data: var(--galois-kind-class-fill);
+  --objinfo-icon-fg-procedure: var(--galois-kind-method-fill);
+  --galois-code-prompt: #a8ab9d;
+  --md-code-hl-color: #4f4229;
+  --md-code-hl-color--light: #ddb56538;
+  --md-code-hl-keyword-color: #d8b989;
+  --md-code-hl-function-color: #f5d17f;
+  --md-code-hl-string-color: #b5d8a0;
+  --md-code-hl-number-color: #f8a18f;
+  --md-code-hl-constant-color: #ffab9e;
+  --md-code-hl-comment-color: #a8ab9d;
+  --md-typeset-table-color: #4d4738;
+  --md-typeset-ins-color: #215540;
+  --md-typeset-del-color: #613631;
+  --md-typeset-mark-color: #5b471b;
+}
+
+/* Pair a pale fill with a readable accent of the same hue in light mode. */
+[data-md-color-scheme="default"] .md-sidebar {
+  & .objinfo-icon__data {
+    --galois-badge-fill: var(--galois-kind-class-fill);
+    --galois-badge-ink: var(--galois-kind-class-text);
+  }
+
+  & .objinfo-icon__procedure {
+    --galois-badge-fill: var(--galois-kind-method-fill);
+    --galois-badge-ink: var(--galois-kind-method-text);
+  }
+
+  & .objinfo-icon__procedure[aria-label="Python function"] {
+    --galois-badge-fill: var(--galois-kind-function-fill);
+    --galois-badge-ink: var(--galois-kind-function-text);
+  }
+
+  & .objinfo-icon__alias {
+    --galois-badge-fill: var(--galois-kind-value-fill);
+    --galois-badge-ink: #96382f;
+  }
+
+  & .objinfo-icon__alias[aria-label="Python data"] {
+    --galois-badge-fill: var(--galois-kind-typedef-fill);
+    --galois-badge-ink: var(--galois-api-type);
+  }
+
+  & .objinfo-icon__classmethod {
+    --galois-badge-fill: var(--galois-kind-classmethod-fill);
+    --galois-badge-ink: var(--galois-kind-classmethod-text);
+  }
+
+  & .objinfo-icon__classproperty {
+    --galois-badge-fill: var(--galois-kind-classproperty-fill);
+    --galois-badge-ink: var(--galois-kind-classproperty-text);
+  }
+
+  & .objinfo-icon__sub-data {
+    --galois-badge-fill: var(--galois-parameter-blue);
+    --galois-badge-ink: var(--galois-api-parameter);
+  }
+
+  & .objinfo-icon:is(.objinfo-icon__data, .objinfo-icon__procedure, .objinfo-icon__alias, .objinfo-icon__sub-data) {
+    background-color: color-mix(in srgb, var(--galois-badge-fill) 22%, var(--md-default-bg-color));
+    border-color: color-mix(in srgb, var(--galois-badge-fill) 48%, var(--md-default-bg-color));
+    color: var(--galois-badge-ink);
+  }
+}
+
+[data-md-color-scheme="slate"] .md-sidebar .objinfo-icon__alias[aria-label="Python data"] {
+  --objinfo-icon-fg-alias: var(--galois-kind-typedef-fill);
+}
+
+.md-sidebar .objinfo-icon__procedure[aria-label="Python function"] {
+  --objinfo-icon-fg-procedure: var(--galois-kind-function-fill);
+}
+
+[data-md-color-scheme="slate"] .md-sidebar .objinfo-icon__classmethod {
+  --objinfo-icon-fg-procedure: var(--galois-kind-classmethod-fill);
+}
+
+[data-md-color-scheme="slate"] .md-sidebar .objinfo-icon__classproperty {
+  --objinfo-icon-fg-alias: var(--galois-kind-classproperty-fill);
+}
+
+.md-sidebar .objinfo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 1.35rem;
+  min-inline-size: 1.35rem;
+}
+
+/* Match the theme's centered-image selector so the inactive logo stays hidden. */
+.md-typeset img.galois-heading-dark,
+[data-md-color-scheme="slate"] .md-typeset img.galois-heading-light {
+  display: none;
+}
+
+[data-md-color-scheme="slate"] .md-typeset img.galois-heading-dark {
+  display: block;
+}
+
+.md-typeset .galois-home-hero {
+  padding: clamp(1.35rem, 4vw, 3rem) clamp(0.8rem, 3vw, 2rem);
+  border: 1px solid var(--md-typeset-table-color);
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--galois-hero-start), var(--galois-hero-end));
+  text-align: center;
+}
+
+.galois-home-hero img {
+  width: min(100%, 28rem);
+}
+
+.galois-home-tagline {
+  margin: 0.45rem 0 0.95rem;
+  font-size: clamp(1rem, 2.2vw, 1.4rem);
+  font-weight: 600;
+}
+
+.galois-home-tagline p,
+.galois-home-actions p {
+  margin: 0;
+}
+
+.galois-home-actions p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.md-typeset .galois-home-actions a {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--galois-action-bg);
+  border-radius: 0.45rem;
+  color: var(--md-typeset-a-color);
+  font-weight: 650;
+}
+
+.md-typeset .galois-home-actions a:first-of-type {
+  background-color: var(--galois-action-bg);
+  color: var(--galois-action-fg);
+}
+
+.md-typeset .galois-home-actions a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.md-typeset .highlight pre,
+.md-typeset .objdesc > .sig {
+  border-inline-start: 2px solid var(--md-typeset-table-color);
+}
+
+.md-typeset .highlight pre {
+  border-radius: 0.45rem;
+}
+
+.galois-badges {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  margin: 0.9rem 0 1.35rem;
+}
+
+.galois-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.galois-badge-row a {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.galois-badge-row img {
+  display: block;
+  min-height: 20px;
+}
+
+.galois-follow {
+  font-size: 0.7rem;
+}
+
+/* The home link already displays the project name as a wordmark. */
+.md-header__title .md-header__topic:first-child {
+  visibility: hidden;
+}
+
+.md-header__button.md-logo {
+  display: block;
+}
+
+.md-header__button.md-logo img,
+.md-nav__button.md-logo img {
+  width: auto;
+  height: 1.65rem;
+}
+
+.md-header__button[for="__drawer"] {
+  order: -1;
+}
+
+/* Keep the border, title icon, and disclosure arrow in the same color family. */
+.md-typeset :is(.admonition, details)[class],
+.md-typeset details:not([class]) {
+  --galois-callout: var(--md-code-hl-keyword-color);
+
+  border-color: var(--galois-callout);
+
+  &:focus-within {
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--galois-callout) 24%, transparent);
+  }
+
+  & > :is(.admonition-title, summary) {
+    background-color: color-mix(in srgb, var(--galois-callout) 11%, var(--md-admonition-bg-color));
+
+    &::before {
+      background-color: var(--galois-callout);
+    }
+
+    &::after {
+      color: var(--galois-callout);
+    }
+  }
+}
+
+.md-typeset :is(.admonition, details):is(.note, .info, .abstract, .summary, .tldr,
+  .question, .faq, .help, .seealso, .nomenclature) {
+  --galois-callout: var(--galois-api-parameter);
+}
+
+.md-typeset :is(.admonition, details):is(.hint, .tip, .success, .check, .done,
+  .fast-performance, .versionadded) {
+  --galois-callout: var(--md-code-hl-string-color);
+}
+
+.md-typeset :is(.admonition, details):is(.warning, .important, .versionchanged) {
+  --galois-callout: var(--galois-callout-warning);
+}
+
+.md-typeset :is(.admonition, details):is(.caution, .attention, .todo, .deprecated) {
+  --galois-callout: var(--galois-callout-caution);
+}
+
+.md-typeset :is(.admonition, details):is(.danger, .failure, .bug, .error, .fail,
+  .missing, .slow-performance) {
+  --galois-callout: var(--md-code-hl-number-color);
+}
+
+.md-typeset :is(.admonition, details):is(.quote, .cite) {
+  --galois-callout: var(--md-default-fg-color--lighter);
+}
+
+.md-header,
+.md-tabs,
+.md-footer {
+  --md-accent-fg-color: #f2cc85;
+}
 
 /* Fix line numbers in code blocks */
 .linenos {
@@ -38,48 +418,121 @@
   --md-accent-fg-color: var(--md-typeset-a-color);
 }
 
-/* Modify Sphinx Immaterial python-apigen linkable parameter coloring. */
-.sig-param a.reference span .pre {
-  color: var(--md-code-hl-generic-color);
+/* Give names a common color and use the sidebar colors for object kinds. */
+.md-typeset dl.objdesc > dt .sig-name.descname:not(.sig-name-nonprimary) {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
 }
 
-.sig-param a.reference span .pre:hover {
-  color: var(--md-accent-fg-color);
+.md-typeset dl.py.objdesc:is(.class, .exception) > dt,
+.md-typeset dl.py.method.summary.objdesc > dt:has(> a.descname[href*=".__init__"]) {
+  --galois-signature-kind-fill: var(--galois-kind-class-fill);
+  --galois-signature-kind-text: var(--galois-kind-class-text);
+}
+
+.md-typeset dl.py.function.objdesc > dt {
+  --galois-signature-kind-fill: var(--galois-kind-function-fill);
+  --galois-signature-kind-text: var(--galois-kind-function-text);
+}
+
+.md-typeset dl.py.method.objdesc > dt {
+  --galois-signature-kind-fill: var(--galois-kind-method-fill);
+  --galois-signature-kind-text: var(--galois-kind-method-text);
+}
+
+.md-typeset dl.py.data.objdesc > dt {
+  --galois-signature-kind-fill: var(--galois-kind-typedef-fill);
+  --galois-signature-kind-text: var(--galois-api-type);
+}
+
+.md-typeset dl.py.method.objdesc > dt:has(> .galois-classmethod-label) {
+  --galois-signature-kind-fill: var(--galois-kind-classmethod-fill);
+  --galois-signature-kind-text: var(--galois-kind-classmethod-text);
+}
+
+.md-typeset dl.py.objdesc:is(.property, .attribute) > dt {
+  --galois-signature-kind-fill: var(--galois-kind-value-fill);
+  --galois-signature-kind-text: var(--galois-kind-value-text);
+}
+
+.md-typeset dl.py.property.objdesc > dt:has(> .galois-classproperty-label) {
+  --galois-signature-kind-fill: var(--galois-kind-classproperty-fill);
+  --galois-signature-kind-text: var(--galois-kind-classproperty-text);
+}
+
+.md-typeset dl.py.objdesc > dt.sig {
+  border-inline-start-color: color-mix(in srgb,
+    var(--galois-signature-kind-fill, var(--md-typeset-table-color)) 45%, var(--md-typeset-table-color));
+}
+
+.md-typeset a.reference > code.xref.py {
+  font-weight: 600;
+}
+
+/* Keep console scaffolding distinct from the highlighted Python. */
+.md-typeset .highlight pre :is(.nc, .ne) {
+  color: var(--galois-code-class);
+  font-weight: 600;
+}
+
+.md-typeset .highlight pre :is(.nb, .nf, .fm) {
+  color: var(--md-code-hl-function-color);
+  font-weight: 600;
+}
+
+.md-typeset .highlight pre :is(.nn, .go) {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .highlight pre .gp {
+  color: var(--galois-code-prompt);
+}
+
+.md-typeset dl.objdesc > dt :is(.sig-prename, .sig-param > .p,
+  .keyword-only-separator, .positional-only-separator, .sig-return-icon) {
+  color: var(--md-default-fg-color--lighter);
+}
+
+.md-typeset dl.objdesc > dt > .property .k {
+  color: var(--galois-signature-kind-text, var(--md-default-fg-color--lighter));
+  font-style: italic;
+}
+
+/* Wrap a summary's arguments as a group, with the closing parenthesis on its own line. */
+.md-typeset .galois-summary-parameters {
+  display: block;
+  padding-inline-start: 4ch;
+}
+
+.md-typeset dl.objdesc > dt.sig-wrap .galois-summary-parameters .sig-param-decl::before,
+.md-typeset dl.objdesc > dt.sig-wrap > .galois-summary-parameters + .sig-paren::before {
+  content: none;
+}
+
+/* Apply the same hierarchy in signatures and parameter descriptions. */
+.md-typeset :is(dl.objdesc, dl.api-field) > dt .sig-param > a.reference > .n,
+.md-typeset :is(dl.objdesc, dl.api-field) > dt .sig-param > span.n:first-child,
+.md-typeset dl.api-field > dt > .n.sig-name:not(.sig-name-nonprimary) {
+  color: var(--galois-api-parameter);
+  font-weight: 600;
+}
+
+.md-typeset :is(dl.objdesc, dl.api-field) > dt .desctype,
+.md-typeset :is(dl.objdesc, dl.api-field) > dt .desctype :is(a.reference, span) {
+  color: var(--galois-api-type);
+}
+
+.md-typeset :is(dl.objdesc, dl.api-field) > dt .default_value,
+.md-typeset :is(dl.objdesc, dl.api-field) > dt .default_value span {
+  color: var(--galois-api-default);
+}
+
+.md-typeset :is(dl.objdesc, dl.api-field) > dt :is(a.sig-name, .sig-param > a.reference, .desctype a.reference):is(:hover, :focus-visible) {
+  text-decoration: underline;
 }
 
 /* Override announcement banner colors */
 .md-banner {
   background-color: var(--md-default-bg-color--lighter);
   color: var(--md-default-fg-color);
-}
-
-/* Change the object info colors. */
-[data-md-color-scheme="default"] {
-  /* --objinfo-icon-fg-default: var(--md-code-hl-keyword-color); */
-  /* Properties */
-  --objinfo-icon-fg-alias: var(--md-code-hl-constant-color);
-  /* Classes */
-  --objinfo-icon-fg-data: var(--md-code-hl-string-color);
-  /* Functions, methods */
-  --objinfo-icon-fg-procedure: var(--md-code-hl-keyword-color);
-  /* Parameters (function/method arguments) */
-  --objinfo-icon-fg-sub-data: var(--md-code-hl-function-color);
-}
-
-[data-md-color-scheme="slate"] {
-  /* --objinfo-icon-fg-default: var(--md-code-hl-keyword-color); */
-  /* Properties */
-  --objinfo-icon-fg-alias: var(--md-code-hl-constant-color);
-  /* Classes */
-  --objinfo-icon-fg-data: var(--md-code-hl-string-color);
-  /* Functions, methods */
-  --objinfo-icon-fg-procedure: var(--md-code-hl-keyword-color);
-  /* Parameters (function/method arguments) */
-  --objinfo-icon-fg-sub-data: var(--md-code-hl-function-color);
-}
-
-/* Change the "class" and "property" label colors. */
-.md-typeset dl.objdesc>dt .property .k {
-  color: var(--md-code-hl-constant-color);
-  font-style: italic;
 }
