@@ -1,4 +1,11 @@
-# ![Galois: A performant NumPy extension for Galois fields and their applications](https://raw.githubusercontent.com/mhostetter/galois/main/logo/galois-heading.png)
+# Galois
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-white.svg">
+    <img alt="Galois wordmark with a cube and orbit" src="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-small.png" width="480">
+  </picture>
+</p>
 
 <div align=center>
   <a href="https://pypi.org/project/galois"><img src="https://img.shields.io/pypi/v/galois"></a>
