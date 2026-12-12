@@ -709,6 +709,21 @@ def depart_desc_parameterlist(self, node, super_func):
     super_func(self, node)
 
 
+def restore_gf_overload_parameter_anchors(app, doctree):
+    """Restore the anchors lost when apigen merges the GF overloads."""
+    if app.env.docname != "api/galois.GF":
+        return
+
+    for term in doctree.findall(nodes.term):
+        name = term.get("paramname")
+        if name not in {"characteristic", "degree"}:
+            continue
+        anchor = f"p-{name}"
+        if anchor not in doctree.ids:
+            term["ids"].append(anchor)
+            doctree.set_id(term)
+
+
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
@@ -716,6 +731,8 @@ def setup(app):
     monkey_patch_parse_see_also()
     monkey_patch_numpy_typing_ndarray()
     monkey_patch_sidebar_class_members()
+    # Register the anchors before the table of contents collector reads the doctree.
+    app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
     app.connect("autodoc-skip-member", autodoc_skip_member)
     app.connect("autodoc-process-bases", autodoc_process_bases)
     app.connect("autodoc-process-signature", autodoc_process_signature)
