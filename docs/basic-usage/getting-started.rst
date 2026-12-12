@@ -21,7 +21,7 @@ Import the :mod:`galois` package in Python.
    galois.__version__
 
 Create a :class:`~galois.FieldArray` subclass
--------------------------------------------
+---------------------------------------------
 
 Next, create a :class:`~galois.FieldArray` subclass for the specific finite field you'd like to work in. This is created using
 the :func:`~galois.GF` class factory. In this example, we are working in $\mathrm{GF}(3^5)$.
@@ -42,7 +42,7 @@ $\mathrm{GF}(3^5)$, not in $\mathbb{R}$.
 See :doc:`/basic-usage/array-classes` for more details.
 
 Create two :class:`~galois.FieldArray` instances
-----------------------------------------------
+------------------------------------------------
 
 Next, create a new :class:`~galois.FieldArray` `x` by passing an :data:`~galois.typing.ArrayLike` object to `GF`'s constructor.
 

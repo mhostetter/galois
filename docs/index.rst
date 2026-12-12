@@ -16,7 +16,7 @@
 
    .. container:: galois-home-actions
 
-      :doc:`Get started <getting-started>` :doc:`Browse the API <api>`
+      :doc:`Get started <basic-usage/getting-started>` :doc:`Browse the API <api>`
 
 .. .. raw:: html
 
@@ -145,15 +145,10 @@ If this library was useful to you in your research, please cite us. Following th
 
 
 .. toctree::
-   :caption: Getting Started
-   :hidden:
-
-   getting-started.rst
-
-.. toctree::
    :caption: Basic Usage
    :hidden:
 
+   basic-usage/getting-started.rst
    basic-usage/array-classes.rst
    basic-usage/compilation-modes.rst
    basic-usage/element-representation.rst
