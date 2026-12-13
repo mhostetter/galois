@@ -431,6 +431,33 @@ def test_copy_policy(copy, verify):
     assert int(result[0, 0, 0]) == int(copy is True)
 
 
+@pytest.mark.parametrize("verify", [True, False])
+@pytest.mark.parametrize("dtype", galois.GF2.dtypes)
+def test_view_preserves_input_dtype(dtype, verify):
+    data = np.array([0, 1, 0], dtype=dtype)[::-1]
+    result = galois.GF2(data, copy=False, verify=verify)
+    assert result.dtype == data.dtype
+    assert np.shares_memory(result, data)
+    result[0] = 1
+    assert data[0] == 1
+
+
+@pytest.mark.parametrize("verify", [True, False])
+def test_view_requires_supported_dtype(verify):
+    GF = galois.GF(257)
+    with pytest.raises(TypeError):
+        GF(np.array([0, 1], dtype=np.uint8), copy=False, verify=verify)
+
+
+def test_view_verification():
+    data = np.array([0, 2], dtype=np.int64)
+    with pytest.raises(ValueError):
+        galois.GF2(data, copy=False)
+    result = galois.GF2(data, dtype=None, copy=False, verify=False)
+    assert result.dtype == data.dtype
+    assert np.shares_memory(result, data)
+
+
 def test_copy_if_needed():
     data = np.array([[0, 1], [1, 0]], dtype=np.int64)
     result = galois.GF2(data, copy=None, order="F", ndmin=3)
@@ -439,9 +466,9 @@ def test_copy_if_needed():
     assert result.flags.f_contiguous
     np.testing.assert_array_equal(result, data[None, ...])
     with pytest.raises(ValueError):
-        galois.GF2(data, copy=False)
+        galois.GF2(data, dtype=np.uint8, copy=False)
     with pytest.raises(ValueError):
-        galois.GF2(data, dtype=data.dtype, copy=False, order="F")
+        galois.GF2(data, copy=False, order="F")
 
 
 @pytest.mark.parametrize("data", [1, "1", [1], (1,), np.array([1], dtype=object)])

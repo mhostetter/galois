@@ -10,7 +10,7 @@ tocdepth: 2
 
 - Removed the deprecated `galois.Field()` alias. Use `galois.GF()` to construct finite fields. ([#633](https://github.com/mhostetter/galois/issues/633))
 - The `FieldArray` constructor now requires `copy`, `order`, and `ndmin` as keyword arguments. For example, use `GF(x, dtype, copy=False)` instead of `GF(x, dtype, False)`.
-- `FieldArray(..., copy=False)` now requires shared storage, including on NumPy 1.x. Use `copy=None` for inputs that may need conversion, such as Python lists. ([#696](https://github.com/mhostetter/galois/issues/696))
+- `FieldArray(..., copy=False)` now requires shared storage, including on NumPy 1.x, and preserves the input dtype when `dtype=None`. Use `copy=None` for inputs that may need conversion, such as Python lists. ([#696](https://github.com/mhostetter/galois/issues/696))
 
 ### Features
 

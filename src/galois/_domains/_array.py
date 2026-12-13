@@ -56,6 +56,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
                 "and instantiate an array using `x = GF(array_like)`."
             )
 
+        if copy is False and dtype is None and isinstance(x, np.ndarray) and x.dtype.kind in "iu":
+            dtype = x.dtype
         dtype = cls._get_dtype(dtype)
 
         verify_isinstance(verify, bool)
@@ -65,6 +67,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             # NumPy only sees the normalized values. Reject copies made during normalization too.
             if values is not x or not isinstance(x, np.ndarray):
                 raise ValueError("Cannot use copy=False when input conversion requires a new array.")
+            if dtype != x.dtype:
+                raise ValueError("Cannot change the input dtype with copy=False.")
         elif copy is True and isinstance(values, np.ndarray) and values is not x:
             # A new array created from a sequence or object array is already independent.
             copy = None

@@ -94,9 +94,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         Arguments:
             x: A finite field scalar or array.
-            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
-                :attr:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. With `dtype=None` and `copy=False`, the
+                constructor preserves the input dtype, which must be supported by the field. With `dtype=None`
+                and `copy=True` or `copy=None`, it uses the first dtype in :attr:`~galois.FieldArray.dtypes`.
             copy: If `True` (default), the result is independent of the input. If `None`, copy only when
                 necessary. If `False`, require an array that can share storage with the result. A change
                 of dtype or memory layout, or conversion of a sequence or raw object array, requires a copy.
@@ -107,8 +107,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 Out-of-range values can cause incorrect arithmetic.
 
         Note:
-            For a trusted integer array with a supported dtype, `GF(x, dtype=x.dtype, copy=False, verify=False)`
-            shares storage without scanning the elements. Keep writes through all aliases within the field bounds.
+            Use `GF(x, copy=False)` for a checked view of an integer array. If the values are already known
+            to be valid, `GF(x, copy=False, verify=False)` skips the bounds check. Keep writes through all
+            aliases within the field bounds.
 
         Examples:
             Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
