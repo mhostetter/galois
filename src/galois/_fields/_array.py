@@ -65,7 +65,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         cls,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
-        copy: bool = True,
+        copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
         *,
@@ -83,7 +83,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         self,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
-        copy: bool = True,
+        copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
         *,
@@ -97,7 +97,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
                 unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
                 :attr:`~galois.FieldArray.dtypes`).
-            copy: The `copy` keyword argument from :func:`numpy.array`. The default is `True`.
+            copy: If `True` (default), the result is independent of the input. If `None`, copy only when
+                necessary. If `False`, require an array that can share storage with the result. A change
+                of dtype or memory layout, or conversion of a sequence or raw object array, requires a copy.
             order: The `order` keyword argument from :func:`numpy.array`. The default is `"K"`.
             ndmin: The `ndmin` keyword argument from :func:`numpy.array`. The default is 0.
             verify: Verify that input values are in `0 <= x < GF.order` before casting. Set to `False` only if
@@ -150,7 +152,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         if isinstance(x, np.ndarray):
             if x.dtype.kind == "O":
-                x = cls._verify_element_types_and_convert(x, object_=True)
+                x = cls._verify_element_types_and_convert(x)
             elif x.dtype.kind not in "iu":
                 raise TypeError(f"{cls.name} arrays must have integer dtypes, not {x.dtype}.")
         elif isinstance(x, (list, tuple)):
@@ -172,12 +174,11 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         return x
 
     @classmethod
-    def _verify_element_types_and_convert(cls, array: np.ndarray, object_=False) -> np.ndarray:
-        if array.size == 0:
-            return array
-        if object_:
-            return np.vectorize(cls._convert_to_element, otypes=[object])(array)
-        return np.vectorize(cls._convert_to_element)(array)
+    def _verify_element_types_and_convert(cls, array: np.ndarray) -> np.ndarray:
+        # Keep arbitrary-precision Python integers until after bounds checking. An explicit
+        # output also preserves zero-dimensional arrays and avoids modifying the input.
+        values = np.empty_like(array, dtype=object, subok=False)
+        return np.frompyfunc(cls._convert_to_element, 1, 1)(array.view(np.ndarray), out=values)
 
     @classmethod
     def _verify_scalar_value(cls, scalar: int):
@@ -224,19 +225,13 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     @classmethod
     def _convert_iterable_to_elements(cls, iterable: IterableLike) -> np.ndarray:
-        if cls.dtypes == [np.object_]:
-            array = np.array(iterable, dtype=object)
-            array = cls._verify_element_types_and_convert(array, object_=True)
-        else:
-            # Try to convert to an integer array in one shot
-            array = np.array(iterable)
+        if cls._dtypes[0] is not np.object_:
+            array = np.asarray(iterable)
+            if array.dtype.kind in "iu":
+                return array
 
-            if not np.issubdtype(array.dtype, np.integer):
-                # There are strings in the array, try again and manually convert each element
-                array = np.array(iterable, dtype=object)
-                array = cls._verify_element_types_and_convert(array)
-
-        return array
+        # Re-read the original objects so NumPy cannot coerce integers to strings in mixed inputs.
+        return cls._verify_element_types_and_convert(np.asarray(iterable, dtype=object))
 
     ###############################################################################
     # Alternate constructors

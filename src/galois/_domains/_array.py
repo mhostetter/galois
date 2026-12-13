@@ -21,6 +21,7 @@ from ._linalg import LinalgFunctionMixin
 from ._lookup import UFuncMixin
 from ._meta import ArrayMeta
 
+_NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
 
 
@@ -42,7 +43,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         cls,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
-        copy: bool = True,
+        copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
         *,
@@ -58,8 +59,25 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         dtype = cls._get_dtype(dtype)
 
         verify_isinstance(verify, bool)
-        x = cls._convert_array_like(x, verify=verify)
-        array = np.array(x, dtype=dtype, copy=copy, order=order, ndmin=ndmin)
+        values = x if isinstance(x, cls) else cls._convert_array_like(x, verify=verify)
+
+        if copy is False:
+            # NumPy only sees the normalized values. Reject copies made during normalization too.
+            if values is not x or not isinstance(x, np.ndarray):
+                raise ValueError("Cannot use copy=False when input conversion requires a new array.")
+        elif copy is True and isinstance(values, np.ndarray) and values is not x:
+            # A new array created from a sequence or object array is already independent.
+            copy = None
+
+        if copy is None:
+            array = np.asarray(values, dtype=dtype, order=order)
+            if ndmin:
+                array = np.array(array, copy=False, ndmin=ndmin)
+        else:
+            array = np.array(values, dtype=dtype, copy=copy, order=order, ndmin=ndmin)
+            # NumPy 1.x treats copy=False as copy-if-needed.
+            if _NUMPY_1 and copy is False and array.size and not np.shares_memory(array, x):
+                raise ValueError("Cannot use copy=False with the requested dtype or memory order.")
 
         return cls._view(array)
 
@@ -91,7 +109,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     @classmethod
     @abc.abstractmethod
-    def _verify_element_types_and_convert(cls, array: np.ndarray, object_=False) -> np.ndarray:
+    def _verify_element_types_and_convert(cls, array: np.ndarray) -> np.ndarray:
         """
         Iterate across each element and verify it's a valid type. Also, convert strings to integers along the way.
         """
