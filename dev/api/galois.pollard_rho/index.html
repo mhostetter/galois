@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13525,14 +13525,14 @@ this is accomplished by computing the sequence modulo <span class="math notransl
 <p>Pollard’s <span class="math notranslate nohighlight">\(\rho\)</span> is especially good at finding small factors.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">503</span><span class="o">**</span><span class="mi">7</span> <span class="o">*</span> <span class="mi">10007</span> <span class="o">*</span> <span class="mi">1000003</span>
 
-<span class="gp">In [2]: </span><span class="n">galois</span><span class="o">.</span><span class="n">pollard_rho</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">pollard_rho</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 <span class="gh">Out[2]: </span><span class="go">503</span>
 </code></pre></div>
 </div>
 <p>It is also efficient for finding relatively small factors.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">1182640843</span> <span class="o">*</span> <span class="mi">1716279751</span>
 
-<span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">pollard_rho</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">pollard_rho</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 <span class="gh">Out[4]: </span><span class="go">1716279751</span>
 </code></pre></div>
 </div>

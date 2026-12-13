@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13381,12 +13381,12 @@ You're not viewing the latest version.
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h1>
 <h2 id="install-from-pypi">Install from PyPI<a class="headerlink" href="#install-from-pypi" title="Link to this heading">¶</a></h2>
-<p>The latest released version of <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> can be installed from <a class="reference external" href="https://pypi.org/project/galois/">PyPI</a> using <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span></code>.</p>
+<p>The latest released version of <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> can be installed from <a class="reference external" href="https://pypi.org/project/galois/">PyPI</a> using <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pip</span></code>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>galois
 </code></pre></div>
 </div>
 <h2 id="install-from-github">Install from GitHub<a class="headerlink" href="#install-from-github" title="Link to this heading">¶</a></h2>
-<p>Install the code on <code class="code highlight python docutils literal highlight-python"><span class="n">main</span></code> with <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span></code>.</p>
+<p>Install the code on <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">main</span></code> with <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pip</span></code>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/mhostetter/galois.git@main
 </code></pre></div>
 </div>
@@ -13395,20 +13395,20 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 <h2 id="editable-install-from-local-folder">Editable install from local folder<a class="headerlink" href="#editable-install-from-local-folder" title="Link to this heading">¶</a></h2>
-<p>To actively develop the library, it is beneficial to <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span> <span class="n">install</span></code> the library in an <a class="reference external" href="https://pip.pypa.io/en/stable/cli/pip_install/?highlight=--editable#editable-installs">editable</a>
+<p>To actively develop the library, it is beneficial to <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pip</span> <span class="n">install</span></code> the library in an <a class="reference external" href="https://pip.pypa.io/en/stable/cli/pip_install/?highlight=--editable#editable-installs">editable</a>
 fashion from a local folder. This lets you try source changes in a fresh Python session without reinstalling the package.</p>
 <p>Clone the repository and change into its root directory. Run the remaining development commands from there.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/mhostetter/galois.git
 <span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>galois
 </code></pre></div>
 </div>
-<p>Install the local folder using the <code class="code highlight python docutils literal highlight-python"><span class="o">-</span><span class="n">e</span></code> or <code class="code highlight python docutils literal highlight-python"><span class="o">--</span><span class="n">editable</span></code> flag.</p>
+<p>Install the local folder using the <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">-</span><span class="n">e</span></code> or <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">--</span><span class="n">editable</span></code> flag.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
 </code></pre></div>
 </div>
 <h2 id="install-the-development-dependencies">Install the development dependencies<a class="headerlink" href="#install-the-development-dependencies" title="Link to this heading">¶</a></h2>
 <p>The development dependencies include packages for linting and unit testing.
-These dependencies are stored in <code class="code highlight python docutils literal highlight-python"><span class="n">requirements</span><span class="o">-</span><span class="n">lint</span><span class="o">.</span><span class="n">txt</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="n">requirements</span><span class="o">-</span><span class="n">test</span><span class="o">.</span><span class="n">txt</span></code>.</p>
+These dependencies are stored in <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">requirements</span><span class="o">-</span><span class="n">lint</span><span class="o">.</span><span class="na">txt</span></code> and <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">requirements</span><span class="o">-</span><span class="n">test</span><span class="o">.</span><span class="na">txt</span></code>.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
 <div class="code-block-caption highlight"><span class="filename"><span class="caption-text">
 </span>requirements-lint.txt<a class="headerlink" href="#id1" title="Permalink to this code">¶</a></span></div>
@@ -13428,7 +13428,7 @@ These dependencies are stored in <code class="code highlight python docutils lit
 </code></pre></div>
 </div>
 </div>
-<p>Install the development dependencies by passing <code class="code highlight python docutils literal highlight-python"><span class="o">-</span><span class="n">r</span></code> to <code class="code highlight python docutils literal highlight-python"><span class="n">pip</span> <span class="n">install</span></code>.</p>
+<p>Install the development dependencies by passing <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">-</span><span class="n">r</span></code> to <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pip</span> <span class="n">install</span></code>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-lint.txt
 <span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-test.txt
 </code></pre></div>

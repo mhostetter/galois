@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13358,50 +13358,50 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_1_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[2]: </span>
-<span class="go">GF([[ 17,   4],</span>
-<span class="go">    [148, 205]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[ </span><span class="go go-Number">17</span><span class="go">,   </span><span class="go go-Number">4</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">148</span><span class="go">, </span><span class="go go-Number">205</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="go"># Mix and match integers and strings</span>
-<span class="gp">In [3]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [3]: </span><span class="nc">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[3]: </span>
-<span class="go">GF([[ 17,   4],</span>
-<span class="go">    [148, 205]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[ </span><span class="go go-Number">17</span><span class="go">,   </span><span class="go go-Number">4</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">148</span><span class="go">, </span><span class="go go-Number">205</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
-<span class="gp">In [5]: </span><span class="n">GF</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [5]: </span><span class="nc">GF</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[5]: </span>
-<span class="go">GF([[             α^2 + 2α + 2,                     α + 1],</span>
-<span class="go">    [ α^4 + 2α^3 + α^2 + α + 1, 2α^4 + α^3 + α^2 + 2α + 1]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[             </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,                     </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="go"># Mix and match integers and strings</span>
-<span class="gp">In [6]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [6]: </span><span class="nc">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[6]: </span>
-<span class="go">GF([[             α^2 + 2α + 2,                     α + 1],</span>
-<span class="go">    [ α^4 + 2α^3 + α^2 + α + 1, 2α^4 + α^3 + α^2 + 2α + 1]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[             </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,                     </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
-<span class="gp">In [8]: </span><span class="n">GF</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [8]: </span><span class="nc">GF</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[8]: </span>
-<span class="go">GF([[α^222,  α^69],</span>
-<span class="go">    [ α^54,  α^24]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">222</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">69</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">54</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">24</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="go"># Mix and match integers and strings</span>
-<span class="gp">In [9]: </span><span class="n">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
+<span class="gp">In [9]: </span><span class="nc">GF</span><span class="p">([[</span><span class="s2">"x^2 + 2x + 2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="s2">"x^4 + 2x^3 + x^2 + x + 1"</span><span class="p">,</span> <span class="mi">205</span><span class="p">]])</span>
 <span class="gh">Out[9]: </span>
-<span class="go">GF([[α^222,  α^69],</span>
-<span class="go">    [ α^54,  α^24]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">222</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">69</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">54</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">24</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -13417,41 +13417,41 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_2_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [10]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]]);</span> <span class="n">x</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [10]: </span><span class="n">x</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]]);</span> <span class="n">x</span>
 <span class="gh">Out[10]: </span>
 <span class="go">array([[ 17,   4],</span>
 <span class="go">       [148, 205]])</span>
 
-<span class="gp">In [11]: </span><span class="n">GF</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="gp">In [11]: </span><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <span class="gh">Out[11]: </span>
-<span class="go">GF([[ 17,   4],</span>
-<span class="go">    [148, 205]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[ </span><span class="go go-Number">17</span><span class="go">,   </span><span class="go go-Number">4</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">148</span><span class="go">, </span><span class="go go-Number">205</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [12]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]]);</span> <span class="n">x</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [12]: </span><span class="n">x</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]]);</span> <span class="n">x</span>
 <span class="gh">Out[12]: </span>
 <span class="go">array([[ 17,   4],</span>
 <span class="go">       [148, 205]])</span>
 
-<span class="gp">In [13]: </span><span class="n">GF</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="gp">In [13]: </span><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <span class="gh">Out[13]: </span>
-<span class="go">GF([[             α^2 + 2α + 2,                     α + 1],</span>
-<span class="go">    [ α^4 + 2α^3 + α^2 + α + 1, 2α^4 + α^3 + α^2 + 2α + 1]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[             </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,                     </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]]);</span> <span class="n">x</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="n">x</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array</span><span class="p">([[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">]]);</span> <span class="n">x</span>
 <span class="gh">Out[14]: </span>
 <span class="go">array([[ 17,   4],</span>
 <span class="go">       [148, 205]])</span>
 
-<span class="gp">In [15]: </span><span class="n">GF</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="gp">In [15]: </span><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <span class="gh">Out[15]: </span>
-<span class="go">GF([[α^222,  α^69],</span>
-<span class="go">    [ α^54,  α^24]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">222</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">69</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">54</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">24</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>

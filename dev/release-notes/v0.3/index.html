@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13526,11 +13526,11 @@ You're not viewing the latest version.
 <ul class="simple">
 <li><p>Increased minimum NumPy version to 1.21.0. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/441">#441</a>)</p></li>
 <li><p>Increased minimum Numba version to 0.55.0 (<a class="reference external" href="https://github.com/mhostetter/galois/pull/441">#441</a>)</p></li>
-<li><p>Modified <code class="docutils literal notranslate"><span class="pre">galois.GF()</span></code> and <code class="docutils literal notranslate"><span class="pre">galois.Field()</span></code> so that keyword arguments <code class="docutils literal notranslate"><span class="pre">irreducible_poly</span></code>, <code class="docutils literal notranslate"><span class="pre">primitive_element</span></code>, <code class="docutils literal notranslate"><span class="pre">verify</span></code>, <code class="docutils literal notranslate"><span class="pre">compile</span></code>, and <code class="docutils literal notranslate"><span class="pre">repr</span></code> may no longer be passed as positional arguments. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/442">#442</a>)</p></li>
+<li><p>Modified <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">Field</span><span class="p">()</span></code> so that keyword arguments <code class="code highlight docutils literal highlight-ipython"><span class="n">irreducible_poly</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">primitive_element</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">verify</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nb">compile</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nb">repr</span></code> may no longer be passed as positional arguments. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/442">#442</a>)</p></li>
 </ul>
 <h3 id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
 <ul>
-<li><p>Added a <code class="docutils literal notranslate"><span class="pre">galois.GF(p,</span> <span class="pre">m)</span></code> call signature in addition to <code class="docutils literal notranslate"><span class="pre">galois.GF(p**m)</span></code>. This also applies to <code class="docutils literal notranslate"><span class="pre">galois.Field()</span></code>. Separately specifying <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(m\)</span> eliminates the need to factor the order <span class="math notranslate nohighlight">\(p^m\)</span> in very large finite fields. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/442">#442</a>)</p>
+<li><p>Added a <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span></code> call signature in addition to <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="n">p</span><span class="o">**</span><span class="n">m</span><span class="p">)</span></code>. This also applies to <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">Field</span><span class="p">()</span></code>. Separately specifying <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(m\)</span> eliminates the need to factor the order <span class="math notranslate nohighlight">\(p^m\)</span> in very large finite fields. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/442">#442</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 <span class="go"># This is faster than galois.GF(2**409)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">409</span><span class="p">)</span>
@@ -13549,11 +13549,11 @@ You're not viewing the latest version.
 <li><p>Optimized matrix multiplication by parallelizing across multiple cores. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/440">#440</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">300</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="n">A</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">300</span><span class="p">,</span> <span class="mi">400</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
-<span class="gp">In [4]: </span><span class="n">B</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">B</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">500</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 
 <span class="go"># v0.2.0</span>
 <span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> A @ B
@@ -13568,11 +13568,11 @@ You're not viewing the latest version.
 <li><p>Optimized polynomial evaluation by parallelizing across multiple cores. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/440">#440</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span>
 
-<span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
 <span class="go"># v0.2.0</span>
 <span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> f(x)
@@ -13584,7 +13584,7 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
-<li><p>Fixed an occasional arithmetic type error in binary extension fields <span class="math notranslate nohighlight">\(\mathrm{GF}(2^m)\)</span> when using the built-in <code class="docutils literal notranslate"><span class="pre">np.bitwise_xor()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/441">#441</a>)</p></li>
+<li><p>Fixed an occasional arithmetic type error in binary extension fields <span class="math notranslate nohighlight">\(\mathrm{GF}(2^m)\)</span> when using the built-in <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">bitwise_xor</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/441">#441</a>)</p></li>
 </ul>
 <h3 id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13604,11 +13604,11 @@ You're not viewing the latest version.
 <span class="go"># v0.3.1</span>
 <span class="gp">In [2]: </span><span class="o">%</span><span class="k">time</span> galois.GF(2400610585866217)
 <span class="go">Wall time: 96 ms</span>
-<span class="gh">Out[2]: </span><span class="go">&lt;class 'galois.GF(2400610585866217)'&gt;</span>
+<span class="gh">Out[2]: </span><span class="go">&lt;class 'galois.</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2400610585866217</span><span class="go">)'&gt;</span>
 </code></pre></div>
 </div>
 </li>
-<li><p>Formatted the code and unit tests with <code class="docutils literal notranslate"><span class="pre">black</span></code> and <code class="docutils literal notranslate"><span class="pre">isort</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/446">#446</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/449">#449</a>)</p></li>
+<li><p>Formatted the code and unit tests with <code class="code highlight docutils literal highlight-ipython"><span class="n">black</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="n">isort</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/446">#446</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/449">#449</a>)</p></li>
 </ul>
 <h3 id="id2">Contributors<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13672,9 +13672,9 @@ This speeds up the creation of large finite fields. (<a class="reference externa
 <p><em>Released February 1, 2023</em></p>
 <h3 id="id5">Changes<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
 <ul>
-<li><p>Added a <code class="docutils literal notranslate"><span class="pre">terms</span></code> keyword argument to <code class="docutils literal notranslate"><span class="pre">irreducible_poly()</span></code>, <code class="docutils literal notranslate"><span class="pre">irreducible_polys()</span></code>, <code class="docutils literal notranslate"><span class="pre">primitive_poly()</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">primitive_polys()</span></code> to find a polynomial with a desired number of non-zero terms. This may be set to an integer
-or to <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/463">#463</a>)</p>
+<li><p>Added a <code class="code highlight docutils literal highlight-ipython"><span class="n">terms</span></code> keyword argument to <code class="code highlight docutils literal highlight-ipython"><span class="nf">irreducible_poly</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">irreducible_polys</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">primitive_poly</span><span class="p">()</span></code>, and
+<code class="code highlight docutils literal highlight-ipython"><span class="nf">primitive_polys</span><span class="p">()</span></code> to find a polynomial with a desired number of non-zero terms. This may be set to an integer
+or to <code class="code highlight docutils literal highlight-ipython"><span class="s2">"min"</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/463">#463</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
 <span class="go">Poly(x^9 + 2, GF(7))</span>
@@ -13689,29 +13689,29 @@ or to <code class="docutils literal notranslate"><span class="pre">&quot;min&quo
 </li>
 <li><p>Added a database of binary irreducible polynomials with degrees less than 10,000. These polynomials are
 lexicographically first and have the minimum number of non-zero terms. The database is accessed in
-<code class="docutils literal notranslate"><span class="pre">irreducible_poly()</span></code> when <code class="docutils literal notranslate"><span class="pre">terms=&quot;min&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">method=&quot;min&quot;</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/462">#462</a>)</p>
+<code class="code highlight docutils literal highlight-ipython"><span class="nf">irreducible_poly</span><span class="p">()</span></code> when <code class="code highlight docutils literal highlight-ipython"><span class="n">terms</span><span class="o">=</span><span class="s2">"min"</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="n">method</span><span class="o">=</span><span class="s2">"min"</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/462">#462</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
 <span class="go"># Manual search</span>
 <span class="gp">In [2]: </span><span class="o">%</span><span class="k">time</span> galois.irreducible_poly(2, 1001)
 <span class="go">CPU times: user 6.8 s, sys: 0 ns, total: 6.8 s</span>
 <span class="go">Wall time: 6.81 s</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(x^1001 + x^5 + x^3 + x + 1, GF(2))</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">1001</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
 <span class="go"># With the database</span>
 <span class="gp">In [3]: </span><span class="o">%</span><span class="k">time</span> galois.irreducible_poly(2, 1001, terms="min")
 <span class="go">CPU times: user 745 µs, sys: 0 ns, total: 745 µs</span>
 <span class="go">Wall time: 1.4 ms</span>
-<span class="gh">Out[3]: </span><span class="go">Poly(x^1001 + x^17 + 1, GF(2))</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">1001</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">17</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 </code></pre></div>
 </div>
 </li>
-<li><p>Memoized expensive polynomial tests <code class="docutils literal notranslate"><span class="pre">Poly.is_irreducible()</span></code> and <code class="docutils literal notranslate"><span class="pre">Poly.is_primitive()</span></code>. Now, the expense of those
+<li><p>Memoized expensive polynomial tests <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">is_irreducible</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">is_primitive</span><span class="p">()</span></code>. Now, the expense of those
 calculations for a given polynomial is only incurred once. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/470">#470</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">"x^1001 + x^17 + 1"</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(x^1001 + x^17 + 1, GF(2))</span>
+<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="o">.</span><span class="nf">Str</span><span class="p">(</span><span class="s2">"x^1001 + x^17 + 1"</span><span class="p">);</span> <span class="n">f</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">1001</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">17</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
 <span class="gp">In [3]: </span><span class="o">%</span><span class="k">time</span> f.is_irreducible()
 <span class="go">CPU times: user 1.05 s, sys: 3.47 ms, total: 1.05 s</span>
@@ -13725,10 +13725,10 @@ calculations for a given polynomial is only incurred once. (<a class="reference 
 </code></pre></div>
 </div>
 </li>
-<li><p>Added tests for Conway polynomials <code class="docutils literal notranslate"><span class="pre">Poly.is_conway()</span></code> and <code class="docutils literal notranslate"><span class="pre">Poly.is_conway_consistent()</span></code>.
+<li><p>Added tests for Conway polynomials <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">is_conway</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">is_conway_consistent</span><span class="p">()</span></code>.
 (<a class="reference external" href="https://github.com/mhostetter/galois/pull/469">#469</a>)</p></li>
 <li><p>Added the ability to manually search for a Conway polynomial if it is not found in Frank Luebeck’s database,
-using <code class="docutils literal notranslate"><span class="pre">conway_poly(p,</span> <span class="pre">m,</span> <span class="pre">search=True)</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/469">#469</a>)</p></li>
+using <code class="code highlight docutils literal highlight-ipython"><span class="nf">conway_poly</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">search</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/469">#469</a>)</p></li>
 <li><p>Various documentation improvements.</p></li>
 </ul>
 <h3 id="id6">Contributors<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
@@ -13742,7 +13742,7 @@ using <code class="docutils literal notranslate"><span class="pre">conway_poly(p
 <ul class="simple">
 <li><p>Added support for Python 3.11. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/415">#415</a>)</p></li>
 <li><p>Added support for NumPy 1.24. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/415">#415</a>)</p></li>
-<li><p>Fixed indexing bug in <code class="docutils literal notranslate"><span class="pre">FieldArray.plu_decompose()</span></code> for certain input arrays. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/477">#477</a>)</p></li>
+<li><p>Fixed indexing bug in <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">plu_decompose</span><span class="p">()</span></code> for certain input arrays. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/477">#477</a>)</p></li>
 </ul>
 <h3 id="id8">Contributors<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13752,7 +13752,7 @@ using <code class="docutils literal notranslate"><span class="pre">conway_poly(p
 <p><em>Released May 9, 2023</em></p>
 <h3 id="id9">Changes<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Added <code class="docutils literal notranslate"><span class="pre">py.typed</span></code> file to indicate to <code class="docutils literal notranslate"><span class="pre">mypy</span></code> and other type checkers that <code class="docutils literal notranslate"><span class="pre">galois</span></code> supports typing. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/481">#481</a>)</p></li>
+<li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">py</span><span class="o">.</span><span class="na">typed</span></code> file to indicate to <code class="code highlight docutils literal highlight-ipython"><span class="n">mypy</span></code> and other type checkers that <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span></code> supports typing. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/481">#481</a>)</p></li>
 <li><p>Fixed bug with multiple, concurrent BCH and/or Reed Solomon decoders. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/484">#484</a>)</p></li>
 </ul>
 <h3 id="id10">Contributors<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
@@ -13780,8 +13780,8 @@ using <code class="docutils literal notranslate"><span class="pre">conway_poly(p
 <ul class="simple">
 <li><p>Added wheel factorization for finding large primes. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/527">#527</a>)</p></li>
 <li><p>Improved type annotations. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/510">#510</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/511">#511</a>)</p></li>
-<li><p>Removed optional <code class="docutils literal notranslate"><span class="pre">[dev]</span></code> extra. If developing, install from <code class="docutils literal notranslate"><span class="pre">requirements-dev.txt</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/521">#521</a>)</p></li>
-<li><p>Fixed bugs in <code class="docutils literal notranslate"><span class="pre">prev_prime()</span></code> and <code class="docutils literal notranslate"><span class="pre">next_prime()</span></code> for large primes. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/527">#527</a>)</p></li>
+<li><p>Removed optional <code class="code highlight docutils literal highlight-ipython"><span class="p">[</span><span class="n">dev</span><span class="p">]</span></code> extra. If developing, install from <code class="code highlight docutils literal highlight-ipython"><span class="n">requirements</span><span class="o">-</span><span class="n">dev</span><span class="o">.</span><span class="na">txt</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/521">#521</a>)</p></li>
+<li><p>Fixed bugs in <code class="code highlight docutils literal highlight-ipython"><span class="nf">prev_prime</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">next_prime</span><span class="p">()</span></code> for large primes. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/527">#527</a>)</p></li>
 </ul>
 <h3 id="id14">Contributors<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13795,7 +13795,7 @@ using <code class="docutils literal notranslate"><span class="pre">conway_poly(p
 <li><p>Added support for Python 3.12. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/534">#534</a>)</p></li>
 <li><p>Added support for NumPy 1.26. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/534">#534</a>)</p></li>
 <li><p>Added support for Numba 0.59. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/534">#534</a>)</p></li>
-<li><p>Fixed bug in <code class="docutils literal notranslate"><span class="pre">FieldArray.multiplicative_order()</span></code> for large fields. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/533">#533</a>)</p></li>
+<li><p>Fixed bug in <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span></code> for large fields. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/533">#533</a>)</p></li>
 </ul>
 <h3 id="id16">Contributors<a class="headerlink" href="#id16" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13805,7 +13805,7 @@ using <code class="docutils literal notranslate"><span class="pre">conway_poly(p
 <p><em>Released June 10, 2024</em></p>
 <h3 id="id17">Changes<a class="headerlink" href="#id17" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Added support for <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-OO</span></code> optimization. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/545">#545</a>)</p></li>
+<li><p>Added support for <code class="code highlight docutils literal highlight-ipython"><span class="n">python</span> <span class="o">-</span><span class="n">OO</span></code> optimization. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/545">#545</a>)</p></li>
 <li><p>Improved documentation in minor ways.</p></li>
 </ul>
 <h3 id="id18">Contributors<a class="headerlink" href="#id18" title="Link to this heading">¶</a></h3>
@@ -13817,7 +13817,7 @@ using <code class="docutils literal notranslate"><span class="pre">conway_poly(p
 <p><em>Released June 23, 2024</em></p>
 <h3 id="id19">Changes<a class="headerlink" href="#id19" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Added support for <code class="docutils literal notranslate"><span class="pre">ufunc_mode=&quot;python-calculate&quot;</span></code> for all fields. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/551">#551</a>)</p></li>
+<li><p>Added support for <code class="code highlight docutils literal highlight-ipython"><span class="n">ufunc_mode</span><span class="o">=</span><span class="s2">"python-calculate"</span></code> for all fields. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/551">#551</a>)</p></li>
 </ul>
 <h3 id="id20">Contributors<a class="headerlink" href="#id20" title="Link to this heading">¶</a></h3>
 <ul class="simple">

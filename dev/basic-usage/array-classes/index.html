@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13467,9 +13467,9 @@ You're not viewing the latest version.
 <p>The <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> library subclasses <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a> to provide arithmetic over Galois fields and rings (future).</p>
 <h2 id="array-subclasses"><a class="reference internal" href="../../api/galois.Array/" title="galois.Array (Python class) — An abstract ndarray subclass over a Galois field or Galois ring."><code class="xref py py-class docutils literal notranslate"><span class="pre">Array</span></code></a> subclasses<a class="headerlink" href="#array-subclasses" title="Link to this heading">¶</a></h2>
 <p>The main abstract base class is <a class="reference internal" href="../../api/galois.Array/" title="galois.Array (Python class) — An abstract ndarray subclass over a Galois field or Galois ring."><code class="xref py py-class docutils literal notranslate"><span class="pre">Array</span></code></a>. It has two abstract subclasses: <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> and
-<code class="code highlight python docutils literal highlight-python"><span class="n">RingArray</span></code> (future). None of these abstract classes may be instantiated directly. Instead, specific
+<code class="code highlight ipython docutils literal highlight-ipython"><span class="n">RingArray</span></code> (future). None of these abstract classes may be instantiated directly. Instead, specific
 subclasses for <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> and <span class="math notranslate nohighlight">\(\mathrm{GR}(p^e, m)\)</span> are created at runtime with <a class="reference internal" href="../../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a>
-and <code class="code highlight python docutils literal highlight-python"><span class="n">GR</span><span class="p">()</span></code> (future).</p>
+and <code class="code highlight ipython docutils literal highlight-ipython"><span class="nf">GR</span><span class="p">()</span></code> (future).</p>
 <h2 id="fieldarray-subclasses"><a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclasses<a class="headerlink" href="#fieldarray-subclasses" title="Link to this heading">¶</a></h2>
 <p>A <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass is created using the class factory function <a class="reference internal" href="../../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:3">
@@ -13480,11 +13480,11 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_1_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nb">print</span><span class="p">(</span><span class="nc">GF</span><span class="o">.</span><span class="na">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
-<span class="go">  name: GF(3^5)</span>
+<span class="go">  name: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 <span class="go">  characteristic: 3</span>
 <span class="go">  degree: 5</span>
 <span class="go">  order: 243</span>
@@ -13495,11 +13495,11 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
-<span class="gp">In [4]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="nb">print</span><span class="p">(</span><span class="nc">GF</span><span class="o">.</span><span class="na">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
-<span class="go">  name: GF(3^5)</span>
+<span class="go">  name: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 <span class="go">  characteristic: 3</span>
 <span class="go">  degree: 5</span>
 <span class="go">  order: 243</span>
@@ -13510,11 +13510,11 @@ Power</label></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
-<span class="gp">In [6]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="gp">In [6]: </span><span class="nb">print</span><span class="p">(</span><span class="nc">GF</span><span class="o">.</span><span class="na">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
-<span class="go">  name: GF(3^5)</span>
+<span class="go">  name: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 <span class="go">  characteristic: 3</span>
 <span class="go">  degree: 5</span>
 <span class="go">  order: 243</span>
@@ -13528,11 +13528,11 @@ Power</label></div>
 </div><details class="tip admonition">
 <summary class="admonition-title">Speed up creation of large finite field classes</summary><p>For very large finite fields, the <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass creation time can be reduced by explicitly specifying
 <span class="math notranslate nohighlight">\(p\)</span> and <span class="math notranslate nohighlight">\(m\)</span>. This eliminates the need to factor the order <span class="math notranslate nohighlight">\(p^m\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [7]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
 
-<span class="gp">In [8]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="gp">In [8]: </span><span class="nb">print</span><span class="p">(</span><span class="nc">GF</span><span class="o">.</span><span class="na">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
-<span class="go">  name: GF(2^100)</span>
+<span class="go">  name: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">100</span><span class="go">)</span>
 <span class="go">  characteristic: 2</span>
 <span class="go">  degree: 100</span>
 <span class="go">  order: 1267650600228229401496703205376</span>
@@ -13542,13 +13542,13 @@ Power</label></div>
 </code></pre></div>
 </div>
 <p>Furthermore, if you already know the desired irreducible polynomial is irreducible and the primitive element is a generator of
-the multiplicative group, you can specify <code class="code highlight python docutils literal highlight-python"><span class="n">verify</span><span class="o">=</span><span class="kc">False</span></code> to skip the verification step. This eliminates the need to factor
+the multiplicative group, you can specify <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">verify</span><span class="o">=</span><span class="kc">False</span></code> to skip the verification step. This eliminates the need to factor
 <span class="math notranslate nohighlight">\(p^m - 1\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">109987</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="o">=</span><span class="s2">"x^4 + 3x^2 + 100525x + 3"</span><span class="p">,</span> <span class="n">primitive_element</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">109987</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="o">=</span><span class="s2">"x^4 + 3x^2 + 100525x + 3"</span><span class="p">,</span> <span class="n">primitive_element</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-<span class="gp">In [10]: </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="gp">In [10]: </span><span class="nb">print</span><span class="p">(</span><span class="nc">GF</span><span class="o">.</span><span class="na">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
-<span class="go">  name: GF(109987^4)</span>
+<span class="go">  name: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">109987</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">)</span>
 <span class="go">  characteristic: 109987</span>
 <span class="go">  degree: 4</span>
 <span class="go">  order: 146340800268433348561</span>
@@ -13558,14 +13558,14 @@ the multiplicative group, you can specify <code class="code highlight python doc
 </code></pre></div>
 </div>
 </details>
-<p>The <code class="code highlight python docutils literal highlight-python"><span class="n">GF</span></code> class is a subclass of <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> and a subclasses of <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [11]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">GF</span><span class="p">,</span> <span class="n">galois</span><span class="o">.</span><span class="n">FieldArray</span><span class="p">)</span>
+<p>The <code class="code highlight ipython docutils literal highlight-ipython"><span class="nc">GF</span></code> class is a subclass of <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> and a subclasses of <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [11]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="nc">GF</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">FieldArray</span><span class="p">)</span>
 <span class="gh">Out[11]: </span><span class="go">True</span>
 
-<span class="gp">In [12]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">GF</span><span class="p">,</span> <span class="n">galois</span><span class="o">.</span><span class="n">Array</span><span class="p">)</span>
+<span class="gp">In [12]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="nc">GF</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Array</span><span class="p">)</span>
 <span class="gh">Out[12]: </span><span class="go">True</span>
 
-<span class="gp">In [13]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">GF</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+<span class="gp">In [13]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="nc">GF</span><span class="p">,</span> <span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">)</span>
 <span class="gh">Out[13]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
@@ -13573,14 +13573,14 @@ the multiplicative group, you can specify <code class="code highlight python doc
 <p><a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclasses of the same type (order, irreducible polynomial, and primitive element) are singletons.</p>
 <p>Here is the creation (twice) of the field <span class="math notranslate nohighlight">\(\mathrm{GF}(3^5)\)</span> defined with the default irreducible
 polynomial <span class="math notranslate nohighlight">\(x^5 + 2x + 1\)</span>. They <em>are</em> the same class (a singleton), not just equivalent classes.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span> <span class="ow">is</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span> <span class="ow">is</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 <span class="gh">Out[14]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
-<p>The expense of class creation is incurred only once. So, subsequent calls of <code class="code highlight python docutils literal highlight-python"><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span></code> are extremely inexpensive.</p>
+<p>The expense of class creation is incurred only once. So, subsequent calls of <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span></code> are extremely inexpensive.</p>
 <p>However, the field <span class="math notranslate nohighlight">\(\mathrm{GF}(3^5)\)</span> defined with irreducible polynomial <span class="math notranslate nohighlight">\(x^5 + x^2 + x + 2\)</span>, while isomorphic to the
 first field, has different arithmetic. As such, <a class="reference internal" href="../../api/galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a> returns a unique <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span> <span class="ow">is</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="o">=</span><span class="s2">"x^5 + x^2 + x + 2"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span> <span class="ow">is</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="o">=</span><span class="s2">"x^5 + x^2 + x + 2"</span><span class="p">)</span>
 <span class="gh">Out[15]: </span><span class="go">False</span>
 </code></pre></div>
 </div>
@@ -13588,12 +13588,12 @@ first field, has different arithmetic. As such, <a class="reference internal" hr
 <p>All of the methods and properties related to <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span>, not one of its arrays, are documented as class methods
 and class properties in <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a>. For example, the irreducible polynomial of the finite field is accessed
 with <a class="reference internal" href="../../api/galois.FieldArray.irreducible_poly/" title="galois.FieldArray.irreducible_poly (Python property) — The irreducible polynomial $f(x)$ of the Galois field $mathrm{GF}(p^m)$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">irreducible_poly</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">GF</span><span class="o">.</span><span class="n">irreducible_poly</span>
-<span class="gh">Out[16]: </span><span class="go">Poly(x^5 + 2x + 1, GF(3))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="nc">GF</span><span class="o">.</span><span class="na">irreducible_poly</span>
+<span class="gh">Out[16]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <h2 id="fieldarray-instances"><a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instances<a class="headerlink" href="#fieldarray-instances" title="Link to this heading">¶</a></h2>
-<p>A <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instance is created using <code class="code highlight python docutils literal highlight-python"><span class="n">GF</span></code>’s constructor.</p>
+<p>A <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instance is created using <code class="code highlight ipython docutils literal highlight-ipython"><span class="nc">GF</span></code>’s constructor.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:3">
 <input checked type="radio" id="__tabbed_2_1" name="__tabbed_2"><input type="radio" id="__tabbed_2_2" name="__tabbed_2"><input type="radio" id="__tabbed_2_3" name="__tabbed_2"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_2_1">
@@ -13602,54 +13602,54 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_2_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [17]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">23</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">124</span><span class="p">])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [17]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([</span><span class="mi">23</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">124</span><span class="p">])</span>
 
 <span class="gp">In [18]: </span><span class="n">x</span>
-<span class="gh">Out[18]: </span><span class="go">GF([ 23,  78, 163, 124], order=3^5)</span>
+<span class="gh">Out[18]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">23</span><span class="go">,  </span><span class="go go-Number">78</span><span class="go">, </span><span class="go go-Number">163</span><span class="go">, </span><span class="go go-Number">124</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [19]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">23</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">124</span><span class="p">])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [19]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([</span><span class="mi">23</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">124</span><span class="p">])</span>
 
 <span class="gp">In [20]: </span><span class="n">x</span>
 <span class="gh">Out[20]: </span>
-<span class="go">GF([            2α^2 + α + 2,         2α^3 + 2α^2 + 2α,</span>
-<span class="go">                    2α^4 + 1, α^4 + α^3 + α^2 + 2α + 1], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([            </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,         </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">,</span>
+<span class="go">                    </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [21]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">23</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">124</span><span class="p">])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [21]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([</span><span class="mi">23</span><span class="p">,</span> <span class="mi">78</span><span class="p">,</span> <span class="mi">163</span><span class="p">,</span> <span class="mi">124</span><span class="p">])</span>
 
 <span class="gp">In [22]: </span><span class="n">x</span>
-<span class="gh">Out[22]: </span><span class="go">GF([ α^17, α^132, α^241,  α^41], order=3^5)</span>
+<span class="gh">Out[22]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">17</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">132</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">241</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">41</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-</div><p>The array <code class="code highlight python docutils literal highlight-python"><span class="n">x</span></code> is an instance of <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> and also an instance of <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [23]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">GF</span><span class="p">)</span>
+</div><p>The array <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">x</span></code> is an instance of <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> and also an instance of <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code></a>.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [23]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nc">GF</span><span class="p">)</span>
 <span class="gh">Out[23]: </span><span class="go">True</span>
 
-<span class="gp">In [24]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">galois</span><span class="o">.</span><span class="n">FieldArray</span><span class="p">)</span>
+<span class="gp">In [24]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">FieldArray</span><span class="p">)</span>
 <span class="gh">Out[24]: </span><span class="go">True</span>
 
-<span class="gp">In [25]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">galois</span><span class="o">.</span><span class="n">Array</span><span class="p">)</span>
+<span class="gp">In [25]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Array</span><span class="p">)</span>
 <span class="gh">Out[25]: </span><span class="go">True</span>
 
-<span class="gp">In [26]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+<span class="gp">In [26]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">)</span>
 <span class="gh">Out[26]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
 <p>The <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass is easily recovered from a <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instance using <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">type</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [27]: </span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">is</span> <span class="n">GF</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [27]: </span><span class="nb">type</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">is</span> <span class="nc">GF</span>
 <span class="gh">Out[27]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
 <h3 id="constructors">Constructors<a class="headerlink" href="#constructors" title="Link to this heading">¶</a></h3>
 <p>Several classmethods are defined in <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> that function as alternate constructors. By convention,
-alternate constructors use <code class="code highlight python docutils literal highlight-python"><span class="n">PascalCase</span></code> while other classmethods use <code class="code highlight python docutils literal highlight-python"><span class="n">snake_case</span></code>.</p>
+alternate constructors use <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">PascalCase</span></code> while other classmethods use <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">snake_case</span></code>.</p>
 <p>For example, to generate a random array of given shape call <a class="reference internal" href="../../api/galois.FieldArray.Random/" title="galois.FieldArray.Random (Python method) — Creates an array with random elements."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Random()</span></code></a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:3">
 <input checked type="radio" id="__tabbed_3_1" name="__tabbed_3"><input type="radio" id="__tabbed_3_2" name="__tabbed_3"><input type="radio" id="__tabbed_3_3" name="__tabbed_3"><div class="tabbed-labels docutils">
@@ -13659,29 +13659,29 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_3_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [28]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [28]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gh">Out[28]: </span>
-<span class="go">GF([[242, 216],</span>
-<span class="go">    [ 32, 114],</span>
-<span class="go">    [230, 179]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">242</span><span class="go">, </span><span class="go go-Number">216</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">32</span><span class="go">, </span><span class="go go-Number">114</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">230</span><span class="go">, </span><span class="go go-Number">179</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [29]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [29]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gh">Out[29]: </span>
-<span class="go">GF([[2α^4 + 2α^3 + 2α^2 + 2α + 2,                 2α^4 + 2α^3],</span>
-<span class="go">    [                α^3 + α + 2,              α^4 + α^3 + 2α],</span>
-<span class="go">    [  2α^4 + 2α^3 + α^2 + α + 2,         2α^4 + α^2 + 2α + 2]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,                 </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go">],</span>
+<span class="go">    [                </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,              </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">],</span>
+<span class="go">    [  </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,         </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="gh">Out[30]: </span>
-<span class="go">GF([[α^185, α^193],</span>
-<span class="go">    [ α^49, α^231],</span>
-<span class="go">    [ α^81,  α^60]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">185</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">193</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">49</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">231</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">81</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">60</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -13695,32 +13695,32 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_4_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [31]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Identity</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [31]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">Identity</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="gh">Out[31]: </span>
-<span class="go">GF([[1, 0, 0, 0],</span>
-<span class="go">    [0, 1, 0, 0],</span>
-<span class="go">    [0, 0, 1, 0],</span>
-<span class="go">    [0, 0, 0, 1]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [32]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Identity</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [32]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">Identity</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="gh">Out[32]: </span>
-<span class="go">GF([[1, 0, 0, 0],</span>
-<span class="go">    [0, 1, 0, 0],</span>
-<span class="go">    [0, 0, 1, 0],</span>
-<span class="go">    [0, 0, 0, 1]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [33]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Identity</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [33]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">Identity</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
 <span class="gh">Out[33]: </span>
-<span class="go">GF([[1, 0, 0, 0],</span>
-<span class="go">    [0, 1, 0, 0],</span>
-<span class="go">    [0, 0, 1, 0],</span>
-<span class="go">    [0, 0, 0, 1]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -13728,7 +13728,7 @@ Power</label></div>
 </div><h3 id="methods">Methods<a class="headerlink" href="#methods" title="Link to this heading">¶</a></h3>
 <p>All of the methods that act on <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instances are documented as instance methods in <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a>.
 For example, the multiplicative order of each finite field element is calculated using <a class="reference internal" href="../../api/galois.FieldArray.multiplicative_order/" title="galois.FieldArray.multiplicative_order (Python method) — Computes the multiplicative order $operatorname{ord}(x)$ of each element in $x$."><code class="xref py py-meth docutils literal notranslate"><span class="pre">multiplicative_order()</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [34]: </span><span class="n">x</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [34]: </span><span class="n">x</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span>
 <span class="gh">Out[34]: </span><span class="go">array([242,  11, 242, 242])</span>
 </code></pre></div>
 </div>

@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13354,13 +13354,13 @@ You're not viewing the latest version.
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
 <p>The entries of <a class="reference internal" href="#" title="galois.Poly.nonzero_coeffs (Python property) — The non-zero coefficients of the polynomial in degree-descending order."><code class="xref py py-attr docutils literal notranslate"><span class="pre">nonzero_coeffs</span></code></a> are paired with <a class="reference internal" href="../galois.Poly.nonzero_degrees/" title="galois.Poly.nonzero_degrees (Python property) — An array of the polynomial degrees that have non-zero coefficients in descending order."><code class="xref py py-attr docutils literal notranslate"><span class="pre">nonzero_degrees</span></code></a>.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">p</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">);</span> <span class="n">p</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(3x^3 + 5x + 2, GF(7))</span>
+<span class="gp">In [2]: </span><span class="n">p</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">);</span> <span class="n">p</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [3]: </span><span class="n">p</span><span class="o">.</span><span class="n">nonzero_coeffs</span>
-<span class="gh">Out[3]: </span><span class="go">GF([3, 5, 2], order=7)</span>
+<span class="gp">In [3]: </span><span class="n">p</span><span class="o">.</span><span class="na">nonzero_coeffs</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">2</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13333,17 +13333,17 @@ You're not viewing the latest version.
 <dd><p>The shift register taps <span class="math notranslate nohighlight">\(T = [-a_1, -a_2, \dots, -a_{n-1}, -a_n]\)</span>. The taps of the shift register define
 the linear recurrence relation.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">characteristic_poly</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">);</span> <span class="n">characteristic_poly</span>
-<span class="gh">Out[1]: </span><span class="go">Poly(x^4 + x^2 + 3x + 5, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">characteristic_poly</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">);</span> <span class="n">characteristic_poly</span>
+<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [2]: </span><span class="n">taps</span> <span class="o">=</span> <span class="o">-</span><span class="n">characteristic_poly</span><span class="o">.</span><span class="n">coeffs</span><span class="p">[</span><span class="mi">1</span><span class="p">:];</span> <span class="n">taps</span>
-<span class="gh">Out[2]: </span><span class="go">GF([0, 6, 4, 2], order=7)</span>
+<span class="gp">In [2]: </span><span class="n">taps</span> <span class="o">=</span> <span class="o">-</span><span class="n">characteristic_poly</span><span class="o">.</span><span class="na">coeffs</span><span class="p">[</span><span class="mi">1</span><span class="p">:];</span> <span class="n">taps</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">2</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 
-<span class="gp">In [3]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">FLFSR</span><span class="o">.</span><span class="n">Taps</span><span class="p">(</span><span class="n">taps</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">FLFSR</span><span class="o">.</span><span class="nf">Taps</span><span class="p">(</span><span class="n">taps</span><span class="p">)</span>
 
 <span class="gp">In [4]: </span><span class="nb">print</span><span class="p">(</span><span class="n">lfsr</span><span class="p">)</span>
 <span class="go">Fibonacci LFSR:</span>
-<span class="go">  field: GF(7)</span>
+<span class="go">  field: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">)</span>
 <span class="go">  feedback_poly: 1 + x^2 + 3x^3 + 5x^4</span>
 <span class="go">  characteristic_poly: x^4 + x^2 + 3x + 5</span>
 <span class="go">  taps: [0 6 4 2]</span>

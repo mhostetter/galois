@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13351,7 +13351,7 @@ equivalent of <a class="reference external" href="https://numpy.org/doc/stable/r
 <p>See <a class="reference internal" href="../galois.set_printoptions/" title="galois.set_printoptions (Python function) — Modifies the print options for the package. This function is the galois equivalent of numpy.set_printoptions()."><code class="xref py py-func docutils literal notranslate"><span class="pre">set_printoptions()</span></code></a> for the full list of available options.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p>A context manager for use in a <code class="code highlight python docutils literal highlight-python"><span class="k">with</span></code> statement. The print options are only modified inside the <code class="code highlight python docutils literal highlight-python"><span class="k">with</span></code> block.</p>
+<dd class="field-odd"><p>A context manager for use in a <code class="code highlight ipython docutils literal highlight-ipython"><span class="k">with</span></code> statement. The print options are only modified inside the <code class="code highlight ipython docutils literal highlight-ipython"><span class="k">with</span></code> block.</p>
 </dd>
 </dl>
 <div class="seealso collapsible admonition">
@@ -13360,11 +13360,11 @@ equivalent of <a class="reference external" href="https://numpy.org/doc/stable/r
 </div>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>By default, polynomials are displayed with descending degrees.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">109</span><span class="p">,</span> <span class="mi">83</span><span class="p">])</span>
+<span class="gp">In [2]: </span><span class="n">a</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([</span><span class="mi">109</span><span class="p">,</span> <span class="mi">83</span><span class="p">])</span>
 
-<span class="gp">In [3]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
+<span class="gp">In [3]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
 </code></pre></div>
 </div>
 <p>Modify the print options only inside the context manager.</p>
@@ -13372,7 +13372,7 @@ equivalent of <a class="reference external" href="https://numpy.org/doc/stable/r
 <span class="go">[α^4 + α^3 + 1       α^4 + 2]</span>
 <span class="go">3x^3 + 5x + 2</span>
 
-<span class="gp">In [5]: </span><span class="k">with</span> <span class="n">galois</span><span class="o">.</span><span class="n">printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">"asc"</span><span class="p">):</span>
+<span class="gp">In [5]: </span><span class="k">with</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">"asc"</span><span class="p">):</span>
 <span class="gp">   ...: </span>    <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="gp">   ...: </span>
 <span class="go">[1 + α^3 + α^4       2 + α^4]</span>

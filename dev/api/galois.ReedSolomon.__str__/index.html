@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13333,12 +13333,12 @@ You're not viewing the latest version.
 <dd><p>A formatted string with relevant properties of the Reed-Solomon code.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Construct a primitive, narrow-sense <span class="math notranslate nohighlight">\(\textrm{RS}(255, 223)\)</span> code over <span class="math notranslate nohighlight">\(\mathrm{GF}(2^8)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">rs</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">ReedSolomon</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">223</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">rs</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">ReedSolomon</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">223</span><span class="p">)</span>
 
 <span class="gp">In [2]: </span><span class="nb">print</span><span class="p">(</span><span class="n">rs</span><span class="p">)</span>
 <span class="go">Reed-Solomon Code:</span>
 <span class="go">  [n, k, d]: [255, 223, 33]</span>
-<span class="go">  field: GF(2^8)</span>
+<span class="go">  field: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">8</span><span class="go">)</span>
 <span class="go">  generator_poly: x^32 + 232x^31 + 29x^30 + 189x^29 + 50x^28 + 142x^27 + 246x^26 + 232x^25 + 15x^24 + 43x^23 + 82x^22 + 164x^21 + 238x^20 + x^19 + 158x^18 + 13x^17 + 119x^16 + 158x^15 + 224x^14 + 134x^13 + 227x^12 + 210x^11 + 163x^10 + 50x^9 + 107x^8 + 40x^7 + 27x^6 + 104x^5 + 253x^4 + 24x^3 + 239x^2 + 216x + 45</span>
 <span class="go">  is_primitive: True</span>
 <span class="go">  is_narrow_sense: True</span>
@@ -13346,12 +13346,12 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 <p>Construct a non-primitive, narrow-sense <span class="math notranslate nohighlight">\(\textrm{RS}(85, 65)\)</span> code over <span class="math notranslate nohighlight">\(\mathrm{GF}(2^8)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">rs</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">ReedSolomon</span><span class="p">(</span><span class="mi">85</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">8</span><span class="p">))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">rs</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">ReedSolomon</span><span class="p">(</span><span class="mi">85</span><span class="p">,</span> <span class="mi">65</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">8</span><span class="p">))</span>
 
 <span class="gp">In [4]: </span><span class="nb">print</span><span class="p">(</span><span class="n">rs</span><span class="p">)</span>
 <span class="go">Reed-Solomon Code:</span>
 <span class="go">  [n, k, d]: [85, 65, 21]</span>
-<span class="go">  field: GF(2^8)</span>
+<span class="go">  field: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">8</span><span class="go">)</span>
 <span class="go">  generator_poly: x^20 + 126x^19 + 190x^18 + 191x^17 + 96x^16 + 116x^15 + 137x^14 + 26x^13 + 203x^12 + 23x^11 + 208x^10 + 130x^9 + 104x^8 + 53x^7 + 188x^6 + 94x^5 + 146x^4 + 182x^3 + 210x^2 + 18x + 59</span>
 <span class="go">  is_primitive: False</span>
 <span class="go">  is_narrow_sense: True</span>

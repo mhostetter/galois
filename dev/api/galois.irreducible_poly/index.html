@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13526,17 +13526,17 @@ You're not viewing the latest version.
 </dd>
 <dt id="p-terms"><span class="n sig-name">terms</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-terms" title="Permalink to this definition">¶</a></dt><dd><p><p>The desired number of non-zero terms <span class="math notranslate nohighlight">\(t\)</span> in the polynomial.</p>
 <ul class="simple">
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> (default): Disregards the number of terms while searching for the polynomial.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="nb">int</span></code>: The exact number of non-zero terms in the polynomial.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"min"</span></code>: The minimum possible number of non-zero terms.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">None</span></code> (default): Disregards the number of terms while searching for the polynomial.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="nb">int</span></code>: The exact number of non-zero terms in the polynomial.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"min"</span></code>: The minimum possible number of non-zero terms.</p></li>
 </ul>
 </p>
 </dd>
 <dt id="p-method"><span class="n sig-name">method</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><span class="s">'min'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="s">'max'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="s">'random'</span></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'min'</span></code><a class="headerlink" href="#p-method" title="Permalink to this definition">¶</a></dt><dd><p><p>The search method for finding the irreducible polynomial.</p>
 <ul class="simple">
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"min"</span></code> (default): Returns the lexicographically first polynomial.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"max"</span></code>: Returns the lexicographically last polynomial.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"random"</span></code>: Returns a random polynomial.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"min"</span></code> (default): Returns the lexicographically first polynomial.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"max"</span></code>: Returns the lexicographically last polynomial.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"random"</span></code>: Returns a random polynomial.</p></li>
 </ul>
 </p>
 </dd>
@@ -13548,7 +13548,7 @@ You're not viewing the latest version.
 <p>Depending on the type of polynomial requested, this function may use a database of precomputed polynomials.
 Under these conditions, this function returns very quickly.</p>
 <ul class="simple">
-<li><p>For <span class="math notranslate nohighlight">\(q = 2\)</span>, <span class="math notranslate nohighlight">\(2 \le m \le 10000\)</span>, <code class="code highlight python docutils literal highlight-python"><span class="n">terms</span><span class="o">=</span><span class="s2">"min"</span></code>, and <code class="code highlight python docutils literal highlight-python"><span class="n">method</span><span class="o">=</span><span class="s2">"min"</span></code>, the
+<li><p>For <span class="math notranslate nohighlight">\(q = 2\)</span>, <span class="math notranslate nohighlight">\(2 \le m \le 10000\)</span>, <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">terms</span><span class="o">=</span><span class="s2">"min"</span></code>, and <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">method</span><span class="o">=</span><span class="s2">"min"</span></code>, the
 <a class="reference external" href="https://www.hpl.hp.com/techreports/98/HPL-98-135.pdf">HP Table of Low-Weight Binary Irreducible Polynomials</a> is used.</p></li>
 </ul>
 </div>
@@ -13558,7 +13558,7 @@ Under these conditions, this function returns very quickly.</p>
 </dd>
 <dt class="field-even" id="raises">Raises<span class="colon">:</span><a class="headerlink" href="#raises" title="Permalink to this headline">¶</a></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If no monic irreducible polynomial of degree <span class="math notranslate nohighlight">\(m\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> with
-<span class="math notranslate nohighlight">\(t\)</span> terms exists. If <code class="code highlight python docutils literal highlight-python"><span class="n">terms</span></code> is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> or <code class="code highlight python docutils literal highlight-python"><span class="s2">"min"</span></code>, this should never be raised.</p>
+<span class="math notranslate nohighlight">\(t\)</span> terms exists. If <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">terms</span></code> is <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">None</span></code> or <code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"min"</span></code>, this should never be raised.</p>
 </dd>
 </dl>
 <div class="seealso collapsible admonition">
@@ -13572,38 +13572,38 @@ Under these conditions, this function returns very quickly.</p>
 <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span>.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Find the lexicographically first, lexicographically last, and a random monic irreducible polynomial.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
-<span class="gh">Out[1]: </span><span class="go">Poly(x^3 + 2, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [2]: </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"max"</span><span class="p">)</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(x^3 + 6x^2 + 6x + 4, GF(7))</span>
+<span class="gp">In [2]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"max"</span><span class="p">)</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [3]: </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">)</span>
-<span class="gh">Out[3]: </span><span class="go">Poly(x^3 + 5x^2 + 5x + 2, GF(7))</span>
+<span class="gp">In [3]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">)</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>Find the lexicographically first monic irreducible polynomial with four terms.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">terms</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[4]: </span><span class="go">Poly(x^3 + x^2 + x + 2, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">terms</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>Find the lexicographically first monic irreducible polynomial with the minimum number of non-zero terms.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">terms</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
-<span class="gh">Out[5]: </span><span class="go">Poly(x^3 + 2, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">terms</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)</span>
+<span class="gh">Out[5]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>Monic irreducible polynomials scaled by non-zero field elements (now non-monic) are also irreducible.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="gp">In [7]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[7]: </span><span class="go">Poly(x^5 + x^4 + 5x^3 + 5x^2 + 4x + 6, GF(7))</span>
+<span class="gp">In [7]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">f</span>
+<span class="gh">Out[7]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">4</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [8]: </span><span class="k">assert</span> <span class="n">f</span><span class="o">.</span><span class="n">is_irreducible</span><span class="p">()</span>
+<span class="gp">In [8]: </span><span class="k">assert</span> <span class="n">f</span><span class="o">.</span><span class="nf">is_irreducible</span><span class="p">()</span>
 
-<span class="gp">In [9]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">f</span> <span class="o">*</span> <span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span> <span class="n">g</span>
-<span class="gh">Out[9]: </span><span class="go">Poly(3x^5 + 3x^4 + x^3 + x^2 + 5x + 4, GF(7))</span>
+<span class="gp">In [9]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">f</span> <span class="o">*</span> <span class="nc">GF</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span> <span class="n">g</span>
+<span class="gh">Out[9]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [10]: </span><span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">is_irreducible</span><span class="p">()</span>
+<span class="gp">In [10]: </span><span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="nf">is_irreducible</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </dd></dl>

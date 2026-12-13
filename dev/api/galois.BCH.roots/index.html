@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13335,35 +13335,35 @@ You're not viewing the latest version.
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Construct a binary narrow-sense <span class="math notranslate nohighlight">\(\textrm{BCH}(15, 7)\)</span> code with first consecutive root
 <span class="math notranslate nohighlight">\(\alpha\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">bch</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">BCH</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">7</span><span class="p">);</span> <span class="n">bch</span>
-<span class="gh">Out[1]: </span><span class="go">&lt;BCH Code: [15, 7, 5] over GF(2)&gt;</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">bch</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">BCH</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">7</span><span class="p">);</span> <span class="n">bch</span>
+<span class="gh">Out[1]: </span><span class="go">&lt;BCH Code: [15, 7, 5] over </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">)&gt;</span>
 
-<span class="gp">In [2]: </span><span class="n">bch</span><span class="o">.</span><span class="n">roots</span>
-<span class="gh">Out[2]: </span><span class="go">GF([2, 4, 8, 3], order=2^4)</span>
+<span class="gp">In [2]: </span><span class="n">bch</span><span class="o">.</span><span class="na">roots</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">8</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">)</span>
 
-<span class="gp">In [3]: </span><span class="n">bch</span><span class="o">.</span><span class="n">generator_poly</span>
-<span class="gh">Out[3]: </span><span class="go">Poly(x^8 + x^7 + x^6 + x^4 + 1, GF(2))</span>
+<span class="gp">In [3]: </span><span class="n">bch</span><span class="o">.</span><span class="na">generator_poly</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">8</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">7</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">6</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
-<span class="go"># Evaluate the generator polynomial at its roots in GF(q^m)</span>
-<span class="gp">In [4]: </span><span class="n">bch</span><span class="o">.</span><span class="n">generator_poly</span><span class="p">(</span><span class="n">bch</span><span class="o">.</span><span class="n">roots</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">bch</span><span class="o">.</span><span class="n">extension_field</span><span class="p">)</span>
-<span class="gh">Out[4]: </span><span class="go">GF([0, 0, 0, 0], order=2^4)</span>
+<span class="go"># Evaluate the generator polynomial at its roots in </span><span class="go go-Label">GF</span><span class="go">(q^m)</span>
+<span class="gp">In [4]: </span><span class="n">bch</span><span class="o">.</span><span class="nf">generator_poly</span><span class="p">(</span><span class="n">bch</span><span class="o">.</span><span class="na">roots</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">bch</span><span class="o">.</span><span class="na">extension_field</span><span class="p">)</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">)</span>
 </code></pre></div>
 </div>
 <p>Construct a binary non-narrow-sense <span class="math notranslate nohighlight">\(\textrm{BCH}(15, 7)\)</span> code with first consecutive root
 <span class="math notranslate nohighlight">\(\alpha^3\)</span>. Notice the design distance of this code is only 3 and it only has 2 roots
 in <span class="math notranslate nohighlight">\(\mathrm{GF}(2^4)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">bch</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">BCH</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">);</span> <span class="n">bch</span>
-<span class="gh">Out[5]: </span><span class="go">&lt;BCH Code: [15, 7, 3] over GF(2)&gt;</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">bch</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">BCH</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mi">3</span><span class="p">);</span> <span class="n">bch</span>
+<span class="gh">Out[5]: </span><span class="go">&lt;BCH Code: [15, 7, 3] over </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">)&gt;</span>
 
-<span class="gp">In [6]: </span><span class="n">bch</span><span class="o">.</span><span class="n">roots</span>
-<span class="gh">Out[6]: </span><span class="go">GF([8, 3], order=2^4)</span>
+<span class="gp">In [6]: </span><span class="n">bch</span><span class="o">.</span><span class="na">roots</span>
+<span class="gh">Out[6]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">8</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">)</span>
 
-<span class="gp">In [7]: </span><span class="n">bch</span><span class="o">.</span><span class="n">generator_poly</span>
-<span class="gh">Out[7]: </span><span class="go">Poly(x^8 + x^7 + x^6 + x^4 + 1, GF(2))</span>
+<span class="gp">In [7]: </span><span class="n">bch</span><span class="o">.</span><span class="na">generator_poly</span>
+<span class="gh">Out[7]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">8</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">7</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">6</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
-<span class="go"># Evaluate the generator polynomial at its roots in GF(q^m)</span>
-<span class="gp">In [8]: </span><span class="n">bch</span><span class="o">.</span><span class="n">generator_poly</span><span class="p">(</span><span class="n">bch</span><span class="o">.</span><span class="n">roots</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">bch</span><span class="o">.</span><span class="n">extension_field</span><span class="p">)</span>
-<span class="gh">Out[8]: </span><span class="go">GF([0, 0], order=2^4)</span>
+<span class="go"># Evaluate the generator polynomial at its roots in </span><span class="go go-Label">GF</span><span class="go">(q^m)</span>
+<span class="gp">In [8]: </span><span class="n">bch</span><span class="o">.</span><span class="nf">generator_poly</span><span class="p">(</span><span class="n">bch</span><span class="o">.</span><span class="na">roots</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">bch</span><span class="o">.</span><span class="na">extension_field</span><span class="p">)</span>
+<span class="gh">Out[8]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

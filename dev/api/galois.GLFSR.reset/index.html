@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13390,7 +13390,7 @@ You're not viewing the latest version.
 <dl class="field-list simple">
 <dt class="field-odd" id="parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="p-state"><span class="n sig-name">state</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.ArrayLike/" title="galois.typing.ArrayLike (Python data) — A Union representing objects that can be coerced into a Galois field array.">ArrayLike</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-state" title="Permalink to this definition">¶</a></dt><dd><p>The state vector <span class="math notranslate nohighlight">\(S = [S_0, S_1, \dots, S_{n-2}, S_{n-1}]\)</span>. The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> which
+<dt id="p-state"><span class="n sig-name">state</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.ArrayLike/" title="galois.typing.ArrayLike (Python data) — A Union representing objects that can be coerced into a Galois field array.">ArrayLike</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-state" title="Permalink to this definition">¶</a></dt><dd><p>The state vector <span class="math notranslate nohighlight">\(S = [S_0, S_1, \dots, S_{n-2}, S_{n-1}]\)</span>. The default is <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">None</span></code> which
 corresponds to the initial state.</p>
 </dd>
 </dl>
@@ -13398,45 +13398,45 @@ corresponds to the initial state.</p>
 </dl>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Step the Galois LFSR 10 steps to modify its state.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">feedback_poly</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">reverse</span><span class="p">();</span> <span class="n">feedback_poly</span>
-<span class="gh">Out[1]: </span><span class="go">Poly(5x^4 + 3x^3 + x^2 + 1, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">feedback_poly</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="nf">reverse</span><span class="p">();</span> <span class="n">feedback_poly</span>
+<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [2]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GLFSR</span><span class="p">(</span><span class="n">feedback_poly</span><span class="p">);</span> <span class="n">lfsr</span>
-<span class="gh">Out[2]: </span><span class="go">&lt;Galois LFSR: f(x) = 1 + x^2 + 3x^3 + 5x^4 over GF(7)&gt;</span>
+<span class="gp">In [2]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">GLFSR</span><span class="p">(</span><span class="n">feedback_poly</span><span class="p">);</span> <span class="n">lfsr</span>
+<span class="gh">Out[2]: </span><span class="go">&lt;Galois LFSR: f(x) = 1 + x^2 + 3x^3 + 5x^4 over </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">)&gt;</span>
 
-<span class="gp">In [3]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">state</span>
-<span class="gh">Out[3]: </span><span class="go">GF([1, 1, 1, 1], order=7)</span>
+<span class="gp">In [3]: </span><span class="n">lfsr</span><span class="o">.</span><span class="na">state</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 
-<span class="gp">In [4]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
-<span class="gh">Out[4]: </span><span class="go">GF([1, 1, 0, 4, 6, 5, 3, 6, 1, 2], order=7)</span>
+<span class="gp">In [4]: </span><span class="n">lfsr</span><span class="o">.</span><span class="nf">step</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">2</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 
-<span class="gp">In [5]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">state</span>
-<span class="gh">Out[5]: </span><span class="go">GF([4, 3, 0, 1], order=7)</span>
+<span class="gp">In [5]: </span><span class="n">lfsr</span><span class="o">.</span><span class="na">state</span>
+<span class="gh">Out[5]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 </code></pre></div>
 </div>
 <p>Reset the Galois LFSR state.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">lfsr</span><span class="o">.</span><span class="nf">reset</span><span class="p">()</span>
 
-<span class="gp">In [7]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">state</span>
-<span class="gh">Out[7]: </span><span class="go">GF([1, 1, 1, 1], order=7)</span>
+<span class="gp">In [7]: </span><span class="n">lfsr</span><span class="o">.</span><span class="na">state</span>
+<span class="gh">Out[7]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 </code></pre></div>
 </div>
 <p>Create an Galois LFSR and view its initial state.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="n">feedback_poly</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">reverse</span><span class="p">();</span> <span class="n">feedback_poly</span>
-<span class="gh">Out[8]: </span><span class="go">Poly(5x^4 + 3x^3 + x^2 + 1, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="n">feedback_poly</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="nf">reverse</span><span class="p">();</span> <span class="n">feedback_poly</span>
+<span class="gh">Out[8]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 
-<span class="gp">In [9]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GLFSR</span><span class="p">(</span><span class="n">feedback_poly</span><span class="p">);</span> <span class="n">lfsr</span>
-<span class="gh">Out[9]: </span><span class="go">&lt;Galois LFSR: f(x) = 1 + x^2 + 3x^3 + 5x^4 over GF(7)&gt;</span>
+<span class="gp">In [9]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">GLFSR</span><span class="p">(</span><span class="n">feedback_poly</span><span class="p">);</span> <span class="n">lfsr</span>
+<span class="gh">Out[9]: </span><span class="go">&lt;Galois LFSR: f(x) = 1 + x^2 + 3x^3 + 5x^4 over </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">)&gt;</span>
 
-<span class="gp">In [10]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">state</span>
-<span class="gh">Out[10]: </span><span class="go">GF([1, 1, 1, 1], order=7)</span>
+<span class="gp">In [10]: </span><span class="n">lfsr</span><span class="o">.</span><span class="na">state</span>
+<span class="gh">Out[10]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 </code></pre></div>
 </div>
 <p>Reset the Galois LFSR state to a new state.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [11]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">reset</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [11]: </span><span class="n">lfsr</span><span class="o">.</span><span class="nf">reset</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
 
-<span class="gp">In [12]: </span><span class="n">lfsr</span><span class="o">.</span><span class="n">state</span>
-<span class="gh">Out[12]: </span><span class="go">GF([1, 2, 3, 4], order=7)</span>
+<span class="gp">In [12]: </span><span class="n">lfsr</span><span class="o">.</span><span class="na">state</span>
+<span class="gh">Out[12]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Number">4</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

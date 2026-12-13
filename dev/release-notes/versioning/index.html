@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13373,28 +13373,28 @@ You're not viewing the latest version.
 
 <h1 id="versioning">Versioning<a class="headerlink" href="#versioning" title="Link to this heading">¶</a></h1>
 <p>The <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> library follows <a class="reference external" href="https://semver.org/">semantic versioning</a>.
-Releases are versioned as <code class="code highlight python docutils literal highlight-python"><span class="n">major</span><span class="o">.</span><span class="n">minor</span><span class="o">.</span><span class="n">patch</span></code>.</p>
-<p>For versions <code class="code highlight python docutils literal highlight-python"><span class="o">&gt;=</span> <span class="mf">1.0.0</span></code>:</p>
+Releases are versioned as <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">major</span><span class="o">.</span><span class="na">minor</span><span class="o">.</span><span class="na">patch</span></code>.</p>
+<p>For versions <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">&gt;=</span> <span class="mf">1.0.0</span></code>:</p>
 <ul class="simple">
 <li><p><strong>Major</strong> versions may introduce breaking API changes.</p></li>
 <li><p><strong>Minor</strong> versions add backwards-compatible functionality.</p></li>
 <li><p><strong>Patch</strong> versions contain backwards-compatible bug fixes.</p></li>
 </ul>
 <h2 id="pre-1-0-releases">Pre-1.0 releases<a class="headerlink" href="#pre-1-0-releases" title="Link to this heading">¶</a></h2>
-<p>All releases with version <code class="code highlight python docutils literal highlight-python"><span class="o">&lt;</span> <span class="mf">1.0.0</span></code> should be considered <strong>unstable</strong> in the
+<p>All releases with version <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">&lt;</span> <span class="mf">1.0.0</span></code> should be considered <strong>unstable</strong> in the
 sense of Semantic Versioning. However, <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> adopts the following
 stability policy to provide stronger guarantees during development.</p>
-<h3 id="early-development-0-0-x">Early development (<code class="code highlight python docutils literal highlight-python"><span class="mf">0.0</span><span class="o">.</span><span class="n">x</span></code>)<a class="headerlink" href="#early-development-0-0-x" title="Link to this heading">¶</a></h3>
-<p>Versions <code class="code highlight python docutils literal highlight-python"><span class="mf">0.0</span><span class="o">.</span><span class="n">x</span></code> represent early development releases. No API stability
+<h3 id="early-development-0-0-x">Early development (<code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.0</span><span class="o">.</span><span class="na">x</span></code>)<a class="headerlink" href="#early-development-0-0-x" title="Link to this heading">¶</a></h3>
+<p>Versions <code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.0</span><span class="o">.</span><span class="na">x</span></code> represent early development releases. No API stability
 guarantees are provided, and breaking changes may occur between any releases.</p>
-<h3 id="ongoing-development-0-y-z">Ongoing development (<code class="code highlight python docutils literal highlight-python"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="n">z</span></code>)<a class="headerlink" href="#ongoing-development-0-y-z" title="Link to this heading">¶</a></h3>
-<p>Versions <code class="code highlight python docutils literal highlight-python"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="n">z</span></code> follow a relaxed form of semantic versioning:</p>
+<h3 id="ongoing-development-0-y-z">Ongoing development (<code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="na">z</span></code>)<a class="headerlink" href="#ongoing-development-0-y-z" title="Link to this heading">¶</a></h3>
+<p>Versions <code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="na">z</span></code> follow a relaxed form of semantic versioning:</p>
 <ul class="simple">
-<li><p>Patch releases (<code class="code highlight python docutils literal highlight-python"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="n">z</span></code> → <code class="code highlight python docutils literal highlight-python"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="p">(</span><span class="n">z</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span></code>) are backwards-compatible.</p></li>
-<li><p>Minor releases (<code class="code highlight python docutils literal highlight-python"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="n">z</span></code> → <code class="code highlight python docutils literal highlight-python"><span class="mf">0.</span><span class="p">(</span><span class="n">y</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="mf">.0</span></code>) may introduce breaking API changes,
+<li><p>Patch releases (<code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="na">z</span></code> → <code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="p">(</span><span class="n">z</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span></code>) are backwards-compatible.</p></li>
+<li><p>Minor releases (<code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.</span><span class="n">y</span><span class="o">.</span><span class="na">z</span></code> → <code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">0.</span><span class="p">(</span><span class="n">y</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="mf">.0</span></code>) may introduce breaking API changes,
 but such changes are documented in the release notes.</p></li>
 </ul>
-<p>This policy allows iterative development prior to <code class="code highlight python docutils literal highlight-python"><span class="mf">1.0.0</span></code> while maintaining
+<p>This policy allows iterative development prior to <code class="code highlight ipython docutils literal highlight-ipython"><span class="mf">1.0.0</span></code> while maintaining
 reasonable API stability for users.</p>
 
 

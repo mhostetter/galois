@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13858,21 +13858,21 @@ You're not viewing the latest version.
 <dd><p>A <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass over <span class="math notranslate nohighlight">\(\mathrm{GF}(2)\)</span>.</p>
 <div class="info admonition">
 <p class="admonition-title">Info</p>
-<p>This class is a pre-generated <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass generated with <code class="code highlight python docutils literal highlight-python"><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span></code> and is
+<p>This class is a pre-generated <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass generated with <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span></code> and is
 included in the API for convenience.</p>
 </div>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>This class is equivalent, and in fact identical, to the <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass returned from the
 class factory <a class="reference internal" href="../galois.GF/" title="galois.GF (Python function) — Creates a FieldArray subclass for $mathrm{GF}(p^m)$."><code class="xref py py-func docutils literal notranslate"><span class="pre">GF()</span></code></a>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF2</span> <span class="ow">is</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span> <span class="ow">is</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="gh">Out[1]: </span><span class="go">True</span>
 
-<span class="gp">In [2]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="n">galois</span><span class="o">.</span><span class="n">GF2</span><span class="p">,</span> <span class="n">galois</span><span class="o">.</span><span class="n">FieldArray</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nb">issubclass</span><span class="p">(</span><span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">FieldArray</span><span class="p">)</span>
 <span class="gh">Out[2]: </span><span class="go">True</span>
 
-<span class="gp">In [3]: </span><span class="nb">print</span><span class="p">(</span><span class="n">galois</span><span class="o">.</span><span class="n">GF2</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="nb">print</span><span class="p">(</span><span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span><span class="o">.</span><span class="na">properties</span><span class="p">)</span>
 <span class="go">Galois Field:</span>
-<span class="go">  name: GF(2)</span>
+<span class="go">  name: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">)</span>
 <span class="go">  characteristic: 2</span>
 <span class="go">  degree: 1</span>
 <span class="go">  order: 2</span>
@@ -13882,10 +13882,10 @@ class factory <a class="reference internal" href="../galois.GF/" title="galois.G
 </code></pre></div>
 </div>
 <p>Create a <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instance using <a class="reference internal" href="#" title="galois.GF2 (Python class) — A FieldArray subclass over $mathrm{GF}(2)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">GF2</span></code></a>’s constructor.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF2</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]);</span> <span class="n">x</span>
-<span class="gh">Out[4]: </span><span class="go">GF([1, 0, 1, 1], order=2)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]);</span> <span class="n">x</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2</span><span class="go">)</span>
 
-<span class="gp">In [5]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF2</span><span class="p">)</span>
+<span class="gp">In [5]: </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span><span class="p">)</span>
 <span class="gh">Out[5]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
@@ -14202,7 +14202,7 @@ integer representations.</p>
 <dl class="py property summary objdesc">
 <dt class="sig sig-object highlight py">
 <em class="galois-classproperty-label property"><span class="k"><span class="pre">classproperty</span></span><span class="w"> </span></em><a class="sig-name descname pseudo-toc-entry reference internal" href="../galois.GF2.name/" title="galois.GF2.name (Python property) — The finite field's name as a string GF(p) or GF(p^m)."><span class="sig-name descname pseudo-toc-entry"><span class="pre">name</span></span></a><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></dt>
-<dd><p>The finite field’s name as a string <code class="code highlight python docutils literal highlight-python"><span class="n">GF</span><span class="p">(</span><span class="n">p</span><span class="p">)</span></code> or <code class="code highlight python docutils literal highlight-python"><span class="n">GF</span><span class="p">(</span><span class="n">p</span><span class="o">^</span><span class="n">m</span><span class="p">)</span></code>.</p>
+<dd><p>The finite field’s name as a string <code class="code highlight ipython docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">p</span><span class="p">)</span></code> or <code class="code highlight ipython docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">p</span><span class="o">^</span><span class="n">m</span><span class="p">)</span></code>.</p>
 </dd></dl>
 
 <dl class="py property summary objdesc">

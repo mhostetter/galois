@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13363,7 +13363,7 @@ You're not viewing the latest version.
 <p>The <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> documentation is generated with <a class="reference external" href="https://www.sphinx-doc.org/en/master/">Sphinx</a> and the
 <a class="reference external" href="https://jbms.github.io/sphinx-immaterial/">Sphinx Immaterial</a> theme.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
-<p>The documentation dependencies are stored in <code class="code highlight python docutils literal highlight-python"><span class="n">docs</span><span class="o">/</span><span class="n">requirements</span><span class="o">.</span><span class="n">txt</span></code>.</p>
+<p>The documentation dependencies are stored in <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">docs</span><span class="o">/</span><span class="n">requirements</span><span class="o">.</span><span class="na">txt</span></code>.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
 <div class="code-block-caption highlight"><span class="filename"><span class="caption-text">
 </span>docs/requirements.txt<a class="headerlink" href="#id1" title="Permalink to this code">¶</a></span></div>
@@ -13374,6 +13374,7 @@ You're not viewing the latest version.
 <span class="n">sphinx</span><span class="o">-</span><span class="n">design</span>  <span class="o">==</span> <span class="mf">0.6.1</span>
 <span class="n">sphinx</span><span class="o">-</span><span class="n">last</span><span class="o">-</span><span class="n">updated</span><span class="o">-</span><span class="n">by</span><span class="o">-</span><span class="n">git</span> <span class="o">==</span> <span class="mf">0.3.8</span>
 <span class="n">sphinx</span><span class="o">-</span><span class="n">math</span><span class="o">-</span><span class="n">dollar</span> <span class="o">==</span> <span class="mf">1.2.1</span>
+<span class="n">ipython</span><span class="o">-</span><span class="n">pygments</span><span class="o">-</span><span class="n">lexers</span>
 <span class="n">ipykernel</span> <span class="o">==</span> <span class="mf">6.29.5</span>
 <span class="n">ipympl</span>
 <span class="n">myst</span><span class="o">-</span><span class="n">nb</span> <span class="o">==</span> <span class="mf">1.2.0</span>
@@ -13388,17 +13389,17 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 <h2 id="build-the-docs">Build the docs<a class="headerlink" href="#build-the-docs" title="Link to this heading">¶</a></h2>
-<p>The documentation is built by running the <code class="code highlight python docutils literal highlight-python"><span class="n">sphinx</span><span class="o">-</span><span class="n">build</span></code> command.</p>
+<p>The documentation is built by running the <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">sphinx</span><span class="o">-</span><span class="n">build</span></code> command.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>sphinx-build<span class="w"> </span>-b<span class="w"> </span>dirhtml<span class="w"> </span>-v<span class="w"> </span>docs/<span class="w"> </span>docs/build/
 </code></pre></div>
 </div>
-<p>The HTML output is located in <code class="code highlight python docutils literal highlight-python"><span class="n">docs</span><span class="o">/</span><span class="n">build</span><span class="o">/</span></code>. The home page is <code class="code highlight python docutils literal highlight-python"><span class="n">docs</span><span class="o">/</span><span class="n">build</span><span class="o">/</span><span class="n">index</span><span class="o">.</span><span class="n">html</span></code>.</p>
+<p>The HTML output is located in <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">docs</span><span class="o">/</span><span class="n">build</span><span class="o">/</span></code>. The home page is <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">docs</span><span class="o">/</span><span class="n">build</span><span class="o">/</span><span class="n">index</span><span class="o">.</span><span class="na">html</span></code>.</p>
 <h2 id="serve-the-docs">Serve the docs<a class="headerlink" href="#serve-the-docs" title="Link to this heading">¶</a></h2>
-<p>Serve the output with Python’s built-in HTTP server so directory URLs such as <code class="code highlight python docutils literal highlight-python"><span class="o">/</span><span class="n">getting</span><span class="o">-</span><span class="n">started</span><span class="o">/</span></code> resolve correctly.</p>
+<p>Serve the output with Python’s built-in HTTP server so directory URLs such as <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">/</span><span class="n">getting</span><span class="o">-</span><span class="n">started</span><span class="o">/</span></code> resolve correctly.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8080</span><span class="w"> </span>-d<span class="w"> </span>docs/build/
 </code></pre></div>
 </div>
-<p>The documentation is accessible from a web browser at <code class="code highlight python docutils literal highlight-python"><span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">localhost</span><span class="p">:</span><span class="mi">8080</span><span class="o">/</span></code>.</p>
+<p>The documentation is accessible from a web browser at <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">localhost</span><span class="p">:</span><span class="mi">8080</span><span class="o">/</span></code>.</p>
 
 
 
@@ -13419,7 +13420,7 @@ You're not viewing the latest version.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 12, 2026
+    Dec 13, 2026
   </span>
 
     

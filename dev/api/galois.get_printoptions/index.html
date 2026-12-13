@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13358,13 +13358,13 @@ You're not viewing the latest version.
 <p><a class="reference internal" href="../galois.set_printoptions/" title="galois.set_printoptions (Python function) — Modifies the print options for the package. This function is the galois equivalent of numpy.set_printoptions()."><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_printoptions</span></code></a>, <a class="reference internal" href="../galois.printoptions/" title="galois.printoptions (Python function) — A context manager to temporarily modify the print options for the package. This function is the galois equivalent of numpy.printoptions()."><code class="xref py py-obj docutils literal notranslate"><span class="pre">printoptions</span></code></a></p>
 </div>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">galois</span><span class="o">.</span><span class="n">get_printoptions</span><span class="p">()</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">get_printoptions</span><span class="p">()</span>
 <span class="gh">Out[1]: </span><span class="go">{'coeffs': 'desc'}</span>
 </code></pre></div>
 </div>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="n">galois</span><span class="o">.</span><span class="n">set_printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">"asc"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">set_printoptions</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="s2">"asc"</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">galois</span><span class="o">.</span><span class="n">get_printoptions</span><span class="p">()</span>
+<span class="gp">In [3]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">get_printoptions</span><span class="p">()</span>
 <span class="gh">Out[3]: </span><span class="go">{'coeffs': 'asc'}</span>
 </code></pre></div>
 </div>

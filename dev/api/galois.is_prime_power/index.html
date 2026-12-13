@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13433,7 +13433,7 @@ You're not viewing the latest version.
 </dl>
 </dd>
 <dt class="field-even" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p><code class="code highlight python docutils literal highlight-python"><span class="kc">True</span></code> if the integer <span class="math notranslate nohighlight">\(n\)</span> is a prime power.</p>
+<dd class="field-even"><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code> if the integer <span class="math notranslate nohighlight">\(n\)</span> is a prime power.</p>
 </dd>
 </dl>
 <div class="seealso collapsible admonition">
@@ -13442,13 +13442,13 @@ You're not viewing the latest version.
 </div>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
 <p>There is some controversy over whether 1 is a prime power <span class="math notranslate nohighlight">\(p^0\)</span>. Since 1 is the 0-th power
-of all primes, it is often regarded not as a prime power. This function returns <code class="code highlight python docutils literal highlight-python"><span class="kc">False</span></code> for 1.</p>
+of all primes, it is often regarded not as a prime power. This function returns <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">False</span></code> for 1.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_prime_power</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime_power</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_prime_power</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime_power</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_prime_power</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime_power</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

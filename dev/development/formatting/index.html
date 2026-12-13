@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13428,7 +13428,7 @@ formatting.</p>
 </code></pre></div>
 </div>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
-<p>The <code class="code highlight python docutils literal highlight-python"><span class="n">ruff</span></code> configuration is provided in <code class="code highlight python docutils literal highlight-python"><span class="n">pyproject</span><span class="o">.</span><span class="n">toml</span></code>.</p>
+<p>The <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">ruff</span></code> configuration is provided in <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pyproject</span><span class="o">.</span><span class="na">toml</span></code>.</p>
 <div class="literal-block-wrapper docutils container" id="id1">
 <div class="code-block-caption highlight"><span class="filename"><span class="caption-text">
 </span>pyproject.toml<a class="headerlink" href="#id1" title="Permalink to this code">¶</a></span></div>
@@ -13485,12 +13485,12 @@ formatting.</p>
 </code></pre></div>
 </div>
 <h2 id="run-the-formatter">Run the formatter<a class="headerlink" href="#run-the-formatter" title="Link to this heading">¶</a></h2>
-<p>Check formatting without changing files. To apply formatting, omit <code class="code highlight python docutils literal highlight-python"><span class="o">--</span><span class="n">check</span></code>.</p>
+<p>Check formatting without changing files. To apply formatting, omit <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">--</span><span class="n">check</span></code>.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
 </code></pre></div>
 </div>
 <h2 id="pre-commit">Pre-commit<a class="headerlink" href="#pre-commit" title="Link to this heading">¶</a></h2>
-<p>A <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> configuration file with various hooks is provided in <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">pre</span><span class="o">-</span><span class="n">commit</span><span class="o">-</span><span class="n">config</span><span class="o">.</span><span class="n">yaml</span></code>.</p>
+<p>A <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> configuration file with various hooks is provided in <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">.</span><span class="na">pre</span><span class="o">-</span><span class="n">commit</span><span class="o">-</span><span class="n">config</span><span class="o">.</span><span class="na">yaml</span></code>.</p>
 <div class="literal-block-wrapper docutils container" id="id2">
 <div class="code-block-caption highlight"><span class="filename"><span class="caption-text">
 </span>.pre-commit-config.yaml<a class="headerlink" href="#id2" title="Permalink to this code">¶</a></span></div>
@@ -13514,22 +13514,22 @@ formatting.</p>
 </code></pre></div>
 </div>
 </div>
-<p>Install <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> and enable the hooks. The hook environments use Python 3.11, which must be available on your PATH.</p>
+<p>Install <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> and enable the hooks. The hook environments use Python 3.11, which must be available on your PATH.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>pre-commit
 <span class="gp">$ </span>pre-commit<span class="w"> </span>install
 </code></pre></div>
 </div>
-<p>Run <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> on all files.</p>
+<p>Run <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> on all files.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
 </code></pre></div>
 </div>
-<p>Disable <code class="code highlight python docutils literal highlight-python"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> by uninstalling the pre-commit hooks.</p>
+<p>Disable <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">pre</span><span class="o">-</span><span class="n">commit</span></code> by uninstalling the pre-commit hooks.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><code><span class="gp">$ </span>pre-commit<span class="w"> </span>uninstall
 </code></pre></div>
 </div>
 <h2 id="run-from-vs-code">Run from VS Code<a class="headerlink" href="#run-from-vs-code" title="Link to this heading">¶</a></h2>
 <p>Install the <a class="reference external" href="https://marketplace.visualstudio.com/items?itemName=charliermarsh.ruff">Ruff extension</a> for VS Code.
-Included is a VS Code configuration file <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">vscode</span><span class="o">/</span><span class="n">settings</span><span class="o">.</span><span class="n">json</span></code>.
+Included is a VS Code configuration file <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">.</span><span class="na">vscode</span><span class="o">/</span><span class="n">settings</span><span class="o">.</span><span class="na">json</span></code>.
 The extension displays lint diagnostics while you edit and formats Python files on save.
 Use the command-line checks to verify results with the repository’s pinned Ruff version.</p>
 

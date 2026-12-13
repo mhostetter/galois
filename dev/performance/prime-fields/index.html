@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13384,23 +13384,23 @@ You're not viewing the latest version.
 multiplication in <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span>. Native NumPy can perform finite field multiplication in <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span>
 because prime fields are very simple. Multiplication is simply <span class="math notranslate nohighlight">\(xy \bmod p\)</span>.</p>
 <h2 id="lookup-table-performance">Lookup table performance<a class="headerlink" href="#lookup-table-performance" title="Link to this heading">¶</a></h2>
-<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-lookup"</span></code> compilation mode. For finite fields with order less
+<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"jit-lookup"</span></code> compilation mode. For finite fields with order less
 than or equal to <span class="math notranslate nohighlight">\(2^{20}\)</span>, <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> uses lookup tables by default for efficient arithmetic.</p>
 <p>Below are examples computing 10 million multiplications in the prime field <span class="math notranslate nohighlight">\(\mathrm{GF}(31)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
+<span class="gp">In [3]: </span><span class="nc">GF</span><span class="o">.</span><span class="na">ufunc_mode</span>
 <span class="gh">Out[3]: </span><span class="go">'jit-lookup'</span>
 
-<span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
-<span class="gp">In [5]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [5]: </span><span class="n">b</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
 <span class="go"># Invoke the ufunc once to JIT compile it, if necessary</span>
 <span class="gp">In [6]: </span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
-<span class="gh">Out[6]: </span><span class="go">GF([ 9, 27,  7, ..., 14, 21, 15], order=31)</span>
+<span class="gh">Out[6]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">9</span><span class="go">, </span><span class="go go-Number">27</span><span class="go">,  </span><span class="go go-Number">7</span><span class="go">, ..., </span><span class="go go-Number">14</span><span class="go">, </span><span class="go go-Number">21</span><span class="go">, </span><span class="go go-Number">15</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
 <span class="gp">In [7]: </span><span class="o">%</span><span class="k">timeit</span> a * b
 <span class="go">36 ms ± 1.07 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)</span>
@@ -13409,31 +13409,31 @@ than or equal to <span class="math notranslate nohighlight">\(2^{20}\)</span>, <
 <p>The equivalent operation using native NumPy ufuncs is ~1.8x slower.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="gp">In [9]: </span><span class="n">aa</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+<span class="gp">In [9]: </span><span class="n">aa</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="o">%</span><span class="k">timeit</span> (aa * bb) % GF.order
 <span class="go">65.3 ms ± 1.26 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)</span>
 </code></pre></div>
 </div>
 <h2 id="explicit-calculation-performance">Explicit calculation performance<a class="headerlink" href="#explicit-calculation-performance" title="Link to this heading">¶</a></h2>
-<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight python docutils literal highlight-python"><span class="s2">"jit-calculate"</span></code> compilation mode. For finite fields with order greater
+<p>This section tests <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> when using the <code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"jit-calculate"</span></code> compilation mode. For finite fields with order greater
 than <span class="math notranslate nohighlight">\(2^{20}\)</span>, <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> will use explicit arithmetic calculation by default rather than lookup tables. <em>Even in these cases</em>,
 <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> is faster than NumPy.</p>
 <p>Below are examples computing 10 million multiplications in the prime field <span class="math notranslate nohighlight">\(\mathrm{GF}(2097169)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2097169</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2097169</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
+<span class="gp">In [3]: </span><span class="nc">GF</span><span class="o">.</span><span class="na">ufunc_mode</span>
 <span class="gh">Out[3]: </span><span class="go">'jit-calculate'</span>
 
-<span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
-<span class="gp">In [5]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [5]: </span><span class="n">b</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10_000_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
 <span class="go"># Invoke the ufunc once to JIT compile it, if necessary</span>
 <span class="gp">In [6]: </span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
-<span class="gh">Out[6]: </span><span class="go">GF([1879104, 1566761,  967164, ...,  744769,  975853, 1142138], order=2097169)</span>
+<span class="gh">Out[6]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1879104</span><span class="go">, </span><span class="go go-Number">1566761</span><span class="go">,  </span><span class="go go-Number">967164</span><span class="go">, ...,  </span><span class="go go-Number">744769</span><span class="go">,  </span><span class="go go-Number">975853</span><span class="go">, </span><span class="go go-Number">1142138</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2097169</span><span class="go">)</span>
 
 <span class="gp">In [7]: </span><span class="o">%</span><span class="k">timeit</span> a * b
 <span class="go">32.7 ms ± 1.44 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)</span>
@@ -13442,34 +13442,34 @@ than <span class="math notranslate nohighlight">\(2^{20}\)</span>, <a class="ref
 <p>The equivalent operation using native NumPy ufuncs is ~2.5x slower.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="gp">In [9]: </span><span class="n">aa</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+<span class="gp">In [9]: </span><span class="n">aa</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="o">%</span><span class="k">timeit</span> (aa * bb) % GF.order
 <span class="go">78.8 ms ± 1.6 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)</span>
 </code></pre></div>
 </div>
 <h2 id="runtime-floor">Runtime floor<a class="headerlink" href="#runtime-floor" title="Link to this heading">¶</a></h2>
-<p>The <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> ufunc runtime has a floor, however. This is due to a requirement of the ufuncs to <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">view</span><span class="p">()</span></code>
-the output array and convert its dtype with <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">astype</span><span class="p">()</span></code>. Also the <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> ufuncs must perform input
+<p>The <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> ufunc runtime has a floor, however. This is due to a requirement of the ufuncs to <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">.</span><span class="nf">view</span><span class="p">()</span></code>
+the output array and convert its dtype with <code class="code highlight ipython docutils literal highlight-ipython"><span class="o">.</span><span class="nf">astype</span><span class="p">()</span></code>. Also the <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> ufuncs must perform input
 verification that NumPy ufuncs don’t.</p>
 <p>For example, for small array sizes, NumPy is faster than <a class="reference internal" href="../../api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a>. This is true whether using lookup tables
 or explicit calculation.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2097169</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2097169</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
+<span class="gp">In [3]: </span><span class="nc">GF</span><span class="o">.</span><span class="na">ufunc_mode</span>
 <span class="gh">Out[3]: </span><span class="go">'jit-calculate'</span>
 
-<span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">a</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
-<span class="gp">In [5]: </span><span class="n">b</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [5]: </span><span class="n">b</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
 <span class="go"># Invoke the ufunc once to JIT compile it, if necessary</span>
 <span class="gp">In [6]: </span><span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
 <span class="gh">Out[6]:</span>
-<span class="go">GF([1879104, 1566761,  967164, 1403108,  100593,  595358,  852783,</span>
-<span class="go">    1035698, 1207498,  989189], order=2097169)</span>
+<span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1879104</span><span class="go">, </span><span class="go go-Number">1566761</span><span class="go">,  </span><span class="go go-Number">967164</span><span class="go">, </span><span class="go go-Number">1403108</span><span class="go">,  </span><span class="go go-Number">100593</span><span class="go">,  </span><span class="go go-Number">595358</span><span class="go">,  </span><span class="go go-Number">852783</span><span class="go">,</span>
+<span class="go">    </span><span class="go go-Number">1035698</span><span class="go">, </span><span class="go go-Number">1207498</span><span class="go">,  </span><span class="go go-Number">989189</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2097169</span><span class="go">)</span>
 
 <span class="gp">In [7]: </span><span class="o">%</span><span class="k">timeit</span> a * b
 <span class="go">7.62 µs ± 390 ns per loop (mean ± std. dev. of 7 runs, 10,000 loops each)</span>
@@ -13479,7 +13479,7 @@ or explicit calculation.</p>
 difference is only ~6 µs.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="gp">In [9]: </span><span class="n">aa</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+<span class="gp">In [9]: </span><span class="n">aa</span><span class="p">,</span> <span class="n">bb</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">),</span> <span class="n">b</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="o">%</span><span class="k">timeit</span> (aa * bb) % GF.order
 <span class="go">1.29 µs ± 12.6 ns per loop (mean ± std. dev. of 7 runs, 1,000,000 loops each)</span>
@@ -13494,26 +13494,26 @@ keep finite field linear algebra fast, whenever possible.</p>
 <p>Below are examples computing the matrix multiplication of two <span class="math notranslate nohighlight">\(100 \times 100\)</span> matrices in the prime field <span class="math notranslate nohighlight">\(\mathrm{GF}(2097169)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2097169</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2097169</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">ufunc_mode</span>
+<span class="gp">In [3]: </span><span class="nc">GF</span><span class="o">.</span><span class="na">ufunc_mode</span>
 <span class="gh">Out[3]: </span><span class="go">'jit-calculate'</span>
 
-<span class="gp">In [4]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="mi">100</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">A</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="mi">100</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
-<span class="gp">In [5]: </span><span class="n">B</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="mi">100</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="gp">In [5]: </span><span class="n">B</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span><span class="mi">100</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
 
 <span class="go"># Invoke the ufunc once to JIT compile it, if necessary</span>
 <span class="gp">In [6]: </span><span class="n">A</span> <span class="o">@</span> <span class="n">B</span>
 <span class="gh">Out[6]:</span>
-<span class="go">GF([[1147163,   59466, 1841183, ...,  667877, 2084618,  799166],</span>
-<span class="go">    [ 306714, 1380503,  810935, ..., 1932687, 1690697,  329837],</span>
-<span class="go">    [ 325274,  575543, 1327001, ...,  167724,  422518,  696986],</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">1147163</span><span class="go">,   </span><span class="go go-Number">59466</span><span class="go">, </span><span class="go go-Number">1841183</span><span class="go">, ...,  </span><span class="go go-Number">667877</span><span class="go">, </span><span class="go go-Number">2084618</span><span class="go">,  </span><span class="go go-Number">799166</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">306714</span><span class="go">, </span><span class="go go-Number">1380503</span><span class="go">,  </span><span class="go go-Number">810935</span><span class="go">, ..., </span><span class="go go-Number">1932687</span><span class="go">, </span><span class="go go-Number">1690697</span><span class="go">,  </span><span class="go go-Number">329837</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">325274</span><span class="go">,  </span><span class="go go-Number">575543</span><span class="go">, </span><span class="go go-Number">1327001</span><span class="go">, ...,  </span><span class="go go-Number">167724</span><span class="go">,  </span><span class="go go-Number">422518</span><span class="go">,  </span><span class="go go-Number">696986</span><span class="go">],</span>
 <span class="go">    ...,</span>
-<span class="go">    [ 862992, 1143160,  588384, ...,  668891, 1285421, 1196448],</span>
-<span class="go">    [1026856, 1413416, 1844802, ...,   38844, 1643604,   10409],</span>
-<span class="go">    [ 401717,  329673,  860449, ..., 1551173, 1766877,  986430]],</span>
-<span class="go">order=2097169)</span>
+<span class="go">    [ </span><span class="go go-Number">862992</span><span class="go">, </span><span class="go go-Number">1143160</span><span class="go">,  </span><span class="go go-Number">588384</span><span class="go">, ...,  </span><span class="go go-Number">668891</span><span class="go">, </span><span class="go go-Number">1285421</span><span class="go">, </span><span class="go go-Number">1196448</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">1026856</span><span class="go">, </span><span class="go go-Number">1413416</span><span class="go">, </span><span class="go go-Number">1844802</span><span class="go">, ...,   </span><span class="go go-Number">38844</span><span class="go">, </span><span class="go go-Number">1643604</span><span class="go">,   </span><span class="go go-Number">10409</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">401717</span><span class="go">,  </span><span class="go go-Number">329673</span><span class="go">,  </span><span class="go go-Number">860449</span><span class="go">, ..., </span><span class="go go-Number">1551173</span><span class="go">, </span><span class="go go-Number">1766877</span><span class="go">,  </span><span class="go go-Number">986430</span><span class="go">]],</span>
+<span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">2097169</span><span class="go">)</span>
 
 <span class="gp">In [7]: </span><span class="o">%</span><span class="k">timeit</span> A @ B
 <span class="go">708 µs ± 1.48 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</span>
@@ -13523,7 +13523,7 @@ keep finite field linear algebra fast, whenever possible.</p>
 before invoking the same NumPy calculation.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="gp">In [9]: </span><span class="n">AA</span><span class="p">,</span> <span class="n">BB</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">),</span> <span class="n">B</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+<span class="gp">In [9]: </span><span class="n">AA</span><span class="p">,</span> <span class="n">BB</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">),</span> <span class="n">B</span><span class="o">.</span><span class="nf">view</span><span class="p">(</span><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="o">%</span><span class="k">timeit</span> (AA @ BB) % GF.order
 <span class="go">682 µs ± 11.1 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</span>

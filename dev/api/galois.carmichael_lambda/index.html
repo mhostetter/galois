@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13526,10 +13526,10 @@ that <span class="math notranslate nohighlight">\(\mathbb{Z}/1\mathbb{Z}\)</span
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>The Carmichael <span class="math notranslate nohighlight">\(\lambda(n)\)</span> function and Euler <span class="math notranslate nohighlight">\(\varphi(n)\)</span> function are often equal.
 However, there are notable exceptions.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
 <span class="gh">Out[1]: </span><span class="go">[1, 1, 2, 2, 4, 2, 6, 4, 6, 4, 10, 4, 12, 6, 8, 8, 16, 6, 18]</span>
 
-<span class="gp">In [2]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
+<span class="gp">In [2]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
 <span class="gh">Out[2]: </span><span class="go">[1, 1, 2, 2, 4, 2, 6, 2, 6, 4, 10, 2, 12, 6, 4, 4, 16, 6, 18]</span>
 </code></pre></div>
 </div>
@@ -13537,18 +13537,18 @@ However, there are notable exceptions.</p>
 <span class="math notranslate nohighlight">\(\varphi(n) = \lambda(n) &lt; n - 1\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">9</span>
 
-<span class="gp">In [4]: </span><span class="n">phi</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
+<span class="gp">In [4]: </span><span class="n">phi</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
 <span class="gh">Out[4]: </span><span class="go">6</span>
 
-<span class="gp">In [5]: </span><span class="n">lambda_</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">lambda_</span>
+<span class="gp">In [5]: </span><span class="n">lambda_</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">lambda_</span>
 <span class="gh">Out[5]: </span><span class="go">6</span>
 
-<span class="gp">In [6]: </span><span class="n">totatives</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">totatives</span>
+<span class="gp">In [6]: </span><span class="n">totatives</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">totatives</span>
 <span class="gh">Out[6]: </span><span class="go">[1, 2, 4, 5, 7, 8]</span>
 
 <span class="gp">In [7]: </span><span class="k">for</span> <span class="n">power</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
 <span class="gp">   ...: </span>    <span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="nb">pow</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">totatives</span><span class="p">]</span>
-<span class="gp">   ...: </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Power </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2"> (mod </span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">power</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="gp">   ...: </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Power </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2"> (mod </span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="nf">format</span><span class="p">(</span><span class="n">power</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
 <span class="gp">   ...: </span>
 <span class="go">Power 1: [1, 2, 4, 5, 7, 8] (mod 9)</span>
 <span class="go">Power 2: [1, 4, 7, 7, 4, 1] (mod 9)</span>
@@ -13557,32 +13557,32 @@ However, there are notable exceptions.</p>
 <span class="go">Power 5: [1, 5, 7, 2, 4, 8] (mod 9)</span>
 <span class="go">Power 6: [1, 1, 1, 1, 1, 1] (mod 9)</span>
 
-<span class="gp">In [8]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="gp">In [8]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <p>When <span class="math notranslate nohighlight">\(\varphi(n) \ne \lambda(n)\)</span>, the multiplicative group <span class="math notranslate nohighlight">\((\mathbb{Z}/n\mathbb{Z})^\times\)</span>
 is not cyclic. See <a class="reference internal" href="../galois.is_cyclic/" title="galois.is_cyclic (Python function) — Determines whether the multiplicative group $(mathbb{Z}/nmathbb{Z})^times$ is cyclic."><code class="xref py py-func docutils literal notranslate"><span class="pre">is_cyclic()</span></code></a>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">8</span>
 
-<span class="gp">In [10]: </span><span class="n">phi</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
+<span class="gp">In [10]: </span><span class="n">phi</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
 <span class="gh">Out[10]: </span><span class="go">4</span>
 
-<span class="gp">In [11]: </span><span class="n">lambda_</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">lambda_</span>
+<span class="gp">In [11]: </span><span class="n">lambda_</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">lambda_</span>
 <span class="gh">Out[11]: </span><span class="go">2</span>
 
-<span class="gp">In [12]: </span><span class="n">totatives</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">totatives</span>
+<span class="gp">In [12]: </span><span class="n">totatives</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">totatives</span>
 <span class="gh">Out[12]: </span><span class="go">[1, 3, 5, 7]</span>
 
 <span class="gp">In [13]: </span><span class="k">for</span> <span class="n">power</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">phi</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
 <span class="gp">   ....: </span>    <span class="n">y</span> <span class="o">=</span> <span class="p">[</span><span class="nb">pow</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">totatives</span><span class="p">]</span>
-<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Power </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2"> (mod </span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">power</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Power </span><span class="si">{}</span><span class="s2">: </span><span class="si">{}</span><span class="s2"> (mod </span><span class="si">{}</span><span class="s2">)"</span><span class="o">.</span><span class="nf">format</span><span class="p">(</span><span class="n">power</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
 <span class="gp">   ....: </span>
 <span class="go">Power 1: [1, 3, 5, 7] (mod 8)</span>
 <span class="go">Power 2: [1, 1, 1, 1] (mod 8)</span>
 <span class="go">Power 3: [1, 3, 5, 7] (mod 8)</span>
 <span class="go">Power 4: [1, 1, 1, 1] (mod 8)</span>
 
-<span class="gp">In [14]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="gp">In [14]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13459,7 +13459,7 @@ You're not viewing the latest version.
 \{ t \in \mathbb{Z} : 1 \le t &lt; n,\ \gcd(t, n) = 1 \}.
 \]</div>
 </p>
-<p>For <span class="math notranslate nohighlight">\(n = 1\)</span>, the function returns <code class="code highlight python docutils literal highlight-python"><span class="p">[</span><span class="mi">0</span><span class="p">]</span></code>, representing the unique residue class modulo <span class="math notranslate nohighlight">\(1\)</span>
+<p>For <span class="math notranslate nohighlight">\(n = 1\)</span>, the function returns <code class="code highlight ipython docutils literal highlight-ipython"><span class="p">[</span><span class="mi">0</span><span class="p">]</span></code>, representing the unique residue class modulo <span class="math notranslate nohighlight">\(1\)</span>
 (and ensuring the length of the list equals <span class="math notranslate nohighlight">\(\varphi(1) = 1\)</span>).</p>
 </p>
 </dd>
@@ -13479,9 +13479,9 @@ to <span class="math notranslate nohighlight">\(n\)</span>:</p>
 <p>Modulo <span class="math notranslate nohighlight">\(n\)</span>, these correspond to the units in the ring <span class="math notranslate nohighlight">\(\mathbb{Z}/n\mathbb{Z}\)</span>, and under
 multiplication modulo <span class="math notranslate nohighlight">\(n\)</span> they form the multiplicative group of units <span class="math notranslate nohighlight">\((\mathbb{Z}/n\mathbb{Z})^\times.\)</span></p>
 <p>The number of totatives of <span class="math notranslate nohighlight">\(n\)</span> is Euler’s totient function <span class="math notranslate nohighlight">\(\varphi(n)\)</span>, so
-<code class="code highlight python docutils literal highlight-python"><span class="nb">len</span><span class="p">(</span><span class="n">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">==</span> <span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">)</span></code> for all <span class="math notranslate nohighlight">\(n \ge 1\)</span>. For <span class="math notranslate nohighlight">\(n = 1\)</span>, the ring
+<code class="code highlight ipython docutils literal highlight-ipython"><span class="nb">len</span><span class="p">(</span><span class="nf">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="o">==</span> <span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">)</span></code> for all <span class="math notranslate nohighlight">\(n \ge 1\)</span>. For <span class="math notranslate nohighlight">\(n = 1\)</span>, the ring
 <span class="math notranslate nohighlight">\(\mathbb{Z}/1\mathbb{Z}\)</span> has a single residue class, and this implementation represents
-that class by the integer <code class="code highlight python docutils literal highlight-python"><span class="mi">0</span></code>, hence the special case <code class="code highlight python docutils literal highlight-python"><span class="p">[</span><span class="mi">0</span><span class="p">]</span></code>.</p>
+that class by the integer <code class="code highlight ipython docutils literal highlight-ipython"><span class="mi">0</span></code>, hence the special case <code class="code highlight ipython docutils literal highlight-ipython"><span class="p">[</span><span class="mi">0</span><span class="p">]</span></code>.</p>
 <p class="rubric" id="references">References<a class="headerlink" href="#references" title="Permalink to this headline">¶</a></p>
 <ul class="simple">
 <li><p>Section 2.4.3 from <a class="reference external" href="https://cacr.uwaterloo.ca/hac/about/chap2.pdf">https://cacr.uwaterloo.ca/hac/about/chap2.pdf</a></p></li>
@@ -13491,12 +13491,12 @@ that class by the integer <code class="code highlight python docutils literal hi
 <p>Find the totatives that are coprime with <span class="math notranslate nohighlight">\(n = 20\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">20</span>
 
-<span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">x</span>
+<span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[2]: </span><span class="go">[1, 3, 7, 9, 11, 13, 17, 19]</span>
 </code></pre></div>
 </div>
 <p>The number of totatives of <span class="math notranslate nohighlight">\(n\)</span> is <span class="math notranslate nohighlight">\(\varphi(n)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">phi</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">phi</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
 <span class="gh">Out[3]: </span><span class="go">8</span>
 
 <span class="gp">In [4]: </span><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">==</span> <span class="n">phi</span>

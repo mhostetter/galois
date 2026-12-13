@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13470,44 +13470,44 @@ divisor of <span class="math notranslate nohighlight">\(p^m - 1\)</span>.</p>
 is a primitive element of the field.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>In <span class="math notranslate nohighlight">\(\mathrm{GF}(31)\)</span>, primitive roots exist for all divisors of 30.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[2]: </span><span class="go">GF(30, order=31)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">30</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [3]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-<span class="gh">Out[3]: </span><span class="go">GF(16, order=31)</span>
+<span class="gp">In [3]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">16</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [4]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
-<span class="gh">Out[4]: </span><span class="go">GF(9, order=31)</span>
+<span class="gp">In [4]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">9</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 </code></pre></div>
 </div>
 <p>However, they do not exist for <span class="math notranslate nohighlight">\(n\)</span> that do not divide 30.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 <span class="gt">---------------------------------------------------------------------------</span>
 <span class="ne">ValueError</span><span class="g g-Whitespace">                                </span>Traceback (most recent call last)
 <span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
-<span class="ne">----&gt; </span><span class="mi">1</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="ne">----&gt; </span><span class="mi">1</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
 <span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_fields/_array.py:1218,</span> in <span class="ni">FieldArray.primitive_root_of_unity</span><span class="nt">(cls, n)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1216</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Argument 'n' must be in [1, </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="n">order</span><span class="si">}</span><span class="s2">), not </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1217</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="n">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-<span class="ne">-&gt; </span><span class="mi">1218</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are no primitive </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">-th roots of unity in </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1220</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">primitive_element</span> <span class="o">**</span> <span class="p">((</span><span class="bp">cls</span><span class="o">.</span><span class="n">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">n</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1216</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Argument 'n' must be in [1, </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span><span class="si">}</span><span class="s2">), not </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1217</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="ne">-&gt; </span><span class="mi">1218</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are no primitive </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">-th roots of unity in </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="na">name</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1220</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="na">primitive_element</span> <span class="o">**</span> <span class="p">((</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">n</span><span class="p">)</span>
 
 <span class="ne">ValueError</span>: There are no primitive 7-th roots of unity in GF(31).
 </code></pre></div>
 </div>
 <p>For <span class="math notranslate nohighlight">\(\omega_5\)</span>, one can see that <span class="math notranslate nohighlight">\(\omega_5^5 = 1\)</span> and <span class="math notranslate nohighlight">\(\omega_5^k \ne 1\)</span> for
 <span class="math notranslate nohighlight">\(1 \le k \lt 5\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">root</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span> <span class="n">root</span>
-<span class="gh">Out[6]: </span><span class="go">GF(16, order=31)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">root</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span> <span class="n">root</span>
+<span class="gh">Out[6]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">16</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [7]: </span><span class="n">powers</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span> <span class="n">powers</span>
+<span class="gp">In [7]: </span><span class="n">powers</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="nf">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span> <span class="o">+</span> <span class="mi">1</span><span class="p">);</span> <span class="n">powers</span>
 <span class="gh">Out[7]: </span><span class="go">array([1, 2, 3, 4, 5])</span>
 
 <span class="gp">In [8]: </span><span class="n">root</span> <span class="o">**</span> <span class="n">powers</span>
-<span class="gh">Out[8]: </span><span class="go">GF([16,  8,  4,  2,  1], order=31)</span>
+<span class="gh">Out[8]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">16</span><span class="go">,  </span><span class="go go-Number">8</span><span class="go">,  </span><span class="go go-Number">4</span><span class="go">,  </span><span class="go go-Number">2</span><span class="go">,  </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

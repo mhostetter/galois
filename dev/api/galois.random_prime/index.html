@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13474,7 +13474,7 @@ You're not viewing the latest version.
 <dd class="field-odd"><dl class="simple api-field highlight">
 <dt id="p-bits"><span class="n sig-name">bits</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><a class="headerlink" href="#p-bits" title="Permalink to this definition">¶</a></dt><dd><p>The number of bits in the prime <span class="math notranslate nohighlight">\(p\)</span>.</p>
 </dd>
-<dt id="p-seed"><span class="n sig-name">seed</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-seed" title="Permalink to this definition">¶</a></dt><dd><p>Non-negative integer used to initialize the PRNG. The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> which means that unpredictable
+<dt id="p-seed"><span class="n sig-name">seed</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-seed" title="Permalink to this definition">¶</a></dt><dd><p>Non-negative integer used to initialize the PRNG. The default is <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">None</span></code> which means that unpredictable
 entropy will be pulled from the OS to be used as the seed.</p>
 </dd>
 </dl>
@@ -13496,10 +13496,10 @@ entropy will be pulled from the OS to be used as the seed.</p>
 </ul>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Generate a random 1024-bit prime.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">p</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">p</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">p</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">random_prime</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">p</span>
 <span class="gh">Out[1]: </span><span class="go">327845897586213436751081882871255331286648902836386839087617368608439574698192016043769533823474001379935585889197488144338014865193967937011638431094821943416361149113909692569658970713864593781874423564706915495970135894084612689487074397782022398597547611189482697523681694691585678818112329605903872356773</span>
 
-<span class="gp">In [2]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_prime</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <p>Verify that <span class="math notranslate nohighlight">\(p\)</span> is prime using the OpenSSL library.</p>

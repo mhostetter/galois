@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13466,7 +13466,7 @@ as a vector space over <span class="math notranslate nohighlight">\(\mathrm{GF}(
 <dd class="field-odd"><dl class="simple api-field highlight">
 <dt id="p-element"><span class="n sig-name">element</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.PolyLike/" title="galois.typing.PolyLike (Python data) — A Union representing objects that can be coerced into a polynomial.">PolyLike</a></span></span><a class="headerlink" href="#p-element" title="Permalink to this definition">¶</a></dt><dd><p>A polynomial <span class="math notranslate nohighlight">\(g(x)\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> with degree less than <span class="math notranslate nohighlight">\(m\)</span>. This may be any
 <a class="reference internal" href="../galois.typing.PolyLike/" title="galois.typing.PolyLike (Python data) — A Union representing objects that can be coerced into a polynomial."><code class="xref py py-data docutils literal notranslate"><span class="pre">PolyLike</span></code></a> and will be converted to a <a class="reference internal" href="../galois.Poly/" title="galois.Poly (Python class) — A univariate polynomial $f(x)$ over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">Poly</span></code></a> over the same field
-as <code class="code highlight python docutils literal highlight-python"><span class="n">irreducible_poly</span></code>. The corresponding field element is the residue class
+as <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">irreducible_poly</span></code>. The corresponding field element is the residue class
 <span class="math notranslate nohighlight">\(g(\alpha)\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(q)[x] / (f(x))\)</span>, where <span class="math notranslate nohighlight">\(\alpha\)</span> is the image of <span class="math notranslate nohighlight">\(x\)</span> modulo
 <span class="math notranslate nohighlight">\(f(x)\)</span>.</p>
 </dd>
@@ -13482,7 +13482,7 @@ extension field</p>
 </dl>
 </dd>
 <dt class="field-even" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p><code class="code highlight python docutils literal highlight-python"><span class="kc">True</span></code> if the residue class <span class="math notranslate nohighlight">\(g(\alpha)\)</span> is a normal element of <span class="math notranslate nohighlight">\(\mathrm{GF}(q^m)\)</span> over
+<dd class="field-even"><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code> if the residue class <span class="math notranslate nohighlight">\(g(\alpha)\)</span> is a normal element of <span class="math notranslate nohighlight">\(\mathrm{GF}(q^m)\)</span> over
 <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span>.</p>
 </dd>
 </dl>
@@ -13526,7 +13526,7 @@ a^{q^i} \leftrightarrow \sum_{j=0}^{m-1} c_{i,j} \alpha^j.
 vectors. The element is normal if and only if this matrix has full rank <span class="math notranslate nohighlight">\(m\)</span>.</p></li>
 </ol>
 <p>In this implementation, exponentiation in <span class="math notranslate nohighlight">\(\mathrm{GF}(q^m)\)</span> is performed via polynomial
-exponentiation modulo <code class="code highlight python docutils literal highlight-python"><span class="n">irreducible_poly</span></code> using the built-in <code class="code highlight python docutils literal highlight-python"><span class="nb">pow</span><span class="p">()</span></code>, and coefficient
+exponentiation modulo <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">irreducible_poly</span></code> using the built-in <code class="code highlight ipython docutils literal highlight-ipython"><span class="nb">pow</span><span class="p">()</span></code>, and coefficient
 vectors are obtained from the polynomial representatives of the Frobenius conjugates.</p>
 <div class="seealso collapsible admonition">
 <p class="admonition-title">See also</p>
@@ -13535,14 +13535,14 @@ vectors are obtained from the polynomial representatives of the Frobenius conjug
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Construct the extension field <span class="math notranslate nohighlight">\(\mathrm{GF}(2^3)\)</span> with irreducible polynomial
 <span class="math notranslate nohighlight">\(f(x) = x^3 + x + 1\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Str</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[1]: </span><span class="go">Poly(x^3 + x + 1, GF(2))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="o">.</span><span class="nf">Str</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">);</span> <span class="n">f</span>
+<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
 <span class="go"># x + 1 represents α + 1</span>
-<span class="gp">In [2]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_normal_element</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_normal_element</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 
 <span class="go"># x represents α</span>
-<span class="gp">In [3]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_normal_element</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_normal_element</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

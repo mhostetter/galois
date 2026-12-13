@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13356,19 +13356,19 @@ You're not viewing the latest version.
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Fields whose elements and arithmetic can fit within <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="(in NumPy v2.5)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">numpy.int64</span></code></a> can be JIT compiled
 to use either lookup tables or explicit calculation.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">65537</span><span class="p">)</span><span class="o">.</span><span class="n">ufunc_modes</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">65537</span><span class="p">)</span><span class="o">.</span><span class="na">ufunc_modes</span>
 <span class="gh">Out[1]: </span><span class="go">['jit-lookup', 'jit-calculate', 'python-calculate']</span>
 
-<span class="gp">In [2]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span><span class="p">)</span><span class="o">.</span><span class="n">ufunc_modes</span>
+<span class="gp">In [2]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">32</span><span class="p">)</span><span class="o">.</span><span class="na">ufunc_modes</span>
 <span class="gh">Out[2]: </span><span class="go">['jit-lookup', 'jit-calculate', 'python-calculate']</span>
 </code></pre></div>
 </div>
 <p>Fields whose elements and arithmetic cannot fit within <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="(in NumPy v2.5)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">numpy.int64</span></code></a> may only use pure-Python explicit
 calculation.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">36893488147419103183</span><span class="p">)</span><span class="o">.</span><span class="n">ufunc_modes</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">36893488147419103183</span><span class="p">)</span><span class="o">.</span><span class="na">ufunc_modes</span>
 <span class="gh">Out[3]: </span><span class="go">['python-calculate']</span>
 
-<span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">ufunc_modes</span>
+<span class="gp">In [4]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="na">ufunc_modes</span>
 <span class="gh">Out[4]: </span><span class="go">['python-calculate']</span>
 </code></pre></div>
 </div>

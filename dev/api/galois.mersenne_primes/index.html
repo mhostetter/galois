@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13448,7 +13448,7 @@ You're not viewing the latest version.
 <dl class="field-list simple">
 <dt class="field-odd" id="parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="p-n"><span class="n sig-name">n</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-n" title="Permalink to this definition">¶</a></dt><dd><p>The max power of 2. The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code> which returns all known Mersenne exponents.</p>
+<dt id="p-n"><span class="n sig-name">n</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-n" title="Permalink to this definition">¶</a></dt><dd><p>The max power of 2. The default is <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">None</span></code> which returns all known Mersenne exponents.</p>
 </dd>
 </dl>
 </dd>
@@ -13468,7 +13468,7 @@ You're not viewing the latest version.
 </ul>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="go"># List all Mersenne primes up to 2000 bits</span>
-<span class="gp">In [1]: </span><span class="n">p</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">mersenne_primes</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span> <span class="n">p</span>
+<span class="gp">In [1]: </span><span class="n">p</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">mersenne_primes</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span> <span class="n">p</span>
 <span class="gh">Out[1]: </span>
 <span class="go">[3,</span>
 <span class="go"> 7,</span>
@@ -13486,7 +13486,7 @@ You're not viewing the latest version.
 <span class="go"> 531137992816767098689588206552468627329593117727031923199444138200403559860852242739162502265229285668889329486246501015346579337652707239409519978766587351943831270835393219031728127,</span>
 <span class="go"> 10407932194664399081925240327364085538615262247266704805319112350403608059673360298012239441732324184842421613954281007791383566248323464908139906605677320762924129509389220345773183349661583550472959420547689811211693677147548478866962501384438260291732348885311160828538416585028255604666224831890918801847068222203140521026698435488732958028878050869736186900714720710555703168729087]</span>
 
-<span class="gp">In [2]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_prime</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="gp">In [2]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 </code></pre></div>
 </div>
 </dd></dl>

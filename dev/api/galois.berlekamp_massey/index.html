@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13481,13 +13481,13 @@ Berlekamp-Massey algorithm.</p>
 </dd>
 <dt id="p-output"><span class="n sig-name">output</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><span class="s">'characteristic'</span></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'characteristic'</span></code><a class="headerlink" href="#p-output" title="Permalink to this definition">¶</a></dt><dt><span class="n sig-name">output</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><span class="s">'connection'</span></span></span></dt><dt><span class="n sig-name">output</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><span class="s">'fibonacci'</span></span></span></dt><dt><span class="n sig-name">output</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><span class="s">'galois'</span></span></span></dt><dd><p><p>The output object type.</p>
 <ul class="simple">
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"characteristic"</span></code> (default): Returns the characteristic polynomial <span class="math notranslate nohighlight">\(c(x)\)</span> that generates the linear
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"characteristic"</span></code> (default): Returns the characteristic polynomial <span class="math notranslate nohighlight">\(c(x)\)</span> that generates the linear
 recurrent sequence. This is equivalent to the minimal polynomial. The characteristic polynomial is the
 reciprocal of the connection polynomial, <span class="math notranslate nohighlight">\(c(x) = x^{n} C(x^{-1})\)</span>.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"connection"</span></code>: Returns the connection polynomial <span class="math notranslate nohighlight">\(C(x)\)</span> that generates the linear recurrent
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"connection"</span></code>: Returns the connection polynomial <span class="math notranslate nohighlight">\(C(x)\)</span> that generates the linear recurrent
 sequence. The connection polynomial is equivalent to the feedback polynomial <span class="math notranslate nohighlight">\(f(x)\)</span> of an LFSR.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"fibonacci"</span></code>: Returns a Fibonacci LFSR whose next <span class="math notranslate nohighlight">\(n\)</span> outputs produce <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"galois"</span></code>: Returns a Galois LFSR whose next <span class="math notranslate nohighlight">\(n\)</span> outputs produce <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"fibonacci"</span></code>: Returns a Fibonacci LFSR whose next <span class="math notranslate nohighlight">\(n\)</span> outputs produce <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"galois"</span></code>: Returns a Galois LFSR whose next <span class="math notranslate nohighlight">\(n\)</span> outputs produce <span class="math notranslate nohighlight">\(y\)</span>.</p></li>
 </ul>
 </p>
 </dd>
@@ -13495,7 +13495,7 @@ sequence. The connection polynomial is equivalent to the feedback polynomial <sp
 </dd>
 <dt class="field-even" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
 <dd class="field-even"><p>The characteristic (minimal) polynomial <span class="math notranslate nohighlight">\(c(x)\)</span>, the connection polynomial <span class="math notranslate nohighlight">\(C(x)\)</span>, a Fibonacci LFSR,
-or a Galois LFSR, depending on the value of <code class="code highlight python docutils literal highlight-python"><span class="n">output</span></code>.</p>
+or a Galois LFSR, depending on the value of <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">output</span></code>.</p>
 </dd>
 </dl>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
@@ -13531,27 +13531,27 @@ Berlekamp-Massey Algorithm. <a class="reference external" href="https://www.embe
 </ul>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>The sequence below is a degree-4 linear recurrent sequence over <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">y</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
+<span class="gp">In [2]: </span><span class="n">y</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">])</span>
 </code></pre></div>
 </div>
 <p>The characteristic polynomial is <span class="math notranslate nohighlight">\(c(x) = x^4 + x^2 + 3x + 5\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">galois</span><span class="o">.</span><span class="n">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
-<span class="gh">Out[3]: </span><span class="go">Poly(x^4 + x^2 + 3x + 5, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>The connection (feedback) polynomial is <span class="math notranslate nohighlight">\(C(x) = 5x^4 + 3x^3 + x^2 + 1\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">galois</span><span class="o">.</span><span class="n">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"connection"</span><span class="p">)</span>
-<span class="gh">Out[4]: </span><span class="go">Poly(5x^4 + 3x^3 + x^2 + 1, GF(7))</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"connection"</span><span class="p">)</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>Use the Berlekamp-Massey algorithm to return equivalent Fibonacci LFSR that reproduces the sequence.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"fibonacci"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"fibonacci"</span><span class="p">)</span>
 
 <span class="gp">In [6]: </span><span class="nb">print</span><span class="p">(</span><span class="n">lfsr</span><span class="p">)</span>
 <span class="go">Fibonacci LFSR:</span>
-<span class="go">  field: GF(7)</span>
+<span class="go">  field: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">)</span>
 <span class="go">  feedback_poly: 1 + x^2 + 3x^3 + 5x^4</span>
 <span class="go">  characteristic_poly: x^4 + x^2 + 3x + 5</span>
 <span class="go">  taps: [0 6 4 2]</span>
@@ -13559,18 +13559,18 @@ Berlekamp-Massey Algorithm. <a class="reference external" href="https://www.embe
 <span class="go">  state: [3 1 5 5]</span>
 <span class="go">  initial_state: [3 1 5 5]</span>
 
-<span class="gp">In [7]: </span><span class="n">z</span> <span class="o">=</span> <span class="n">lfsr</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="p">);</span> <span class="n">z</span>
-<span class="gh">Out[7]: </span><span class="go">GF([5, 5, 1, 3, 1, 4, 6, 6, 5, 5], order=7)</span>
+<span class="gp">In [7]: </span><span class="n">z</span> <span class="o">=</span> <span class="n">lfsr</span><span class="o">.</span><span class="nf">step</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="na">size</span><span class="p">);</span> <span class="n">z</span>
+<span class="gh">Out[7]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 
-<span class="gp">In [8]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<span class="gp">In [8]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <p>Use the Berlekamp-Massey algorithm to return equivalent Galois LFSR that reproduces the sequence.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"galois"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [9]: </span><span class="n">lfsr</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"galois"</span><span class="p">)</span>
 
 <span class="gp">In [10]: </span><span class="nb">print</span><span class="p">(</span><span class="n">lfsr</span><span class="p">)</span>
 <span class="go">Galois LFSR:</span>
-<span class="go">  field: GF(7)</span>
+<span class="go">  field: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">)</span>
 <span class="go">  feedback_poly: 1 + x^2 + 3x^3 + 5x^4</span>
 <span class="go">  characteristic_poly: x^4 + x^2 + 3x + 5</span>
 <span class="go">  taps: [2 4 6 0]</span>
@@ -13578,10 +13578,10 @@ Berlekamp-Massey Algorithm. <a class="reference external" href="https://www.embe
 <span class="go">  state: [2 6 5 5]</span>
 <span class="go">  initial_state: [2 6 5 5]</span>
 
-<span class="gp">In [11]: </span><span class="n">z</span> <span class="o">=</span> <span class="n">lfsr</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="n">size</span><span class="p">);</span> <span class="n">z</span>
-<span class="gh">Out[11]: </span><span class="go">GF([5, 5, 1, 3, 1, 4, 6, 6, 5, 5], order=7)</span>
+<span class="gp">In [11]: </span><span class="n">z</span> <span class="o">=</span> <span class="n">lfsr</span><span class="o">.</span><span class="nf">step</span><span class="p">(</span><span class="n">y</span><span class="o">.</span><span class="na">size</span><span class="p">);</span> <span class="n">z</span>
+<span class="gh">Out[11]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Number">5</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
 
-<span class="gp">In [12]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+<span class="gp">In [12]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </dd></dl>

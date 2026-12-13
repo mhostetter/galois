@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13350,25 +13350,25 @@ You're not viewing the latest version.
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight py">
 <em class="galois-method-label property"><span class="k"><span class="pre">method</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">Poly.</span></span><span class="sig-name descname"><span class="pre">__len__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></span></span></dt>
-<dd><p>Returns the length of the coefficient array, which is equivalent to <code class="code highlight python docutils literal highlight-python"><span class="n">Poly</span><span class="o">.</span><span class="n">degree</span> <span class="o">+</span> <span class="mi">1</span></code>.</p>
+<dd><p>Returns the length of the coefficient array, which is equivalent to <code class="code highlight ipython docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="na">degree</span> <span class="o">+</span> <span class="mi">1</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p>The length of the coefficient array.</p>
 </dd>
 </dl>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="p">([</span><span class="mi">37</span><span class="p">,</span> <span class="mi">123</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">201</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="n">GF</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(37x^3 + 123x^2 + 201, GF(3^5))</span>
+<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">([</span><span class="mi">37</span><span class="p">,</span> <span class="mi">123</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">201</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">);</span> <span class="n">f</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">37</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">123</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">201</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">))</span>
 
-<span class="gp">In [3]: </span><span class="n">f</span><span class="o">.</span><span class="n">coeffs</span>
-<span class="gh">Out[3]: </span><span class="go">GF([ 37, 123,   0, 201], order=3^5)</span>
+<span class="gp">In [3]: </span><span class="n">f</span><span class="o">.</span><span class="na">coeffs</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">37</span><span class="go">, </span><span class="go go-Number">123</span><span class="go">,   </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">201</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [4]: </span><span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="gh">Out[4]: </span><span class="go">4</span>
 
-<span class="gp">In [5]: </span><span class="n">f</span><span class="o">.</span><span class="n">degree</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="gp">In [5]: </span><span class="n">f</span><span class="o">.</span><span class="na">degree</span> <span class="o">+</span> <span class="mi">1</span>
 <span class="gh">Out[5]: </span><span class="go">4</span>
 </code></pre></div>
 </div>

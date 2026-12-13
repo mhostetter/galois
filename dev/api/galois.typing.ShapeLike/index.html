@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13350,43 +13350,43 @@ You're not viewing the latest version.
 <p class="rubric" id="union">Union<a class="headerlink" href="#union" title="Permalink to this headline">¶</a></p>
 <ul>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>: The size of a 1-D array.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[2]: </span><span class="go">GF([ 35,  88, 140, 194], order=3^5)</span>
+<span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">76</span><span class="go">,  </span><span class="go go-Number">84</span><span class="go">, </span><span class="go go-Number">103</span><span class="go">, </span><span class="go go-Number">109</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
-<span class="gp">In [3]: </span><span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+<span class="gp">In [3]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[3]: </span><span class="go">(4,)</span>
 </code></pre></div>
 </div>
 </li>
 <li><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a> [ <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> ]: An iterable of integer dimensions. Tuples or lists are allowed. An empty
-iterable, <code class="code highlight python docutils literal highlight-python"><span class="p">()</span></code> or <code class="code highlight python docutils literal highlight-python"><span class="p">[]</span></code>, represents a 0-D array (scalar).</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">));</span> <span class="n">x</span>
+iterable, <code class="code highlight ipython docutils literal highlight-ipython"><span class="p">()</span></code> or <code class="code highlight ipython docutils literal highlight-ipython"><span class="p">[]</span></code>, represents a 0-D array (scalar).</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">));</span> <span class="n">x</span>
 <span class="gh">Out[4]: </span>
-<span class="go">GF([[102, 146,  54],</span>
-<span class="go">    [121, 175,  20]], order=3^5)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">151</span><span class="go">, </span><span class="go go-Number">116</span><span class="go">, </span><span class="go go-Number">123</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">65</span><span class="go">, </span><span class="go go-Number">188</span><span class="go">, </span><span class="go go-Number">226</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
-<span class="gp">In [5]: </span><span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+<span class="gp">In [5]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[5]: </span><span class="go">(2, 3)</span>
 
-<span class="gp">In [6]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]);</span> <span class="n">x</span>
+<span class="gp">In [6]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]);</span> <span class="n">x</span>
 <span class="gh">Out[6]: </span>
-<span class="go">GF([[[144, 214, 118, 183],</span>
-<span class="go">     [105,  35,  95,  72],</span>
-<span class="go">     [123,  30,  81, 163]],</span>
+<span class="go go-Label">GF</span><span class="go">([[[ </span><span class="go go-Number">92</span><span class="go">,  </span><span class="go go-Number">15</span><span class="go">, </span><span class="go go-Number">101</span><span class="go">,  </span><span class="go go-Number">90</span><span class="go">],</span>
+<span class="go">     [</span><span class="go go-Number">121</span><span class="go">, </span><span class="go go-Number">214</span><span class="go">, </span><span class="go go-Number">111</span><span class="go">, </span><span class="go go-Number">180</span><span class="go">],</span>
+<span class="go">     [ </span><span class="go go-Number">91</span><span class="go">, </span><span class="go go-Number">176</span><span class="go">, </span><span class="go go-Number">169</span><span class="go">, </span><span class="go go-Number">225</span><span class="go">]],</span>
 
-<span class="go">    [[ 97, 189, 166, 120],</span>
-<span class="go">     [ 46, 195, 167, 166],</span>
-<span class="go">     [208,  40, 173,  28]]], order=3^5)</span>
+<span class="go">    [[</span><span class="go go-Number">117</span><span class="go">, </span><span class="go go-Number">229</span><span class="go">, </span><span class="go go-Number">231</span><span class="go">,  </span><span class="go go-Number">82</span><span class="go">],</span>
+<span class="go">     [ </span><span class="go go-Number">75</span><span class="go">,  </span><span class="go go-Number">27</span><span class="go">, </span><span class="go go-Number">192</span><span class="go">, </span><span class="go go-Number">216</span><span class="go">],</span>
+<span class="go">     [</span><span class="go go-Number">100</span><span class="go">, </span><span class="go go-Number">204</span><span class="go">, </span><span class="go go-Number">223</span><span class="go">, </span><span class="go go-Number">185</span><span class="go">]]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
-<span class="gp">In [7]: </span><span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+<span class="gp">In [7]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[7]: </span><span class="go">(2, 3, 4)</span>
 
-<span class="gp">In [8]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(());</span> <span class="n">x</span>
-<span class="gh">Out[8]: </span><span class="go">GF(90, order=3^5)</span>
+<span class="gp">In [8]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(());</span> <span class="n">x</span>
+<span class="gh">Out[8]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">79</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
-<span class="gp">In [9]: </span><span class="n">x</span><span class="o">.</span><span class="n">shape</span>
+<span class="gp">In [9]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[9]: </span><span class="go">()</span>
 </code></pre></div>
 </div>

@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13506,7 +13506,7 @@ consecutive primes for <span class="math notranslate nohighlight">\(a\)</span>. 
 </dl>
 </dd>
 <dt class="field-even" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p><code class="code highlight python docutils literal highlight-python"><span class="kc">False</span></code> if <span class="math notranslate nohighlight">\(n\)</span> is shown to be composite. <code class="code highlight python docutils literal highlight-python"><span class="kc">True</span></code> if <span class="math notranslate nohighlight">\(n\)</span> is probable prime.</p>
+<dd class="field-even"><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">False</span></code> if <span class="math notranslate nohighlight">\(n\)</span> is shown to be composite. <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code> if <span class="math notranslate nohighlight">\(n\)</span> is probable prime.</p>
 </dd>
 </dl>
 <div class="seealso collapsible admonition">
@@ -13537,10 +13537,10 @@ than <span class="math notranslate nohighlight">\((\frac{1}{4})^t\)</span>, wher
 <p>The Miller-Rabin primality test will never mark a true prime as composite.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">primes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">257</span><span class="p">,</span> <span class="mi">24841</span><span class="p">,</span> <span class="mi">65497</span><span class="p">]</span>
 
-<span class="gp">In [2]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">is_prime</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">primes</span><span class="p">]</span>
+<span class="gp">In [2]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">primes</span><span class="p">]</span>
 <span class="gh">Out[2]: </span><span class="go">[True, True, True]</span>
 
-<span class="gp">In [3]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">miller_rabin_primality_test</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">primes</span><span class="p">]</span>
+<span class="gp">In [3]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">miller_rabin_primality_test</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">primes</span><span class="p">]</span>
 <span class="gh">Out[3]: </span><span class="go">[True, True, True]</span>
 </code></pre></div>
 </div>
@@ -13551,11 +13551,11 @@ than <span class="math notranslate nohighlight">\((\frac{1}{4})^t\)</span>, wher
 <span class="gp">In [5]: </span><span class="n">witnesses</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">90</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">strong_liars</span><span class="p">]</span>
 
 <span class="go"># All strong liars falsely assert that 91 is prime</span>
-<span class="gp">In [6]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">miller_rabin_primality_test</span><span class="p">(</span><span class="mi">91</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">strong_liars</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="kc">True</span><span class="p">,]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">strong_liars</span><span class="p">)</span>
+<span class="gp">In [6]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">miller_rabin_primality_test</span><span class="p">(</span><span class="mi">91</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">strong_liars</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="kc">True</span><span class="p">,]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">strong_liars</span><span class="p">)</span>
 <span class="gh">Out[6]: </span><span class="go">True</span>
 
 <span class="go"># All other a are witnesses to the compositeness of 91</span>
-<span class="gp">In [7]: </span><span class="p">[</span><span class="n">galois</span><span class="o">.</span><span class="n">miller_rabin_primality_test</span><span class="p">(</span><span class="mi">91</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">witnesses</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="kc">False</span><span class="p">,]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">witnesses</span><span class="p">)</span>
+<span class="gp">In [7]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">miller_rabin_primality_test</span><span class="p">(</span><span class="mi">91</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">witnesses</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="kc">False</span><span class="p">,]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">witnesses</span><span class="p">)</span>
 <span class="gh">Out[7]: </span><span class="go">True</span>
 </code></pre></div>
 </div>

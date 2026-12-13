@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13524,14 +13524,14 @@ You're not viewing the latest version.
 </dd>
 <dt id="p-start"><span class="n sig-name">start</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code><a class="headerlink" href="#p-start" title="Permalink to this definition">¶</a></dt><dd><p>Starting value (inclusive) in the search for a primitive root. The default is 1.</p>
 </dd>
-<dt id="p-stop"><span class="n sig-name">stop</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-stop" title="Permalink to this definition">¶</a></dt><dd><p>Stopping value (exclusive) in the search for a primitive root. The default is <code class="code highlight python docutils literal highlight-python"><span class="kc">None</span></code>,
-which corresponds to <code class="code highlight python docutils literal highlight-python"><span class="n">n</span></code>.</p>
+<dt id="p-stop"><span class="n sig-name">stop</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a><span class="w"> </span><span class="p">|</span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)">None</a></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code><a class="headerlink" href="#p-stop" title="Permalink to this definition">¶</a></dt><dd><p>Stopping value (exclusive) in the search for a primitive root. The default is <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">None</span></code>,
+which corresponds to <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">n</span></code>.</p>
 </dd>
 <dt id="p-method"><span class="n sig-name">method</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><span class="s">'min'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="s">'max'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="s">'random'</span></span></span><span class="w"> </span><span class="o">=</span><span class="w"> </span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'min'</span></code><a class="headerlink" href="#p-method" title="Permalink to this definition">¶</a></dt><dd><p><p>The search method for finding the primitive root. Choices are:</p>
 <ul class="simple">
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"min"</span></code>: Returns the smallest primitive root in the range.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"max"</span></code>: Returns the largest primitive root in the range.</p></li>
-<li><p><code class="code highlight python docutils literal highlight-python"><span class="s2">"random"</span></code>: Returns a random primitive root in the range.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"min"</span></code>: Returns the smallest primitive root in the range.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"max"</span></code>: Returns the largest primitive root in the range.</p></li>
+<li><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="s2">"random"</span></code>: Returns a random primitive root in the range.</p></li>
 </ul>
 </p>
 </dd>
@@ -13565,14 +13565,14 @@ n = p^k \text{ or } n = 2p^k
 <p>for some odd prime <span class="math notranslate nohighlight">\(p\)</span> and integer <span class="math notranslate nohighlight">\(k \ge 1\)</span>. See <a class="reference internal" href="../galois.is_cyclic/" title="galois.is_cyclic (Python function) — Determines whether the multiplicative group $(mathbb{Z}/nmathbb{Z})^times$ is cyclic."><code class="xref py py-func docutils literal notranslate"><span class="pre">is_cyclic()</span></code></a> for a convenience test.</p>
 <ul class="simple">
 <li><p>If <span class="math notranslate nohighlight">\((\mathbb{Z}/n\mathbb{Z})^\times\)</span> is not cyclic, no primitive roots modulo <span class="math notranslate nohighlight">\(n\)</span> exist and
-this function raises a <code class="code highlight python docutils literal highlight-python"><span class="ne">RuntimeError</span></code>.</p></li>
+this function raises a <code class="code highlight ipython docutils literal highlight-ipython"><span class="ne">RuntimeError</span></code>.</p></li>
 <li><p>If <span class="math notranslate nohighlight">\((\mathbb{Z}/n\mathbb{Z})^\times\)</span> is cyclic, the number of primitive roots modulo <span class="math notranslate nohighlight">\(n\)</span> is
 <span class="math notranslate nohighlight">\(\varphi(\varphi(n))\)</span>, and this function finds one in the specified range.</p></li>
 </ul>
-<p>The edge cases <code class="code highlight python docutils literal highlight-python"><span class="n">n</span> <span class="o">=</span> <span class="mi">1</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="n">n</span> <span class="o">=</span> <span class="mi">2</span></code> are handled by convention:</p>
+<p>The edge cases <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">n</span> <span class="o">=</span> <span class="mi">1</span></code> and <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">n</span> <span class="o">=</span> <span class="mi">2</span></code> are handled by convention:</p>
 <ul class="simple">
-<li><p>For <code class="code highlight python docutils literal highlight-python"><span class="n">n</span> <span class="o">=</span> <span class="mi">1</span></code>, the trivial group is considered cyclic and this function returns <code class="code highlight python docutils literal highlight-python"><span class="mi">0</span></code>.</p></li>
-<li><p>For <code class="code highlight python docutils literal highlight-python"><span class="n">n</span> <span class="o">=</span> <span class="mi">2</span></code>, the unique primitive root modulo 2 is <code class="code highlight python docutils literal highlight-python"><span class="mi">1</span></code>.</p></li>
+<li><p>For <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">n</span> <span class="o">=</span> <span class="mi">1</span></code>, the trivial group is considered cyclic and this function returns <code class="code highlight ipython docutils literal highlight-ipython"><span class="mi">0</span></code>.</p></li>
+<li><p>For <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">n</span> <span class="o">=</span> <span class="mi">2</span></code>, the unique primitive root modulo 2 is <code class="code highlight ipython docutils literal highlight-ipython"><span class="mi">1</span></code>.</p></li>
 </ul>
 <p class="rubric" id="references">References<a class="headerlink" href="#references" title="Permalink to this headline">¶</a></p>
 <ul class="simple">
@@ -13595,13 +13595,13 @@ Very large n</label></div>
 of 14.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">14</span>
 
-<span class="gp">In [2]: </span><span class="n">Znx</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">Znx</span>
+<span class="gp">In [2]: </span><span class="n">Znx</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">Znx</span>
 <span class="gh">Out[2]: </span><span class="go">[1, 3, 5, 9, 11, 13]</span>
 </code></pre></div>
 </div>
 <p>The Euler totient <span class="math notranslate nohighlight">\(\varphi(n)\)</span> function counts the totatives of <span class="math notranslate nohighlight">\(n\)</span>, which is equivalent to
 the order of <span class="math notranslate nohighlight">\((\mathbb{Z}/n\mathbb{Z})^\times\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">phi</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">phi</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
 <span class="gh">Out[3]: </span><span class="go">6</span>
 
 <span class="gp">In [4]: </span><span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">Znx</span><span class="p">)</span> <span class="o">==</span> <span class="n">phi</span>
@@ -13610,21 +13610,21 @@ the order of <span class="math notranslate nohighlight">\((\mathbb{Z}/n\mathbb{Z
 <p>Since 14 is of the form <span class="math notranslate nohighlight">\(2p^k\)</span>, the multiplicative group
 <span class="math notranslate nohighlight">\((\mathbb{Z}/14\mathbb{Z})^\times\)</span> is cyclic, meaning there exists at least one element that
 generates the group by its powers.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 </code></pre></div>
 </div>
-<p>Find the smallest primitive root modulo 14. Observe that the powers of <code class="code highlight python docutils literal highlight-python"><span class="n">g</span></code> uniquely represent
+<p>Find the smallest primitive root modulo 14. Observe that the powers of <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">g</span></code> uniquely represent
 each element in <span class="math notranslate nohighlight">\((\mathbb{Z}/14\mathbb{Z})^\times\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">g</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [6]: </span><span class="n">g</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">g</span>
 <span class="gh">Out[6]: </span><span class="go">3</span>
 
 <span class="gp">In [7]: </span><span class="p">[</span><span class="nb">pow</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">phi</span><span class="p">)]</span>
 <span class="gh">Out[7]: </span><span class="go">[1, 3, 9, 13, 11, 5]</span>
 </code></pre></div>
 </div>
-<p>Find the largest primitive root modulo 14. Observe that the powers of <code class="code highlight python docutils literal highlight-python"><span class="n">g</span></code> also uniquely represent
+<p>Find the largest primitive root modulo 14. Observe that the powers of <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">g</span></code> also uniquely represent
 each element in <span class="math notranslate nohighlight">\((\mathbb{Z}/14\mathbb{Z})^\times\)</span>, although in a different order.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="n">g</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"max"</span><span class="p">);</span> <span class="n">g</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [8]: </span><span class="n">g</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"max"</span><span class="p">);</span> <span class="n">g</span>
 <span class="gh">Out[8]: </span><span class="go">5</span>
 
 <span class="gp">In [9]: </span><span class="p">[</span><span class="nb">pow</span><span class="p">(</span><span class="n">g</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">phi</span><span class="p">)]</span>
@@ -13636,24 +13636,24 @@ each element in <span class="math notranslate nohighlight">\((\mathbb{Z}/14\math
 <p>A non-cyclic group is <span class="math notranslate nohighlight">\((\mathbb{Z}/15\mathbb{Z})^\times = \{1, 2, 4, 7, 8, 11, 13, 14\}\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [10]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">15</span>
 
-<span class="gp">In [11]: </span><span class="n">Znx</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">Znx</span>
+<span class="gp">In [11]: </span><span class="n">Znx</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">totatives</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">Znx</span>
 <span class="gh">Out[11]: </span><span class="go">[1, 2, 4, 7, 8, 11, 13, 14]</span>
 
-<span class="gp">In [12]: </span><span class="n">phi</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
+<span class="gp">In [12]: </span><span class="n">phi</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
 <span class="gh">Out[12]: </span><span class="go">8</span>
 </code></pre></div>
 </div>
 <p>Since 15 is not of the form <span class="math notranslate nohighlight">\(2\)</span>, <span class="math notranslate nohighlight">\(4\)</span>, <span class="math notranslate nohighlight">\(p^k\)</span>, or <span class="math notranslate nohighlight">\(2p^k\)</span>, the multiplicative group
 <span class="math notranslate nohighlight">\((\mathbb{Z}/15\mathbb{Z})^\times\)</span> is not cyclic, meaning no elements exist whose powers
 generate the group.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [13]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [13]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_cyclic</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <p>Below, every element is tested to see if it spans the group.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [14]: </span><span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">Znx</span><span class="p">:</span>
 <span class="gp">   ....: </span>    <span class="n">span</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="nb">pow</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">phi</span><span class="p">)])</span>
 <span class="gp">   ....: </span>    <span class="n">primitive_root</span> <span class="o">=</span> <span class="n">span</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">Znx</span><span class="p">)</span>
-<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Element: </span><span class="si">{:2d}</span><span class="s2">, Span: </span><span class="si">{:&lt;13}</span><span class="s2">, Primitive root: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">span</span><span class="p">),</span> <span class="n">primitive_root</span><span class="p">))</span>
+<span class="gp">   ....: </span>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Element: </span><span class="si">{:2d}</span><span class="s2">, Span: </span><span class="si">{:&lt;13}</span><span class="s2">, Primitive root: </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="nf">format</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">span</span><span class="p">),</span> <span class="n">primitive_root</span><span class="p">))</span>
 <span class="gp">   ....: </span>
 <span class="go">Element:  1, Span: {1}          , Primitive root: False</span>
 <span class="go">Element:  2, Span: {8, 1, 2, 4} , Primitive root: False</span>
@@ -13667,17 +13667,17 @@ generate the group.</p>
 </div>
 <p>The Carmichael <span class="math notranslate nohighlight">\(\lambda(n)\)</span> function finds the maximum multiplicative order of any element,
 which is 4 and not 8.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="n">galois</span><span class="o">.</span><span class="n">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [15]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">carmichael_lambda</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 <span class="gh">Out[15]: </span><span class="go">4</span>
 </code></pre></div>
 </div>
-<p>Observe that no primitive roots modulo 15 exist and a <code class="code highlight python docutils literal highlight-python"><span class="ne">RuntimeError</span></code> is raised.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<p>Observe that no primitive roots modulo 15 exist and a <code class="code highlight ipython docutils literal highlight-ipython"><span class="ne">RuntimeError</span></code> is raised.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [16]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 <span class="gt">---------------------------------------------------------------------------</span>
 <span class="ne">StopIteration</span><span class="g g-Whitespace">                             </span>Traceback (most recent call last)
 <span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_primitive_root.py:307,</span> in <span class="ni">primitive_root</span><span class="nt">(n, start, stop, method)</span>
 <span class="g g-Whitespace">    </span><span class="mi">306</span> <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"min"</span><span class="p">:</span>
-<span class="ne">--&gt; </span><span class="mi">307</span>     <span class="n">root</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">primitive_roots</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">stop</span><span class="p">))</span>
+<span class="ne">--&gt; </span><span class="mi">307</span>     <span class="n">root</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nf">primitive_roots</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">stop</span><span class="p">))</span>
 <span class="g g-Whitespace">    </span><span class="mi">308</span> <span class="k">elif</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"max"</span><span class="p">:</span>
 
 <span class="ne">StopIteration</span>: 
@@ -13686,7 +13686,7 @@ which is 4 and not 8.</p>
 
 <span class="ne">RuntimeError</span><span class="g g-Whitespace">                              </span>Traceback (most recent call last)
 <span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">16</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
-<span class="ne">----&gt; </span><span class="mi">1</span> <span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<span class="ne">----&gt; </span><span class="mi">1</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 
 <span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_primitive_root.py:315,</span> in <span class="ni">primitive_root</span><span class="nt">(n, start, stop, method)</span>
 <span class="g g-Whitespace">    </span><span class="mi">312</span>     <span class="k">return</span> <span class="n">root</span>
@@ -13702,19 +13702,19 @@ which is 4 and not 8.</p>
 <p>The algorithm is also efficient for very large <span class="math notranslate nohighlight">\(n\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [17]: </span><span class="n">n</span> <span class="o">=</span> <span class="mi">1000000000000000035000061</span>
 
-<span class="gp">In [18]: </span><span class="n">phi</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
+<span class="gp">In [18]: </span><span class="n">phi</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">euler_phi</span><span class="p">(</span><span class="n">n</span><span class="p">);</span> <span class="n">phi</span>
 <span class="gh">Out[18]: </span><span class="go">1000000000000000035000060</span>
 </code></pre></div>
 </div>
 <p>Find the smallest, the largest, and a random primitive root modulo <span class="math notranslate nohighlight">\(n\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [19]: </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [19]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
 <span class="gh">Out[19]: </span><span class="go">7</span>
 
-<span class="gp">In [20]: </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"max"</span><span class="p">)</span>
+<span class="gp">In [20]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"max"</span><span class="p">)</span>
 <span class="gh">Out[20]: </span><span class="go">1000000000000000035000054</span>
 
-<span class="gp">In [21]: </span><span class="n">galois</span><span class="o">.</span><span class="n">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">)</span>
-<span class="gh">Out[21]: </span><span class="go">440073555248892252939468</span>
+<span class="gp">In [21]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_root</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">)</span>
+<span class="gh">Out[21]: </span><span class="go">845819710346010128710341</span>
 </code></pre></div>
 </div>
 </div>

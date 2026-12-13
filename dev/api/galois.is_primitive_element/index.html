@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13464,7 +13464,7 @@ order <span class="math notranslate nohighlight">\(q^m - 1\)</span>, i.e., gener
 <dd class="field-odd"><dl class="simple api-field highlight">
 <dt id="p-element"><span class="n sig-name">element</span><span class="p">:</span><span class="w"> </span><span class="n"><span class="desctype"><a class="reference internal" href="../galois.typing.PolyLike/" title="galois.typing.PolyLike (Python data) — A Union representing objects that can be coerced into a polynomial.">PolyLike</a></span></span><a class="headerlink" href="#p-element" title="Permalink to this definition">¶</a></dt><dd><p>A polynomial <span class="math notranslate nohighlight">\(g(x)\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> with degree less than <span class="math notranslate nohighlight">\(m\)</span>. This may be any
 <a class="reference internal" href="../galois.typing.PolyLike/" title="galois.typing.PolyLike (Python data) — A Union representing objects that can be coerced into a polynomial."><code class="xref py py-data docutils literal notranslate"><span class="pre">PolyLike</span></code></a> and will be converted to a <a class="reference internal" href="../galois.Poly/" title="galois.Poly (Python class) — A univariate polynomial $f(x)$ over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">Poly</span></code></a> over the same field
-as <code class="code highlight python docutils literal highlight-python"><span class="n">irreducible_poly</span></code>. The corresponding field element is the residue class
+as <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">irreducible_poly</span></code>. The corresponding field element is the residue class
 <span class="math notranslate nohighlight">\(g(\alpha)\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(q)[x] / (f(x))\)</span>, where <span class="math notranslate nohighlight">\(\alpha\)</span> is the image of <span class="math notranslate nohighlight">\(x\)</span> modulo
 <span class="math notranslate nohighlight">\(f(x)\)</span>.</p>
 </dd>
@@ -13480,8 +13480,8 @@ extension field</p>
 </dl>
 </dd>
 <dt class="field-even" id="returns">Returns<span class="colon">:</span><a class="headerlink" href="#returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p><code class="code highlight python docutils literal highlight-python"><span class="kc">True</span></code> if the residue class <span class="math notranslate nohighlight">\(g(\alpha)\)</span> is a primitive element of <span class="math notranslate nohighlight">\(\mathrm{GF}(q^m)\)</span>,
-otherwise <code class="code highlight python docutils literal highlight-python"><span class="kc">False</span></code>.</p>
+<dd class="field-even"><p><code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code> if the residue class <span class="math notranslate nohighlight">\(g(\alpha)\)</span> is a primitive element of <span class="math notranslate nohighlight">\(\mathrm{GF}(q^m)\)</span>,
+otherwise <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">False</span></code>.</p>
 </dd>
 </dl>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
@@ -13510,10 +13510,10 @@ h_i = g(\alpha)^{N / p_i}.
 <li><p>If none of these powers equals <span class="math notranslate nohighlight">\(1\)</span>, and <span class="math notranslate nohighlight">\(g(\alpha)^N = 1\)</span>, then the multiplicative
 order of <span class="math notranslate nohighlight">\(g(\alpha)\)</span> is exactly <span class="math notranslate nohighlight">\(N\)</span> and the element is primitive.</p></li>
 </ol>
-<p>In this implementation, <code class="code highlight python docutils literal highlight-python"><span class="n">element</span></code> is the polynomial <span class="math notranslate nohighlight">\(g(x)\)</span>, <code class="code highlight python docutils literal highlight-python"><span class="n">irreducible_poly</span></code> is
+<p>In this implementation, <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">element</span></code> is the polynomial <span class="math notranslate nohighlight">\(g(x)\)</span>, <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">irreducible_poly</span></code> is
 <span class="math notranslate nohighlight">\(f(x)\)</span>, and exponentiation is performed in the quotient ring
-<span class="math notranslate nohighlight">\(\mathrm{GF}(q)[x] / (f(x))\)</span> via the built-in <code class="code highlight python docutils literal highlight-python"><span class="nb">pow</span><span class="p">()</span></code> with the modulus <code class="code highlight python docutils literal highlight-python"><span class="n">irreducible_poly</span></code>.</p>
-<p>The expression <code class="code highlight python docutils literal highlight-python"><span class="nb">pow</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="p">)</span></code> computes the residue class of <span class="math notranslate nohighlight">\(g(x)^k\)</span> modulo <span class="math notranslate nohighlight">\(f(x)\)</span>,
+<span class="math notranslate nohighlight">\(\mathrm{GF}(q)[x] / (f(x))\)</span> via the built-in <code class="code highlight ipython docutils literal highlight-ipython"><span class="nb">pow</span><span class="p">()</span></code> with the modulus <code class="code highlight ipython docutils literal highlight-ipython"><span class="n">irreducible_poly</span></code>.</p>
+<p>The expression <code class="code highlight ipython docutils literal highlight-ipython"><span class="nb">pow</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="p">)</span></code> computes the residue class of <span class="math notranslate nohighlight">\(g(x)^k\)</span> modulo <span class="math notranslate nohighlight">\(f(x)\)</span>,
 which corresponds to <span class="math notranslate nohighlight">\(g(\alpha)^k\)</span> in <span class="math notranslate nohighlight">\(\mathrm{GF}(q^m)\)</span>.</p>
 <div class="seealso collapsible admonition">
 <p class="admonition-title">See also</p>
@@ -13522,22 +13522,22 @@ which corresponds to <span class="math notranslate nohighlight">\(g(\alpha)^k\)<
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>In the extension field <span class="math notranslate nohighlight">\(\mathrm{GF}(3^4)\)</span>, the polynomial <span class="math notranslate nohighlight">\(g(x) = x + 2\)</span> represents a
 primitive element whose order is <span class="math notranslate nohighlight">\(3^4 - 1 = 80\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">4</span><span class="p">)</span>
 
-<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">irreducible_poly</span><span class="p">;</span> <span class="n">f</span>
-<span class="gh">Out[2]: </span><span class="go">Poly(x^4 + 2x^3 + 2, GF(3))</span>
+<span class="gp">In [2]: </span><span class="n">f</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="na">irreducible_poly</span><span class="p">;</span> <span class="n">f</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">))</span>
 
-<span class="gp">In [3]: </span><span class="k">assert</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_primitive_element</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_primitive_element</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 
-<span class="gp">In [4]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">)</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
+<span class="gp">In [4]: </span><span class="nc">GF</span><span class="p">(</span><span class="s2">"x + 2"</span><span class="p">)</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span>
 <span class="gh">Out[4]: </span><span class="go">80</span>
 </code></pre></div>
 </div>
 <p>However, the polynomial <span class="math notranslate nohighlight">\(x + 1\)</span> does not represent a primitive element, as its
 multiplicative order is only 20.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">galois</span><span class="o">.</span><span class="n">is_primitive_element</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [5]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_primitive_element</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 
-<span class="gp">In [6]: </span><span class="n">GF</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">)</span><span class="o">.</span><span class="n">multiplicative_order</span><span class="p">()</span>
+<span class="gp">In [6]: </span><span class="nc">GF</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">)</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span>
 <span class="gh">Out[6]: </span><span class="go">20</span>
 </code></pre></div>
 </div>

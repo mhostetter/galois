@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13376,7 +13376,7 @@ You're not viewing the latest version.
 <h3 id="id1">Changes<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added support for NumPy 1.23. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/414">#414</a>)</p></li>
-<li><p>Added <code class="docutils literal notranslate"><span class="pre">seed</span></code> keyword argument to <code class="docutils literal notranslate"><span class="pre">random_prime()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/409">#409</a>)</p>
+<li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">seed</span></code> keyword argument to <code class="code highlight docutils literal highlight-ipython"><span class="nf">random_prime</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/409">#409</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="go">2218840874040723579228056294021</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -13397,15 +13397,15 @@ You're not viewing the latest version.
 <li><p>Fixed major inefficiency when dividing an array by a scalar or smaller (broadcasted) array. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/429">#429</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">31</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
+<span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10_000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[3]:</span>
-<span class="go">GF([13546990, 14653018, 21619804, ..., 15507037, 24669161, 19116362],</span>
-<span class="go">   order=31^5)</span>
+<span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">13546990</span><span class="go">, </span><span class="go go-Number">14653018</span><span class="go">, </span><span class="go go-Number">21619804</span><span class="go">, ..., </span><span class="go go-Number">15507037</span><span class="go">, </span><span class="go go-Number">24669161</span><span class="go">, </span><span class="go go-Number">19116362</span><span class="go">],</span>
+<span class="go">   </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
-<span class="gp">In [4]: </span><span class="n">y</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">);</span> <span class="n">y</span>
-<span class="gh">Out[4]: </span><span class="go">GF([23979074], order=31^5)</span>
+<span class="gp">In [4]: </span><span class="n">y</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">);</span> <span class="n">y</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">23979074</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="go"># v0.1.1</span>
 <span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> x / y
@@ -13417,14 +13417,14 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
-<li><p>Optimized <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.lagrange_poly/"><code class="docutils literal notranslate"><span class="pre">lagrange_poly()</span></code></a> by adding a custom JIT-compilable routine. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/432">#432</a>)</p>
+<li><p>Optimized <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.lagrange_poly/"><code class="code highlight docutils literal highlight-ipython"><span class="nf">lagrange_poly</span><span class="p">()</span></code></a> by adding a custom JIT-compilable routine. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/432">#432</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 
-<span class="gp">In [2]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">13693</span><span class="p">)</span>
+<span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">13693</span><span class="p">)</span>
 
-<span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
-<span class="gp">In [4]: </span><span class="n">y</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">In [4]: </span><span class="n">y</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 
 <span class="go"># v0.1.1</span>
 <span class="gp">In [5]: </span><span class="o">%</span><span class="k">timeit</span> galois.lagrange_poly(x, y)
@@ -13436,7 +13436,7 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
-<li><p>Added ability in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.row_reduce/"><code class="docutils literal notranslate"><span class="pre">FieldArray.row_reduce()</span></code></a> to solve for an identity matrix on the right side of a matrix using the <code class="docutils literal notranslate"><span class="pre">eye</span></code> keyword argument. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/426">#426</a>)</p>
+<li><p>Added ability in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.row_reduce/"><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">row_reduce</span><span class="p">()</span></code></a> to solve for an identity matrix on the right side of a matrix using the <code class="code highlight docutils literal highlight-ipython"><span class="n">eye</span></code> keyword argument. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/426">#426</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">25</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">29</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">19</span><span class="p">]])</span>
@@ -13451,7 +13451,7 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
-<li><p>Removed comma separators in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.__str__/"><code class="docutils literal notranslate"><span class="pre">FieldArray.__str__()</span></code></a> to be consistent with NumPy’s use of <code class="docutils literal notranslate"><span class="pre">str()</span></code> and <code class="docutils literal notranslate"><span class="pre">repr()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/432">#432</a>)</p>
+<li><p>Removed comma separators in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.__str__/"><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span></code></a> to be consistent with NumPy’s use of <code class="code highlight docutils literal highlight-ipython"><span class="nb">str</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nb">repr</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/432">#432</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -13466,8 +13466,8 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
-<li><p>Modernized type annotations to use abbreviated notation. For example, <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">|</span> <span class="pre">b</span></code> instead of <code class="docutils literal notranslate"><span class="pre">Union[a,</span> <span class="pre">b]</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/418">#418</a>)</p></li>
-<li><p>Added <code class="docutils literal notranslate"><span class="pre">Self</span></code> type annotation where appropriate. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/420">#420</a>)</p></li>
+<li><p>Modernized type annotations to use abbreviated notation. For example, <code class="code highlight docutils literal highlight-ipython"><span class="n">a</span> <span class="o">|</span> <span class="n">b</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="n">Union</span><span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/418">#418</a>)</p></li>
+<li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">Self</span></code> type annotation where appropriate. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/420">#420</a>)</p></li>
 <li><p>Updated documentation and improved examples. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/424">#424</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/430">#430</a>)</p></li>
 </ul>
 <h3 id="id4">Contributors<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>

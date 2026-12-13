@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=2ddb72f4" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13383,30 +13383,30 @@ You're not viewing the latest version.
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
 <p>The LU decomposition of <span class="math notranslate nohighlight">\(\mathbf{A}\)</span> is defined as <span class="math notranslate nohighlight">\(\mathbf{A} = \mathbf{L} \mathbf{U}\)</span>.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
 
 <span class="go"># Not every square matrix has an LU decomposition</span>
-<span class="gp">In [2]: </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([[</span><span class="mi">22</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">11</span><span class="p">],</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">21</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">7</span><span class="p">]]);</span> <span class="n">A</span>
+<span class="gp">In [2]: </span><span class="n">A</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([[</span><span class="mi">22</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">11</span><span class="p">],</span> <span class="p">[</span><span class="mi">30</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">21</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">29</span><span class="p">,</span> <span class="mi">7</span><span class="p">]]);</span> <span class="n">A</span>
 <span class="gh">Out[2]: </span>
-<span class="go">GF([[22, 11, 25, 11],</span>
-<span class="go">    [30, 27, 10,  3],</span>
-<span class="go">    [21, 16, 29,  7]], order=31)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">22</span><span class="go">, </span><span class="go go-Number">11</span><span class="go">, </span><span class="go go-Number">25</span><span class="go">, </span><span class="go go-Number">11</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">30</span><span class="go">, </span><span class="go go-Number">27</span><span class="go">, </span><span class="go go-Number">10</span><span class="go">,  </span><span class="go go-Number">3</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">21</span><span class="go">, </span><span class="go go-Number">16</span><span class="go">, </span><span class="go go-Number">29</span><span class="go">,  </span><span class="go go-Number">7</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [3]: </span><span class="n">L</span><span class="p">,</span> <span class="n">U</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="n">lu_decompose</span><span class="p">()</span>
+<span class="gp">In [3]: </span><span class="n">L</span><span class="p">,</span> <span class="n">U</span> <span class="o">=</span> <span class="n">A</span><span class="o">.</span><span class="nf">lu_decompose</span><span class="p">()</span>
 
 <span class="gp">In [4]: </span><span class="n">L</span>
 <span class="gh">Out[4]: </span>
-<span class="go">GF([[ 1,  0,  0],</span>
-<span class="go">    [ 7,  1,  0],</span>
-<span class="go">    [ 8, 25,  1]], order=31)</span>
+<span class="go go-Label">GF</span><span class="go">([[ </span><span class="go go-Number">1</span><span class="go">,  </span><span class="go go-Number">0</span><span class="go">,  </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">7</span><span class="go">,  </span><span class="go go-Number">1</span><span class="go">,  </span><span class="go go-Number">0</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">8</span><span class="go">, </span><span class="go go-Number">25</span><span class="go">,  </span><span class="go go-Number">1</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
 <span class="gp">In [5]: </span><span class="n">U</span>
 <span class="gh">Out[5]: </span>
-<span class="go">GF([[22, 11, 25, 11],</span>
-<span class="go">    [ 0, 12, 21, 19],</span>
-<span class="go">    [ 0,  0, 17,  2]], order=31)</span>
+<span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">22</span><span class="go">, </span><span class="go go-Number">11</span><span class="go">, </span><span class="go go-Number">25</span><span class="go">, </span><span class="go go-Number">11</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">12</span><span class="go">, </span><span class="go go-Number">21</span><span class="go">, </span><span class="go go-Number">19</span><span class="go">],</span>
+<span class="go">    [ </span><span class="go go-Number">0</span><span class="go">,  </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">17</span><span class="go">,  </span><span class="go go-Number">2</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [6]: </span><span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">array_equal</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">L</span> <span class="o">@</span> <span class="n">U</span><span class="p">)</span>
+<span class="gp">In [6]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">L</span> <span class="o">@</span> <span class="n">U</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </dd></dl>
