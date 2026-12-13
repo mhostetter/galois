@@ -57,7 +57,7 @@ def test_large_integers(benchmark):
         pytest.param((4096, 20_000), id="large", marks=pytest.mark.benchmark(group="Issue 696")),
     ],
 )
-@pytest.mark.parametrize("operation", ["numpy-copy", "construct", "view", "no-copy"])
+@pytest.mark.parametrize("operation", ["numpy-copy", "construct", "view", "no-copy", "trusted-copy", "trusted-view"])
 def test_integer_array(benchmark, order, shape, operation):
     GF = galois.GF(order)
     data = np.random.default_rng(0).integers(0, order, shape, dtype=np.uint8)
@@ -65,12 +65,14 @@ def test_integer_array(benchmark, order, shape, operation):
         function, args, kwargs = data.copy, (), {}
     elif operation == "view":
         function, args, kwargs = data.view, (GF,), {}
+    elif operation.startswith("trusted"):
+        function, args, kwargs = GF, (data,), {"copy": operation == "trusted-copy", "verify": False}
     else:
         function, args, kwargs = GF, (data,), {"copy": operation == "construct"}
 
     result = function(*args, **kwargs)
     assert type(result) is (np.ndarray if operation == "numpy-copy" else GF)
-    assert np.shares_memory(result, data) == (operation in ("view", "no-copy"))
+    assert np.shares_memory(result, data) == (operation in ("view", "no-copy", "trusted-view"))
     assert np.array_equal(result.view(np.ndarray), data)
     del result
     benchmark(function, *args, **kwargs)

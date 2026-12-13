@@ -471,7 +471,7 @@ class FunctionMixin(np.ndarray, metaclass=ArrayMeta):
         else:
             if func is np.insert:
                 args = list(args)
-                args[2] = self._verify_array_like_types_and_values(args[2])
+                args[2] = self._convert_array_like(args[2])
                 args = tuple(args)
 
             output = super().__array_function__(func, types, args, kwargs)

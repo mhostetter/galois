@@ -45,6 +45,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         copy: bool = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        *,
+        verify: bool = True,
     ) -> Self:
         if cls is Array:
             raise NotImplementedError(
@@ -55,10 +57,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
         dtype = cls._get_dtype(dtype)
 
-        x = cls._verify_array_like_types_and_values(x)
+        verify_isinstance(verify, bool)
+        x = cls._convert_array_like(x, verify=verify)
         array = np.array(x, dtype=dtype, copy=copy, order=order, ndmin=ndmin)
 
-        # Perform view without verification since the elements were verified in _verify_array_like_types_and_values()
         return cls._view(array)
 
     @classmethod
@@ -82,9 +84,9 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     @classmethod
     @abc.abstractmethod
-    def _verify_array_like_types_and_values(cls, x: ElementLike | ArrayLike) -> ElementLike | ArrayLike:
+    def _convert_array_like(cls, x: ElementLike | ArrayLike, verify: bool = True) -> ElementLike | ArrayLike:
         """
-        Verify the types of the array-like object. Also verify the values of the array are within the range [0, order).
+        Convert supported inputs to integers and optionally check bounds before casting.
         """
 
     @classmethod
@@ -412,7 +414,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Before assigning new values to a Galois field array, ensure the values are valid finite field elements.
         That is, they are within [0, p^m).
         """
-        value = self._verify_array_like_types_and_values(value)
+        value = self._convert_array_like(value)
         super().__setitem__(key, value)
 
     def __array_finalize__(self, obj):

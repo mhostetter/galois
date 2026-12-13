@@ -68,6 +68,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         copy: bool = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        *,
+        verify: bool = True,
     ) -> Self:
         if cls is FieldArray:
             raise NotImplementedError(
@@ -75,7 +77,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 "Instead, create a FieldArray subclass for GF(p^m) arithmetic using `GF = galois.GF(p**m)` "
                 "and instantiate an array using `x = GF(array_like)`."
             )
-        return super().__new__(cls, x, dtype, copy, order, ndmin)
+        return super().__new__(cls, x, dtype, copy, order, ndmin, verify=verify)
 
     def __init__(
         self,
@@ -84,6 +86,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         copy: bool = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        *,
+        verify: bool = True,
     ):
         r"""
         Creates an array over $\mathrm{GF}(p^m)$.
@@ -96,6 +100,13 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             copy: The `copy` keyword argument from :func:`numpy.array`. The default is `True`.
             order: The `order` keyword argument from :func:`numpy.array`. The default is `"K"`.
             ndmin: The `ndmin` keyword argument from :func:`numpy.array`. The default is 0.
+            verify: Verify that input values are in `0 <= x < GF.order` before casting. Set to `False` only if
+                the values are known to be valid. Input type checks and string conversion still apply.
+                Out-of-range values can cause incorrect arithmetic.
+
+        Note:
+            For a trusted integer array with a supported dtype, `GF(x, dtype=x.dtype, copy=False, verify=False)`
+            shares storage without scanning the elements. Keep writes through all aliases within the field bounds.
 
         Examples:
             Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
@@ -132,33 +143,31 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     ###############################################################################
 
     @classmethod
-    def _verify_array_like_types_and_values(cls, x: ElementLike | ArrayLike) -> ElementLike | ArrayLike:
-        if isinstance(x, (int, np.integer)):
-            cls._verify_scalar_value(x)
-        elif isinstance(x, cls):
-            # This was a previously created and vetted array -- there's no need to re-verify
-            if x.ndim == 0:
-                # Ensure that in "large" fields with dtype=object that FieldArray objects aren't assigned to the array.
-                # The arithmetic functions are designed to operate on Python ints.
-                x = int(x)
-        elif isinstance(x, str):
-            x = cls._convert_to_element(x)
-            cls._verify_scalar_value(x)
+    def _convert_array_like(cls, x: ElementLike | ArrayLike, verify: bool = True) -> ElementLike | ArrayLike:
+        if isinstance(x, cls):
+            # Assignments to object arrays must store Python integers, not field scalars.
+            return int(x) if x.ndim == 0 else x
+
+        if isinstance(x, np.ndarray):
+            if x.dtype.kind == "O":
+                x = cls._verify_element_types_and_convert(x, object_=True)
+            elif x.dtype.kind not in "iu":
+                raise TypeError(f"{cls.name} arrays must have integer dtypes, not {x.dtype}.")
         elif isinstance(x, (list, tuple)):
             x = cls._convert_iterable_to_elements(x)
-            cls._verify_array_values(x)
-        elif isinstance(x, np.ndarray):
-            # If this a NumPy array, but not a FieldArray, verify the array
-            if x.dtype == np.object_:
-                x = cls._verify_element_types_and_convert(x, object_=True)
-            elif not np.issubdtype(x.dtype, np.integer):
-                raise TypeError(f"{cls.name} arrays must have integer dtypes, not {x.dtype}.")
-            cls._verify_array_values(x)
-        else:
+        elif isinstance(x, str):
+            x = cls._convert_to_element(x)
+        elif not isinstance(x, (int, np.integer)):
             raise TypeError(
                 f"{cls.name} arrays can be created with scalars of type int/str, lists/tuples, "
                 f"or ndarrays, not {type(x)}."
             )
+
+        if verify:
+            if isinstance(x, np.ndarray):
+                cls._verify_array_values(x)
+            else:
+                cls._verify_scalar_value(x)
 
         return x
 

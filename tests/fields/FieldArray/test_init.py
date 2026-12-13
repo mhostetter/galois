@@ -380,3 +380,34 @@ def test_input_bounds(order, dtype):
                 GF(values)
             with pytest.raises(ValueError):
                 GF.Zeros(values.shape)[:] = values
+
+
+@pytest.mark.parametrize("value", [2, np.int64(2), [2], ((2,),), np.array([2]), np.array([2], dtype=object)])
+def test_verify_bounds(value):
+    with pytest.raises(ValueError):
+        galois.GF2(value)
+    result = galois.GF2(value, verify=False)
+    np.testing.assert_array_equal(result.view(np.ndarray), value)
+    with pytest.raises(ValueError):
+        result[...] = 2
+
+
+def test_verify_false_converts_strings():
+    GF = galois.GF(3**5)
+    np.testing.assert_array_equal(GF([["x^2 + 2x + 2", 4]], verify=False), [[17, 4]])
+    assert GF("x^2 + 2x + 2", verify=False) == 17
+
+
+@pytest.mark.parametrize("value", [1.5, [1.5], np.array([1.5]), np.array([1.5], dtype=object)])
+def test_verify_false_preserves_type_checks(value):
+    with pytest.raises(TypeError):
+        galois.GF2(value, verify=False)
+
+
+def test_verify_keyword():
+    with pytest.raises(TypeError):
+        galois.GF2(1, verify=None)
+    with pytest.raises(TypeError):
+        galois.GF2(1, dtype=float, verify=False)
+    with pytest.raises(TypeError):
+        galois.GF2(1, None, True, "K", 0, False)
