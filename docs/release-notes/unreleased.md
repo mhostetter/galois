@@ -16,6 +16,8 @@ tocdepth: 2
 
 - Added support for Python 3.15. ([#686](https://github.com/mhostetter/galois/issues/686))
 - Accelerated field array construction and added the keyword-only `verify=False` option to skip bounds checks for trusted inputs. ([#696](https://github.com/mhostetter/galois/issues/696))
+- Sped up `galois.BCH(n, k)` construction by building the generator polynomial incrementally, especially for codes with small `k` relative to `n`. ([#701](https://github.com/mhostetter/galois/pull/701))
+- Sped up dense polynomial division and remainder operations by reusing the inverse of the divisor's leading coefficient. Modular exponentiation with `pow(f, e, g)` also avoids repeated inversions in `python-calculate` mode. ([#701](https://github.com/mhostetter/galois/pull/701))
 
 ### Fixes
 
