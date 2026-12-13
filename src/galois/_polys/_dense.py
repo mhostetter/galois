@@ -186,11 +186,12 @@ class divmod_jit(Function):
 
         q_degree = a.shape[1] - b.shape[-1]
         qr = a.copy()
+        inv_lead = 1 if b[0] == 1 else RECIPROCAL(b[0])
 
         for k in range(a.shape[0]):
             for i in range(q_degree + 1):
                 if qr[k, i] > 0:
-                    q = MULTIPLY(qr[k, i], RECIPROCAL(b[0]))
+                    q = MULTIPLY(qr[k, i], inv_lead)
                     for j in range(1, b.size):
                         qr[k, i + j] = SUBTRACT(qr[k, i + j], MULTIPLY(q, b[j]))
                     qr[k, i] = q
@@ -240,10 +241,11 @@ class floordiv_jit(Function):
         q_degree = a.size - b.size
         q = np.zeros(q_degree + 1, dtype=a.dtype)
         aa = a[0 : q_degree + 1].copy()
+        inv_lead = 1 if b[0] == 1 else RECIPROCAL(b[0])
 
         for i in range(q_degree + 1):
             if aa[i] > 0:
-                q[i] = MULTIPLY(aa[i], RECIPROCAL(b[0]))
+                q[i] = MULTIPLY(aa[i], inv_lead)
                 N = min(b.size, q_degree + 1 - i)  # We don't need to subtract in the "remainder" range
                 for j in range(1, N):
                     aa[i + j] = SUBTRACT(aa[i + j], MULTIPLY(q[i], b[j]))
@@ -297,13 +299,14 @@ class mod_jit(Function):
         r_degree = b.size - 1
         r = np.zeros(r_degree + 1, dtype=a.dtype)
         r[1:] = a[0:r_degree]
+        inv_lead = 1 if b[0] == 1 else RECIPROCAL(b[0])
 
         for i in range(q_degree + 1):
             r = np.roll(r, -1)
             r[-1] = a[i + r_degree]
 
             if r[0] > 0:
-                q = MULTIPLY(r[0], RECIPROCAL(b[0]))
+                q = MULTIPLY(r[0], inv_lead)
                 for j in range(1, b.size):
                     r[j] = SUBTRACT(r[j], MULTIPLY(q, b[j]))
 
@@ -334,6 +337,12 @@ class pow_jit(Function):
         verify_isinstance(c, self.field, optional=True)
         assert a.ndim == 1 and c.ndim == 1 if c is not None else True
         dtype = a.dtype
+
+        # Scaling the modulus preserves remainders. Normalize once to avoid repeated inversions
+        # in Python, but skip this work if the power cannot reach the degree of the modulus.
+        if self.field.ufunc_mode == "python-calculate" and c is not None and 0 < c.size - 1 <= (a.size - 1) * b:
+            if c[0] != 1:
+                c = c * np.reciprocal(c[0])
 
         # Convert the integer b into a vector of int64 [MSWord, ..., LSWord] so arbitrarily large exponents may be
         # passed into the JIT-compiled version. Each element of b_vec is a 63-bit word.
