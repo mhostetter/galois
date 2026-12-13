@@ -83,16 +83,12 @@ def test_bch_valid_codes_7():
     assert (bch.n, bch.k, bch.t) == code
 
 
-def test_bch_valid_codes_15():
-    codes = [
-        (15, 11, 1),
-        (15, 7, 2),
-        (15, 5, 3),
-        (15, 1, 7),
-    ]
-    code = random.choice(codes)
-    bch = galois.BCH(code[0], code[1])
-    assert (bch.n, bch.k, bch.t) == code
+@pytest.mark.parametrize(("k", "d"), [(15, 1), (11, 3), (7, 5), (5, 7), (1, 15)])
+def test_bch_valid_codes_15(k, d):
+    bch = galois.BCH(15, k)
+    assert (bch.n, bch.k, bch.t) == (15, k, (d - 1) // 2)
+    assert bch.d == d
+    assert np.array_equal(bch.roots, bch.alpha ** np.arange(1, d))
 
 
 def test_bch_valid_codes_31():
