@@ -196,13 +196,21 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             array = array.view(np.ndarray)
             signed = array.dtype.kind == "i"
             value_bits = 8 * array.itemsize - signed
-            if (not signed or int(array.min()) >= 0) and (cls.order >= 1 << value_bits or int(array.max()) < cls.order):
+            below = signed and int(array.min()) < 0
+            above = cls.order < 1 << value_bits and int(array.max()) >= cls.order
+            if not below and not above:
                 return
-        elif not (np.any(array < 0) or np.any(array >= cls.order)):
-            return
 
-        # Only collect the offending elements on failure.
-        idxs = np.logical_or(array < 0, array >= cls.order)
+            # Only compare against violated bounds. Comparing a strided int8 array
+            # with an out-of-dtype scalar can crash NumPy 2.1.0 (e.g. GF(251)).
+            idxs = array < 0 if below else array >= cls.order
+            if below and above:
+                idxs |= array >= cls.order
+        else:
+            idxs = np.logical_or(array < 0, array >= cls.order)
+            if not np.any(idxs):
+                return
+
         values = array if array.ndim == 0 else array[idxs]
         raise ValueError(f"{cls.name} arrays must have elements in `0 <= x < {cls.order}`, not {values}.")
 

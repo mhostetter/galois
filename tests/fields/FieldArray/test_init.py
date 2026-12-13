@@ -376,7 +376,7 @@ def test_input_bounds(order, dtype):
     for invalid in [-256, -1, order, 256, 257, 2**63]:
         if np.iinfo(dtype).min <= invalid <= np.iinfo(dtype).max:
             values[0, 0] = invalid
-            with pytest.raises(ValueError):
+            with pytest.raises(ValueError, match=rf"not \[{invalid}\]"):
                 GF(values)
             with pytest.raises(ValueError):
                 GF.Zeros(values.shape)[:] = values
@@ -460,3 +460,9 @@ def test_object_conversion():
     assert GF(np.empty((0, 2), dtype=object)).shape == (0, 2)
     with pytest.raises(ValueError):
         galois.GF2([[2**80, "1"]])
+
+
+def test_report_both_bounds():
+    values = np.array([0, -1, 1, 2], dtype=np.int8)
+    with pytest.raises(ValueError, match=r"not \[-1\s+2\]"):
+        galois.GF2(values)
