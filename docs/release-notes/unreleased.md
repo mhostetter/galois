@@ -13,6 +13,7 @@ tocdepth: 2
 ### Features
 
 - Added support for Python 3.15. ([#686](https://github.com/mhostetter/galois/issues/686))
+- Added a keyword-only `verify` argument to `Array` / `FieldArray` constructors to skip element verification for pre-validated arrays. ([#696](https://github.com/mhostetter/galois/issues/696))
 
 ### Fixes
 

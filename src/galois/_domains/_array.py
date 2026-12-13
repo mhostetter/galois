@@ -42,6 +42,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         copy: bool = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        *,
+        verify: bool = True,
     ) -> Self:
         if cls is Array:
             raise NotImplementedError(
@@ -50,12 +52,17 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
                 "and instantiate an array using `x = GF(array_like)`."
             )
 
+        verify_isinstance(verify, bool)
         dtype = cls._get_dtype(dtype)
 
-        x = cls._verify_array_like_types_and_values(x)
+        if verify:
+            x = cls._verify_array_like_types_and_values(x)
+        elif isinstance(x, np.ndarray) and x.dtype.kind not in ("i", "u", "O"):
+            raise TypeError(f"{cls._name} arrays must have integer dtypes, not {x.dtype}.")
         array = np.array(x, dtype=dtype, copy=copy, order=order, ndmin=ndmin)
 
-        # Perform view without verification since the elements were verified in _verify_array_like_types_and_values()
+        # Perform view without verification since the elements were either verified in
+        # _verify_array_like_types_and_values() or verification was disabled with verify=False
         return cls._view(array)
 
     @classmethod

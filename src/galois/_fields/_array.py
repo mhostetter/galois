@@ -68,6 +68,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         copy: bool = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        *,
+        verify: bool = True,
     ) -> Self:
         if cls is FieldArray:
             raise NotImplementedError(
@@ -75,7 +77,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 "Instead, create a FieldArray subclass for GF(p^m) arithmetic using `GF = galois.GF(p**m)` "
                 "and instantiate an array using `x = GF(array_like)`."
             )
-        return super().__new__(cls, x, dtype, copy, order, ndmin)
+        return super().__new__(cls, x, dtype, copy, order, ndmin, verify=verify)
 
     def __init__(
         self,
@@ -84,6 +86,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         copy: bool = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        *,
+        verify: bool = True,
     ):
         r"""
         Creates an array over $\mathrm{GF}(p^m)$.
@@ -96,6 +100,20 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             copy: The `copy` keyword argument from :func:`numpy.array`. The default is `True`.
             order: The `order` keyword argument from :func:`numpy.array`. The default is `"K"`.
             ndmin: The `ndmin` keyword argument from :func:`numpy.array`. The default is 0.
+            verify: Indicates whether to verify that the elements of `x` have valid types and values in $[0, p^m)$.
+                The default is `True`.
+
+                When `x` is already guaranteed to contain valid integer elements in $[0, p^m)$, setting `verify=False`
+                skips element value verification, string/polynomial parsing, and :class:`numpy.object_` scalar
+                unwrapping (callers must pass valid integer arrays or elements). Combined with `copy=False` and a
+                matching `dtype`, this avoids both copying and scanning the array. When using `copy=False` with a
+                valid non-default field dtype (such as :attr:`numpy.int64` on :class:`~galois.GF2`), pass
+                `dtype=x.dtype` explicitly—especially under NumPy 2.x, where unavoidable copies raise `ValueError`.
+
+                .. important::
+
+                    Passing out-of-range elements with `verify=False` results in undefined behavior, including
+                    incorrect arithmetic results or segmentation faults when using `"jit-lookup"` mode.
 
         Examples:
             Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
