@@ -42,7 +42,7 @@ def test_array_like(benchmark, source):
 
 
 @pytest.mark.benchmark(group="Object-backed field")
-def test_large_integers(benchmark):
+def test_arbitrary_precision(benchmark):
     GF = galois.GF(2**100)
     values = [2**80 + i for i in range(256)]
     np.testing.assert_array_equal(GF(values), np.array(values, dtype=object))
@@ -57,7 +57,9 @@ def test_large_integers(benchmark):
         pytest.param((4096, 20_000), id="large", marks=pytest.mark.benchmark(group="Issue 696")),
     ],
 )
-@pytest.mark.parametrize("operation", ["numpy-copy", "construct", "view", "no-copy", "trusted-copy", "trusted-view"])
+@pytest.mark.parametrize(
+    "operation", ["numpy-copy", "construct", "view", "no-copy", "if-needed", "trusted-copy", "trusted-view"]
+)
 def test_integer_array(benchmark, order, shape, operation):
     GF = galois.GF(order)
     data = np.random.default_rng(0).integers(0, order, shape, dtype=np.uint8)
@@ -65,6 +67,8 @@ def test_integer_array(benchmark, order, shape, operation):
         function, args, kwargs = data.copy, (), {}
     elif operation == "view":
         function, args, kwargs = data.view, (GF,), {}
+    elif operation == "if-needed":
+        function, args, kwargs = GF, (data,), {"copy": None}
     elif operation.startswith("trusted"):
         function, args, kwargs = GF, (data,), {"copy": operation == "trusted-copy", "verify": False}
     else:
@@ -72,7 +76,7 @@ def test_integer_array(benchmark, order, shape, operation):
 
     result = function(*args, **kwargs)
     assert type(result) is (np.ndarray if operation == "numpy-copy" else GF)
-    assert np.shares_memory(result, data) == (operation in ("view", "no-copy", "trusted-view"))
+    assert np.shares_memory(result, data) == (operation in ("view", "no-copy", "if-needed", "trusted-view"))
     assert np.array_equal(result.view(np.ndarray), data)
     del result
     benchmark(function, *args, **kwargs)
