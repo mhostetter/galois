@@ -1,147 +1,228 @@
+:hide-navigation:
+:hide-toc:
+
+.. title:: Finite field arithmetic for NumPy
+
 .. container:: galois-home-hero
 
-   .. image:: ../logo/galois-logo.png
-      :align: center
-      :alt: Galois
-      :class: galois-heading-light
+   .. container:: galois-home-intro
 
-   .. image:: ../logo/galois-logo-white.svg
-      :align: center
-      :alt: Galois
-      :class: galois-heading-dark
+      .. image:: ../logo/galois-logo.svg
+         :alt: Galois
+         :class: galois-heading-light
 
-   .. container:: galois-home-tagline
+      .. image:: ../logo/galois-logo-white.svg
+         :alt: Galois
+         :class: galois-heading-dark
 
-      Finite field arithmetic for NumPy
+      .. rubric:: Finite field arithmetic *for NumPy*
+         :heading-level: 1
 
-   .. container:: galois-home-actions
+      The `galois` Python library extends NumPy arrays to work over finite fields.
+      Solve linear systems, factor polynomials, and correct errors in a message.
 
-      :doc:`Get started <basic-usage/getting-started>` :doc:`Browse the API <api>`
+      .. code-block:: bash
 
-.. .. raw:: html
+         python -m pip install galois
 
-..    <div class="galois-badges">
-..       <div class="galois-badge-row" role="group" aria-label="Package information">
-..          <a href="https://pypi.org/project/galois">
-..             <img alt="Latest PyPI release" src="https://img.shields.io/pypi/v/galois?label=PyPI&amp;labelColor=39382e&amp;color=fbbf24">
-..          </a>
-..          <a href="https://pypi.org/project/galois">
-..             <img alt="Supported Python versions" src="https://img.shields.io/pypi/pyversions/galois?label=Python&amp;labelColor=39382e&amp;color=ffad52">
-..          </a>
-..          <a href="https://pypi.org/project/galois">
-..             <img alt="Wheel availability" src="https://img.shields.io/pypi/wheel/galois?label=Wheel&amp;labelColor=39382e">
-..          </a>
-..          <a href="https://pypi.org/project/galois">
-..             <img alt="Package license" src="https://img.shields.io/pypi/l/galois?label=License&amp;labelColor=39382e&amp;color=ba393b">
-..          </a>
-..          <a href="https://pypistats.org/packages/galois">
-..             <img alt="Monthly PyPI downloads" src="https://img.shields.io/pypi/dm/galois?label=Downloads&amp;labelColor=39382e&amp;color=64e8b1">
-..          </a>
-..       </div>
-..       <div class="galois-badge-row" role="group" aria-label="Project status">
-..          <a href="https://github.com/mhostetter/galois/actions/workflows/lint.yaml">
-..             <img alt="Lint workflow status" src="https://img.shields.io/github/actions/workflow/status/mhostetter/galois/lint.yaml?branch=main&amp;label=Lint&amp;labelColor=39382e">
-..          </a>
-..          <a href="https://github.com/mhostetter/galois/actions/workflows/build.yaml">
-..             <img alt="Build workflow status" src="https://img.shields.io/github/actions/workflow/status/mhostetter/galois/build.yaml?branch=main&amp;label=Build&amp;labelColor=39382e">
-..          </a>
-..          <a href="https://github.com/mhostetter/galois/actions/workflows/test.yaml">
-..             <img alt="Test workflow status" src="https://img.shields.io/github/actions/workflow/status/mhostetter/galois/test.yaml?branch=main&amp;label=Tests&amp;labelColor=39382e">
-..          </a>
-..          <a href="https://codecov.io/gh/mhostetter/galois">
-..             <img alt="Code coverage on main" src="https://img.shields.io/codecov/c/github/mhostetter/galois/main?label=Coverage&amp;labelColor=39382e">
-..          </a>
-..       </div>
-..    </div>
+      .. container:: galois-home-actions
 
-The :mod:`galois` library is a Python 3 package that extends NumPy arrays to operate over finite fields.
+         :doc:`Get started <basic-usage/getting-started>` :doc:`API reference <api>`
 
-The user creates a :class:`~galois.FieldArray` subclass using `GF = galois.GF(p**m)`. `GF` is a subclass of :class:`numpy.ndarray`
-and its constructor `x = GF(array_like)` mimics the signature of :func:`numpy.array`. The :class:`~galois.FieldArray` `x` is operated
-on like any other NumPy array except all arithmetic is performed in $\mathrm{GF}(p^m)$, rather than the real numbers
-$\mathbb{R}$.
+   .. container:: galois-home-example
 
-Internally, the finite field arithmetic is implemented by replacing `NumPy ufuncs <https://numpy.org/doc/stable/reference/ufuncs.html>`_ with specialized versions.
-The new ufuncs are written in pure Python and `just-in-time compiled <https://numba.pydata.org/numba-doc/dev/user/vectorize.html>`_ with
-`Numba <https://numba.pydata.org/>`_. The ufuncs can be configured to use either lookup tables (for speed) or explicit
-calculation (for memory savings).
+      .. rubric:: What is 1 divided by 2?
+         :heading-level: 2
 
-.. admonition:: Disclaimer
-   :class: warning
+      Switch fields to see how the answer changes.
 
-   The algorithms implemented in the NumPy ufuncs are not constant-time, but were instead designed for performance. As such, the
-   library could be vulnerable to a `side-channel timing attack <https://en.wikipedia.org/wiki/Timing_attack>`_. This library is not
-   intended for production security, but instead for research & development, reverse engineering, cryptanalysis, experimentation,
-   and general education.
+      .. md-tab-set::
 
-Features
---------
+         .. md-tab-item:: GF(7)
 
-- Supports all Galois fields $\mathrm{GF}(p^m)$, including arbitrarily large fields.
-- **Faster** than native NumPy. `GF(x) * GF(y)` is often faster than `(x * y) % p` for $\mathrm{GF}(p)$.
-- Seamless integration with NumPy -- normal NumPy functions work on :class:`~galois.FieldArray` instances.
-- Linear algebra over finite fields using normal :mod:`numpy.linalg` functions.
-- Linear transforms over finite fields, such as the FFT with :func:`numpy.fft.fft` and the NTT with :func:`~galois.ntt`.
-- Functions to generate irreducible, primitive, and Conway polynomials.
-- Univariate polynomials over finite fields with :class:`~galois.Poly`.
-- Forward error correction codes with :class:`~galois.BCH` and :class:`~galois.ReedSolomon`.
-- Fibonacci and Galois linear-feedback shift registers over any finite field with :class:`~galois.FLFSR` and :class:`~galois.GLFSR`.
-- Various number theoretic functions.
-- Integer factorization and accompanying algorithms.
-- Prime number generation and primality testing.
+            .. ipython:: python
 
-Roadmap
--------
+               import galois
+               GF = galois.GF(7)
+               x = GF([1, 2, 3])
+               x / GF(2)
 
-- Galois ring arrays
-- GPU support
-- Elliptic curves over finite fields
+            **1 ÷ 2 is 4.** Division asks which number you can multiply by 2 to get 1.
+            Here, 2 × 4 = 8, which is 1 modulo 7.
 
-Acknowledgements
-----------------
+         .. md-tab-item:: GF(11)
 
-The :mod:`galois` library is an extension of, and completely dependent on, `NumPy <https://numpy.org/>`_. It also heavily
-relies on `Numba <https://numba.pydata.org/>`_ and the `LLVM just-in-time compiler <https://llvm.org/>`_ for optimizing performance
-of the finite field arithmetic.
+            .. ipython:: python
 
-`Frank Luebeck's compilation <http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/index.html>`_ of Conway polynomials and
-`Wolfram's compilation <https://datarepository.wolframcloud.com/resources/Primitive-Polynomials/>`_ of primitive polynomials are used
-for efficient polynomial lookup, when possible.
+               import galois
+               GF = galois.GF(11)
+               x = GF([1, 2, 3])
+               x / GF(2)
 
-`The Cunningham Book's tables <https://homes.cerias.purdue.edu/~ssw/cun/third/index.html>`_ of prime factorizations, $b^n \pm 1$
-for $b \in \{2, 3, 5, 6, 7, 10, 11, 12\}$, are used to generate factorization lookup tables. These lookup tables speed-up the
-creation of large finite fields by avoiding the need to factor large integers.
+            **1 ÷ 2 is 6.** The same calculation now uses arithmetic modulo 11.
+            Since 2 × 6 = 12, the product reduces to 1.
 
-`Sage <https://www.sagemath.org/>`_ is used extensively for generating test vectors for finite field arithmetic and polynomial arithmetic.
-`SymPy <https://www.sympy.org/en/index.html>`_ is used to generate some test vectors. `Octave <https://www.gnu.org/software/octave/index>`_
-is used to generate test vectors for forward error correction codes.
+         .. md-tab-item:: GF(2³)
 
-This library would not be possible without all of the other libraries mentioned. Thank you to all their developers.
+            .. ipython:: python
 
-Citation
---------
+               import galois
+               GF = galois.GF(2**3)
+               x = GF([1, 2, 3])
+               x / GF(2)
 
-If this library was useful to you in your research, please cite us. Following the `GitHub citation standards <https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/creating-a-repository-on-github/about-citation-files>`_, here is the recommended citation.
+            **The first entry is 5.** Here 2 and 5 label the elements α and α² + 1.
+            They are inverses because α(α² + 1) = 1 in this field.
 
-.. md-tab-set::
+.. container:: galois-home-guide
 
-   .. md-tab-item:: BibTeX
+   .. rubric:: How field arrays work
+      :heading-level: 2
 
-      .. code-block:: latex
+   In the example above, :func:`galois.GF` returns a **class**. Calling `GF([1, 2, 3])` creates a
+   :class:`~galois.FieldArray`, a subclass of :class:`numpy.ndarray`. Indexing, slicing, and
+   broadcasting work as usual. The class determines the rules for arithmetic, from division to matrix multiplication.
 
-         @software{Hostetter_Galois_2020,
-            title = {{Galois: A performant NumPy extension for Galois fields}},
-            author = {Hostetter, Matt},
-            month = {11},
-            year = {2020},
-            url = {https://github.com/mhostetter/galois},
-         }
+   You can construct a field with $p^m$ elements for any prime $p$ and positive integer $m$.
+   Start with :doc:`prime fields <tutorials/intro-to-prime-fields>` to explore modular arithmetic,
+   or learn how :doc:`extension fields <tutorials/intro-to-extension-fields>` use polynomials to represent elements.
 
-   .. md-tab-item:: APA
+.. _features:
 
-      .. code-block:: text
+.. rubric:: What can you compute?
+   :heading-level: 2
+   :class: galois-home-section
 
-         Hostetter, M. (2020). Galois: A performant NumPy extension for Galois fields [Computer software]. https://github.com/mhostetter/galois
+.. container:: galois-home-topics
+
+   .. container:: galois-home-topic
+
+      .. rubric:: Linear algebra
+         :heading-level: 3
+
+      Solve $A x = b$ with `np.linalg.solve(A, b)`, reduce matrices, and find bases for their null spaces.
+
+      :doc:`Array arithmetic <basic-usage/array-arithmetic>`
+
+   .. container:: galois-home-topic
+
+      .. rubric:: Polynomials
+         :heading-level: 3
+
+      Construct a :class:`~galois.Poly` over any finite field, evaluate it at an array of points, and factor it.
+
+      :doc:`Polynomial arithmetic <basic-usage/poly-arithmetic>`
+
+   .. container:: galois-home-topic
+
+      .. rubric:: Error correction
+         :heading-level: 3
+
+      Encode a message, introduce errors, and recover the original symbols with a block code.
+
+      :class:`~galois.ReedSolomon` · :class:`~galois.BCH`
+
+   .. container:: galois-home-topic
+
+      .. rubric:: Transforms
+         :heading-level: 3
+
+      Compute a finite field Fourier transform with `np.fft.fft(x)` or a number-theoretic transform of integers.
+
+      :func:`~galois.ntt` · :func:`~galois.intt`
+
+   .. container:: galois-home-topic
+
+      .. rubric:: Linear sequences
+         :heading-level: 3
+
+      Generate a sequence with a shift register or recover the shortest register that produces it.
+
+      :class:`~galois.FLFSR` · :func:`~galois.berlekamp_massey`
+
+   .. container:: galois-home-topic
+
+      .. rubric:: Number theory
+         :heading-level: 3
+
+      Generate primes, factor integers, and find primitive roots modulo an integer.
+
+      :ref:`Number theory API <number-theory>`
+
+.. container:: galois-home-guide
+
+   .. rubric:: Performance
+      :heading-level: 2
+
+   For fields that fit in machine integers, `galois` uses Numba to compile arithmetic operations.
+   The first call can include compilation time. For repeated calculations, :doc:`lookup tables <basic-usage/compilation-modes>`
+   can speed up arithmetic at the cost of memory. Larger fields use Python's arbitrary-precision integers.
+
+   Compare timings for :doc:`prime fields <performance/prime-fields>` and
+   :doc:`binary extension fields <performance/binary-extension-fields>`, or
+   :doc:`run the benchmarks <performance/benchmarks>` on your machine.
+
+   .. warning::
+
+      The arithmetic algorithms are not constant-time. Their execution time can reveal information about
+      their inputs. Do not use `galois` for production cryptography.
+
+.. container:: galois-home-guide
+
+   .. _roadmap:
+
+   .. rubric:: Roadmap
+      :heading-level: 2
+
+   Planned areas of work include Galois rings, GPU support, and elliptic curves over finite fields.
+   Visit the `GitHub repository <https://github.com/mhostetter/galois>`_ to follow development or
+   :doc:`set up a local checkout <development/installation>`.
+
+.. container:: galois-home-guide
+
+   .. _acknowledgements:
+
+   .. rubric:: Acknowledgements
+      :heading-level: 2
+
+   `NumPy <https://numpy.org/>`_ provides the array interface. `Numba <https://numba.pydata.org/>`_
+   and `LLVM <https://llvm.org/>`_ compile the arithmetic operations.
+
+   The library uses `Frank Lübeck’s Conway polynomials <http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/index.html>`_,
+   `Wolfram’s primitive polynomials <https://datarepository.wolframcloud.com/resources/Primitive-Polynomials/>`_,
+   and `factorizations from the Cunningham Project <https://homes.cerias.purdue.edu/~ssw/cun/third/index.html>`_
+   to speed up field construction. We use `SageMath <https://www.sagemath.org/>`_,
+   `SymPy <https://www.sympy.org/en/index.html>`_, and `GNU Octave <https://www.gnu.org/software/octave/>`_
+   to generate reference data for tests.
+
+.. container:: galois-home-guide
+
+   .. _citation:
+
+   .. rubric:: Citation
+      :heading-level: 2
+
+   If you use `galois` in your research, please cite the software.
+
+   .. md-tab-set::
+
+      .. md-tab-item:: BibTeX
+
+         .. code-block:: latex
+
+            @software{Hostetter_Galois_2020,
+               title = {{Galois: A performant NumPy extension for Galois fields}},
+               author = {Hostetter, Matt},
+               month = {11},
+               year = {2020},
+               url = {https://github.com/mhostetter/galois},
+            }
+
+      .. md-tab-item:: APA
+
+         .. code-block:: text
+
+            Hostetter, M. (2020). Galois: A performant NumPy extension for Galois fields [Computer software]. https://github.com/mhostetter/galois
 
 
 .. toctree::
