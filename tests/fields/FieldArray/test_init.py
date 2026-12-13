@@ -362,3 +362,141 @@ def convert_2d(v, type1, field):
     else:
         raise NotImplementedError
     return vt
+
+
+@pytest.mark.parametrize("order", [2, 251, 256])
+@pytest.mark.parametrize("dtype", [np.int8, np.uint8, np.int64, np.uint64])
+def test_input_bounds(order, dtype):
+    GF = galois.GF(order)
+    maximum = min(order - 1, np.iinfo(dtype).max)
+    values = np.array([[0, maximum], [maximum, 0]], dtype=dtype)[:, ::-1]
+    np.testing.assert_array_equal(GF(values), values)
+    assert GF(values[:0]).shape == (0, 2)
+
+    for invalid in [-256, -1, order, 256, 257, 2**63]:
+        if np.iinfo(dtype).min <= invalid <= np.iinfo(dtype).max:
+            values[0, 0] = invalid
+            with pytest.raises(ValueError, match=rf"not \[{invalid}\]"):
+                GF(values)
+            with pytest.raises(ValueError):
+                GF.Zeros(values.shape)[:] = values
+
+
+@pytest.mark.parametrize("value", [2, np.int64(2), [2], ((2,),), np.array([2]), np.array([2], dtype=object)])
+def test_verify_bounds(value):
+    with pytest.raises(ValueError):
+        galois.GF2(value)
+    result = galois.GF2(value, verify=False)
+    np.testing.assert_array_equal(result.view(np.ndarray), value)
+    with pytest.raises(ValueError):
+        result[...] = 2
+
+
+def test_verify_false_converts_strings():
+    GF = galois.GF(3**5)
+    np.testing.assert_array_equal(GF([["x^2 + 2x + 2", 4]], verify=False), [[17, 4]])
+    assert GF("x^2 + 2x + 2", verify=False) == 17
+
+
+@pytest.mark.parametrize("value", [1.5, [1.5], np.array([1.5]), np.array([1.5], dtype=object)])
+def test_verify_false_preserves_type_checks(value):
+    with pytest.raises(TypeError):
+        galois.GF2(value, verify=False)
+
+
+def test_verify_keyword():
+    with pytest.raises(TypeError):
+        galois.GF2(1, verify=None)
+    with pytest.raises(TypeError):
+        galois.GF2(1, dtype=float, verify=False)
+
+
+def test_constructor_keyword_only_options():
+    data = np.array([0, 1], dtype=np.int16)
+    result = galois.GF2(data, np.int16, copy=False, order="K", ndmin=2, verify=True)
+    assert result.shape == (1, 2)
+    assert np.shares_memory(result, data)
+    with pytest.raises(TypeError):
+        galois.GF2(data, np.int16, False)
+
+
+@pytest.mark.parametrize("verify", [True, False])
+@pytest.mark.parametrize("copy", [True, False, None])
+def test_copy_policy(copy, verify):
+    data = np.array([[1, 0], [0, 1]], dtype=np.uint8)
+    result = galois.GF2(data, copy=copy, verify=verify, ndmin=3)
+    assert result.shape == (1, 2, 2)
+    assert np.shares_memory(result, data) == (copy is not True)
+    data[0, 0] = 0
+    assert int(result[0, 0, 0]) == int(copy is True)
+
+
+@pytest.mark.parametrize("verify", [True, False])
+@pytest.mark.parametrize("dtype", galois.GF2.dtypes)
+def test_view_preserves_input_dtype(dtype, verify):
+    data = np.array([0, 1, 0], dtype=dtype)[::-1]
+    result = galois.GF2(data, copy=False, verify=verify)
+    assert result.dtype == data.dtype
+    assert np.shares_memory(result, data)
+    result[0] = 1
+    assert data[0] == 1
+
+
+@pytest.mark.parametrize("verify", [True, False])
+def test_view_requires_supported_dtype(verify):
+    GF = galois.GF(257)
+    with pytest.raises(TypeError):
+        GF(np.array([0, 1], dtype=np.uint8), copy=False, verify=verify)
+
+
+def test_view_verification():
+    data = np.array([0, 2], dtype=np.int64)
+    with pytest.raises(ValueError):
+        galois.GF2(data, copy=False)
+    result = galois.GF2(data, dtype=None, copy=False, verify=False)
+    assert result.dtype == data.dtype
+    assert np.shares_memory(result, data)
+
+
+def test_copy_if_needed():
+    data = np.array([[0, 1], [1, 0]], dtype=np.int64)
+    result = galois.GF2(data, copy=None, order="F", ndmin=3)
+    assert not np.shares_memory(result, data)
+    assert result.dtype == np.uint8
+    assert result.flags.f_contiguous
+    np.testing.assert_array_equal(result, data[None, ...])
+    with pytest.raises(ValueError):
+        galois.GF2(data, dtype=np.uint8, copy=False)
+    with pytest.raises(ValueError):
+        galois.GF2(data, copy=False, order="F")
+
+
+@pytest.mark.parametrize("data", [1, "1", [1], (1,), np.array([1], dtype=object)])
+def test_copy_requires_array(data):
+    with pytest.raises(ValueError):
+        galois.GF2(data, copy=False)
+    assert int(galois.GF2(data, copy=None).reshape(())) == 1
+
+
+def test_zero_dimensional_view():
+    x = galois.GF2(1)
+    assert np.shares_memory(galois.GF2(x, copy=False), x)
+
+
+def test_object_conversion():
+    GF = galois.GF(2**100)
+    data = np.array([[2**80, "1"]], dtype=object)
+    result = GF(data)
+    assert not np.shares_memory(result, data)
+    assert data[0, 1] == "1"
+    np.testing.assert_array_equal(result.view(np.ndarray), [[2**80, 1]])
+    assert GF(np.array(2**80, dtype=object)).shape == ()
+    assert GF(np.empty((0, 2), dtype=object)).shape == (0, 2)
+    with pytest.raises(ValueError):
+        galois.GF2([[2**80, "1"]])
+
+
+def test_report_both_bounds():
+    values = np.array([0, -1, 1, 2], dtype=np.int8)
+    with pytest.raises(ValueError, match=r"not \[-1\s+2\]"):
+        galois.GF2(values)

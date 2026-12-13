@@ -17,7 +17,9 @@ PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "
 
 
 def to_int(field, element):
-    """Convert from various finite field elements to an integer"""
+    """
+    Convert from various finite field elements to an integer
+    """
     if isinstance(element, sage.rings.finite_rings.element_pari_ffelt.FiniteFieldElement_pari_ffelt):
         coeffs = element._vector_()
         characteristic = int(field.characteristic())
@@ -29,7 +31,9 @@ def to_int(field, element):
 
 
 def to_field(field, integer):
-    """Convert from an integer to various finite field elements"""
+    """
+    Convert from an integer to various finite field elements
+    """
     if isinstance(field, sage.rings.finite_rings.finite_field_pari_ffelt.FiniteField_pari_ffelt):
         l = []
         characteristic = int(field.characteristic())

@@ -57,10 +57,14 @@ class UFunc:
         return
 
     calculate: Callable
-    """The explicit calculation implementation."""
+    """
+    The explicit calculation implementation.
+    """
 
     lookup: Callable
-    """The lookup table implementation."""
+    """
+    The lookup table implementation.
+    """
 
     ###############################################################################
     # Various ufuncs based on implementation and compilation

@@ -98,6 +98,8 @@ select = [
     "UP", # pyupgrade
     "B",  # flake8-bugbear
     # "SIM",# flake8-simplify
+    "D209", # Closing quotes on a separate line
+    "D213", # Summary starts on the second line
     "DTZ", # flake8-datetimez
     "I",   # isort
     "PL",  # pylint

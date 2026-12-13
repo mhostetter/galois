@@ -40,7 +40,9 @@ SEED = 123456789
 
 
 def set_seed(seed):
-    """Update the RNG seeds so the LUT is reproducible"""
+    """
+    Update the RNG seeds so the LUT is reproducible
+    """
     np.random.seed(seed)
     random.seed(seed)
 

@@ -5,6 +5,8 @@ Test FieldArray view().
 import numpy as np
 import pytest
 
+import galois
+
 
 def test_exceptions(field):
     v = np.array([0, 1, 0, 1], dtype=float)
@@ -39,3 +41,17 @@ class TestView:
             v = np.array([0, 1, 0, field.order], dtype=dtype)
             with pytest.raises(ValueError):
                 v.view(field)
+
+
+def test_internal_view_is_scoped_to_source():
+
+    class NestedView(np.ndarray):
+        def view(self, cls):
+            with pytest.raises(ValueError):
+                np.array([2], dtype=np.uint8).view(cls)
+            raise RuntimeError("failed view")
+
+    with pytest.raises(RuntimeError, match="failed view"):
+        galois.GF2._view(np.array([0], dtype=np.uint8).view(NestedView))
+    with pytest.raises(ValueError):
+        np.array([2], dtype=np.uint8).view(galois.GF2)

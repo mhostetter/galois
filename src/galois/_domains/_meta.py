@@ -61,9 +61,6 @@ class ArrayMeta(abc.ABCMeta):
         cls._element_fixed_width = None
         cls._element_fixed_width_counter = 0
 
-        # By default, verify array elements are within the valid range when `.view()` casting
-        cls._verify_on_view = True
-
         cls._assign_ufuncs()
 
     def __repr__(cls) -> str:
