@@ -1,4 +1,6 @@
-"""Steady-state FieldArray construction. Use -k 'not large' to omit the #696 allocations."""
+"""
+Steady-state FieldArray construction. Use -k 'not large' to omit the #696 allocations.
+"""
 
 import numpy as np
 import pytest

@@ -46,13 +46,19 @@ class Function:
         return
 
     _SIGNATURE: numba.types.FunctionType
-    """The function's Numba signature."""
+    """
+    The function's Numba signature.
+    """
 
     _PARALLEL = False
-    """Indicates if parallel processing should be performed."""
+    """
+    Indicates if parallel processing should be performed.
+    """
 
     implementation: Callable
-    """The function's implementation in pure Python."""
+    """
+    The function's implementation in pure Python.
+    """
 
     ###############################################################################
     # Various ufuncs based on implementation and compilation

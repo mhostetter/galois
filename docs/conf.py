@@ -536,7 +536,9 @@ def monkey_patch_parse_see_also():
     sphinx.ext.napoleon.GoogleDocstring._parse_numpydoc_see_also_section = method
 
     def _parse_see_also_section(self, section: str):
-        """Copied from NumpyDocstring._parse_see_also_section()."""
+        """
+        Copied from NumpyDocstring._parse_see_also_section().
+        """
         lines = self._consume_to_next_section()
 
         # Added: strip whitespace from lines to satisfy _parse_numpydoc_see_also_section()
@@ -566,7 +568,9 @@ def monkey_patch_numpy_typing_ndarray():
 
 
 def get_class_member_kind(object_name, objtype):
-    """Identify class-level descriptors without evaluating them."""
+    """
+    Identify class-level descriptors without evaluating them.
+    """
     if objtype not in {"method", "property"} or not object_name.startswith("galois."):
         return None
 
@@ -585,7 +589,9 @@ def get_class_member_kind(object_name, objtype):
 
 
 def monkey_patch_sidebar_class_members():
-    """Add badges for class-level members to Sphinx Immaterial navigation."""
+    """
+    Add badges for class-level members to Sphinx Immaterial navigation.
+    """
     add_objinfo = nav_adapt._add_objinfo_to_entry
 
     def add_class_member_badge(env, objinfo, entry):
@@ -608,7 +614,9 @@ def monkey_patch_sidebar_class_members():
 
 
 def label_signature_kinds(app, domain, objtype, contentnode):
-    """Label API signatures before apigen shortens summaries."""
+    """
+    Label API signatures before apigen shortens summaries.
+    """
     if domain != "py" or objtype not in {"data", "function", "method", "property"}:
         return
 
@@ -658,7 +666,9 @@ def label_signature_kinds(app, domain, objtype, contentnode):
 
 
 def compact_summary_parameters(app, domain, objtype, contentnode):
-    """Show every summary parameter and its default without annotations."""
+    """
+    Show every summary parameter and its default without annotations.
+    """
     for signature in contentnode.parent.children:
         if not isinstance(signature, addnodes.desc_signature):
             continue
@@ -711,7 +721,9 @@ def depart_desc_parameterlist(self, node, super_func):
 
 
 def restore_gf_overload_parameter_anchors(app, doctree):
-    """Restore the anchors lost when apigen merges the GF overloads."""
+    """
+    Restore the anchors lost when apigen merges the GF overloads.
+    """
     if app.env.docname != "api/galois.GF":
         return
 
@@ -726,7 +738,9 @@ def restore_gf_overload_parameter_anchors(app, doctree):
 
 
 def resolve_numpy_log_reference(app, env, node, contnode):
-    """Resolve the callable reference using NumPy's data inventory entry."""
+    """
+    Resolve the callable reference using NumPy's data inventory entry.
+    """
     if (node.get("refdomain"), node.get("reftype"), node.get("reftarget")) != ("py", "func", "numpy.log"):
         return None
 

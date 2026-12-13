@@ -152,7 +152,9 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     @classmethod
     def _view(cls, array: np.ndarray) -> Self:
-        """View trusted data without disabling validation for other arrays or threads."""
+        """
+        View trusted data without disabling validation for other arrays or threads.
+        """
         token = _trusted_view.set((cls, array))
         try:
             return array.view(cls)
