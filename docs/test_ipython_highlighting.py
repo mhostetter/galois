@@ -28,6 +28,13 @@ class TestIPythonHighlighting(TestCase):
         self.assertIn((Name.Attribute, "primitive_element"), tokens)
         self.assertIn((Name, "x"), tokens)
 
+    def test_field_factory_and_returned_class(self):
+        tokens = self.tokenize("In [1]: GF = galois.GF(7)\nIn [2]: GF([1, 2]); GF.Random(3)\n")
+        self.assertEqual(
+            [token for token, value in tokens if value == "GF"],
+            [Name.Class, Name.Function, Name.Class, Name.Class],
+        )
+
     def test_preserve_console_tokens(self):
         tokens = self.tokenize('In [1]: "GF"  # np.array(x)\nOut[1]: text\n')
         self.assertIn((Generic.Prompt, "In [1]: "), tokens)

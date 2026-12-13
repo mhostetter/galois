@@ -46,7 +46,9 @@ class GaloisIPythonLexer(IPyLexer):
                 continue
             if token is Name:
                 # GF is a factory, and examples conventionally bind its result to GF, GF3, etc.
-                if value in PUBLIC_CLASSES or re.fullmatch(r"GF[0-9]*", value):
+                if value == "GF" and i >= 2 and tokens[i - 2][2] == "galois" and tokens[i - 1][2] == ".":
+                    token = Name.Function
+                elif value in PUBLIC_CLASSES or re.fullmatch(r"GF[0-9]*", value):
                     token = Name.Class
                 elif value in {"galois", "np", "numpy", "math"}:
                     token = Name.Namespace
