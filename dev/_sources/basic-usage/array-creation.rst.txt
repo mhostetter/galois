@@ -68,21 +68,48 @@ constructor will create a copy of the array.
    # Modifying x does not modify x_np
    x[0] = 0; x_np
 
+With `dtype=None`, both `copy=True` and `copy=None` select the field's default dtype.
+Use `copy=None` to share storage when possible and allow a copy when conversion is necessary.
+
 View an existing array
 ----------------------
 
-Instead of creating a :class:`~galois.FieldArray` explicitly, you can convert an existing NumPy array into a :class:`~galois.FieldArray`
-temporarily and work with it in-place.
-
-Simply call `.view(GF)` to *view* the NumPy array as a :class:`~galois.FieldArray`. When finished working in the
-finite field, call `.view(np.ndarray)` to *view* it back to a NumPy array.
+Use `GF(x, copy=False)` to create a checked view. When you omit `dtype`, the view preserves the
+input dtype. The field must support that dtype. Requesting a different dtype or a memory layout
+that requires copying raises an error.
 
 .. ipython-with-reprs:: int,poly,power
 
-   x_np = np.array([213, 167, 4, 214, 209], dtype=int); x_np
-   x = x_np.view(GF); x
-   # Modifying x does modify x_np
+   x_np = np.array([17, 4, 148, 205], dtype=np.int64)
+   x = GF(x_np, copy=False)
+   x.dtype
+   np.shares_memory(x, x_np)
    x[0] = 0; x_np
+
+You can also use `x_np.view(GF)` for a checked view of an integer NumPy array. Use
+`x.view(np.ndarray)` to view the field array as a NumPy array again.
+
+Bounds verification
+...................
+
+By default, the constructor checks that the input elements are in `0 <= x < GF.order` before
+casting them to the requested dtype. These checks also apply when `copy=False`.
+
+When the source already guarantees valid values, `verify=False` skips the bounds check.
+For example, the generator below uses the field order as its exclusive upper bound.
+
+.. ipython-with-reprs:: int,poly,power
+
+   rng = np.random.default_rng(0)
+   x_np = rng.integers(0, GF.order, size=8, dtype=np.uint8)
+   x = GF(x_np, copy=False, verify=False); x
+   np.shares_memory(x, x_np)
+
+.. warning::
+
+   Invalid elements can produce incorrect arithmetic. Only use `verify=False` with trusted
+   inputs. When arrays share storage, writes through the original NumPy array bypass field
+   validation. Assignment through the field array still checks bounds.
 
 Classmethods
 ------------

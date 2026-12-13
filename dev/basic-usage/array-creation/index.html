@@ -675,6 +675,22 @@ You're not viewing the latest version.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="View an existing array">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bounds-verification" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Bounds verification</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13525,6 +13541,22 @@ You're not viewing the latest version.
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="View an existing array">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bounds-verification" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Bounds verification</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -13946,11 +13978,12 @@ Power</label></div>
 </div>
 </div>
 </div>
-</div><h2 id="view-an-existing-array">View an existing array<a class="headerlink" href="#view-an-existing-array" title="Link to this heading">¶</a></h2>
-<p>Instead of creating a <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> explicitly, you can convert an existing NumPy array into a <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a>
-temporarily and work with it in-place.</p>
-<p>Simply call <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">GF</span><span class="p">)</span></code> to <em>view</em> the NumPy array as a <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a>. When finished working in the
-finite field, call <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span></code> to <em>view</em> it back to a NumPy array.</p>
+</div><p>With <code class="code highlight python docutils literal highlight-python"><span class="n">dtype</span><span class="o">=</span><span class="kc">None</span></code>, both <code class="code highlight python docutils literal highlight-python"><span class="n">copy</span><span class="o">=</span><span class="kc">True</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="n">copy</span><span class="o">=</span><span class="kc">None</span></code> select the field’s default dtype.
+Use <code class="code highlight python docutils literal highlight-python"><span class="n">copy</span><span class="o">=</span><span class="kc">None</span></code> to share storage when possible and allow a copy when conversion is necessary.</p>
+<h2 id="view-an-existing-array">View an existing array<a class="headerlink" href="#view-an-existing-array" title="Link to this heading">¶</a></h2>
+<p>Use <code class="code highlight python docutils literal highlight-python"><span class="n">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code> to create a checked view. When you omit <code class="code highlight python docutils literal highlight-python"><span class="n">dtype</span></code>, the view preserves the
+input dtype. The field must support that dtype. Requesting a different dtype or a memory layout
+that requires copying raises an error.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="7:3">
 <input checked type="radio" id="__tabbed_7_1" name="__tabbed_7"><input type="radio" id="__tabbed_7_2" name="__tabbed_7"><input type="radio" id="__tabbed_7_3" name="__tabbed_7"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_7_1">
@@ -13959,53 +13992,61 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_7_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [43]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">213</span><span class="p">,</span> <span class="mi">167</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">214</span><span class="p">,</span> <span class="mi">209</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">);</span> <span class="n">x_np</span>
-<span class="gh">Out[43]: </span><span class="go">array([213, 167,   4, 214, 209])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [43]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 
-<span class="gp">In [44]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">x_np</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">GF</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[44]: </span><span class="go">GF([213, 167,   4, 214, 209], order=3^5)</span>
+<span class="gp">In [44]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="n">x_np</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-<span class="go"># Modifying x does modify x_np</span>
-<span class="gp">In [45]: </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x_np</span>
-<span class="gh">Out[45]: </span><span class="go">array([  0, 167,   4, 214, 209])</span>
+<span class="gp">In [45]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[45]: </span><span class="go">dtype('int64')</span>
+
+<span class="gp">In [46]: </span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_np</span><span class="p">)</span>
+<span class="gh">Out[46]: </span><span class="go">True</span>
+
+<span class="gp">In [47]: </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x_np</span>
+<span class="gh">Out[47]: </span><span class="go">array([  0,   4, 148, 205])</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [46]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">213</span><span class="p">,</span> <span class="mi">167</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">214</span><span class="p">,</span> <span class="mi">209</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">);</span> <span class="n">x_np</span>
-<span class="gh">Out[46]: </span><span class="go">array([213, 167,   4, 214, 209])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [48]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 
-<span class="gp">In [47]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">x_np</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">GF</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[47]: </span>
-<span class="go">GF([    2α^4 + α^3 + 2α^2 + 2α,               2α^4 + α + 2,</span>
-<span class="go">                         α + 1, 2α^4 + α^3 + 2α^2 + 2α + 1,</span>
-<span class="go">         2α^4 + α^3 + 2α^2 + 2], order=3^5)</span>
+<span class="gp">In [49]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="n">x_np</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-<span class="go"># Modifying x does modify x_np</span>
-<span class="gp">In [48]: </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x_np</span>
-<span class="gh">Out[48]: </span><span class="go">array([  0, 167,   4, 214, 209])</span>
+<span class="gp">In [50]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[50]: </span><span class="go">dtype('int64')</span>
+
+<span class="gp">In [51]: </span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_np</span><span class="p">)</span>
+<span class="gh">Out[51]: </span><span class="go">True</span>
+
+<span class="gp">In [52]: </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x_np</span>
+<span class="gh">Out[52]: </span><span class="go">array([  0,   4, 148, 205])</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [49]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">213</span><span class="p">,</span> <span class="mi">167</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">214</span><span class="p">,</span> <span class="mi">209</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">);</span> <span class="n">x_np</span>
-<span class="gh">Out[49]: </span><span class="go">array([213, 167,   4, 214, 209])</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [53]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">17</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">148</span><span class="p">,</span> <span class="mi">205</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 
-<span class="gp">In [50]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">x_np</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">GF</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[50]: </span><span class="go">GF([α^183,   α^9,  α^69, α^153,  α^58], order=3^5)</span>
+<span class="gp">In [54]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="n">x_np</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-<span class="go"># Modifying x does modify x_np</span>
-<span class="gp">In [51]: </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x_np</span>
-<span class="gh">Out[51]: </span><span class="go">array([  0, 167,   4, 214, 209])</span>
+<span class="gp">In [55]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[55]: </span><span class="go">dtype('int64')</span>
+
+<span class="gp">In [56]: </span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_np</span><span class="p">)</span>
+<span class="gh">Out[56]: </span><span class="go">True</span>
+
+<span class="gp">In [57]: </span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">x_np</span>
+<span class="gh">Out[57]: </span><span class="go">array([  0,   4, 148, 205])</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-</div><h2 id="classmethods">Classmethods<a class="headerlink" href="#classmethods" title="Link to this heading">¶</a></h2>
-<p>Several classmethods are provided in <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> to assist with creating arrays.</p>
-<h3 id="constant-arrays">Constant arrays<a class="headerlink" href="#constant-arrays" title="Link to this heading">¶</a></h3>
-<p>The <a class="reference internal" href="../../api/galois.FieldArray.Zeros/" title="galois.FieldArray.Zeros (Python method) — Creates an array of all zeros."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Zeros()</span></code></a> and <a class="reference internal" href="../../api/galois.FieldArray.Ones/" title="galois.FieldArray.Ones (Python method) — Creates an array of all ones."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Ones()</span></code></a> classmethods provide constant arrays that are
-useful for initializing empty arrays.</p>
+</div><p>You can also use <code class="code highlight python docutils literal highlight-python"><span class="n">x_np</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">GF</span><span class="p">)</span></code> for a checked view of an integer NumPy array. Use
+<code class="code highlight python docutils literal highlight-python"><span class="n">x</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span></code> to view the field array as a NumPy array again.</p>
+<h3 id="bounds-verification">Bounds verification<a class="headerlink" href="#bounds-verification" title="Link to this heading">¶</a></h3>
+<p>By default, the constructor checks that the input elements are in <code class="code highlight python docutils literal highlight-python"><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">GF</span><span class="o">.</span><span class="n">order</span></code> before
+casting them to the requested dtype. These checks also apply when <code class="code highlight python docutils literal highlight-python"><span class="n">copy</span><span class="o">=</span><span class="kc">False</span></code>.</p>
+<p>When the source already guarantees valid values, <code class="code highlight python docutils literal highlight-python"><span class="n">verify</span><span class="o">=</span><span class="kc">False</span></code> skips the bounds check.
+For example, the generator below uses the field order as its exclusive upper bound.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="8:3">
 <input checked type="radio" id="__tabbed_8_1" name="__tabbed_8"><input type="radio" id="__tabbed_8_2" name="__tabbed_8"><input type="radio" id="__tabbed_8_3" name="__tabbed_8"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_8_1">
@@ -14014,29 +14055,91 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_8_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [52]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[52]: </span><span class="go">GF([0, 0, 0, 0], order=3^5)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [58]: </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 
-<span class="gp">In [53]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[53]: </span><span class="go">GF([1, 1, 1, 1], order=3^5)</span>
+<span class="gp">In [59]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">GF</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+
+<span class="gp">In [60]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="n">x_np</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">False</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[60]: </span><span class="go">GF([ 90, 123, 184, 205, 196, 223,  14, 154], order=3^5)</span>
+
+<span class="gp">In [61]: </span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_np</span><span class="p">)</span>
+<span class="gh">Out[61]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [54]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[54]: </span><span class="go">GF([0, 0, 0, 0], order=3^5)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [62]: </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 
-<span class="gp">In [55]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[55]: </span><span class="go">GF([1, 1, 1, 1], order=3^5)</span>
+<span class="gp">In [63]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">GF</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+
+<span class="gp">In [64]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="n">x_np</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">False</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[64]: </span>
+<span class="go">GF([                α^4 + α^2,      α^4 + α^3 + α^2 + 2α,</span>
+<span class="go">          2α^4 + 2α^2 + α + 1, 2α^4 + α^3 + α^2 + 2α + 1,</span>
+<span class="go">          2α^4 + α^3 + 2α + 1,      2α^4 + 2α^3 + 2α + 1,</span>
+<span class="go">                  α^2 + α + 2,     α^4 + 2α^3 + 2α^2 + 1], order=3^5)</span>
+
+<span class="gp">In [65]: </span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_np</span><span class="p">)</span>
+<span class="gh">Out[65]: </span><span class="go">True</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [56]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[56]: </span><span class="go">GF([0, 0, 0, 0], order=3^5)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [66]: </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 
-<span class="gp">In [57]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
-<span class="gh">Out[57]: </span><span class="go">GF([1, 1, 1, 1], order=3^5)</span>
+<span class="gp">In [67]: </span><span class="n">x_np</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">GF</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+
+<span class="gp">In [68]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">(</span><span class="n">x_np</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">False</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[68]: </span><span class="go">GF([ α^48, α^217, α^156,  α^24,  α^91, α^134, α^209, α^154], order=3^5)</span>
+
+<span class="gp">In [69]: </span><span class="n">np</span><span class="o">.</span><span class="n">shares_memory</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">x_np</span><span class="p">)</span>
+<span class="gh">Out[69]: </span><span class="go">True</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div><div class="warning collapsible admonition">
+<p class="admonition-title">Warning</p>
+<p>Invalid elements can produce incorrect arithmetic. Only use <code class="code highlight python docutils literal highlight-python"><span class="n">verify</span><span class="o">=</span><span class="kc">False</span></code> with trusted
+inputs. When arrays share storage, writes through the original NumPy array bypass field
+validation. Assignment through the field array still checks bounds.</p>
+</div>
+<h2 id="classmethods">Classmethods<a class="headerlink" href="#classmethods" title="Link to this heading">¶</a></h2>
+<p>Several classmethods are provided in <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> to assist with creating arrays.</p>
+<h3 id="constant-arrays">Constant arrays<a class="headerlink" href="#constant-arrays" title="Link to this heading">¶</a></h3>
+<p>The <a class="reference internal" href="../../api/galois.FieldArray.Zeros/" title="galois.FieldArray.Zeros (Python method) — Creates an array of all zeros."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Zeros()</span></code></a> and <a class="reference internal" href="../../api/galois.FieldArray.Ones/" title="galois.FieldArray.Ones (Python method) — Creates an array of all ones."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Ones()</span></code></a> classmethods provide constant arrays that are
+useful for initializing empty arrays.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="9:3">
+<input checked type="radio" id="__tabbed_9_1" name="__tabbed_9"><input type="radio" id="__tabbed_9_2" name="__tabbed_9"><input type="radio" id="__tabbed_9_3" name="__tabbed_9"><div class="tabbed-labels docutils">
+<label class="tabbed-label" for="__tabbed_9_1">
+Integer</label><label class="tabbed-label" for="__tabbed_9_2">
+Polynomial</label><label class="tabbed-label" for="__tabbed_9_3">
+Power</label></div>
+<div class="tabbed-content docutils">
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [70]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[70]: </span><span class="go">GF([0, 0, 0, 0], order=3^5)</span>
+
+<span class="gp">In [71]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[71]: </span><span class="go">GF([1, 1, 1, 1], order=3^5)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [72]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[72]: </span><span class="go">GF([0, 0, 0, 0], order=3^5)</span>
+
+<span class="gp">In [73]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[73]: </span><span class="go">GF([1, 1, 1, 1], order=3^5)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [74]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Zeros</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[74]: </span><span class="go">GF([0, 0, 0, 0], order=3^5)</span>
+
+<span class="gp">In [75]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Ones</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gh">Out[75]: </span><span class="go">GF([1, 1, 1, 1], order=3^5)</span>
 </code></pre></div>
 </div>
 </div>
@@ -14048,52 +14151,6 @@ are currently in memory, and therefore would fail those bounds checks during ins
 <h3 id="ordered-arrays">Ordered arrays<a class="headerlink" href="#ordered-arrays" title="Link to this heading">¶</a></h3>
 <p>The <a class="reference internal" href="../../api/galois.FieldArray.Range/" title="galois.FieldArray.Range (Python method) — Creates a 1-D array with a range of elements."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Range()</span></code></a> classmethod produces a range of elements similar to <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.arange.html#numpy.arange" title="(in NumPy v2.5)"><code class="xref py py-func docutils literal notranslate"><span class="pre">numpy.arange()</span></code></a>. The integer <code class="code highlight python docutils literal highlight-python"><span class="n">start</span></code>
 and <code class="code highlight python docutils literal highlight-python"><span class="n">stop</span></code> values are the <a class="reference internal" href="../element-representation/#int-repr"><span class="std std-ref">integer representation</span></a> of the polynomial field elements.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="9:3">
-<input checked type="radio" id="__tabbed_9_1" name="__tabbed_9"><input type="radio" id="__tabbed_9_2" name="__tabbed_9"><input type="radio" id="__tabbed_9_3" name="__tabbed_9"><div class="tabbed-labels docutils">
-<label class="tabbed-label" for="__tabbed_9_1">
-Integer</label><label class="tabbed-label" for="__tabbed_9_2">
-Polynomial</label><label class="tabbed-label" for="__tabbed_9_3">
-Power</label></div>
-<div class="tabbed-content docutils">
-<div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [58]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
-<span class="gh">Out[58]: </span><span class="go">GF([10, 11, 12, 13, 14, 15, 16, 17, 18, 19], order=3^5)</span>
-
-<span class="gp">In [59]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[59]: </span><span class="go">GF([10, 12, 14, 16, 18], order=3^5)</span>
-</code></pre></div>
-</div>
-</div>
-<div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [60]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
-<span class="gh">Out[60]: </span>
-<span class="go">GF([     α^2 + 1,      α^2 + 2,      α^2 + α,  α^2 + α + 1,  α^2 + α + 2,</span>
-<span class="go">        α^2 + 2α, α^2 + 2α + 1, α^2 + 2α + 2,         2α^2,     2α^2 + 1],</span>
-<span class="go">   order=3^5)</span>
-
-<span class="gp">In [61]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[61]: </span>
-<span class="go">GF([     α^2 + 1,      α^2 + α,  α^2 + α + 2, α^2 + 2α + 1,         2α^2],</span>
-<span class="go">   order=3^5)</span>
-</code></pre></div>
-</div>
-</div>
-<div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [62]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
-<span class="gh">Out[62]: </span>
-<span class="go">GF([ α^46,  α^74,  α^70,  α^10, α^209,   α^6, α^138, α^222, α^123, α^195],</span>
-<span class="go">   order=3^5)</span>
-
-<span class="gp">In [63]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[63]: </span><span class="go">GF([ α^46,  α^70, α^209, α^138, α^123], order=3^5)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-</div><h3 id="random-arrays">Random arrays<a class="headerlink" href="#random-arrays" title="Link to this heading">¶</a></h3>
-<p>The <a class="reference internal" href="../../api/galois.FieldArray.Random/" title="galois.FieldArray.Random (Python method) — Creates an array with random elements."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Random()</span></code></a> classmethod provides a random array of the specified shape. This is convenient
-for testing. The integer <code class="code highlight python docutils literal highlight-python"><span class="n">low</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="n">high</span></code> values are the <a class="reference internal" href="../element-representation/#int-repr"><span class="std std-ref">integer representation</span></a> of
-the polynomial field elements.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="10:3">
 <input checked type="radio" id="__tabbed_10_1" name="__tabbed_10"><input type="radio" id="__tabbed_10_2" name="__tabbed_10"><input type="radio" id="__tabbed_10_3" name="__tabbed_10"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_10_1">
@@ -14102,38 +14159,44 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_10_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [64]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gh">Out[64]: </span><span class="go">GF([242, 216,  32, 114], order=3^5)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [76]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="gh">Out[76]: </span><span class="go">GF([10, 11, 12, 13, 14, 15, 16, 17, 18, 19], order=3^5)</span>
 
-<span class="gp">In [65]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[65]: </span><span class="go">GF([17, 13, 14, 18], order=3^5)</span>
+<span class="gp">In [77]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[77]: </span><span class="go">GF([10, 12, 14, 16, 18], order=3^5)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [66]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gh">Out[66]: </span>
-<span class="go">GF([2α^4 + 2α^3 + 2α^2 + 2α + 2,                 2α^4 + 2α^3,</span>
-<span class="go">                    α^3 + α + 2,              α^4 + α^3 + 2α], order=3^5)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [78]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="gh">Out[78]: </span>
+<span class="go">GF([     α^2 + 1,      α^2 + 2,      α^2 + α,  α^2 + α + 1,  α^2 + α + 2,</span>
+<span class="go">        α^2 + 2α, α^2 + 2α + 1, α^2 + 2α + 2,         2α^2,     2α^2 + 1],</span>
+<span class="go">   order=3^5)</span>
 
-<span class="gp">In [67]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[67]: </span><span class="go">GF([α^2 + 2α + 2,  α^2 + α + 1,  α^2 + α + 2,         2α^2], order=3^5)</span>
+<span class="gp">In [79]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[79]: </span>
+<span class="go">GF([     α^2 + 1,      α^2 + α,  α^2 + α + 2, α^2 + 2α + 1,         2α^2],</span>
+<span class="go">   order=3^5)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [68]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="gh">Out[68]: </span><span class="go">GF([α^185, α^193,  α^49, α^231], order=3^5)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [80]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="gh">Out[80]: </span>
+<span class="go">GF([ α^46,  α^74,  α^70,  α^10, α^209,   α^6, α^138, α^222, α^123, α^195],</span>
+<span class="go">   order=3^5)</span>
 
-<span class="gp">In [69]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="gh">Out[69]: </span><span class="go">GF([α^222,  α^10, α^209, α^123], order=3^5)</span>
+<span class="gp">In [81]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Range</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[81]: </span><span class="go">GF([ α^46,  α^70, α^209, α^138, α^123], order=3^5)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-</div><h2 id="class-properties">Class properties<a class="headerlink" href="#class-properties" title="Link to this heading">¶</a></h2>
-<p>Certain class properties, such as <a class="reference internal" href="../../api/galois.FieldArray.elements/" title="galois.FieldArray.elements (Python property) — All of the finite field's elements ${0, dots, p^m-1}$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">elements</span></code></a>, <a class="reference internal" href="../../api/galois.FieldArray.units/" title="galois.FieldArray.units (Python property) — All of the finite field's units ${1, dots, p^m-1}$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">units</span></code></a>, <a class="reference internal" href="../../api/galois.FieldArray.squares/" title="galois.FieldArray.squares (Python property) — All squares in the finite field."><code class="xref py py-attr docutils literal notranslate"><span class="pre">squares</span></code></a>,
-and <a class="reference internal" href="../../api/galois.FieldArray.primitive_elements/" title="galois.FieldArray.primitive_elements (Python property) — All primitive elements of the finite field $mathrm{GF}(p^m)$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">primitive_elements</span></code></a>, provide an array of elements with the specified properties.</p>
+</div><h3 id="random-arrays">Random arrays<a class="headerlink" href="#random-arrays" title="Link to this heading">¶</a></h3>
+<p>The <a class="reference internal" href="../../api/galois.FieldArray.Random/" title="galois.FieldArray.Random (Python method) — Creates an array with random elements."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Random()</span></code></a> classmethod provides a random array of the specified shape. This is convenient
+for testing. The integer <code class="code highlight python docutils literal highlight-python"><span class="n">low</span></code> and <code class="code highlight python docutils literal highlight-python"><span class="n">high</span></code> values are the <a class="reference internal" href="../element-representation/#int-repr"><span class="std std-ref">integer representation</span></a> of
+the polynomial field elements.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="11:3">
 <input checked type="radio" id="__tabbed_11_1" name="__tabbed_11"><input type="radio" id="__tabbed_11_2" name="__tabbed_11"><input type="radio" id="__tabbed_11_3" name="__tabbed_11"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_11_1">
@@ -14142,57 +14205,97 @@ Polynomial</label><label class="tabbed-label" for="__tabbed_11_3">
 Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [70]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [82]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gh">Out[82]: </span><span class="go">GF([242, 216,  32, 114], order=3^5)</span>
 
-<span class="gp">In [71]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
-<span class="gh">Out[71]: </span><span class="go">GF([0, 1, 2, 3, 4, 5, 6, 7, 8], order=3^2)</span>
-
-<span class="gp">In [72]: </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
-<span class="gh">Out[72]: </span><span class="go">GF([1, 2, 3, 4, 5, 6, 7, 8], order=3^2)</span>
-
-<span class="gp">In [73]: </span><span class="n">GF</span><span class="o">.</span><span class="n">squares</span>
-<span class="gh">Out[73]: </span><span class="go">GF([0, 1, 2, 4, 8], order=3^2)</span>
-
-<span class="gp">In [74]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
-<span class="gh">Out[74]: </span><span class="go">GF([3, 5, 6, 7], order=3^2)</span>
+<span class="gp">In [83]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[83]: </span><span class="go">GF([17, 13, 14, 18], order=3^5)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [75]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [84]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gh">Out[84]: </span>
+<span class="go">GF([2α^4 + 2α^3 + 2α^2 + 2α + 2,                 2α^4 + 2α^3,</span>
+<span class="go">                    α^3 + α + 2,              α^4 + α^3 + 2α], order=3^5)</span>
 
-<span class="gp">In [76]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
-<span class="gh">Out[76]: </span>
+<span class="gp">In [85]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[85]: </span><span class="go">GF([α^2 + 2α + 2,  α^2 + α + 1,  α^2 + α + 2,         2α^2], order=3^5)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [86]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="gh">Out[86]: </span><span class="go">GF([α^185, α^193,  α^49, α^231], order=3^5)</span>
+
+<span class="gp">In [87]: </span><span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="gh">Out[87]: </span><span class="go">GF([α^222,  α^10, α^209, α^123], order=3^5)</span>
+</code></pre></div>
+</div>
+</div>
+</div>
+</div><h2 id="class-properties">Class properties<a class="headerlink" href="#class-properties" title="Link to this heading">¶</a></h2>
+<p>Certain class properties, such as <a class="reference internal" href="../../api/galois.FieldArray.elements/" title="galois.FieldArray.elements (Python property) — All of the finite field's elements ${0, dots, p^m-1}$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">elements</span></code></a>, <a class="reference internal" href="../../api/galois.FieldArray.units/" title="galois.FieldArray.units (Python property) — All of the finite field's units ${1, dots, p^m-1}$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">units</span></code></a>, <a class="reference internal" href="../../api/galois.FieldArray.squares/" title="galois.FieldArray.squares (Python property) — All squares in the finite field."><code class="xref py py-attr docutils literal notranslate"><span class="pre">squares</span></code></a>,
+and <a class="reference internal" href="../../api/galois.FieldArray.primitive_elements/" title="galois.FieldArray.primitive_elements (Python property) — All primitive elements of the finite field $mathrm{GF}(p^m)$."><code class="xref py py-attr docutils literal notranslate"><span class="pre">primitive_elements</span></code></a>, provide an array of elements with the specified properties.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="12:3">
+<input checked type="radio" id="__tabbed_12_1" name="__tabbed_12"><input type="radio" id="__tabbed_12_2" name="__tabbed_12"><input type="radio" id="__tabbed_12_3" name="__tabbed_12"><div class="tabbed-labels docutils">
+<label class="tabbed-label" for="__tabbed_12_1">
+Integer</label><label class="tabbed-label" for="__tabbed_12_2">
+Polynomial</label><label class="tabbed-label" for="__tabbed_12_3">
+Power</label></div>
+<div class="tabbed-content docutils">
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [88]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="gp">In [89]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
+<span class="gh">Out[89]: </span><span class="go">GF([0, 1, 2, 3, 4, 5, 6, 7, 8], order=3^2)</span>
+
+<span class="gp">In [90]: </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
+<span class="gh">Out[90]: </span><span class="go">GF([1, 2, 3, 4, 5, 6, 7, 8], order=3^2)</span>
+
+<span class="gp">In [91]: </span><span class="n">GF</span><span class="o">.</span><span class="n">squares</span>
+<span class="gh">Out[91]: </span><span class="go">GF([0, 1, 2, 4, 8], order=3^2)</span>
+
+<span class="gp">In [92]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
+<span class="gh">Out[92]: </span><span class="go">GF([3, 5, 6, 7], order=3^2)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="tabbed-block docutils">
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [93]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
+
+<span class="gp">In [94]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
+<span class="gh">Out[94]: </span>
 <span class="go">GF([     0,      1,      2,      α,  α + 1,  α + 2,     2α, 2α + 1,</span>
 <span class="go">    2α + 2], order=3^2)</span>
 
-<span class="gp">In [77]: </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
-<span class="gh">Out[77]: </span>
+<span class="gp">In [95]: </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
+<span class="gh">Out[95]: </span>
 <span class="go">GF([     1,      2,      α,  α + 1,  α + 2,     2α, 2α + 1, 2α + 2],</span>
 <span class="go">   order=3^2)</span>
 
-<span class="gp">In [78]: </span><span class="n">GF</span><span class="o">.</span><span class="n">squares</span>
-<span class="gh">Out[78]: </span><span class="go">GF([     0,      1,      2,  α + 1, 2α + 2], order=3^2)</span>
+<span class="gp">In [96]: </span><span class="n">GF</span><span class="o">.</span><span class="n">squares</span>
+<span class="gh">Out[96]: </span><span class="go">GF([     0,      1,      2,  α + 1, 2α + 2], order=3^2)</span>
 
-<span class="gp">In [79]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
-<span class="gh">Out[79]: </span><span class="go">GF([     α,  α + 2,     2α, 2α + 1], order=3^2)</span>
+<span class="gp">In [97]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
+<span class="gh">Out[97]: </span><span class="go">GF([     α,  α + 2,     2α, 2α + 1], order=3^2)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="tabbed-block docutils">
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [80]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [98]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
 
-<span class="gp">In [81]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
-<span class="gh">Out[81]: </span><span class="go">GF([  0,   1, α^4,   α, α^2, α^7, α^5, α^3, α^6], order=3^2)</span>
+<span class="gp">In [99]: </span><span class="n">GF</span><span class="o">.</span><span class="n">elements</span>
+<span class="gh">Out[99]: </span><span class="go">GF([  0,   1, α^4,   α, α^2, α^7, α^5, α^3, α^6], order=3^2)</span>
 
-<span class="gp">In [82]: </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
-<span class="gh">Out[82]: </span><span class="go">GF([  1, α^4,   α, α^2, α^7, α^5, α^3, α^6], order=3^2)</span>
+<span class="gp">In [100]: </span><span class="n">GF</span><span class="o">.</span><span class="n">units</span>
+<span class="gh">Out[100]: </span><span class="go">GF([  1, α^4,   α, α^2, α^7, α^5, α^3, α^6], order=3^2)</span>
 
-<span class="gp">In [83]: </span><span class="n">GF</span><span class="o">.</span><span class="n">squares</span>
-<span class="gh">Out[83]: </span><span class="go">GF([  0,   1, α^4, α^2, α^6], order=3^2)</span>
+<span class="gp">In [101]: </span><span class="n">GF</span><span class="o">.</span><span class="n">squares</span>
+<span class="gh">Out[101]: </span><span class="go">GF([  0,   1, α^4, α^2, α^6], order=3^2)</span>
 
-<span class="gp">In [84]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
-<span class="gh">Out[84]: </span><span class="go">GF([  α, α^7, α^5, α^3], order=3^2)</span>
+<span class="gp">In [102]: </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_elements</span>
+<span class="gh">Out[102]: </span><span class="go">GF([  α, α^7, α^5, α^3], order=3^2)</span>
 </code></pre></div>
 </div>
 </div>
@@ -14202,10 +14305,10 @@ Power</label></div>
 able to store all the field elements (in their <a class="reference internal" href="../element-representation/#int-repr"><span class="std std-ref">integer representation</span></a>).</p>
 <h3 id="valid-data-types">Valid data types<a class="headerlink" href="#valid-data-types" title="Link to this heading">¶</a></h3>
 <p>For small finite fields, like <span class="math notranslate nohighlight">\(\mathrm{GF}(2^4)\)</span>, every NumPy integer data type is supported.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [85]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [103]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">)</span>
 
-<span class="gp">In [86]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
-<span class="gh">Out[86]: </span>
+<span class="gp">In [104]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
+<span class="gh">Out[104]: </span>
 <span class="go">[numpy.uint8,</span>
 <span class="go"> numpy.uint16,</span>
 <span class="go"> numpy.uint32,</span>
@@ -14217,103 +14320,103 @@ able to store all the field elements (in their <a class="reference internal" hre
 </div>
 <p>For medium finite fields, like <span class="math notranslate nohighlight">\(\mathrm{GF}(2^{10})\)</span>, some NumPy integer data types are not supported. Here,
 <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.uint8" title="(in NumPy v2.5)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">numpy.uint8</span></code></a> and <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int8" title="(in NumPy v2.5)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">numpy.int8</span></code></a> are not supported.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [87]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">10</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [105]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">10</span><span class="p">)</span>
 
-<span class="gp">In [88]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
-<span class="gh">Out[88]: </span><span class="go">[numpy.uint16, numpy.uint32, numpy.int16, numpy.int32, numpy.int64]</span>
+<span class="gp">In [106]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
+<span class="gh">Out[106]: </span><span class="go">[numpy.uint16, numpy.uint32, numpy.int16, numpy.int32, numpy.int64]</span>
 </code></pre></div>
 </div>
 <p>For large finite fields, like <span class="math notranslate nohighlight">\(\mathrm{GF}(2^{100})\)</span>, only the “object” data type (<a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.object_" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.object_</span></code></a>) is
 supported. This uses arrays of Python objects, rather than integer data types. The Python objects used are Python integers,
 which have unlimited size.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [89]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [107]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
 
-<span class="gp">In [90]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
-<span class="gh">Out[90]: </span><span class="go">[numpy.object_]</span>
+<span class="gp">In [108]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
+<span class="gh">Out[108]: </span><span class="go">[numpy.object_]</span>
 </code></pre></div>
 </div>
 <h3 id="default-data-type">Default data type<a class="headerlink" href="#default-data-type" title="Link to this heading">¶</a></h3>
 <p>When arrays are created, unless otherwise specified, they use the default data type. The default data type is
 the smallest unsigned data type (the first in the <a class="reference internal" href="../../api/galois.FieldArray.dtypes/" title="galois.FieldArray.dtypes (Python property) — List of valid integer numpy.dtype values that are compatible with this finite field."><code class="xref py py-attr docutils literal notranslate"><span class="pre">dtypes</span></code></a> list).</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [91]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">10</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [109]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">10</span><span class="p">)</span>
 
-<span class="gp">In [92]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
-<span class="gh">Out[92]: </span><span class="go">[numpy.uint16, numpy.uint32, numpy.int16, numpy.int32, numpy.int64]</span>
+<span class="gp">In [110]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
+<span class="gh">Out[110]: </span><span class="go">[numpy.uint16, numpy.uint32, numpy.int16, numpy.int32, numpy.int64]</span>
 
-<span class="gp">In [93]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[93]: </span><span class="go">GF([212, 963, 141, 505], order=2^10)</span>
+<span class="gp">In [111]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[111]: </span><span class="go">GF([140, 883, 621, 629], order=2^10)</span>
 
-<span class="gp">In [94]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[94]: </span><span class="go">dtype('uint16')</span>
+<span class="gp">In [112]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[112]: </span><span class="go">dtype('uint16')</span>
 </code></pre></div>
 </div>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [95]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [113]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)</span>
 
-<span class="gp">In [96]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
-<span class="gh">Out[96]: </span><span class="go">[numpy.object_]</span>
+<span class="gp">In [114]: </span><span class="n">GF</span><span class="o">.</span><span class="n">dtypes</span>
+<span class="gh">Out[114]: </span><span class="go">[numpy.object_]</span>
 
-<span class="gp">In [97]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[97]: </span>
-<span class="go">GF([667602881649863390363436325904, 639914651436357278483764739332,</span>
-<span class="go">    744124299514143117695948158357, 578869296255122772262114923074],</span>
+<span class="gp">In [115]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[115]: </span>
+<span class="go">GF([918914835014095049121773495743,  49910400744034463043516596235,</span>
+<span class="go">    455833268217438052742964889194, 929585491500994000577086005841],</span>
 <span class="go">   order=2^100)</span>
 
-<span class="gp">In [98]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[98]: </span><span class="go">dtype('O')</span>
+<span class="gp">In [116]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[116]: </span><span class="go">dtype('O')</span>
 </code></pre></div>
 </div>
 <h3 id="changing-data-types">Changing data types<a class="headerlink" href="#changing-data-types" title="Link to this heading">¶</a></h3>
 <p>The data type may be explicitly set during array creation by setting the <code class="code highlight python docutils literal highlight-python"><span class="n">dtype</span></code> keyword argument of the <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a>
 constructor.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [99]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">10</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [117]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">10</span><span class="p">)</span>
 
-<span class="gp">In [100]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">273</span><span class="p">,</span> <span class="mi">388</span><span class="p">,</span> <span class="mi">124</span><span class="p">,</span> <span class="mi">400</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[100]: </span><span class="go">GF([273, 388, 124, 400], order=2^10)</span>
+<span class="gp">In [118]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([</span><span class="mi">273</span><span class="p">,</span> <span class="mi">388</span><span class="p">,</span> <span class="mi">124</span><span class="p">,</span> <span class="mi">400</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[118]: </span><span class="go">GF([273, 388, 124, 400], order=2^10)</span>
 
-<span class="gp">In [101]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[101]: </span><span class="go">dtype('uint32')</span>
+<span class="gp">In [119]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[119]: </span><span class="go">dtype('uint32')</span>
 </code></pre></div>
 </div>
 <p>Arrays may also have their data types changed using <code class="code highlight python docutils literal highlight-python"><span class="o">.</span><span class="n">astype</span><span class="p">()</span></code>. The data type must be valid, however.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [102]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[102]: </span><span class="go">dtype('uint32')</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [120]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[120]: </span><span class="go">dtype('uint32')</span>
 
-<span class="gp">In [103]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+<span class="gp">In [121]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
 
-<span class="gp">In [104]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
-<span class="gh">Out[104]: </span><span class="go">dtype('int64')</span>
+<span class="gp">In [122]: </span><span class="n">x</span><span class="o">.</span><span class="n">dtype</span>
+<span class="gh">Out[122]: </span><span class="go">dtype('int64')</span>
 </code></pre></div>
 </div>
 <h2 id="numpy-functions">NumPy functions<a class="headerlink" href="#numpy-functions" title="Link to this heading">¶</a></h2>
 <p>Most native NumPy functions work on <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instances as expected. For example, reshaping a <code class="code highlight python docutils literal highlight-python"><span class="p">(</span><span class="mi">10</span><span class="p">,)</span></code>-shape array
 into a <code class="code highlight python docutils literal highlight-python"><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span></code>-shape array works as desired and returns a <a class="reference internal" href="../../api/galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> instance.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [105]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [123]: </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="gp">In [106]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[106]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
+<span class="gp">In [124]: </span><span class="n">x</span> <span class="o">=</span> <span class="n">GF</span><span class="o">.</span><span class="n">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
+<span class="gh">Out[124]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
 
-<span class="gp">In [107]: </span><span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
-<span class="gh">Out[107]: </span>
+<span class="gp">In [125]: </span><span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="gh">Out[125]: </span>
 <span class="go">GF([[6, 6, 0, 3, 6],</span>
 <span class="go">    [5, 0, 3, 2, 4]], order=7)</span>
 </code></pre></div>
 </div>
 <p>However, some functions have a <code class="code highlight python docutils literal highlight-python"><span class="n">subok</span></code> keyword argument. This indicates whether to return a <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><code class="xref py py-class docutils literal notranslate"><span class="pre">numpy.ndarray</span></code></a> subclass
 from the function. Most notably, <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.copy.html#numpy.copy" title="(in NumPy v2.5)"><code class="xref py py-func docutils literal notranslate"><span class="pre">numpy.copy()</span></code></a> defaults <code class="code highlight python docutils literal highlight-python"><span class="n">subok</span></code> to <code class="code highlight python docutils literal highlight-python"><span class="kc">False</span></code>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [108]: </span><span class="n">x</span>
-<span class="gh">Out[108]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [126]: </span><span class="n">x</span>
+<span class="gh">Out[126]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
 
 <span class="go"># Returns np.ndarray</span>
-<span class="gp">In [109]: </span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<span class="gh">Out[109]: </span><span class="go">array([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], dtype=uint8)</span>
+<span class="gp">In [127]: </span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="gh">Out[127]: </span><span class="go">array([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], dtype=uint8)</span>
 
-<span class="gp">In [110]: </span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">subok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="gh">Out[110]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
+<span class="gp">In [128]: </span><span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">subok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="gh">Out[128]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
 </code></pre></div>
 </div>
 <p>The <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.copy.html#numpy.ndarray.copy" title="(in NumPy v2.5)"><code class="xref py py-meth docutils literal notranslate"><span class="pre">numpy.ndarray.copy()</span></code></a> method will, however, return a subclass. Be mindful of the <code class="code highlight python docutils literal highlight-python"><span class="n">subok</span></code> keyword argument.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [111]: </span><span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="gh">Out[111]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [129]: </span><span class="n">x</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="gh">Out[129]: </span><span class="go">GF([6, 6, 0, 3, 6, 5, 0, 3, 2, 4], order=7)</span>
 </code></pre></div>
 </div>
 
@@ -14336,7 +14439,7 @@ from the function. Most notably, <a class="reference external" href="https://num
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 12, 2026
+    Dec 13, 2026
   </span>
 
     
