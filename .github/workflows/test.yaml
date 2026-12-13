@@ -16,6 +16,8 @@ permissions:
 env:
   # xdist parallelizes the suite across workers. Use one Numba thread per worker.
   NUMBA_NUM_THREADS: '1'
+  # Keep related tests together to reuse session fixtures and JIT-compiled functions.
+  PYTEST_ADDOPTS: '--dist=worksteal --durations=20'
 
 jobs:
   build-wheel:
