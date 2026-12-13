@@ -5,6 +5,7 @@ myst-parser == 4.0.1
 sphinx-design  == 0.6.1
 sphinx-last-updated-by-git == 0.3.8
 sphinx-math-dollar == 1.2.1
+ipython-pygments-lexers
 ipykernel == 6.29.5
 ipympl
 myst-nb == 1.2.0

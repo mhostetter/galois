@@ -65,7 +65,7 @@ extensions = [
     "sphinx_math_dollar",
     "myst_parser",
     "sphinx_design",
-    "IPython.sphinxext.ipython_console_highlighting",
+    "ipython_highlighting",
     "IPython.sphinxext.ipython_directive",
     "ipython_with_reprs",
 ]

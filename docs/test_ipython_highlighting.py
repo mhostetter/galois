@@ -1,0 +1,36 @@
+"""
+Check the website lexer using the docs dependencies.
+"""
+
+from unittest import TestCase
+
+from ipython_highlighting import GaloisIPythonLexer
+from pygments.token import Comment, Generic, Name, String
+
+
+class TestIPythonHighlighting(TestCase):
+    def tokenize(self, source):
+        tokens = list(GaloisIPythonLexer().get_tokens(source))
+        self.assertEqual("".join(text for _, text in tokens), source)
+        return tokens
+
+    def test_python_names(self):
+        tokens = self.tokenize(
+            "In [1]: GF = galois.GF(3**5)\n"
+            "In [2]: x = GF.Random(10); GF.primitive_element\n"
+            "In [3]: np.array(x); galois.Poly(x)\n"
+        )
+        for module in ("galois", "np"):
+            self.assertIn((Name.Namespace, module), tokens)
+        self.assertIn((Name.Class, "GF"), tokens)
+        self.assertIn((Name.Class, "Poly"), tokens)
+        self.assertIn((Name.Function, "Random"), tokens)
+        self.assertIn((Name.Attribute, "primitive_element"), tokens)
+        self.assertIn((Name, "x"), tokens)
+
+    def test_preserve_console_tokens(self):
+        tokens = self.tokenize('In [1]: "GF"  # np.array(x)\nOut[1]: text\n')
+        self.assertIn((Generic.Prompt, "In [1]: "), tokens)
+        self.assertTrue(any(token in String and value == "GF" for token, value in tokens))
+        self.assertIn((Comment.Single, "# np.array(x)"), tokens)
+        self.assertIn((Generic.Output, "text\n"), tokens)
