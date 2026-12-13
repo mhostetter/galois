@@ -110,15 +110,12 @@ html_css_files = [
     "extra.css",
 ]
 
-# Define a custom inline Python syntax highlighting literal
+# Use the same lexer for single-backtick Python expressions and IPython examples.
 rst_prolog = """
 .. role:: python(code)
-   :language: python
+   :language: ipython
    :class: highlight
 """
-
-# Sets the default role of `content` to :python:`content`, which uses the custom Python syntax highlighting inline
-# literal
 default_role = "python"
 highlight_language = "python"
 
@@ -750,6 +747,19 @@ def resolve_numpy_log_reference(app, env, node, contnode):
     return resolve_reference_detect_inventory(env, reference, contnode)
 
 
+def highlight_markdown_inline_code(app, doctree, docname):
+    """
+    Apply the default inline lexer to MyST code spans, which bypass the reStructuredText default role.
+    """
+    if not str(app.env.doc2path(docname)).endswith(".md"):
+        return
+
+    for node in doctree.findall(nodes.literal):
+        if not node["classes"] and "language" not in node:
+            node["classes"].extend(["code", "highlight"])
+            node["language"] = "ipython"
+
+
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
@@ -759,6 +769,7 @@ def setup(app):
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
+    app.connect("doctree-resolved", highlight_markdown_inline_code)
     app.connect("missing-reference", resolve_numpy_log_reference)
     app.connect("autodoc-skip-member", autodoc_skip_member)
     app.connect("autodoc-process-bases", autodoc_process_bases)

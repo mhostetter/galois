@@ -14,6 +14,14 @@ class TestIPythonHighlighting(TestCase):
         self.assertEqual("".join(text for _, text in tokens), source)
         return tokens
 
+    def test_inline_expression(self):
+        expression = "np.linalg.solve(A, b)\n"
+        inline = self.tokenize(expression)
+        console = self.tokenize("In [1]: " + expression)
+        self.assertEqual(inline, console[1:])
+        self.assertIn((Name.Namespace, "np"), inline)
+        self.assertIn((Name.Function, "solve"), inline)
+
     def test_python_names(self):
         tokens = self.tokenize(
             "In [1]: GF = galois.GF(3**5)\n"

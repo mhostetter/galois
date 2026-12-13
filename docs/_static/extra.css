@@ -576,12 +576,14 @@
 }
 
 /* Keep console scaffolding distinct from the highlighted Python. */
-.md-typeset .highlight pre :is(.nc, .ne) {
+.md-typeset .highlight pre :is(.nc, .ne),
+.md-typeset code.highlight-ipython .nc {
   color: var(--galois-code-class);
   font-weight: 600;
 }
 
-.md-typeset .highlight pre :is(.nb, .nf, .fm) {
+.md-typeset .highlight pre :is(.nb, .nf, .fm),
+.md-typeset code.highlight-ipython :is(.nb, .nf, .fm) {
   color: var(--md-code-hl-function-color);
   font-weight: 600;
 }
@@ -594,7 +596,7 @@
   color: var(--galois-code-prompt);
 }
 
-/* Give interactive examples their own palette without changing API signatures. */
+/* Share the IPython palette with inline expressions while keeping API signatures separate. */
 [data-md-color-scheme="default"] :is(.highlight-ipython, .highlight-ipython3) {
   --md-code-hl-keyword-color: #694293;
   --md-code-hl-function-color: #215a91;
@@ -621,7 +623,8 @@
   --md-code-hl-variable-color: var(--galois-api-parameter);
 }
 
-.md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .nn {
+.md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .nn,
+.md-typeset code.highlight-ipython .nn {
   color: var(--galois-code-module);
 }
 
