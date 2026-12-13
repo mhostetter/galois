@@ -488,6 +488,42 @@
   color: var(--galois-code-prompt);
 }
 
+/* Give interactive examples their own palette without changing API signatures. */
+[data-md-color-scheme="default"] :is(.highlight-ipython, .highlight-ipython3) {
+  --md-code-hl-keyword-color: #694293;
+  --md-code-hl-function-color: #215a91;
+  --md-code-hl-string-color: #00664b;
+  --md-code-hl-number-color: #a1392d;
+  --md-code-hl-comment-color: #506451;
+  --galois-code-module: #00656d;
+  --galois-code-output-prompt: #954309;
+}
+
+[data-md-color-scheme="slate"] :is(.highlight-ipython, .highlight-ipython3) {
+  --md-code-hl-keyword-color: #cfadff;
+  --md-code-hl-function-color: #90caff;
+  --md-code-hl-string-color: #77dfaf;
+  --md-code-hl-number-color: #ffa08e;
+  --md-code-hl-comment-color: #a2b49d;
+  --galois-code-module: #6dd7dc;
+  --galois-code-output-prompt: #ffad69;
+}
+
+.md-typeset :is(.highlight-ipython, .highlight-ipython3) {
+  --md-code-hl-operator-color: var(--md-code-hl-keyword-color);
+  --md-code-hl-punctuation-color: var(--md-default-fg-color--light);
+  --md-code-hl-variable-color: var(--galois-api-parameter);
+  --galois-code-prompt: var(--md-code-hl-string-color);
+}
+
+.md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .nn {
+  color: var(--galois-code-module);
+}
+
+.md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .gh {
+  color: var(--galois-code-output-prompt);
+}
+
 .md-typeset dl.objdesc > dt :is(.sig-prename, .sig-param > .p,
   .keyword-only-separator, .positional-only-separator, .sig-return-icon) {
   color: var(--md-default-fg-color--lighter);
