@@ -496,7 +496,7 @@
   --md-code-hl-number-color: #a1392d;
   --md-code-hl-comment-color: #506451;
   --galois-code-module: #00656d;
-  --galois-code-output-prompt: #954309;
+  --galois-code-prompt: #6d6a63;
 }
 
 [data-md-color-scheme="slate"] :is(.highlight-ipython, .highlight-ipython3) {
@@ -506,14 +506,13 @@
   --md-code-hl-number-color: #ffa08e;
   --md-code-hl-comment-color: #a2b49d;
   --galois-code-module: #6dd7dc;
-  --galois-code-output-prompt: #ffad69;
+  --galois-code-prompt: #919189;
 }
 
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) {
   --md-code-hl-operator-color: var(--md-code-hl-keyword-color);
   --md-code-hl-punctuation-color: var(--md-default-fg-color--light);
   --md-code-hl-variable-color: var(--galois-api-parameter);
-  --galois-code-prompt: var(--md-code-hl-string-color);
 }
 
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .nn {
@@ -521,7 +520,7 @@
 }
 
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .gh {
-  color: var(--galois-code-output-prompt);
+  color: var(--galois-code-prompt);
 }
 
 /* Pygments retains the generic output class on these IPython subtokens. */
