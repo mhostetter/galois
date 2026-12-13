@@ -68,6 +68,39 @@ constructor will create a copy of the array.
    # Modifying x does not modify x_np
    x[0] = 0; x_np
 
+Use `copy=None` to share storage when possible and allow a copy when conversion is necessary.
+Use `copy=False` to require shared storage. For example, a NumPy array with dtype `int64` would normally
+be converted to the default `uint8` dtype in this field. To keep the existing storage, request its
+dtype explicitly.
+
+.. ipython-with-reprs:: int,poly,power
+
+   x_np = np.array([17, 4, 148, 205], dtype=np.int64)
+   x = GF(x_np, dtype=x_np.dtype, copy=False)
+   np.shares_memory(x, x_np)
+
+Bounds verification
+...................
+
+By default, the constructor checks that the input elements are in `0 <= x < GF.order` before
+casting them to the requested dtype. These checks also apply when `copy=False`.
+
+When the source already guarantees valid values, `verify=False` skips the bounds check.
+For example, the generator below uses the field order as its exclusive upper bound.
+
+.. ipython-with-reprs:: int,poly,power
+
+   rng = np.random.default_rng(0)
+   x_np = rng.integers(0, GF.order, size=8, dtype=np.uint8)
+   x = GF(x_np, copy=False, verify=False); x
+   np.shares_memory(x, x_np)
+
+.. warning::
+
+   Invalid elements can produce incorrect arithmetic. Only use `verify=False` with trusted
+   inputs. When arrays share storage, writes through the original NumPy array bypass field
+   validation. Assignment through the field array still checks bounds.
+
 View an existing array
 ----------------------
 
