@@ -362,3 +362,21 @@ def convert_2d(v, type1, field):
     else:
         raise NotImplementedError
     return vt
+
+
+@pytest.mark.parametrize("order", [2, 251, 256])
+@pytest.mark.parametrize("dtype", [np.int8, np.uint8, np.int64, np.uint64])
+def test_input_bounds(order, dtype):
+    GF = galois.GF(order)
+    maximum = min(order - 1, np.iinfo(dtype).max)
+    values = np.array([[0, maximum], [maximum, 0]], dtype=dtype)[:, ::-1]
+    np.testing.assert_array_equal(GF(values), values)
+    assert GF(values[:0]).shape == (0, 2)
+
+    for invalid in [-256, -1, order, 256, 257, 2**63]:
+        if np.iinfo(dtype).min <= invalid <= np.iinfo(dtype).max:
+            values[0, 0] = invalid
+            with pytest.raises(ValueError):
+                GF(values)
+            with pytest.raises(ValueError):
+                GF.Zeros(values.shape)[:] = values

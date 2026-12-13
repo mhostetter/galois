@@ -177,10 +177,24 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     @classmethod
     def _verify_array_values(cls, array: np.ndarray):
-        if np.any(array < 0) or np.any(array >= cls.order):
-            idxs = np.logical_or(array < 0, array >= cls.order)
-            values = array if array.ndim == 0 else array[idxs]
-            raise ValueError(f"{cls.name} arrays must have elements in `0 <= x < {cls.order}`, not {values}.")
+        if array.size == 0:
+            return
+
+        # Reduce integer storage directly, without allocating comparison masks. Skip any
+        # bound guaranteed by the input dtype (both bounds for uint8 in GF(2^8)).
+        if array.dtype.kind in "iu":
+            array = array.view(np.ndarray)
+            signed = array.dtype.kind == "i"
+            value_bits = 8 * array.itemsize - signed
+            if (not signed or int(array.min()) >= 0) and (cls.order >= 1 << value_bits or int(array.max()) < cls.order):
+                return
+        elif not (np.any(array < 0) or np.any(array >= cls.order)):
+            return
+
+        # Only collect the offending elements on failure.
+        idxs = np.logical_or(array < 0, array >= cls.order)
+        values = array if array.ndim == 0 else array[idxs]
+        raise ValueError(f"{cls.name} arrays must have elements in `0 <= x < {cls.order}`, not {values}.")
 
     ###############################################################################
     # Element conversion routines
