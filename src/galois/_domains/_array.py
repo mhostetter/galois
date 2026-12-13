@@ -7,6 +7,7 @@ from __future__ import annotations
 import abc
 import contextlib
 import random
+from contextvars import ContextVar
 from typing import Generator
 
 import numpy as np
@@ -19,6 +20,8 @@ from ._function import FunctionMixin
 from ._linalg import LinalgFunctionMixin
 from ._lookup import UFuncMixin
 from ._meta import ArrayMeta
+
+_trusted_view = ContextVar("_trusted_view", default=None)
 
 
 @export
@@ -129,28 +132,12 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     @classmethod
     def _view(cls, array: np.ndarray) -> Self:
-        """
-        View the input array to the Array subclass `A` using the `_view_without_verification()` context manager.
-        This disables bounds checking on the array elements. Instead of `x.view(A)` use `A._view(x)`.
-
-        For internal library use only.
-        """
-        with cls._view_without_verification():
-            array = array.view(cls)
-        return array
-
-    @classmethod
-    @contextlib.contextmanager
-    def _view_without_verification(cls):
-        """
-        A context manager to disable verifying array element values are within [0, order).
-
-        For internal library use only.
-        """
-        prev_value = cls._verify_on_view
-        cls._verify_on_view = False
-        yield
-        cls._verify_on_view = prev_value
+        """View trusted data without disabling validation for other arrays or threads."""
+        token = _trusted_view.set((cls, array))
+        try:
+            return array.view(cls)
+        finally:
+            _trusted_view.reset(token)
 
     ###############################################################################
     # Alternate constructors
@@ -435,7 +422,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         """
         if obj is not None and not isinstance(obj, Array):
             # Only invoked on view casting
-            if type(self)._verify_on_view:
+            trusted = _trusted_view.get()
+            if trusted is None or trusted[0] is not type(self) or trusted[1] is not obj:
                 if obj.dtype not in type(self)._dtypes:
                     raise TypeError(
                         f"{type(self)._name} can only have integer dtypes {type(self)._dtypes}, not {obj.dtype}."
