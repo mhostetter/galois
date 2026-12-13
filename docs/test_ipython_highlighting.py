@@ -34,3 +34,17 @@ class TestIPythonHighlighting(TestCase):
         self.assertTrue(any(token in String and value == "GF" for token, value in tokens))
         self.assertIn((Comment.Single, "# np.array(x)"), tokens)
         self.assertIn((Generic.Output, "text\n"), tokens)
+
+    def test_math_output(self):
+        tokens = self.tokenize(
+            "In [1]: x\nOut[1]:\nGF([[1, 0],\n    [α^12, 2α]], order=3^5)\nIn [2]: p\nOut[2]: Poly(x^2 + 1, GF(2))\n"
+        )
+        self.assertIn((Generic.Output.Label, "order"), tokens)
+        self.assertIn((Generic.Output.Number, "12"), tokens)
+        self.assertIn((Generic.Output.Symbol, "α"), tokens)
+        self.assertIn((Generic.Output.Symbol, "x"), tokens)
+        self.assertEqual(tokens.count((Generic.Output.Label, "GF")), 2)
+
+    def test_printed_text(self):
+        tokens = self.tokenize("In [1]: print(message)\n2 examples of order 3\n")
+        self.assertIn((Generic.Output, "2 examples of order 3\n"), tokens)
