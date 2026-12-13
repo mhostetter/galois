@@ -27,10 +27,8 @@ def test_exceptions_zero_base(field):
 def test_exceptions_not_a_power_of_base(field):
     if field.order == 2:
         return  # 1 is the only nonzero element
-    # alpha is not a power of alpha^2 when order - 1 is even, and not a power of 1 otherwise
-    beta = field.primitive_element**2
-    if beta.multiplicative_order() == field.order - 1:
-        beta = field(1)
+    # Squaring a generator gives a proper subgroup exactly when the group order is even.
+    beta = field.primitive_element**2 if (field.order - 1) % 2 == 0 else field(1)
     with pytest.raises(ArithmeticError):
         field.primitive_element.log(beta)
 
