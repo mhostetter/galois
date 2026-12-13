@@ -65,10 +65,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         cls,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
+        *,
         copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
-        *,
         verify: bool = True,
     ) -> Self:
         if cls is FieldArray:
@@ -77,16 +77,16 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 "Instead, create a FieldArray subclass for GF(p^m) arithmetic using `GF = galois.GF(p**m)` "
                 "and instantiate an array using `x = GF(array_like)`."
             )
-        return super().__new__(cls, x, dtype, copy, order, ndmin, verify=verify)
+        return super().__new__(cls, x, dtype, copy=copy, order=order, ndmin=ndmin, verify=verify)
 
     def __init__(
         self,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
+        *,
         copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
-        *,
         verify: bool = True,
     ):
         r"""

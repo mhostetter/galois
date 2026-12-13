@@ -43,10 +43,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         cls,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
+        *,
         copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
-        *,
         verify: bool = True,
     ) -> Self:
         if cls is Array:

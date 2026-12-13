@@ -409,8 +409,15 @@ def test_verify_keyword():
         galois.GF2(1, verify=None)
     with pytest.raises(TypeError):
         galois.GF2(1, dtype=float, verify=False)
+
+
+def test_constructor_keyword_only_options():
+    data = np.array([0, 1], dtype=np.int16)
+    result = galois.GF2(data, np.int16, copy=False, order="K", ndmin=2, verify=True)
+    assert result.shape == (1, 2)
+    assert np.shares_memory(result, data)
     with pytest.raises(TypeError):
-        galois.GF2(1, None, True, "K", 0, False)
+        galois.GF2(data, np.int16, False)
 
 
 @pytest.mark.parametrize("verify", [True, False])
