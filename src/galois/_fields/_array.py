@@ -1841,9 +1841,16 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             subfield = field.prime_subfield
             p = field.characteristic
             m = field.degree
-            dtype = field.dtypes[-1]
-            conjugates = np.power.outer(x, p ** np.arange(0, m, dtype=dtype))
-            trace = np.add.reduce(conjugates, axis=-1)
+            if field.ufunc_mode == "python-calculate":
+                # Frobenius distributes over addition. Each step adds one conjugate
+                # without recomputing all the preceding powers or storing them.
+                trace = x
+                for _ in range(m - 1):
+                    trace = trace**p + x
+            else:
+                dtype = field.dtypes[-1]
+                conjugates = np.power.outer(x, p ** np.arange(0, m, dtype=dtype))
+                trace = np.add.reduce(conjugates, axis=-1)
             trace = subfield._view(trace)
 
         return trace
@@ -1886,7 +1893,11 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             subfield = field.prime_subfield
             p = field.characteristic
             m = field.degree
-            norm = x ** ((p**m - 1) // (p - 1))
+            if p == 2:
+                # The norm of a nonzero element is nonzero, and GF(2) has only one unit.
+                norm = np.asarray(x.view(np.ndarray) != 0, dtype=np.uint8).astype(x.dtype, copy=False)
+            else:
+                norm = x ** ((p**m - 1) // (p - 1))
             norm = subfield._view(norm)
 
         return norm
