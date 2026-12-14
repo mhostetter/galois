@@ -78,6 +78,8 @@ irreducible factor can remain. Over GF(7), let `s = x**7 - x` and `z = s * galoi
 
 ### Documentation
 
+- Redesigned the website with a new `galois` logo and updated colors for light and dark themes. The cube in the logo replaces the letter “o” and echoes NumPy’s array logo.
+
 ### Contributors
 
 - Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
