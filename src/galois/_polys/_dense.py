@@ -277,7 +277,8 @@ class mod_jit(Function):
         return r
 
     def set_globals(self):
-        global SUBTRACT, MULTIPLY, RECIPROCAL
+        global PYTHON_CALCULATE, SUBTRACT, MULTIPLY, RECIPROCAL
+        PYTHON_CALCULATE = self.field.ufunc_mode == "python-calculate"
         SUBTRACT = self.field._subtract.ufunc_call_only
         MULTIPLY = self.field._multiply.ufunc_call_only
         RECIPROCAL = self.field._reciprocal.ufunc_call_only
@@ -297,20 +298,30 @@ class mod_jit(Function):
 
         q_degree = a.size - b.size
         r_degree = b.size - 1
-        r = np.zeros(r_degree + 1, dtype=a.dtype)
-        r[1:] = a[0:r_degree]
+        # Shift the remainder as we subtract each multiple of the divisor.
+        r = a[:r_degree].copy()
         inv_lead = 1 if b[0] == 1 else RECIPROCAL(b[0])
-
-        for i in range(q_degree + 1):
-            r = np.roll(r, -1)
-            r[-1] = a[i + r_degree]
-
-            if r[0] > 0:
-                q = MULTIPLY(r[0], inv_lead)
-                for j in range(1, b.size):
-                    r[j] = SUBTRACT(r[j], MULTIPLY(q, b[j]))
-
-        r = r[1:]
+        if PYTHON_CALCULATE:
+            # Dispatch the Python ufuncs once per row instead of once per coefficient.
+            for i in range(q_degree + 1):
+                lead = r[0]
+                r[:-1] = r[1:]
+                r[-1] = a[i + r_degree]
+                if lead != 0:
+                    q = MULTIPLY(lead, inv_lead)
+                    r[:] = SUBTRACT(r, MULTIPLY(q, b[1:]))
+        else:
+            # Fuse the shift and subtraction without temporary arrays in compiled code.
+            for i in range(q_degree + 1):
+                if r[0] == 0:
+                    for j in range(r_degree - 1):
+                        r[j] = r[j + 1]
+                    r[-1] = a[i + r_degree]
+                else:
+                    q = MULTIPLY(r[0], inv_lead)
+                    for j in range(r_degree - 1):
+                        r[j] = SUBTRACT(r[j + 1], MULTIPLY(q, b[j + 1]))
+                    r[-1] = SUBTRACT(a[i + r_degree], MULTIPLY(q, b[-1]))
 
         # Trim leading zeros to reduce computations in future calls
         if r.size > 1:
