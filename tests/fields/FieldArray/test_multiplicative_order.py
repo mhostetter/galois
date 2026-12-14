@@ -19,10 +19,6 @@ def test_exceptions(field):
 
 def test_vectors(field_multiplicative_order):
     GF, X, Z = field_multiplicative_order["GF"], field_multiplicative_order["X"], field_multiplicative_order["Z"]
-    if GF.dtypes[-1] == np.object_:
-        # FIXME: Skipping large fields because they're too slow
-        return
-
     dtype = random.choice(GF.dtypes)
     x = X.astype(dtype)
     z = x.multiplicative_order()
