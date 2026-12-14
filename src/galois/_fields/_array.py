@@ -15,7 +15,7 @@ from .._helper import export, extend_docstring, verify_isinstance, verify_litera
 from .._math import egcd
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
-from .._prime import divisors
+from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
 from ._meta import FieldArrayMeta
 
@@ -1373,6 +1373,22 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             # ord(β) = (p^m - 1) / gcd(p^m - 1, k)
             k = np.log(x)  # x as an exponent of α
             order = (field.order - 1) // np.gcd(field.order - 1, k)
+        elif field.dtypes[-1] == np.object_:
+            # Start with the group order and remove each prime factor as often as possible.
+            # This avoids constructing a potentially huge array of powers for every divisor.
+            primes, multiplicities = factors(field.order - 1)
+            power = field._positive_power.ufunc_call_only
+            order = np.empty(x.shape, dtype=object)
+            for i, a in enumerate(x.view(np.ndarray).flat):
+                n = field.order - 1
+                for prime, multiplicity in zip(primes, multiplicities):
+                    for _ in range(multiplicity):
+                        if power(a, n // prime) != 1:
+                            break
+                        n //= prime
+                order.flat[i] = n
+            if x.ndim == 0:
+                return int(order.item())
         else:
             d = np.array(divisors(field.order - 1), dtype=field.dtypes[-1])  # Divisors d such that d | p^m - 1
             y = np.power.outer(x, d)  # x^d -- the first divisor d for which x^d == 1 is the order of x
