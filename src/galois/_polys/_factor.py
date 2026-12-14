@@ -46,16 +46,12 @@ def is_square_free(f) -> bool:
             assert (f1 * f2).is_square_free()
             assert not (f1**2 * f2).is_square_free()
     """
-    if not f.is_monic:
-        f //= f.coeffs[0]
-
     # Constant polynomials are square-free
     if f.degree == 0:
         return True
 
-    _, multiplicities = square_free_factors(f)
-
-    return multiplicities == [1]
+    # A repeated irreducible factor divides both f and its formal derivative.
+    return gcd(f, f.derivative()).degree == 0
 
 
 @method_of(Poly)
@@ -128,6 +124,8 @@ def square_free_factors(f: Poly) -> tuple[list[Poly], list[int]]:
     # w is the product (without multiplicity) of all factors of f that have multiplicity not divisible by p
     f_prime = f.derivative()
     d = gcd(f, f_prime)
+    if d == one:
+        return [f], [1]
     w = f // d
 
     # Step 1: Find all factors in w
@@ -241,7 +239,6 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
     field = f.field
     q = field.order
-    n = f.degree
     one = Poly([1], field=field)
     x = Poly([1, 0], field=field)
 
@@ -252,7 +249,8 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
     h = x
 
     l = 1
-    while l <= n // 2 and a != one:
+    # Remaining factors have degree at least l. Below 2*l only one can remain.
+    while 2 * l <= a.degree:
         h = pow(h, q, a)
         z = gcd(a, h - x)
         if z != one:
