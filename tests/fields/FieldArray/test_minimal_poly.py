@@ -24,6 +24,17 @@ def test_element(field_minimal_poly_element):
         assert z == z_truth
 
 
+def test_binary_proper_subfield():
+    GF = galois.GF(2**100)
+    # An element of order 3 generates GF(4) inside GF(2^100).
+    a = GF.primitive_element ** ((GF.order - 1) // 3)
+    f = galois.Poly([1, 1, 1])
+    assert a.minimal_poly() == f
+    assert a.characteristic_poly() == f**50
+    assert GF(0).minimal_poly() == galois.Poly([1, 0])
+    assert GF(1).minimal_poly() == galois.Poly([1, 1])
+
+
 @pytest.mark.parametrize(
     ("rows", "roots"),
     [
