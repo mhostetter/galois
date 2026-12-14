@@ -18,7 +18,7 @@
       .. rubric:: Finite field arithmetic *for NumPy*
          :heading-level: 1
 
-      The `galois` Python library extends NumPy arrays to work over finite fields.
+      The :mod:`galois` Python library extends NumPy arrays to work over finite fields.
       Solve linear systems, factor polynomials, and correct errors in a message.
 
       .. code-block:: bash
@@ -95,7 +95,7 @@
 
 .. container:: galois-home-topics
 
-   .. container:: galois-home-topic
+   .. container:: galois-home-topic galois-matrix
 
       .. rubric:: Linear algebra
          :heading-level: 3
@@ -104,7 +104,7 @@
 
       :doc:`Array arithmetic <basic-usage/array-arithmetic>`
 
-   .. container:: galois-home-topic
+   .. container:: galois-home-topic galois-polynomial
 
       .. rubric:: Polynomials
          :heading-level: 3
@@ -113,7 +113,7 @@
 
       :doc:`Polynomial arithmetic <basic-usage/poly-arithmetic>`
 
-   .. container:: galois-home-topic
+   .. container:: galois-home-topic galois-correction
 
       .. rubric:: Error correction
          :heading-level: 3
@@ -122,7 +122,7 @@
 
       :class:`~galois.ReedSolomon` · :class:`~galois.BCH`
 
-   .. container:: galois-home-topic
+   .. container:: galois-home-topic galois-transforms
 
       .. rubric:: Transforms
          :heading-level: 3
@@ -131,7 +131,7 @@
 
       :func:`~galois.ntt` · :func:`~galois.intt`
 
-   .. container:: galois-home-topic
+   .. container:: galois-home-topic galois-sequences
 
       .. rubric:: Linear sequences
          :heading-level: 3
@@ -140,7 +140,7 @@
 
       :class:`~galois.FLFSR` · :func:`~galois.berlekamp_massey`
 
-   .. container:: galois-home-topic
+   .. container:: galois-home-topic galois-factors
 
       .. rubric:: Number theory
          :heading-level: 3
@@ -154,7 +154,7 @@
    .. rubric:: Performance
       :heading-level: 2
 
-   For fields that fit in machine integers, `galois` uses Numba to compile arithmetic operations.
+   For fields that fit in machine integers, :mod:`galois` uses Numba to compile arithmetic operations.
    The first call can include compilation time. For repeated calculations, :doc:`lookup tables <basic-usage/compilation-modes>`
    can speed up arithmetic at the cost of memory. Larger fields use Python's arbitrary-precision integers.
 
@@ -165,7 +165,7 @@
    .. warning::
 
       The arithmetic algorithms are not constant-time. Their execution time can reveal information about
-      their inputs. Do not use `galois` for production cryptography.
+      their inputs. Do not use :mod:`galois` for production cryptography.
 
 .. container:: galois-home-guide
 
@@ -202,7 +202,7 @@
    .. rubric:: Citation
       :heading-level: 2
 
-   If you use `galois` in your research, please cite the software.
+   If you use :mod:`galois` in your research, please cite the software.
 
    .. md-tab-set::
 
