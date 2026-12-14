@@ -2469,7 +2469,7 @@ def _characteristic_poly_element(a: FieldArray) -> Poly:
         # is m_a(x) raised to the power m / deg(m_a).
         multiplicity = m // deg
 
-        return m_a**multiplicity
+        return m_a if multiplicity == 1 else m_a**multiplicity
 
 
 def _characteristic_poly_matrix(A: FieldArray) -> Poly:
@@ -2501,11 +2501,11 @@ def _minimal_poly_element(a: FieldArray) -> Poly:
     Compute the standard minimal polynomial of the finite field element `a` over its prime subfield $\mathrm{GF}(p)$.
     """
     field = type(a)
-    x = Poly.Identity(field)
 
     if field.is_prime_field:
-        # Prime field: m_a(x) = x - a
-        return x - a
+        return Poly.Identity(field) - a
+    elif field.characteristic == 2 and field.ufunc_mode == "python-calculate":
+        return _minimal_poly_binary(a)
     else:
         # Extension field GF(p^m)
         p = field.characteristic
@@ -2527,6 +2527,34 @@ def _minimal_poly_element(a: FieldArray) -> Poly:
         return poly
 
 
+def _minimal_poly_binary(a: FieldArray) -> Poly:
+    """
+    Find the first linear dependence among 1, a, a^2, ... over GF(2).
+    """
+    # Each bit is a polynomial-basis coordinate. Eliminate with XOR, keeping the
+    # polynomial that evaluates to each pivot alongside its field value.
+    pivots = {}
+    power = 1
+    element = int(a)
+    multiply = type(a)._multiply.ufunc_call_only
+    for degree in range(type(a).degree + 1):
+        value = power
+        polynomial = 1 << degree
+        while value:
+            pivot = value.bit_length() - 1
+            if pivot not in pivots:
+                pivots[pivot] = (value, polynomial)
+                break
+            row, relation = pivots[pivot]
+            value ^= row
+            polynomial ^= relation
+        else:
+            return Poly.Int(polynomial, field=type(a).prime_subfield)
+        power = multiply(power, element)
+
+    raise AssertionError("The powers must be linearly dependent.")
+
+
 def _minimal_poly_matrix(A: FieldArray) -> Poly:
     r"""
     Computes the standard minimal polynomial of the finite field matrix `A`.
@@ -2539,6 +2567,10 @@ def _minimal_poly_matrix(A: FieldArray) -> Poly:
     # Characteristic polynomial over GF(p^m)[x]
     cA = _characteristic_poly_matrix(A)
 
+    # Every irreducible factor of the characteristic polynomial must occur at least once.
+    if cA.degree == 1 or cA.is_square_free():
+        return cA
+
     # Factor characteristic polynomial into irreducible factors over GF(p^m)
     factors, multiplicities = cA.factors()
 
@@ -2546,6 +2578,10 @@ def _minimal_poly_matrix(A: FieldArray) -> Poly:
     mA = Poly.One(field=field)
 
     for f, d_max in zip(factors, multiplicities):
+        if d_max == 1:
+            mA *= f
+            continue
+
         # Evaluate f(A) once
         F = f(A, elementwise=False)  # Shape (n, n) FieldArray
 
