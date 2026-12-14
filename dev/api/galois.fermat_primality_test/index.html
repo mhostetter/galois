@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=df7894ac" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=305347af" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13551,7 +13551,7 @@ possible <span class="math notranslate nohighlight">\(a\)</span> to <span class=
 
 <span class="go"># But they may not satisfy a^(p-1) = 1 (mod p) for other a</span>
 <span class="gp">In [7]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">fermat_primality_test</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pseudoprimes</span><span class="p">]</span>
-<span class="gh">Out[7]: </span><span class="go">[False, True, False]</span>
+<span class="gh">Out[7]: </span><span class="go">[False, False, False]</span>
 </code></pre></div>
 </div>
 <p>And the pseudoprimes base 3 from <a class="reference external" href="https://oeis.org/A005935">A005935</a>.</p>
@@ -13567,7 +13567,7 @@ possible <span class="math notranslate nohighlight">\(a\)</span> to <span class=
 
 <span class="go"># But they may not satisfy a^(p-1) = 1 (mod p) for other a</span>
 <span class="gp">In [11]: </span><span class="p">[</span><span class="nn">galois</span><span class="o">.</span><span class="nf">fermat_primality_test</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">pseudoprimes</span><span class="p">]</span>
-<span class="gh">Out[11]: </span><span class="go">[False, False, False]</span>
+<span class="gh">Out[11]: </span><span class="go">[False, False, True]</span>
 </code></pre></div>
 </div>
 </dd></dl>

@@ -42,7 +42,7 @@
     
         <link rel="stylesheet" type="text/css" href="_static/sphinx_immaterial_theme.782ea441797a42596.min.css?v=30740887" />
         <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="_static/extra.css?v=df7894ac" />
+        <link rel="stylesheet" type="text/css" href="_static/extra.css?v=305347af" />
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -13302,7 +13302,7 @@ You're not viewing the latest version.
 <img alt="Galois" class="galois-heading-light" src="_images/galois-logo.svg" />
 <img alt="Galois" class="galois-heading-dark" src="_images/galois-logo-white.svg" />
 <h1 class="rubric">Finite field arithmetic <em>for NumPy</em></h1>
-<p>The <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">galois</span></code> Python library extends NumPy arrays to work over finite fields.
+<p>The <a class="reference internal" href="api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> Python library extends NumPy arrays to work over finite fields.
 Solve linear systems, factor polynomials, and correct errors in a message.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>galois
 </code></pre></div>
@@ -13377,32 +13377,32 @@ or learn how <a class="reference internal" href="tutorials/intro-to-extension-fi
 </div>
 <h2 class="galois-home-section rubric" id="features">What can you compute?<a class="headerlink" href="#features" title="Permalink to this headline">¶</a></h2>
 <div class="galois-home-topics docutils container">
-<div class="galois-home-topic docutils container">
+<div class="galois-home-topic galois-matrix docutils container">
 <h3 class="rubric">Linear algebra</h3>
 <p>Solve <span class="math notranslate nohighlight">\(A x = b\)</span> with <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span></code>, reduce matrices, and find bases for their null spaces.</p>
 <p><a class="reference internal" href="basic-usage/array-arithmetic/"><span class="doc">Array arithmetic</span></a></p>
 </div>
-<div class="galois-home-topic docutils container">
+<div class="galois-home-topic galois-polynomial docutils container">
 <h3 class="rubric">Polynomials</h3>
 <p>Construct a <a class="reference internal" href="api/galois.Poly/" title="galois.Poly (Python class) — A univariate polynomial $f(x)$ over $mathrm{GF}(p^m)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">Poly</span></code></a> over any finite field, evaluate it at an array of points, and factor it.</p>
 <p><a class="reference internal" href="basic-usage/poly-arithmetic/"><span class="doc">Polynomial arithmetic</span></a></p>
 </div>
-<div class="galois-home-topic docutils container">
+<div class="galois-home-topic galois-correction docutils container">
 <h3 class="rubric">Error correction</h3>
 <p>Encode a message, introduce errors, and recover the original symbols with a block code.</p>
 <p><a class="reference internal" href="api/galois.ReedSolomon/" title="galois.ReedSolomon (Python class) — A general $mathrm{RS}(n, k)$ code over $mathrm{GF}(q)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">ReedSolomon</span></code></a> · <a class="reference internal" href="api/galois.BCH/" title="galois.BCH (Python class) — A general $mathrm{BCH}(n, k)$ code over $mathrm{GF}(q)$."><code class="xref py py-class docutils literal notranslate"><span class="pre">BCH</span></code></a></p>
 </div>
-<div class="galois-home-topic docutils container">
+<div class="galois-home-topic galois-transforms docutils container">
 <h3 class="rubric">Transforms</h3>
 <p>Compute a finite field Fourier transform with <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">fft</span><span class="o">.</span><span class="nf">fft</span><span class="p">(</span><span class="n">x</span><span class="p">)</span></code> or a number-theoretic transform of integers.</p>
 <p><a class="reference internal" href="api/galois.ntt/" title="galois.ntt (Python function) — Computes the Number-Theoretic Transform (NTT) of $x$."><code class="xref py py-func docutils literal notranslate"><span class="pre">ntt()</span></code></a> · <a class="reference internal" href="api/galois.intt/" title="galois.intt (Python function) — Computes the Inverse Number-Theoretic Transform (INTT) of $X$."><code class="xref py py-func docutils literal notranslate"><span class="pre">intt()</span></code></a></p>
 </div>
-<div class="galois-home-topic docutils container">
+<div class="galois-home-topic galois-sequences docutils container">
 <h3 class="rubric">Linear sequences</h3>
 <p>Generate a sequence with a shift register or recover the shortest register that produces it.</p>
 <p><a class="reference internal" href="api/galois.FLFSR/" title="galois.FLFSR (Python class) — A Fibonacci linear-feedback shift register (LFSR)."><code class="xref py py-class docutils literal notranslate"><span class="pre">FLFSR</span></code></a> · <a class="reference internal" href="api/galois.berlekamp_massey/" title="galois.berlekamp_massey (Python function) — Finds the characteristic polynomial $c(x)$ of the input linear recurrent sequence using the Berlekamp-Massey algorithm."><code class="xref py py-func docutils literal notranslate"><span class="pre">berlekamp_massey()</span></code></a></p>
 </div>
-<div class="galois-home-topic docutils container">
+<div class="galois-home-topic galois-factors docutils container">
 <h3 class="rubric">Number theory</h3>
 <p>Generate primes, factor integers, and find primitive roots modulo an integer.</p>
 <p><a class="reference internal" href="api/#number-theory"><span class="std std-ref">Number theory API</span></a></p>
@@ -13410,7 +13410,7 @@ or learn how <a class="reference internal" href="tutorials/intro-to-extension-fi
 </div>
 <div class="galois-home-guide docutils container">
 <h2 class="rubric">Performance</h2>
-<p>For fields that fit in machine integers, <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">galois</span></code> uses Numba to compile arithmetic operations.
+<p>For fields that fit in machine integers, <a class="reference internal" href="api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> uses Numba to compile arithmetic operations.
 The first call can include compilation time. For repeated calculations, <a class="reference internal" href="basic-usage/compilation-modes/"><span class="doc">lookup tables</span></a>
 can speed up arithmetic at the cost of memory. Larger fields use Python’s arbitrary-precision integers.</p>
 <p>Compare timings for <a class="reference internal" href="performance/prime-fields/"><span class="doc">prime fields</span></a> and
@@ -13419,7 +13419,7 @@ can speed up arithmetic at the cost of memory. Larger fields use Python’s arbi
 <div class="warning collapsible admonition">
 <p class="admonition-title">Warning</p>
 <p>The arithmetic algorithms are not constant-time. Their execution time can reveal information about
-their inputs. Do not use <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">galois</span></code> for production cryptography.</p>
+their inputs. Do not use <a class="reference internal" href="api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> for production cryptography.</p>
 </div>
 </div>
 <div class="galois-home-guide docutils container">
@@ -13441,7 +13441,7 @@ to generate reference data for tests.</p>
 </div>
 <div class="galois-home-guide docutils container">
 <h2 class="rubric" id="citation">Citation<a class="headerlink" href="#citation" title="Permalink to this headline">¶</a></h2>
-<p>If you use <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">galois</span></code> in your research, please cite the software.</p>
+<p>If you use <a class="reference internal" href="api/#module-galois" title="galois (Python module)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">galois</span></code></a> in your research, please cite the software.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2">
 <input checked type="radio" id="__tabbed_2_1" name="__tabbed_2"><input type="radio" id="__tabbed_2_2" name="__tabbed_2"><div class="tabbed-labels docutils">
 <label class="tabbed-label" for="__tabbed_2_1">
@@ -13500,7 +13500,7 @@ APA</label></div>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 13, 2026
+    Dec 14, 2026
   </span>
 
     

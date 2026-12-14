@@ -239,7 +239,7 @@
 /* Homepage */
 .galois-home-hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.3fr minmax(19rem, 1fr);
   gap: clamp(2rem, 6vw, 5rem);
   align-items: center;
   margin-block: 0.5rem 2.5rem;
@@ -252,7 +252,7 @@
 
 .galois-home-intro img {
   display: block;
-  width: 9rem;
+  width: clamp(10rem, 26vw, 17rem);
 }
 
 [data-md-color-scheme="default"] .galois-home-intro .galois-heading-dark,
@@ -263,7 +263,7 @@
 .md-typeset .galois-home-intro h1 {
   margin: 0.75rem 0;
   color: var(--md-default-fg-color);
-  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-size: clamp(1.75rem, 4vw, 2.8rem);
   font-weight: 750;
   line-height: 1.08;
   letter-spacing: -0.04em;
@@ -309,7 +309,7 @@
 }
 
 .md-typeset .galois-home-example {
-  padding: clamp(1rem, 2.5vw, 1.8rem);
+  padding: clamp(0.85rem, 1.7vw, 1.2rem);
   border: 1px solid var(--md-typeset-table-color);
   border-radius: 0.8rem;
   background: linear-gradient(135deg, var(--galois-hero-start), var(--galois-hero-end));
@@ -323,6 +323,10 @@
   line-height: 1.2;
   font-weight: 650;
   letter-spacing: -0.025em;
+}
+
+.md-typeset .galois-home-example h2 {
+  font-size: 1.1rem;
 }
 
 .galois-home-example > p {
@@ -379,6 +383,39 @@
   flex-direction: column;
 }
 
+.galois-home-topic::before {
+  content: "";
+  width: 1.85rem;
+  height: 1.85rem;
+  margin-bottom: 0.5rem;
+  background-color: var(--galois-kind-method-text);
+  mask: var(--topic-icon) center / contain no-repeat;
+}
+
+.galois-matrix {
+  --topic-icon: url("icons/matrix.svg");
+}
+
+.galois-polynomial {
+  --topic-icon: url("icons/polynomial.svg");
+}
+
+.galois-correction {
+  --topic-icon: url("icons/correction.svg");
+}
+
+.galois-transforms {
+  --topic-icon: url("icons/transforms.svg");
+}
+
+.galois-sequences {
+  --topic-icon: url("icons/sequences.svg");
+}
+
+.galois-factors {
+  --topic-icon: url("icons/factors.svg");
+}
+
 .md-typeset .galois-home-topic h3 {
   margin: 0;
   font-size: 1rem;
@@ -421,10 +458,6 @@
   .galois-home-example pre code {
     padding-inline: 0.55rem;
     font-size: clamp(0.59rem, 3.5vw, 0.7rem);
-  }
-
-  .galois-home-intro img {
-    width: 7rem;
   }
 }
 
