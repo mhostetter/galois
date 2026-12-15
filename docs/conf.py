@@ -288,56 +288,57 @@ object_description_options = [
     ("py:.*", dict(include_rubrics_in_toc=True)),
 ]
 
+sphinx_immaterial_icon_path = ["_static/icons"]
 sphinx_immaterial_custom_admonitions = [
     {
         "name": "note",
         "title": "Note",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/pencil",
+        "icon": "callouts/note",
         "override": True,
     },
     {
         "name": "warning",
         "title": "Warning",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/exclamation",
+        "icon": "callouts/warning",
         "override": True,
     },
     {
         "name": "info",
-        "icon": "fontawesome/solid/circle-info",
+        "icon": "callouts/info",
         "override": True,
     },
     {
         "name": "tip",
-        "icon": "fontawesome/regular/lightbulb",
+        "icon": "callouts/tip",
         "override": True,
     },
     {
         "name": "abstract",
-        "icon": "fontawesome/regular/file-lines",
+        "icon": "callouts/abstract",
         "override": True,
     },
     {
         "name": "important",
-        "icon": "fontawesome/solid/bolt",
+        "icon": "callouts/important",
         "override": True,
     },
     {
         "name": "example",
-        "icon": "fontawesome/solid/terminal",
+        "icon": "callouts/example",
         "override": True,
     },
     {
         "name": "quote",
-        "icon": "fontawesome/solid/quote-left",
+        "icon": "callouts/quote",
         "override": True,
     },
     {
         "name": "question",
         "title": "Question",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/question",
+        "icon": "callouts/question",
         "color": (16, 185, 129),  # Emerald
         "override": True,
     },
@@ -345,20 +346,30 @@ sphinx_immaterial_custom_admonitions = [
         "name": "seealso",
         "title": "See also",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/magnifying-glass",
+        "icon": "callouts/seealso",
         "color": (16, 185, 129),  # Emerald
         "override": True,
     },
     {
         "name": "versionadded",
-        "icon": "fontawesome/solid/code-commit",
+        "icon": "callouts/versionadded",
         "override": True,
     },
     {
         "name": "versionchanged",
-        "icon": "fontawesome/solid/code-branch",
+        "icon": "callouts/versionchanged",
         "override": True,
     },
+    {"name": "deprecated", "icon": "callouts/deprecated", "override": True},
+    {"name": "versionremoved", "icon": "callouts/versionremoved", "override": True},
+    {"name": "hint", "icon": "callouts/tip", "override": True},
+    {"name": "attention", "icon": "callouts/warning", "override": True},
+    {"name": "caution", "icon": "callouts/warning", "override": True},
+    {"name": "error", "icon": "callouts/danger", "override": True},
+    {"name": "danger", "icon": "callouts/danger", "override": True},
+    {"name": "success", "icon": "callouts/success", "override": True},
+    {"name": "failure", "icon": "callouts/failure", "override": True},
+    {"name": "bug", "icon": "callouts/bug", "override": True},
     {
         # This needs to be defined here so the icon is available when referenced in _templates/base.html
         "name": "star",
@@ -369,19 +380,19 @@ sphinx_immaterial_custom_admonitions = [
         "name": "nomenclature",
         "title": "Variable nomenclature",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/arrow-down-a-z",
+        "icon": "callouts/nomenclature",
         "color": (16, 185, 129),  # Emerald
     },
     {
         "name": "fast-performance",
         "title": "Faster performance",
-        "icon": "material/speedometer",
+        "icon": "callouts/fast-performance",
         "color": (52, 211, 153),  # Mint
     },
     {
         "name": "slow-performance",
         "title": "Slower performance",
-        "icon": "material/speedometer-slow",
+        "icon": "callouts/slow-performance",
         "color": (239, 68, 68),  # Red
     },
 ]
