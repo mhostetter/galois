@@ -162,78 +162,64 @@
   --md-typeset-mark-color: #5b471b;
 }
 
-/* Pair a pale fill with a readable accent of the same hue in light mode. */
-[data-md-color-scheme="default"] .md-sidebar {
-  & .objinfo-icon__data {
-    --galois-badge-fill: var(--galois-kind-class-fill);
-    --galois-badge-ink: var(--galois-kind-class-text);
-  }
-
-  & .objinfo-icon__procedure {
-    --galois-badge-fill: var(--galois-kind-method-fill);
-    --galois-badge-ink: var(--galois-kind-method-text);
-  }
-
-  & .objinfo-icon__procedure[aria-label="Python function"] {
-    --galois-badge-fill: var(--galois-kind-function-fill);
-    --galois-badge-ink: var(--galois-kind-function-text);
-  }
-
-  & .objinfo-icon__alias {
-    --galois-badge-fill: var(--galois-kind-value-fill);
-    --galois-badge-ink: #96382f;
-  }
-
-  & .objinfo-icon__alias[aria-label="Python data"] {
-    --galois-badge-fill: var(--galois-kind-typedef-fill);
-    --galois-badge-ink: var(--galois-api-type);
-  }
-
-  & .objinfo-icon__classmethod {
-    --galois-badge-fill: var(--galois-kind-classmethod-fill);
-    --galois-badge-ink: var(--galois-kind-classmethod-text);
-  }
-
-  & .objinfo-icon__classproperty {
-    --galois-badge-fill: var(--galois-kind-classproperty-fill);
-    --galois-badge-ink: var(--galois-kind-classproperty-text);
-  }
-
-  & .objinfo-icon__sub-data {
-    --galois-badge-fill: var(--galois-parameter-blue);
-    --galois-badge-ink: var(--galois-api-parameter);
-  }
-
-  & .objinfo-icon:is(.objinfo-icon__data, .objinfo-icon__procedure, .objinfo-icon__alias, .objinfo-icon__sub-data) {
-    background-color: color-mix(in srgb, var(--galois-badge-fill) 22%, var(--md-default-bg-color));
-    border-color: color-mix(in srgb, var(--galois-badge-fill) 48%, var(--md-default-bg-color));
-    color: var(--galois-badge-ink);
-  }
-}
-
-[data-md-color-scheme="slate"] .md-sidebar .objinfo-icon__alias[aria-label="Python data"] {
-  --objinfo-icon-fg-alias: var(--galois-kind-typedef-fill);
-}
-
-.md-sidebar .objinfo-icon__procedure[aria-label="Python function"] {
-  --objinfo-icon-fg-procedure: var(--galois-kind-function-fill);
-}
-
-[data-md-color-scheme="slate"] .md-sidebar .objinfo-icon__classmethod {
-  --objinfo-icon-fg-procedure: var(--galois-kind-classmethod-fill);
-}
-
-[data-md-color-scheme="slate"] .md-sidebar .objinfo-icon__classproperty {
-  --objinfo-icon-fg-alias: var(--galois-kind-classproperty-fill);
-}
-
+/* Keep the theme's accessible labels and tooltips on the API symbols. */
 .md-sidebar .objinfo-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  inline-size: 1.35rem;
-  min-inline-size: 1.35rem;
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    mask: var(--galois-symbol) center / contain no-repeat;
+  }
+
+  &.objinfo-icon__data {
+    --galois-symbol: url("icons/symbols/class.svg");
+    color: var(--galois-kind-class-text);
+  }
+
+  &.objinfo-icon__alias {
+    --galois-symbol: url("icons/symbols/property.svg");
+    color: var(--galois-kind-value-text);
+  }
+
+  &[aria-label="Python data"] {
+    --galois-symbol: url("icons/symbols/data.svg");
+    color: var(--galois-api-type);
+  }
+
+  &.objinfo-icon__procedure {
+    --galois-symbol: url("icons/symbols/method.svg");
+    color: var(--galois-kind-method-text);
+  }
+
+  &[aria-label="Python function"] {
+    --galois-symbol: url("icons/symbols/function.svg");
+    color: var(--galois-kind-function-text);
+  }
+
+  &.objinfo-icon__classmethod {
+    --galois-symbol: url("icons/symbols/classmethod.svg");
+    color: var(--galois-kind-classmethod-text);
+  }
+
+  &.objinfo-icon__classproperty {
+    --galois-symbol: url("icons/symbols/classproperty.svg");
+    color: var(--galois-kind-classproperty-text);
+  }
+
+  &.objinfo-icon__sub-data {
+    --galois-symbol: url("icons/symbols/parameter.svg");
+    color: var(--galois-api-parameter);
+  }
 }
 
 /* Documentation pages */
