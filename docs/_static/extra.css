@@ -260,6 +260,49 @@
   }
 }
 
+/* The general index uses a jump list and two columns of symbol links. */
+.md-typeset .genindex-jumpbox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0; /* Suppress the template's pipe separators. */
+
+  & a {
+    min-width: 1.6rem;
+    padding: 0.2rem 0.35rem;
+    border-radius: 0.3rem;
+    background-color: var(--md-default-bg-color--light);
+    color: var(--galois-kind-method-text);
+    font-size: 0.7rem;
+    text-align: center;
+  }
+
+  & a:is(:hover, :focus-visible) {
+    background-color: var(--galois-kind-method-text);
+    color: var(--md-default-bg-color);
+  }
+}
+
+.md-typeset .genindextable {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+
+  & td > ul {
+    margin: 0;
+  }
+
+  & a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 40em) {
+  .md-typeset .genindextable td {
+    display: block;
+    width: auto !important; /* Override Sphinx's inline column width. */
+  }
+}
+
 /* Sphinx marks data tables separately from the generated indexes. */
 .md-typeset table.data:not(.plain) {
   border-radius: 0.5rem;
