@@ -515,6 +515,37 @@
   border-radius: 0.45rem;
 }
 
+/* Top-level navigation */
+.md-tabs__list {
+  column-gap: 0.25rem;
+}
+
+.md-tabs .md-tabs__link {
+  position: relative;
+  align-items: center;
+  height: 100%;
+  margin-top: 0;
+  outline-offset: -2px;
+}
+
+.md-tabs .md-tabs__link svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  fill: none;
+}
+
+.md-tabs .md-tabs__item--active .md-tabs__link {
+  color: var(--galois-mint);
+}
+
+.md-tabs__item--active .md-tabs__link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background-color: currentColor;
+}
+
 /* The home link already displays the project name as a wordmark. */
 .md-header__title .md-header__topic:first-child {
   visibility: hidden;
