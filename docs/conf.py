@@ -825,26 +825,27 @@ def format_api_synopses(app, env):
         synopses[name] = re.sub(r"\$([^$]+)\$", format_search_math, synopsis)
 
 
-def index_api_pages(app, env):
-    """Add the index entries that apigen omits when it extracts object descriptions."""
-    index = env.get_domain("index").entries
-    for fullname, obj in env.get_domain("py").objects.items():
-        # Only the public object naming the page, never its aliases or parameters.
+def api_index_context(app, pagename, templatename, context, doctree):
+    """Group public API pages by short name, keeping overloads and aliases together."""
+    if templatename != "genindex.html":
+        return
+
+    groups = {}
+    for fullname, obj in app.env.get_domain("py").objects.items():
         if obj.docname != f"api/{fullname}":
             continue
 
         owner, _, name = fullname.removeprefix("galois.").rpartition(".")
         if obj.objtype in {"function", "method"}:
             name += "()"
-        if obj.objtype == "data":
-            kind = "type alias"
-        else:
-            kind = get_class_member_kind(fullname, obj.objtype) or obj.objtype
-        label = f"{name} ({owner} {kind})" if owner else f"{name} ({kind})"
-        entry = ("single", label, obj.node_id, "", None)
-        entries = index.setdefault(obj.docname, [])
-        if entry not in entries:
-            entries.append(entry)
+        kind = get_class_member_kind(fullname, obj.objtype) or obj.objtype
+        kind = {"classmethod": "class method", "classproperty": "class property"}.get(kind, kind)
+        label = "type alias" if kind == "data" else owner or kind
+        groups.setdefault(name[0].upper(), []).append((name, label, kind, obj.docname))
+
+    for entries in groups.values():
+        entries.sort(key=lambda entry: (entry[0].casefold(), entry[1]))
+    context["api_groups"] = sorted(groups.items())
 
 
 def setup(app):
@@ -856,7 +857,7 @@ def setup(app):
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
     app.connect("env-updated", format_api_synopses)
-    app.connect("env-updated", index_api_pages)
+    app.connect("html-page-context", api_index_context)
     app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
     app.connect("doctree-resolved", highlight_markdown_inline_code)
