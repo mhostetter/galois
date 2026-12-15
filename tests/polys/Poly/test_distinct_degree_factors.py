@@ -39,21 +39,21 @@ def create_distinct_degree_poly(GF, max_factors):
     """
     Create a polynomial that is a product of irreducible polynomials with degrees 1, 3, and 4.
     """
-    f1, factors_1 = galois.Poly.One(GF), []
+    f1, factors_1 = galois.Poly(1, field=GF), []
     while len(factors_1) < random.randint(1, max_factors[0]):
         f = galois.irreducible_poly(GF.order, 1, method="random")
         if f not in factors_1:
             factors_1.append(f)
             f1 *= f
 
-    f3, factors_3 = galois.Poly.One(GF), []
+    f3, factors_3 = galois.Poly(1, field=GF), []
     while len(factors_3) < random.randint(1, max_factors[1]):
         f = galois.irreducible_poly(GF.order, 3, method="random")
         if f not in factors_3:
             factors_3.append(f)
             f3 *= f
 
-    f4, factors_4 = galois.Poly.One(GF), []
+    f4, factors_4 = galois.Poly(1, field=GF), []
     while len(factors_4) < random.randint(1, max_factors[2]):
         f = galois.irreducible_poly(GF.order, 4, method="random")
         if f not in factors_4:

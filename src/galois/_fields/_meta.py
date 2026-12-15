@@ -43,7 +43,7 @@ class FieldArrayMeta(ArrayMeta):
             cls._order_str = f"{cls._characteristic}^{cls._degree}"
 
         # Construct the irreducible polynomial from its integer representation
-        cls._irreducible_poly = Poly.Int(cls._irreducible_poly_int, field=cls._prime_subfield)
+        cls._irreducible_poly = Poly(cls._irreducible_poly_int, field=cls._prime_subfield)
 
         # Save string representations that will be used for display
         cls._primitive_element_str = poly_to_str(integer_to_poly(int(cls._primitive_element), cls._characteristic))

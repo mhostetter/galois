@@ -29,6 +29,6 @@ def test_coefficient_count():
     assert p._type == "binary"
     assert len(p) == 1
 
-    p = galois.Poly.Str("x^2000 + 1", field=GF)
+    p = galois.Poly("x^2000 + 1", field=GF)
     assert p._type == "sparse"
     assert len(p) == 2001

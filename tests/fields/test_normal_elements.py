@@ -23,7 +23,7 @@ def test_exceptions():
     with pytest.raises(ValueError):
         galois.normal_element(p, method="invalid")
     with pytest.raises(ValueError):
-        galois.normal_element(galois.Poly.Str("x^4"))
+        galois.normal_element(galois.Poly("x^4"))
 
 
 @pytest.mark.parametrize("characteristic,degree,elements", NORMAL_ELEMENTS)
@@ -87,7 +87,7 @@ def test_is_normal_element(characteristic, degree, elements):
 def test_is_not_normal_element(characteristic, degree, elements):
     p = galois.GF(characteristic**degree).irreducible_poly
     while True:
-        e = galois.Poly.Int(random.randint(0, characteristic**degree - 1), field=galois.GF(characteristic))
+        e = galois.Poly(random.randint(0, characteristic**degree - 1), field=galois.GF(characteristic))
         if e not in elements:
             break
     assert not galois.is_normal_element(e, p)

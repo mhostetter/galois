@@ -66,7 +66,7 @@ def test_one_by_one_matrix():
     # cofactor-expansion base case that previously raised IndexError for 1x1 matrices.
     fields = [galois.GF(2), galois.GF(5), galois.GF(7), galois.GF(2**4), galois.GF(3**3)]
     for GF in fields:
-        x = galois.Poly.Identity(GF)
+        x = galois.Poly("x", field=GF)
         for a in GF.elements:
             A = GF([[a]])
             c_poly = A.characteristic_poly()
