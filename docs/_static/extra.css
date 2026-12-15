@@ -232,6 +232,32 @@
 
 /* Search */
 @media (min-width: 60em) {
+  .md-header__inner .md-header__source {
+    margin-inline-start: 0.9rem;
+  }
+
+  .md-header__option {
+    margin-inline-end: 0.35rem;
+  }
+
+  /* Keep the expanded search panel at the theme's full width. */
+  [data-md-toggle="search"]:not(:checked) ~ .md-header .md-search__inner {
+    width: 10.5rem;
+
+    & .md-search__form {
+      height: 1.65rem;
+    }
+
+    & .md-search__input {
+      font-size: 0.75rem;
+    }
+
+    & .md-search__icon[for="__search"] {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+
   .md-search .md-search__form {
     border-radius: 0.4rem;
   }
@@ -761,6 +787,17 @@ h1#configuration {
   background-color: currentColor;
 }
 
+/* Keep the wordmark aligned with the tabs and leave room for the page title. */
+.md-header__inner .md-header__button.md-logo {
+  padding-block: 0.2rem;
+}
+
+@media (max-width: 59.99em) {
+  .md-header__inner .md-header__title {
+    margin-inline: 0.25rem;
+  }
+}
+
 /* The home link already displays the project name as a wordmark. */
 .md-header__title .md-header__topic:first-child {
   visibility: hidden;
@@ -1103,8 +1140,8 @@ h1#configuration {
   text-decoration: underline;
 }
 
-/* Override announcement banner colors */
-.md-banner {
+/* Keep the outdated-version notice readable in both palettes. */
+.md-banner--warning {
   background-color: var(--md-default-bg-color--lighter);
   color: var(--md-default-fg-color);
 }
