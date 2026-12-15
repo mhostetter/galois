@@ -41,7 +41,7 @@ def test_normal_element_max(characteristic, degree, elements):
 @pytest.mark.parametrize("characteristic,degree,elements", NORMAL_ELEMENTS)
 def test_normal_element_random(characteristic, degree, elements):
     p = galois.GF(characteristic**degree).irreducible_poly
-    assert galois.normal_element(p, method="max") in elements
+    assert galois.normal_element(p, method="random") in elements
 
 
 def test_normal_elements_exceptions():
