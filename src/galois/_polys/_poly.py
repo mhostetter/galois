@@ -73,7 +73,7 @@ class Poly:
 
     def __init__(
         self,
-        coeffs: PolyLike,
+        poly_like: PolyLike,
         field: Type[Array] | None = None,
         order: Literal["desc", "asc"] = "desc",
     ):
@@ -84,7 +84,7 @@ class Poly:
         coefficients $\{a_{d}, a_{d-1}, \dots, a_1, a_0\}$ in $\mathrm{GF}(p^m)$.
 
         Arguments:
-            coeffs: A :data:`~galois.typing.PolyLike` value.
+            poly_like: A :data:`~galois.typing.PolyLike` value.
 
                 - A sequence of coefficients, highest degree first by default.
                 - A string such as `"3x^2 + x + 1"`. Exponents accept `^` or `**`, and multiplication signs are optional.
@@ -96,45 +96,45 @@ class Poly:
                 :class:`~galois.GF2`. An explicit field converts array coefficients and must match an existing polynomial.
             order: The degree order for coefficient sequences only.
 
-                - `"desc"` (default): The first element of `coeffs` is the highest degree coefficient,
+                - `"desc"` (default): The first element of the sequence is the highest degree coefficient,
                   i.e. $\{a_d, a_{d-1}, \dots, a_1, a_0\}$.
-                - `"asc"`: The first element of `coeffs` is the lowest degree coefficient,
+                - `"asc"`: The first element of the sequence is the lowest degree coefficient,
                   i.e. $\{a_0, a_1, \dots,  a_{d-1}, a_d\}$.
         """
         verify_issubclass(field, Array, optional=True)
         verify_isinstance(order, str)
         if order not in ("desc", "asc"):
             raise ValueError(f"Argument 'order' must be either 'desc' or 'asc', not {order!r}.")
-        if order == "asc" and isinstance(coeffs, (int, str, Poly)):
+        if order == "asc" and isinstance(poly_like, (int, str, Poly)):
             raise ValueError("Ascending order only applies to coefficient sequences.")
 
-        if isinstance(coeffs, int):
-            if coeffs < 0:
-                raise ValueError(f"The integer representation must be non-negative, not {coeffs}.")
-            self._integer = coeffs
+        if isinstance(poly_like, int):
+            if poly_like < 0:
+                raise ValueError(f"The integer representation must be non-negative, not {poly_like}.")
+            self._integer = poly_like
             self._field = _factory.DEFAULT_ARRAY if field is None else field
             self._type = "binary" if self._field is _factory.DEFAULT_ARRAY else "dense"
             return
 
-        if isinstance(coeffs, str):
-            degrees, values = str_to_sparse_poly(coeffs)
+        if isinstance(poly_like, str):
+            degrees, values = str_to_sparse_poly(poly_like)
             self._init_degrees(degrees, values, field)
             return
 
-        if isinstance(coeffs, Poly):
-            if field is not None and field is not coeffs.field:
+        if isinstance(poly_like, Poly):
+            if field is not None and field is not poly_like.field:
                 raise ValueError("The specified field must match the polynomial's field.")
             # Preserve lazy integer and sparse representations without materializing dense coefficients.
             for attr in Poly.__slots__:
-                if hasattr(coeffs, attr):
-                    setattr(self, attr, getattr(coeffs, attr))
+                if hasattr(poly_like, attr):
+                    setattr(self, attr, getattr(poly_like, attr))
             return
 
-        verify_isinstance(coeffs, (list, tuple, np.ndarray))
-        if isinstance(coeffs, np.ndarray) and coeffs.ndim > 1:
-            raise ValueError(f"Argument 'coeffs' can have dimension at most 1, not {coeffs.ndim}.")
+        verify_isinstance(poly_like, (list, tuple, np.ndarray))
+        if isinstance(poly_like, np.ndarray) and poly_like.ndim > 1:
+            raise ValueError(f"Argument 'poly_like' can have dimension at most 1, not {poly_like.ndim}.")
 
-        self._coeffs, self._field = _convert_coeffs(coeffs, field)
+        self._coeffs, self._field = _convert_coeffs(poly_like, field)
 
         if self._coeffs.ndim == 0:
             self._coeffs = np.atleast_1d(self._coeffs)
@@ -274,7 +274,9 @@ class Poly:
     def _init_degrees(
         self, degrees: Sequence[int] | np.ndarray, coeffs: ArrayLike | None, field: Type[Array] | None
     ) -> None:
-        """Initialize from explicit degrees or a parsed polynomial expression."""
+        """
+        Initialize from explicit degrees or a parsed polynomial expression.
+        """
         degrees = np.array(degrees, dtype=np.int64)
         coeffs = [1] * len(degrees) if coeffs is None else coeffs
         coeffs, field = _convert_coeffs(coeffs, field)

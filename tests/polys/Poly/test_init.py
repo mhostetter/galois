@@ -166,9 +166,14 @@ def check_attributes(poly, config):
 
 def test_poly_like():
     f = galois.Poly("x^3 + x + 1")
-    assert f == galois.Poly(0b1011) == galois.Poly(coeffs=[1, 0, 1, 1]) == galois.Poly(f)
+    assert f == galois.Poly(0b1011) == galois.Poly([1, 0, 1, 1]) == galois.Poly(f)
     GF = galois.GF(3)
     assert galois.Poly(19, field=GF) == galois.Poly("2x**2 + 1", field=GF) == galois.Poly(GF([2, 0, 1]))
+
+
+@pytest.mark.parametrize("value", [11, "x^3 + x + 1", [1, 0, 1, 1], galois.Poly(11)])
+def test_poly_like_keyword(value):
+    assert galois.Poly(poly_like=value) == galois.Poly(11)
 
 
 def test_existing_polynomial():
