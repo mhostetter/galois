@@ -13329,6 +13329,9 @@ irreducible factor can remain. Over GF(7), let <code class="code highlight docut
 </tbody>
 </table>
 <h3 id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">lu_decompose</span><span class="p">()</span></code> raising <code class="code highlight docutils literal highlight-ipython"><span class="ne">IndexError</span></code> for matrices with more than one more row than columns, such as a 3×1 matrix.</p></li>
+</ul>
 <h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Redesigned the website with a new <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span></code> logo and updated colors for light and dark themes. The cube in the logo replaces the letter “o” and echoes NumPy’s array logo.</p></li>
