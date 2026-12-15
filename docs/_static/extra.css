@@ -428,6 +428,22 @@
   flex-direction: column;
 }
 
+/* The API overview and homepage share the same topic illustrations. */
+.md-content__inner:has(#module-galois) h1 {
+  padding-inline-start: 1.25em;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline: -1.25em 0.25em;
+    vertical-align: -0.14em;
+    background-color: var(--galois-kind-method-text);
+    mask: var(--topic-icon) center / contain no-repeat;
+  }
+}
+
 .galois-home-topic::before {
   content: "";
   width: 1.85rem;
@@ -437,28 +453,50 @@
   mask: var(--topic-icon) center / contain no-repeat;
 }
 
-.galois-matrix {
+.galois-matrix,
+h1#arrays {
   --topic-icon: url("icons/matrix.svg");
 }
 
-.galois-polynomial {
+h1#galois-fields {
+  --topic-icon: url("icons/field.svg");
+}
+
+.galois-polynomial,
+h1#polynomials {
   --topic-icon: url("icons/polynomial.svg");
 }
 
-.galois-correction {
+.galois-correction,
+h1#forward-error-correction {
   --topic-icon: url("icons/correction.svg");
 }
 
-.galois-transforms {
-  --topic-icon: url("icons/transforms.svg");
-}
-
-.galois-sequences {
+.galois-sequences,
+h1#linear-sequences {
   --topic-icon: url("icons/sequences.svg");
 }
 
-.galois-factors {
+.galois-transforms,
+h1#transforms {
+  --topic-icon: url("icons/transforms.svg");
+}
+
+h1#number-theory {
+  --topic-icon: url("icons/number-theory.svg");
+}
+
+.galois-factors,
+h1#factorization {
   --topic-icon: url("icons/factors.svg");
+}
+
+h1#primes {
+  --topic-icon: url("icons/primes.svg");
+}
+
+h1#configuration {
+  --topic-icon: url("icons/configuration.svg");
 }
 
 .md-typeset .galois-home-topic h3 {
