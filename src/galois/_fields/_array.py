@@ -2463,7 +2463,7 @@ def _poly_det(A: np.ndarray) -> Poly:
         return A[0, 0] * A[1, 1] - A[0, 1] * A[1, 0]
 
     n = A.shape[0]  # Size of the n x n matrix
-    det = Poly.Zero(field)
+    det = Poly(0, field=field)
     for i in range(n):
         idxs = np.delete(np.arange(n), i)
         cofactor = _poly_det(A[1:, idxs])
@@ -2483,7 +2483,7 @@ def _characteristic_poly_element(a: FieldArray) -> Poly:
 
     if field.is_prime_field:
         # Prime field GF(p): characteristic polynomial is just x - a
-        x = Poly.Identity(field)
+        x = Poly([1, 0], field=field)
         return x - a
     else:
         # Extension field GF(p^m)
@@ -2530,7 +2530,7 @@ def _minimal_poly_element(a: FieldArray) -> Poly:
     field = type(a)
 
     if field.is_prime_field:
-        return Poly.Identity(field) - a
+        return Poly([1, 0], field=field) - a
     elif field.characteristic == 2 and field.ufunc_mode == "python-calculate":
         return _minimal_poly_binary(a)
     else:
@@ -2576,7 +2576,7 @@ def _minimal_poly_binary(a: FieldArray) -> Poly:
             value ^= row
             polynomial ^= relation
         else:
-            return Poly.Int(polynomial, field=type(a).prime_subfield)
+            return Poly(polynomial, field=type(a).prime_subfield)
         power = multiply(power, element)
 
     raise AssertionError("The powers must be linearly dependent.")
@@ -2602,7 +2602,7 @@ def _minimal_poly_matrix(A: FieldArray) -> Poly:
     factors, multiplicities = cA.factors()
 
     # Start with the monic polynomial 1
-    mA = Poly.One(field=field)
+    mA = Poly(1, field=field)
 
     for f, d_max in zip(factors, multiplicities):
         if d_max == 1:

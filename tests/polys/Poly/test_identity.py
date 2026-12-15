@@ -12,12 +12,12 @@ from ._helpers import FIELDS
 
 def test_exceptions():
     with pytest.raises(TypeError):
-        galois.Poly.Identity(field=type(galois.Array))
+        galois.Poly("x", field=type(galois.Array))
 
 
 @pytest.mark.parametrize("field", FIELDS)
 def test_construction(field):
-    p = galois.Poly.Identity(field)
+    p = galois.Poly("x", field=field)
     assert isinstance(p, galois.Poly)
     assert p.field is field
     assert p.degree == 1

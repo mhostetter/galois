@@ -113,7 +113,7 @@ def is_primitive_element(element: PolyLike, irreducible_poly: Poly) -> bool:
     field = irreducible_poly.field
 
     # Convert element into a Poly object over the same base field as irreducible_poly
-    element = Poly.Like(element, field=field)
+    element = Poly(element, field=field)
 
     if element.field is not irreducible_poly.field:
         raise ValueError(
@@ -281,18 +281,18 @@ def primitive_element(irreducible_poly: Poly, method: Literal["min", "max", "ran
 
     if method == "min":
         for integer in range(start, stop):
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_primitive_element(element, irreducible_poly):
                 return element
     elif method == "max":
         for integer in range(stop - 1, start - 1, -1):
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_primitive_element(element, irreducible_poly):
                 return element
     else:
         while True:
             integer = random.randint(start, stop - 1)
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_primitive_element(element, irreducible_poly):
                 return element
 

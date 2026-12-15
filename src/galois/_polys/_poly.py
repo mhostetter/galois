@@ -38,7 +38,8 @@ class Poly:
 
         .. ipython:: python
 
-            galois.Poly([1, 0, 1, 1])
+            f = galois.Poly("x^3 + x + 1"); f
+            assert f == galois.Poly([1, 0, 1, 1]) == galois.Poly(0b1011) == galois.Poly(f)
 
         Create a polynomial over $\mathrm{GF}(3^5)$.
 
@@ -72,7 +73,7 @@ class Poly:
 
     def __init__(
         self,
-        coeffs: ArrayLike,
+        coeffs: PolyLike,
         field: Type[Array] | None = None,
         order: Literal["desc", "asc"] = "desc",
     ):
@@ -83,29 +84,55 @@ class Poly:
         coefficients $\{a_{d}, a_{d-1}, \dots, a_1, a_0\}$ in $\mathrm{GF}(p^m)$.
 
         Arguments:
-            coeffs: The polynomial coefficients $\{a_d, a_{d-1}, \dots, a_1, a_0\}$.
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over.
+            coeffs: A :data:`~galois.typing.PolyLike` value.
 
-                - :data:`None` (default): If the coefficients are an :class:`~galois.Array`, they won't be modified.
-                  If the coefficients are not explicitly in a Galois field, they are assumed to be from
-                  $\mathrm{GF}(2)$ and are converted using `galois.GF2(coeffs)`.
-                - :class:`~galois.Array` subclass: The coefficients are explicitly converted to this Galois field
-                  using `field(coeffs)`.
+                - A sequence of coefficients, highest degree first by default.
+                - A string such as `"3x^2 + x + 1"`. Exponents accept `^` or `**`, and multiplication signs are optional.
+                - A nonnegative integer whose base-$q$ digits are the coefficients, where $q$ is the field order.
+                  For example, `Poly(11)` and `Poly("x^3 + x + 1")` are equal over the binary field.
+                - An existing polynomial, preserving its field.
 
-            order: The interpretation of the coefficient degrees.
+            field: The coefficient field. Inferred from a field array or polynomial, otherwise defaults to
+                :class:`~galois.GF2`. An explicit field converts array coefficients and must match an existing polynomial.
+            order: The degree order for coefficient sequences only.
 
                 - `"desc"` (default): The first element of `coeffs` is the highest degree coefficient,
                   i.e. $\{a_d, a_{d-1}, \dots, a_1, a_0\}$.
                 - `"asc"`: The first element of `coeffs` is the lowest degree coefficient,
                   i.e. $\{a_0, a_1, \dots,  a_{d-1}, a_d\}$.
         """
-        verify_isinstance(coeffs, (list, tuple, np.ndarray, Array))
         verify_issubclass(field, Array, optional=True)
         verify_isinstance(order, str)
-        if isinstance(coeffs, (Array, np.ndarray)) and not coeffs.ndim <= 1:
-            raise ValueError(f"Argument 'coeffs' can have dimension at most 1, not {coeffs.ndim}.")
-        if not order in ["desc", "asc"]:
+        if order not in ("desc", "asc"):
             raise ValueError(f"Argument 'order' must be either 'desc' or 'asc', not {order!r}.")
+        if order == "asc" and isinstance(coeffs, (int, str, Poly)):
+            raise ValueError("Ascending order only applies to coefficient sequences.")
+
+        if isinstance(coeffs, int):
+            if coeffs < 0:
+                raise ValueError(f"The integer representation must be non-negative, not {coeffs}.")
+            self._integer = coeffs
+            self._field = _factory.DEFAULT_ARRAY if field is None else field
+            self._type = "binary" if self._field is _factory.DEFAULT_ARRAY else "dense"
+            return
+
+        if isinstance(coeffs, str):
+            degrees, values = str_to_sparse_poly(coeffs)
+            self._init_degrees(degrees, values, field)
+            return
+
+        if isinstance(coeffs, Poly):
+            if field is not None and field is not coeffs.field:
+                raise ValueError("The specified field must match the polynomial's field.")
+            # Preserve lazy integer and sparse representations without materializing dense coefficients.
+            for attr in Poly.__slots__:
+                if hasattr(coeffs, attr):
+                    setattr(self, attr, getattr(coeffs, attr))
+            return
+
+        verify_isinstance(coeffs, (list, tuple, np.ndarray))
+        if isinstance(coeffs, np.ndarray) and coeffs.ndim > 1:
+            raise ValueError(f"Argument 'coeffs' can have dimension at most 1, not {coeffs.ndim}.")
 
         self._coeffs, self._field = _convert_coeffs(coeffs, field)
 
@@ -113,7 +140,7 @@ class Poly:
             self._coeffs = np.atleast_1d(self._coeffs)
         if order == "asc":
             self._coeffs = np.flip(self._coeffs)  # Ensure it's in descending-degree order
-        if self._coeffs[0] == 0:
+        if self._coeffs.size and self._coeffs[0] == 0:
             self._coeffs = np.trim_zeros(self._coeffs, "f")  # Remove leading zeros
         if self._coeffs.size == 0:
             self._coeffs = self._field([0])
@@ -129,129 +156,6 @@ class Poly:
     ###############################################################################
     # Alternate constructors
     ###############################################################################
-
-    @classmethod
-    def Like(cls, poly_like: PolyLike, field: Type[Array] | None = None) -> Self:
-        r"""
-        Constructs a polynomial over $\mathrm{GF}(p^m)$ from a :data:`~galois.typing.PolyLike` object.
-
-        Arguments:
-            poly_like: A poly-like object.
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :class:`~galois.GF2`.
-
-        Returns:
-            The polynomial $f(x)$.
-
-        Examples:
-            Construct a polynomial over $\mathrm{GF}(2)$ from a poly-like object.
-
-            .. ipython:: python
-
-                galois.Poly.Like(13)
-                galois.Poly.Like("x^3 + x^2 + 1")
-                galois.Poly.Like([1, 1, 0, 1])
-                galois.Poly.Like(galois.Poly([1, 1, 0, 1]))
-        """
-        if isinstance(poly_like, int):
-            poly = Poly.Int(poly_like, field=field)
-        elif isinstance(poly_like, str):
-            poly = Poly.Str(poly_like, field=field)
-        elif isinstance(poly_like, (tuple, list, np.ndarray)):
-            poly = Poly(poly_like, field=field)
-        elif isinstance(poly_like, Poly):
-            poly = poly_like
-        else:
-            raise TypeError(
-                f"A 'poly-like' object must be an int, str, tuple, list, np.ndarray, or galois.Poly, "
-                f"not {type(poly_like)}."
-            )
-
-        return poly
-
-    @classmethod
-    def Zero(cls, field: Type[Array] | None = None) -> Self:
-        r"""
-        Constructs the polynomial $f(x) = 0$ over $\mathrm{GF}(p^m)$.
-
-        Arguments:
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None`
-                which corresponds to :class:`~galois.GF2`.
-
-        Returns:
-            The polynomial $f(x) = 0$.
-
-        Examples:
-            Construct the zero polynomial over $\mathrm{GF}(2)$.
-
-            .. ipython:: python
-
-                galois.Poly.Zero()
-
-            Construct the zero polynomial over $\mathrm{GF}(3^5)$.
-
-            .. ipython:: python
-
-                GF = galois.GF(3**5)
-                galois.Poly.Zero(GF)
-        """
-        return Poly([0], field=field)
-
-    @classmethod
-    def One(cls, field: Type[Array] | None = None) -> Self:
-        r"""
-        Constructs the polynomial $f(x) = 1$ over $\mathrm{GF}(p^m)$.
-
-        Arguments:
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :class:`~galois.GF2`.
-
-        Returns:
-            The polynomial $f(x) = 1$.
-
-        Examples:
-            Construct the one polynomial over $\mathrm{GF}(2)$.
-
-            .. ipython:: python
-
-                galois.Poly.One()
-
-            Construct the one polynomial over $\mathrm{GF}(3^5)$.
-
-            .. ipython:: python
-
-                GF = galois.GF(3**5)
-                galois.Poly.One(GF)
-        """
-        return Poly([1], field=field)
-
-    @classmethod
-    def Identity(cls, field: Type[Array] | None = None) -> Self:
-        r"""
-        Constructs the polynomial $f(x) = x$ over $\mathrm{GF}(p^m)$.
-
-        Arguments:
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :class:`~galois.GF2`.
-
-        Returns:
-            The polynomial $f(x) = x$.
-
-        Examples:
-            Construct the identity polynomial over $\mathrm{GF}(2)$.
-
-            .. ipython:: python
-
-                galois.Poly.Identity()
-
-            Construct the identity polynomial over $\mathrm{GF}(3^5)$.
-
-            .. ipython:: python
-
-                GF = galois.GF(3**5)
-                galois.Poly.Identity(GF)
-        """
-        return Poly([1, 0], field=field)
 
     @classmethod
     def Random(
@@ -319,131 +223,6 @@ class Poly:
         return Poly(coeffs)
 
     @classmethod
-    def Str(cls, string: str, field: Type[Array] | None = None) -> Self:
-        r"""
-        Constructs a polynomial over $\mathrm{GF}(p^m)$ from its string representation.
-
-        Arguments:
-            string: The string representation of the polynomial $f(x)$.
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :class:`~galois.GF2`.
-
-        Returns:
-            The polynomial $f(x)$.
-
-        Notes:
-            :meth:`~galois.Poly.Str` and :meth:`~galois.Poly.__str__` are inverse operations.
-
-            The string parsing rules include:
-
-            - Either `^` or `**` may be used for indicating the polynomial degrees. For example, `"13x^3 + 117"` or
-              `"13x**3 + 117"`.
-            - Multiplication operators `*` may be used between coefficients and the polynomial indeterminate `x`,
-              but are not required. For example, `"13x^3 + 117"` or `"13*x^3 + 117"`.
-            - Polynomial coefficients of 1 may be specified or omitted. For example, `"x^3 + 117"` or `"1*x^3 + 117"`.
-            - The polynomial indeterminate can be any single character, but must be consistent. For example,
-              `"13x^3 + 117"` or `"13y^3 + 117"`.
-            - Spaces are not required between terms. For example, `"13x^3 + 117"` or `"13x^3+117"`.
-            - Any combination of the above rules is acceptable.
-
-        Examples:
-            Construct a polynomial over $\mathrm{GF}(2)$ from its string representation.
-
-            .. ipython:: python
-
-                f = galois.Poly.Str("x^2 + 1"); f
-                str(f)
-
-            Construct a polynomial over $\mathrm{GF}(3^5)$ from its string representation.
-
-            .. ipython:: python
-
-                GF = galois.GF(3**5)
-                f = galois.Poly.Str("13x^3 + 117", field=GF); f
-                str(f)
-        """
-        verify_isinstance(string, str)
-
-        degrees, coeffs = str_to_sparse_poly(string)
-
-        return Poly.Degrees(degrees, coeffs, field=field)
-
-    @classmethod
-    def Int(cls, integer: int, field: Type[Array] | None = None) -> Self:
-        r"""
-        Constructs a polynomial over $\mathrm{GF}(p^m)$ from its integer representation.
-
-        Arguments:
-            integer: The integer representation of the polynomial $f(x)$.
-            field: The Galois field $\mathrm{GF}(p^m)$ the polynomial is over. The default is `None` which
-                corresponds to :class:`~galois.GF2`.
-
-        Returns:
-            The polynomial $f(x)$.
-
-        Notes:
-            :meth:`~galois.Poly.Int` and :meth:`~galois.Poly.__int__` are inverse operations.
-
-        Examples:
-            Construct a polynomial over $\mathrm{GF}(2)$ from its integer representation.
-
-            .. ipython:: python
-
-                f = galois.Poly.Int(5); f
-                int(f)
-
-            Construct a polynomial over $\mathrm{GF}(3^5)$ from its integer representation.
-
-            .. ipython:: python
-
-                GF = galois.GF(3**5)
-                f = galois.Poly.Int(186535908, field=GF); f
-                int(f)
-                # The polynomial/integer equivalence
-                assert int(f) == 13*GF.order**3 + 117
-
-            Construct a polynomial over $\mathrm{GF}(2)$ from its binary string.
-
-            .. ipython:: python
-
-                f = galois.Poly.Int(int("0b1011", 2)); f
-                bin(f)
-
-            Construct a polynomial over $\mathrm{GF}(2^3)$ from its octal string.
-
-            .. ipython:: python
-
-                GF = galois.GF(2**3)
-                f = galois.Poly.Int(int("0o5034", 8), field=GF); f
-                oct(f)
-
-            Construct a polynomial over $\mathrm{GF}(2^8)$ from its hexadecimal string.
-
-            .. ipython:: python
-
-                GF = galois.GF(2**8)
-                f = galois.Poly.Int(int("0xf700a275", 16), field=GF); f
-                hex(f)
-        """
-        verify_isinstance(integer, int)
-        verify_issubclass(field, Array, optional=True)
-
-        field = _factory.DEFAULT_ARRAY if field is None else field
-        if not integer >= 0:
-            raise ValueError(f"Argument 'integer' must be non-negative, not {integer}.")
-
-        obj = object.__new__(cls)
-        obj._integer = integer
-        obj._field = field
-
-        if field == _factory.DEFAULT_ARRAY:
-            obj._type = "binary"
-        else:
-            obj._type = "dense"
-
-        return obj
-
-    @classmethod
     def Degrees(
         cls,
         degrees: Sequence[int] | np.ndarray,
@@ -488,6 +267,14 @@ class Poly:
         if not (field is None or issubclass(field, Array)):
             raise TypeError(f"Argument 'field' must be a Array subclass, not {type(field)}.")
 
+        obj = object.__new__(cls)
+        obj._init_degrees(degrees, coeffs, field)
+        return obj
+
+    def _init_degrees(
+        self, degrees: Sequence[int] | np.ndarray, coeffs: ArrayLike | None, field: Type[Array] | None
+    ) -> None:
+        """Initialize from explicit degrees or a parsed polynomial expression."""
         degrees = np.array(degrees, dtype=np.int64)
         coeffs = [1] * len(degrees) if coeffs is None else coeffs
         coeffs, field = _convert_coeffs(coeffs, field)
@@ -515,22 +302,19 @@ class Poly:
         degrees = degrees[idxs]
         coeffs = coeffs[idxs]
 
-        obj = object.__new__(cls)
-        obj._nonzero_degrees = degrees
-        obj._nonzero_coeffs = coeffs
-        obj._field = field
+        self._nonzero_degrees = degrees
+        self._nonzero_coeffs = coeffs
+        self._field = field
 
-        if obj._field == _factory.DEFAULT_ARRAY:
+        if self._field == _factory.DEFAULT_ARRAY:
             # Binary arithmetic is always faster than dense arithmetic
-            obj._type = "binary"
+            self._type = "binary"
             # Compute the integer value so we're ready for arithmetic computations
-            int(obj)
+            int(self)
         elif len(degrees) > 0 and len(degrees) < SPARSE_VS_DENSE_POLY_FACTOR * max(degrees):
-            obj._type = "sparse"
+            self._type = "sparse"
         else:
-            obj._type = "dense"
-
-        return obj
+            self._type = "dense"
 
     @classmethod
     def Roots(
@@ -604,8 +388,8 @@ class Poly:
                 f"not {len(roots)} and {len(multiplicities)}."
             )
 
-        poly = Poly.One(field=field)
-        x = Poly.Identity(field=field)
+        poly = Poly(1, field=field)
+        x = Poly([1, 0], field=field)
         for root, multiplicity in zip(roots, multiplicities):
             poly *= (x - root) ** multiplicity
 
@@ -962,7 +746,7 @@ class Poly:
             Use :func:`~galois.set_printoptions` to display the polynomial coefficients in degree-ascending order.
 
         Notes:
-            :meth:`~galois.Poly.Str` and :meth:`~galois.Poly.__str__` are inverse operations.
+            With integer coefficients, `Poly(str(f), field=f.field)` reconstructs the polynomial.
 
         Examples:
             .. ipython:: python
@@ -993,7 +777,7 @@ class Poly:
         The integer representation of the polynomial.
 
         Notes:
-            :meth:`~galois.Poly.Int` and :meth:`~galois.Poly.__int__` are inverse operations.
+            `Poly(int(f), field=f.field)` reconstructs the polynomial.
 
             For the polynomial $f(x) =  a_d x^d + a_{d-1} x^{d-1} + \dots + a_1 x + a_0$ over the field
             $\mathrm{GF}(p^m)$, the integer representation is
@@ -1161,11 +945,8 @@ class Poly:
                 assert a == 3*7**2 + 2
         """
         # Coerce to a polynomial object
-        if not isinstance(other, (Poly, Array)):
-            field = self.field
-        else:
-            field = None
-        other = Poly.Like(other, field=field)
+        if not isinstance(other, Poly):
+            other = Poly(other, field=None if isinstance(other, Array) else self.field)
 
         return (
             self.field is other.field
@@ -1185,7 +966,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(other, self.field)
             c = _binary.add(a, b)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif "sparse" in types:
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(self, self.field)
             b_degrees, b_coeffs = _convert_to_sparse_coeffs(other, self.field)
@@ -1207,7 +988,7 @@ class Poly:
             a = _convert_to_integer(other, self.field)
             b = _convert_to_integer(self, self.field)
             c = _binary.add(a, b)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif "sparse" in types:
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(other, self.field)
             b_degrees, b_coeffs = _convert_to_sparse_coeffs(self, self.field)
@@ -1225,7 +1006,7 @@ class Poly:
         if self._type == "binary":
             a = _convert_to_integer(self, self.field)
             c = _binary.negative(a)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif self._type == "sparse":
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(self, self.field)
             c_degrees, c_coeffs = _sparse.negative(a_degrees, a_coeffs)
@@ -1245,7 +1026,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(other, self.field)
             c = _binary.subtract(a, b)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif "sparse" in types:
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(self, self.field)
             b_degrees, b_coeffs = _convert_to_sparse_coeffs(other, self.field)
@@ -1267,7 +1048,7 @@ class Poly:
             a = _convert_to_integer(other, self.field)
             b = _convert_to_integer(self, self.field)
             c = _binary.subtract(a, b)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif "sparse" in types:
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(other, self.field)
             b_degrees, b_coeffs = _convert_to_sparse_coeffs(self, self.field)
@@ -1289,7 +1070,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(other, self.field)
             c = _binary.multiply(a, b)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif "sparse" in types:
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(self, self.field)
             b_degrees, b_coeffs = _convert_to_sparse_coeffs(other, self.field)
@@ -1311,7 +1092,7 @@ class Poly:
             a = _convert_to_integer(other, self.field)
             b = _convert_to_integer(self, self.field)
             c = _binary.multiply(a, b)
-            output = Poly.Int(c, field=self.field)
+            output = Poly(c, field=self.field)
         elif "sparse" in types:
             a_degrees, a_coeffs = _convert_to_sparse_coeffs(other, self.field)
             b_degrees, b_coeffs = _convert_to_sparse_coeffs(self, self.field)
@@ -1333,7 +1114,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(other, self.field)
             q, r = _binary.divmod(a, b)
-            output = Poly.Int(q, field=self.field), Poly.Int(r, field=self.field)
+            output = Poly(q, field=self.field), Poly(r, field=self.field)
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
@@ -1350,7 +1131,7 @@ class Poly:
             a = _convert_to_integer(other, self.field)
             b = _convert_to_integer(self, self.field)
             q, r = _binary.divmod(a, b)
-            output = Poly.Int(q, field=self.field), Poly.Int(r, field=self.field)
+            output = Poly(q, field=self.field), Poly(r, field=self.field)
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
@@ -1379,7 +1160,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(other, self.field)
             q = _binary.floordiv(a, b)
-            output = Poly.Int(q, field=self.field)
+            output = Poly(q, field=self.field)
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
@@ -1396,7 +1177,7 @@ class Poly:
             a = _convert_to_integer(other, self.field)
             b = _convert_to_integer(self, self.field)
             q = _binary.floordiv(a, b)
-            output = Poly.Int(q, field=self.field)
+            output = Poly(q, field=self.field)
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
@@ -1413,7 +1194,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(other, self.field)
             r = _binary.mod(a, b)
-            output = Poly.Int(r, field=self.field)
+            output = Poly(r, field=self.field)
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
@@ -1430,7 +1211,7 @@ class Poly:
             a = _convert_to_integer(other, self.field)
             b = _convert_to_integer(self, self.field)
             r = _binary.mod(a, b)
-            output = Poly.Int(r, field=self.field)
+            output = Poly(r, field=self.field)
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
@@ -1454,7 +1235,7 @@ class Poly:
             a = _convert_to_integer(self, self.field)
             b = _convert_to_integer(modulus, self.field) if modulus is not None else None
             q = _binary.pow(a, exponent, b)
-            output = Poly.Int(q, field=self.field)
+            output = Poly(q, field=self.field)
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(modulus, self.field) if modulus is not None else None

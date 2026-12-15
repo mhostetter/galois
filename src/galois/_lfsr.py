@@ -562,7 +562,7 @@ class FLFSR(_LFSR):
         P = self.characteristic_poly
 
         # x: the monomial x in GF(q)[x].
-        x = Poly.Identity(self.field)
+        x = Poly([1, 0], field=self.field)
 
         # G_0(x) is the polynomial quotient of Y(x) P(x) by x^n.
         G0_poly = Y * P // (x**n)

@@ -55,7 +55,7 @@ def config(request):
 def test_exceptions():
     with pytest.raises(TypeError):
         galois.Poly([1, 0, 1], field="invalid-type")
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError):
         galois.Poly("invalid-type")
 
     with pytest.raises(ValueError):
@@ -162,3 +162,30 @@ def check_attributes(poly, config):
     assert np.array_equal(poly.coeffs, config["coeffs"])
     assert int(poly) == config["integer"]
     assert str(poly) == config["string"]
+
+
+def test_poly_like():
+    f = galois.Poly("x^3 + x + 1")
+    assert f == galois.Poly(0b1011) == galois.Poly(coeffs=[1, 0, 1, 1]) == galois.Poly(f)
+    GF = galois.GF(3)
+    assert galois.Poly(19, field=GF) == galois.Poly("2x**2 + 1", field=GF) == galois.Poly(GF([2, 0, 1]))
+
+
+def test_existing_polynomial():
+    GF = galois.GF(7)
+    for f in (galois.Poly(19, field=GF), galois.Poly("x^1000000 + 3", field=GF), galois.Poly(GF([2, 1]))):
+        assert galois.Poly(f).field is GF
+        assert galois.Poly(f, field=GF) == f
+        with pytest.raises(ValueError, match="field"):
+            galois.Poly(f, field=galois.GF2)
+
+
+@pytest.mark.parametrize("value", [11, "x + 1", galois.Poly(11)])
+def test_order_only_for_coefficients(value):
+    with pytest.raises(ValueError, match="order"):
+        galois.Poly(value, order="asc")
+
+
+def test_empty_expression():
+    with pytest.raises(ValueError, match="empty"):
+        galois.Poly("  ")

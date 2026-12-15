@@ -66,7 +66,7 @@ def create_equal_degree_poly(GF, degree_range, factor_range):
     """
     d = random.randint(*degree_range)  # The degree of the factors
     r = random.randint(*factor_range)  # The number of factors
-    f, factors = galois.Poly.One(GF), []
+    f, factors = galois.Poly(1, field=GF), []
 
     while len(factors) < r:
         fi = galois.irreducible_poly(GF.order, d, method="random")

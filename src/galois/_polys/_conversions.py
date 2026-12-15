@@ -145,6 +145,8 @@ def str_to_sparse_poly(poly_str: str) -> tuple[list[int], list[int]]:
     Converts the polynomial string into its non-zero degrees and coefficients.
     """
     s = poly_str.replace(" ", "")  # Strip whitespace for easier processing
+    if not s:
+        raise ValueError("A polynomial expression cannot be empty.")
     s = s.replace("-", "+-")  # Convert `x^2 - x` into `x^2 + -x`
     s = s.replace("++", "+")  # Places that were `x^2 + - x` before the previous line are now `x^2 + + -x`, fix them
     s = s[1:] if s[0] == "+" else s  # Remove added `+` to a negative leading coefficient
@@ -156,7 +158,7 @@ def str_to_sparse_poly(poly_str: str) -> tuple[list[int], list[int]]:
     elif len(indeterminates) == 1:
         var = list(indeterminates)[0]
     else:
-        raise ValueError(f"Found multiple polynomial indeterminates {vars} in string {poly_str!r}.")
+        raise ValueError(f"Found multiple polynomial indeterminates {indeterminates} in string {poly_str!r}.")
 
     degrees = []
     coeffs = []

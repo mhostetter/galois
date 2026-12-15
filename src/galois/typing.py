@@ -234,21 +234,21 @@ A :class:`~typing.Union` representing objects that can be coerced into a polynom
 
 .. rubric:: Union
 
-- :class:`int`: A polynomial in its integer representation, see :meth:`~galois.Poly.Int`. The Galois field must be known
+- :class:`int`: A polynomial in its integer representation, see :class:`~galois.Poly`. The Galois field must be known
   from context.
 
   .. ipython:: python
 
       # Known from context
       GF = galois.GF(3)
-      galois.Poly.Int(19, field=GF)
+      galois.Poly(19, field=GF)
 
-- :class:`str`: A polynomial in its string representation, see :meth:`~galois.Poly.Str`. The Galois field must be known
+- :class:`str`: A polynomial in its string representation, see :class:`~galois.Poly`. The Galois field must be known
   from context.
 
   .. ipython:: python
 
-      galois.Poly.Str("2x^2 + 1", field=GF)
+      galois.Poly("2x^2 + 1", field=GF)
 
 - :data:`~galois.typing.ArrayLike`: An array of polynomial coefficients in degree-descending order. If the coefficients
   are not :class:`~galois.Array`, then the Galois field must be known from context.

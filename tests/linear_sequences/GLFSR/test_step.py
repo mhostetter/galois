@@ -76,7 +76,7 @@ def test_step_extension_field(order):
 def test_step_over_extension_field():
     GF = galois.GF(2**3)
     c = galois.Poly([1, 2, 3], field=GF)
-    x = galois.Poly.Identity(GF)
+    x = galois.Poly("x", field=GF)
     state = galois.Poly([5, 4], field=GF)
     lfsr = galois.GLFSR(c.reverse(), state=[4, 5])
 

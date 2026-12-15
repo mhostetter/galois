@@ -49,7 +49,7 @@ def main():
     GF = galois.GF(7)
     A = GF(np.diag([1, 2, 3, 4]))
     measure("A.minimal_poly()", A.minimal_poly)
-    x = galois.Poly.Identity(GF)
+    x = galois.Poly("x", field=GF)
     s = x**7 - x
     measure("s.is_square_free()", s.is_square_free)
     measure("s.square_free_factors()", s.square_free_factors)

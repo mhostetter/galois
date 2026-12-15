@@ -16,7 +16,7 @@ FIELDS = [
 
 
 def multiply_factors(factors, multiplicities):
-    g = galois.Poly.One(factors[0].field)
+    g = galois.Poly(1, field=factors[0].field)
     for fi, mi in zip(factors, multiplicities):
         g *= fi**mi
     return g

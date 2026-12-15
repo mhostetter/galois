@@ -1185,7 +1185,7 @@ def _generator_poly_from_d(
     """
     Builds the BCH generator from consecutive roots, stopping before exceeding max_degree.
     """
-    generator_poly = Poly.One(field)
+    generator_poly = Poly(1, field=field)
     roots = alpha ** (c + np.arange(0, d - 1))
 
     minimal_polys = set()

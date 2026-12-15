@@ -394,19 +394,19 @@ def _GF_extension(
         is_primitive_poly = True
         verify_poly = False  # We don't need to verify Conway polynomials are irreducible
         if alpha is None:
-            alpha = Poly.Identity(prime_subfield)
+            alpha = Poly([1, 0], field=prime_subfield)
             # We know `g(x) = x` is a primitive element of the Conway polynomial because Conway polynomials are
             # primitive polynomials.
             verify_element = False
     else:
-        irreducible_poly_ = Poly.Like(irreducible_poly_, field=prime_subfield)
+        irreducible_poly_ = Poly(irreducible_poly_, field=prime_subfield)
 
     # Get default primitive element
     if alpha is None:
         alpha = primitive_element(irreducible_poly_)
         verify_element = False
     else:
-        alpha = Poly.Like(alpha, field=prime_subfield)
+        alpha = Poly(alpha, field=prime_subfield)
 
     # Check polynomial fields and degrees
     if not irreducible_poly_.field.order == p:
