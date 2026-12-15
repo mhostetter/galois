@@ -280,14 +280,14 @@
   }
 }
 
-/* The API index marks every section and its disclosure arrow as active.
-   Only show a page marker when the sidebar identifies a single page. */
-.md-sidebar--primary:has(a.md-nav__link--active[href^="#"]:not([href="#"])) .md-nav__link--active,
+/* Only check group links for the multi-section API index. The primary
+   sidebar also contains a copy of the TOC that updates while scrolling. */
+.md-sidebar--primary:has(.md-nav__container > a.md-nav__link--active[href^="#"]:not([href="#"])) .md-nav__link--active,
 .md-sidebar--primary .md-nav__container > label.md-nav__link--active {
   color: inherit;
 }
 
-.md-sidebar--primary:not(:has(a.md-nav__link--active[href^="#"]:not([href="#"]))) :is(a, label[for="__toc"]).md-nav__link--active,
+.md-sidebar--primary:not(:has(.md-nav__container > a.md-nav__link--active[href^="#"]:not([href="#"]))) :is(a[href="#"], label[for="__toc"]).md-nav__link--active,
 .md-sidebar--secondary .md-nav__link--active {
   color: var(--galois-kind-method-text);
   font-weight: 650;
