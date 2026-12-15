@@ -6,7 +6,16 @@ Univariate polynomials over finite fields are supported with the :class:`~galois
 Create a polynomial
 -------------------
 
-Create a polynomial by specifying its coefficients in degree-descending order and the finite field its over.
+Pass a polynomial expression, an integer, a coefficient sequence, or another polynomial to :class:`~galois.Poly`.
+These inputs all describe the same polynomial over the default binary field.
+
+.. ipython:: python
+
+   f = galois.Poly("x^3 + x + 1"); f
+   assert f == galois.Poly(0b1011) == galois.Poly([1, 0, 1, 1]) == galois.Poly(f)
+
+To specify another field, pass `field`. Coefficients are in descending degree order by default.
+Use `order="asc"` for a sequence starting with the constant coefficient.
 
 .. ipython:: python
 
@@ -54,6 +63,34 @@ by setting the `repr` keyword argument of :func:`~galois.GF` or using the :meth:
 
 See :doc:`element-representation` for more details.
 
+Integers and expressions
+------------------------
+
+Over a field of order $q$, the base-$q$ digits of an integer are the coefficients. For example,
+$19 = 2 \cdot 3^2 + 1$ represents $2x^2 + 1$ over $\mathrm{GF}(3)$.
+
+.. ipython:: python
+
+   F = galois.GF(3)
+   assert galois.Poly(19, field=F) == galois.Poly("2x^2 + 1", field=F)
+
+Binary, octal, and hexadecimal integer literals are convenient when the field order is a power of two.
+
+.. ipython:: python
+
+   galois.Poly(0b1011)
+   galois.Poly(0o5034, field=galois.GF(2**3))
+   galois.Poly(0xf700a275, field=galois.GF(2**8))
+
+Expressions accept a single variable, optional multiplication signs, and either `^` or `**` for powers.
+Use `0`, `1`, and `"x"` to construct the zero, one, and identity polynomials.
+
+.. ipython:: python
+
+   galois.Poly(0, field=GF)
+   galois.Poly(1, field=GF)
+   galois.Poly("x", field=GF)
+
 Alternate constructors
 ----------------------
 
@@ -66,56 +103,12 @@ Create a polynomial by specifying its non-zero degrees and coefficients using :m
 
    galois.Poly.Degrees([1000, 1], coeffs=[1, 179], field=GF)
 
-Create a polynomial from its integer representation using :meth:`~galois.Poly.Int`. Additionally, one may create a polynomial from
-a binary, octal, or hexadecimal string of its integer representation.
-
-.. md-tab-set::
-
-   .. md-tab-item:: Integer
-
-      .. ipython:: python
-
-         galois.Poly.Int(268, field=GF)
-
-   .. md-tab-item:: Binary string
-
-      .. ipython:: python
-
-         galois.Poly.Int(int("0b1011", 2))
-
-   .. md-tab-item:: Octal string
-
-      .. ipython:: python
-
-         galois.Poly.Int(int("0o5034", 8), field=galois.GF(2**3))
-
-   .. md-tab-item:: Hex string
-
-      .. ipython:: python
-
-         galois.Poly.Int(int("0xf700a275", 16), field=galois.GF(2**8))
-
-Create a polynomial from its string representation using :meth:`~galois.Poly.Str`.
-
-.. ipython:: python
-
-   galois.Poly.Str("x^5 + 143", field=GF)
-
 Create a polynomial from its roots using :meth:`~galois.Poly.Roots`.
 
 .. ipython:: python
 
    f = galois.Poly.Roots([137, 22, 51], field=GF); f
    f.roots()
-
-The :meth:`~galois.Poly.Zero`, :meth:`~galois.Poly.One`, and :meth:`~galois.Poly.Identity` classmethods create common,
-simple polynomials. They are included for convenience.
-
-.. ipython:: python
-
-   galois.Poly.Zero(GF)
-   galois.Poly.One(GF)
-   galois.Poly.Identity(GF)
 
 Random polynomials of a given degree are easily created with :meth:`~galois.Poly.Random`.
 
