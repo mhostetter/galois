@@ -180,45 +180,150 @@
     background-color: currentColor;
     mask: var(--galois-symbol) center / contain no-repeat;
   }
+}
 
-  &.objinfo-icon__data {
-    --galois-symbol: url("icons/symbols/class.svg");
-    color: var(--galois-kind-class-text);
+.md-sidebar .objinfo-icon.objinfo-icon__data,
+.md-search-result__icon[data-kind="Python class"] {
+  --galois-symbol: url("icons/symbols/class.svg");
+  color: var(--galois-kind-class-text);
+}
+
+.md-sidebar .objinfo-icon.objinfo-icon__alias,
+.md-search-result__icon[data-kind="Python property"] {
+  --galois-symbol: url("icons/symbols/property.svg");
+  color: var(--galois-kind-value-text);
+}
+
+.md-sidebar .objinfo-icon[aria-label="Python data"],
+.md-search-result__icon[data-kind="Python data"] {
+  --galois-symbol: url("icons/symbols/data.svg");
+  color: var(--galois-api-type);
+}
+
+.md-sidebar .objinfo-icon.objinfo-icon__procedure,
+.md-search-result__icon[data-kind="Python method"] {
+  --galois-symbol: url("icons/symbols/method.svg");
+  color: var(--galois-kind-method-text);
+}
+
+.md-sidebar .objinfo-icon[aria-label="Python function"],
+.md-search-result__icon[data-kind="Python function"] {
+  --galois-symbol: url("icons/symbols/function.svg");
+  color: var(--galois-kind-function-text);
+}
+
+.md-sidebar .objinfo-icon.objinfo-icon__classmethod,
+.md-search-result__icon[data-kind="Python class method"] {
+  --galois-symbol: url("icons/symbols/classmethod.svg");
+  color: var(--galois-kind-classmethod-text);
+}
+
+.md-sidebar .objinfo-icon.objinfo-icon__classproperty,
+.md-search-result__icon[data-kind="Python class property"] {
+  --galois-symbol: url("icons/symbols/classproperty.svg");
+  color: var(--galois-kind-classproperty-text);
+}
+
+.md-sidebar .objinfo-icon.objinfo-icon__sub-data,
+.md-search-result__icon[data-kind="Python parameter"] {
+  --galois-symbol: url("icons/symbols/parameter.svg");
+  color: var(--galois-api-parameter);
+}
+
+/* Search */
+@media (min-width: 60em) {
+  .md-search .md-search__form {
+    border-radius: 0.4rem;
   }
 
-  &.objinfo-icon__alias {
-    --galois-symbol: url("icons/symbols/property.svg");
-    color: var(--galois-kind-value-text);
+  [data-md-toggle="search"]:not(:checked) ~ .md-header .md-search__form:has(input:placeholder-shown)::after {
+    content: "/";
+    position: absolute;
+    inset-inline-end: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0 0.28rem;
+    border: 1px solid currentColor;
+    border-radius: 0.2rem;
+    opacity: 0.65;
+    font: 0.65rem/1.4 var(--md-code-font-family);
+    pointer-events: none;
   }
 
-  &[aria-label="Python data"] {
-    --galois-symbol: url("icons/symbols/data.svg");
-    color: var(--galois-api-type);
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+    border-radius: 0.5rem 0.5rem 0 0;
   }
 
-  &.objinfo-icon__procedure {
-    --galois-symbol: url("icons/symbols/method.svg");
-    color: var(--galois-kind-method-text);
+  .md-header .md-search .md-search__output {
+    border-radius: 0 0 0.5rem 0.5rem;
+  }
+}
+
+.md-search-result {
+  --search-accent: var(--galois-kind-method-text);
+
+  & .md-search-result__meta {
+    background-color: var(--md-default-bg-color--light);
+    color: var(--md-default-fg-color--light);
   }
 
-  &[aria-label="Python function"] {
-    --galois-symbol: url("icons/symbols/function.svg");
-    color: var(--galois-kind-function-text);
+  & .md-search-result__item {
+    box-shadow: none;
+    border-top: 1px solid color-mix(in srgb, var(--md-typeset-table-color) 65%, transparent);
   }
 
-  &.objinfo-icon__classmethod {
-    --galois-symbol: url("icons/symbols/classmethod.svg");
-    color: var(--galois-kind-classmethod-text);
+  & .md-search-result__link:is(:hover, :focus) {
+    background-color: color-mix(in srgb, var(--search-accent) 8%, transparent);
   }
 
-  &.objinfo-icon__classproperty {
-    --galois-symbol: url("icons/symbols/classproperty.svg");
-    color: var(--galois-kind-classproperty-text);
+  & .md-search-result__link:focus-visible {
+    box-shadow: inset 3px 0 var(--search-accent);
   }
 
-  &.objinfo-icon__sub-data {
-    --galois-symbol: url("icons/symbols/parameter.svg");
-    color: var(--galois-api-parameter);
+  & .md-search-result__article,
+  & .md-search-result__meta {
+    padding-inline-start: 2.2rem;
+  }
+
+  & .md-search-result__article {
+    padding-bottom: 0.55rem;
+  }
+
+  & .md-search-result__icon {
+    display: block;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin: 0.63rem;
+    --md-search-result-icon: var(--galois-symbol, url("icons/callouts/abstract.svg"));
+  }
+
+  & .md-typeset h1 {
+    margin: 0.55rem 0 0.18rem;
+    font-size: 0.76rem;
+    font-weight: 650;
+  }
+
+  & .search-result-objlabel {
+    margin-inline-start: 0.4rem;
+    padding: 0.1rem 0;
+    border: none;
+    color: var(--md-default-fg-color--lighter);
+    font-size: 0.6rem;
+    font-weight: 500;
+  }
+
+  @media (max-width: 36em) {
+    & .search-result-objlabel {
+      float: none;
+      display: inline-block;
+    }
+  }
+
+  & .md-typeset mark {
+    color: var(--search-accent);
+    background-color: color-mix(in srgb, var(--search-accent) 12%, transparent);
+    border-radius: 0.12rem;
+    text-decoration: none;
   }
 }
 

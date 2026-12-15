@@ -106,6 +106,7 @@ html_theme = "sphinx_immaterial"
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
+html_js_files = ["search.js"]
 html_css_files = [
     "extra.css",
 ]
@@ -808,6 +809,29 @@ def highlight_markdown_inline_code(app, doctree, docname):
             node["language"] = "ipython"
 
 
+def format_search_math(match):
+    """Render inline math as plain text after Docutils has stripped command backslashes."""
+    text = match[1]
+    text = re.sub(r"(?:mathrm|mathbf|mathit|operatorname|textrm|texttt){([^{}]+)}", r"\1", text)
+    text = re.sub(r"frac{([^{}]+)}{([^{}]+)}", r"\1/\2", text)
+    text = re.sub(r"pmod{([^{}]+)}", r"(mod \1)", text)
+    text = re.sub(r"sqrt{([^{}]+)}", r"√(\1)", text)
+    text = text.replace("mathbb{Z}", "ℤ").replace("lfloor", "⌊").replace("rfloor", "⌋")
+    symbols = {
+        "alpha": "α", "beta": "β", "mu": "μ", "dots": "…", "times": "×", "mid": "∣",
+        "le": "≤", "ge": "≥", "equiv": "≡", "in": "∈", "bmod": "mod",
+    }
+    text = re.sub(r"[a-zA-Z]+", lambda m: symbols.get(m[0], m[0]), text)
+    return re.sub(r"([_^]){([^{}]+)}", r"\1(\2)", text)
+
+
+def format_api_synopses(app, env):
+    """Search results and tooltips use plain text, outside MathJax's content area."""
+    synopses = env.get_domain("py").data["synopses"]
+    for name, synopsis in synopses.items():
+        synopses[name] = re.sub(r"\$([^$]+)\$", format_search_math, synopsis)
+
+
 def index_api_pages(app, env):
     """Add the index entries that apigen omits when it extracts object descriptions."""
     index = env.get_domain("index").entries
@@ -838,6 +862,7 @@ def setup(app):
     monkey_patch_numpy_typing_ndarray()
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
+    app.connect("env-updated", format_api_synopses)
     app.connect("env-updated", index_api_pages)
     app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
