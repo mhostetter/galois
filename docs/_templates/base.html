@@ -15,3 +15,22 @@ You're not viewing the latest version.
   <strong>Click here to go to latest.</strong>
 </a>
 {% endblock %}
+
+{% block content %}
+  {{ super() }}
+  {% if (page.previous_page or page.next_page) and "footer" not in (page.meta.hide or []) %}
+    <nav class="galois-pagination" aria-label="Page navigation">
+      {% for rel, label, destination in [("prev", "Previous", page.previous_page), ("next", "Next", page.next_page)] %}
+        {% if destination %}
+          <a href="{{ destination.url | url }}" rel="{{ rel }}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12H4m7-7-7 7 7 7"/>
+            </svg>
+            <span><small>{{ label }}</small>{{ destination.title }}</span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  {% endif %}
+{% endblock %}

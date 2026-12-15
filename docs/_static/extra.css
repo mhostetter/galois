@@ -667,6 +667,66 @@ h1#configuration {
   --md-accent-fg-color: #f2cc85;
 }
 
+/* Previous and next pages share the article's width and gutters. */
+.md-typeset .galois-pagination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 1.6rem;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--md-typeset-table-color);
+    border-radius: 0.55rem;
+    background-color: var(--md-default-bg-color--light);
+    color: var(--md-default-fg-color);
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    transition: border-color 160ms, color 160ms;
+  }
+
+  & a:is(:hover, :focus-visible) {
+    border-color: var(--galois-kind-method-text);
+    color: var(--galois-kind-method-text);
+    outline-color: currentColor;
+  }
+
+  & small {
+    display: block;
+    margin-bottom: 0.12rem;
+    color: var(--md-default-fg-color--lighter);
+    font-size: 0.55rem;
+    font-weight: 500;
+  }
+
+  & svg {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    color: var(--galois-kind-method-text);
+  }
+
+  & a[rel="next"] {
+    grid-column: -2;
+    flex-direction: row-reverse;
+    text-align: end;
+  }
+
+  & a[rel="next"] svg {
+    transform: rotate(180deg);
+  }
+
+  @media (max-width: 36em) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
 /* Fix line numbers in code blocks */
 .linenos {
   background-color: var(--md-default-bg-color--light);
