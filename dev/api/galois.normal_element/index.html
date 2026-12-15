@@ -5668,110 +5668,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Poly.Identity/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Identity (Python method) — Constructs the polynomial $f(x) = x$ over $mathrm{GF}(p^m)$."><span>Identity</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Int/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Int (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its integer representation."><span>Int</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Like/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Like (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from a PolyLike object."><span>Like</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.One/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.One (Python method) — Constructs the polynomial $f(x) = 1$ over $mathrm{GF}(p^m)$."><span>One</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.Poly.Random/" class="md-nav__link">
         
   
@@ -5806,58 +5702,6 @@ You're not viewing the latest version.
   
   <span class="md-ellipsis">
     <span title="galois.Poly.Roots (Python method) — Constructs a monic polynomial over $mathrm{GF}(p^m)$ from its roots."><span>Roots</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Str/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Str (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its string representation."><span>Str</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Zero/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Zero (Python method) — Constructs the polynomial $f(x) = 0$ over $mathrm{GF}(p^m)$."><span>Zero</span></span>
     
   </span>
   
@@ -13503,7 +13347,7 @@ correspond to non-constant polynomials <span class="math notranslate nohighlight
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Construct the extension field <span class="math notranslate nohighlight">\(\mathrm{GF}(2^3)\)</span> with irreducible polynomial
 <span class="math notranslate nohighlight">\(f(x) = x^3 + x + 1\)</span>.</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="o">.</span><span class="nf">Str</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">);</span> <span class="n">f</span>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">);</span> <span class="n">f</span>
 <span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 </code></pre></div>
 </div>
@@ -13514,7 +13358,7 @@ correspond to non-constant polynomials <span class="math notranslate nohighlight
 </div>
 <p>Find a random normal representative polynomial for <span class="math notranslate nohighlight">\(\mathrm{GF}(2^3)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="n">g</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">normal_element</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">g</span>
-<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 </code></pre></div>
 </div>
 </dd></dl>

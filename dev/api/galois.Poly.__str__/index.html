@@ -5557,110 +5557,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Poly.Identity/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Identity (Python method) — Constructs the polynomial $f(x) = x$ over $mathrm{GF}(p^m)$."><span>Identity</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Int/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Int (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its integer representation."><span>Int</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Like/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Like (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from a PolyLike object."><span>Like</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.One/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.One (Python method) — Constructs the polynomial $f(x) = 1$ over $mathrm{GF}(p^m)$."><span>One</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.Poly.Random/" class="md-nav__link">
         
   
@@ -5695,58 +5591,6 @@ You're not viewing the latest version.
   
   <span class="md-ellipsis">
     <span title="galois.Poly.Roots (Python method) — Constructs a monic polynomial over $mathrm{GF}(p^m)$ from its roots."><span>Roots</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Str/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Str (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its string representation."><span>Str</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Zero/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Zero (Python method) — Constructs the polynomial $f(x) = 0$ over $mathrm{GF}(p^m)$."><span>Zero</span></span>
     
   </span>
   
@@ -13356,7 +13200,7 @@ You're not viewing the latest version.
 <p>Use <a class="reference internal" href="../galois.set_printoptions/" title="galois.set_printoptions (Python function) — Modifies the print options for the package. This function is the galois equivalent of numpy.set_printoptions()."><code class="xref py py-func docutils literal notranslate"><span class="pre">set_printoptions()</span></code></a> to display the polynomial coefficients in degree-ascending order.</p>
 </div>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
-<p><a class="reference internal" href="../galois.Poly.Str/" title="galois.Poly.Str (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its string representation."><code class="xref py py-meth docutils literal notranslate"><span class="pre">Str()</span></code></a> and <a class="reference internal" href="#" title="galois.Poly.__str__ (Python method) — The string representation of the polynomial, without specifying the finite field it's over."><code class="xref py py-meth docutils literal notranslate"><span class="pre">__str__()</span></code></a> are inverse operations.</p>
+<p>With integer coefficients, <code class="code highlight ipython docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">),</span> <span class="n">field</span><span class="o">=</span><span class="n">f</span><span class="o">.</span><span class="na">field</span><span class="p">)</span></code> reconstructs the polynomial.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 

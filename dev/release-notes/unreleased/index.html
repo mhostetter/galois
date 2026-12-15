@@ -5548,110 +5548,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../api/galois.Poly.Identity/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Identity (Python method) — Constructs the polynomial $f(x) = x$ over $mathrm{GF}(p^m)$."><span>Identity</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/galois.Poly.Int/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Int (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its integer representation."><span>Int</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/galois.Poly.Like/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Like (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from a PolyLike object."><span>Like</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/galois.Poly.One/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.One (Python method) — Constructs the polynomial $f(x) = 1$ over $mathrm{GF}(p^m)$."><span>One</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../api/galois.Poly.Random/" class="md-nav__link">
         
   
@@ -5686,58 +5582,6 @@ You're not viewing the latest version.
   
   <span class="md-ellipsis">
     <span title="galois.Poly.Roots (Python method) — Constructs a monic polynomial over $mathrm{GF}(p^m)$ from its roots."><span>Roots</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/galois.Poly.Str/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Str (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its string representation."><span>Str</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../api/galois.Poly.Zero/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Zero (Python method) — Constructs the polynomial $f(x) = 0$ over $mathrm{GF}(p^m)$."><span>Zero</span></span>
     
   </span>
   
@@ -13322,10 +13166,43 @@ You're not viewing the latest version.
 <h1 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">¶</a></h1>
 <h2 id="changes-currently-on-develop">Changes currently on <code class="code highlight docutils literal highlight-ipython"><span class="n">develop</span></code><a class="headerlink" href="#changes-currently-on-develop" title="Link to this heading">¶</a></h2>
 <h3 id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h3>
-<ul class="simple">
+<ul>
 <li><p>Removed the deprecated <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">Field</span><span class="p">()</span></code> alias. Use <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> to construct finite fields. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/633">#633</a>)</p></li>
 <li><p>The <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span></code> constructor now requires <code class="code highlight docutils literal highlight-ipython"><span class="n">copy</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">order</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">ndmin</span></code> as keyword arguments. For example, use <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span></code>.</p></li>
 <li><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code> now requires shared storage, including on NumPy 1.x, and preserves the input dtype when <code class="code highlight docutils literal highlight-ipython"><span class="n">dtype</span><span class="o">=</span><span class="kc">None</span></code>. Use <code class="code highlight docutils literal highlight-ipython"><span class="n">copy</span><span class="o">=</span><span class="kc">None</span></code> for inputs that may need conversion, such as Python lists. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/696">#696</a>)</p></li>
+<li><p><code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">()</span></code> now accepts any <code class="code highlight docutils literal highlight-ipython"><span class="n">PolyLike</span></code> input. The first parameter was renamed from <code class="code highlight docutils literal highlight-ipython"><span class="n">coeffs</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="n">poly_like</span></code>, and six alternate constructors were removed. <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Degrees</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Roots</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Random</span><span class="p">()</span></code> remain available.</p>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Previous syntax</p></th>
+<th class="head"><p>New syntax</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="n">values</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">poly_like</span><span class="o">=</span><span class="n">values</span><span class="p">)</span></code> or <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Like</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Str</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Int</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Zero</span><span class="p">(</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">One</span><span class="p">(</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Identity</span><span class="p">(</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>An existing polynomial retains its field. Passing a conflicting <code class="code highlight docutils literal highlight-ipython"><span class="n">field</span></code> now raises <code class="code highlight docutils literal highlight-ipython"><span class="ne">ValueError</span></code> where <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Like</span><span class="p">()</span></code> previously ignored it. Use <code class="code highlight docutils literal highlight-ipython"><span class="n">order</span><span class="o">=</span><span class="s2">"asc"</span></code> only with coefficient sequences.</p>
+</li>
 </ul>
 <h3 id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
 <ul class="simple">
@@ -13483,7 +13360,7 @@ irreducible factor can remain. Over GF(7), let <code class="code highlight docut
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 14, 2026
+    Dec 15, 2026
   </span>
 
     

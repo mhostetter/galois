@@ -5557,110 +5557,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../galois.Poly.Identity/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Identity (Python method) — Constructs the polynomial $f(x) = x$ over $mathrm{GF}(p^m)$."><span>Identity</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Int/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Int (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its integer representation."><span>Int</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Like/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Like (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from a PolyLike object."><span>Like</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.One/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.One (Python method) — Constructs the polynomial $f(x) = 1$ over $mathrm{GF}(p^m)$."><span>One</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../galois.Poly.Random/" class="md-nav__link">
         
   
@@ -5695,58 +5591,6 @@ You're not viewing the latest version.
   
   <span class="md-ellipsis">
     <span title="galois.Poly.Roots (Python method) — Constructs a monic polynomial over $mathrm{GF}(p^m)$ from its roots."><span>Roots</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Str/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Str (Python method) — Constructs a polynomial over $mathrm{GF}(p^m)$ from its string representation."><span>Str</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Poly.Zero/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Poly.Zero (Python method) — Constructs the polynomial $f(x) = 0$ over $mathrm{GF}(p^m)$."><span>Zero</span></span>
     
   </span>
   
@@ -13333,7 +13177,7 @@ You're not viewing the latest version.
 <dd><p>The <a class="reference internal" href="../galois.Array/" title="galois.Array (Python class) — An abstract ndarray subclass over a Galois field or Galois ring."><code class="xref py py-class docutils literal notranslate"><span class="pre">Array</span></code></a> subclass for the finite field the coefficients are over.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">a</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span> <span class="n">a</span>
-<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
+<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
 <span class="gp">In [2]: </span><span class="n">a</span><span class="o">.</span><span class="na">field</span>
 <span class="gh">Out[2]: </span><span class="go">&lt;class 'galois.</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">, primitive_element='</span><span class="go go-Number">1</span><span class="go">', irreducible_poly='</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">')'&gt;</span>
@@ -13342,7 +13186,7 @@ You're not viewing the latest version.
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">8</span><span class="p">)</span>
 
 <span class="gp">In [4]: </span><span class="n">b</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">);</span> <span class="n">b</span>
-<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">48</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Number">249</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">219</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">65</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">151</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">150</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">8</span><span class="go">))</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">34</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Number">85</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">238</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">240</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">91</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">167</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">8</span><span class="go">))</span>
 
 <span class="gp">In [5]: </span><span class="n">b</span><span class="o">.</span><span class="na">field</span>
 <span class="gh">Out[5]: </span><span class="go">&lt;class 'galois.</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">8</span><span class="go">, primitive_element='</span><span class="go go-Symbol">x</span><span class="go">', irreducible_poly='</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">8</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">')'&gt;</span>
