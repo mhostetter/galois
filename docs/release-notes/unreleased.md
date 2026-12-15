@@ -89,6 +89,7 @@ irreducible factor can remain. Over GF(7), let `s = x**7 - x` and `z = s * galoi
 
 ### Fixes
 
+- Fixed `FieldArray.lu_decompose()` raising `IndexError` for matrices with more than one more row than columns, such as a 3×1 matrix.
 - Fixed `np.inner()` on multidimensional extension field arrays to compute all pairs of inner products instead of broadcasting the leading dimensions.
 
 ### Documentation
