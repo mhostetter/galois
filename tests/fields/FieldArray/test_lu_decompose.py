@@ -30,3 +30,20 @@ def test_vectors(field_lu_decompose):
         assert np.array_equal(u, u_truth)
         assert type(l) is GF
         assert type(u) is GF
+
+
+def test_tall_matrices():
+    # Found by comparing L @ U against A for random non-square matrices; more rows than columns + 1 raised IndexError
+    GF = galois.GF(5)
+    for A in [
+        GF([[1], [2], [3]]),
+        GF([[0], [0], [0]]),
+        GF([[1, 2], [2, 1], [3, 1], [4, 4]]),
+        GF([[1, 0], [1, 0], [1, 0], [0, 0]]),
+    ]:
+        L, U = A.lu_decompose()
+        assert L.shape == (A.shape[0], A.shape[0])
+        assert U.shape == A.shape
+        assert np.array_equal(L @ U, A)
+        assert np.array_equal(L, np.tril(L))
+        assert np.array_equal(U, np.triu(U))
