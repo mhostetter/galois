@@ -258,11 +258,40 @@
   & .highlight pre {
     border: 1px solid var(--md-typeset-table-color);
   }
+}
 
-  & table:not([class]) th {
+/* Sphinx marks data tables separately from the generated indexes. */
+.md-typeset table.data:not(.plain) {
+  border-radius: 0.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  & th {
     background-color: var(--galois-hero-start);
     color: var(--md-default-fg-color);
     font-weight: 650;
+  }
+
+  & th,
+  & td {
+    padding: 0.75em 1em;
+    vertical-align: middle;
+  }
+
+  & td {
+    border-top-color: color-mix(in srgb, var(--md-typeset-table-color) 70%, transparent);
+  }
+
+  & tbody tr:hover {
+    background-color: color-mix(in srgb, var(--galois-kind-method-text) 7%, transparent);
+    box-shadow: none;
+  }
+
+  /* MyST emits text-right for right-aligned Markdown columns. */
+  & :is(th, td).text-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 }
 
