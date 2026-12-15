@@ -160,7 +160,6 @@ html_theme_options = {
         "toc.follow",
         "toc.sticky",
         "content.tabs.link",
-        "announce.dismiss",
     ],
     "palette": [
         {
@@ -371,12 +370,6 @@ sphinx_immaterial_custom_admonitions = [
     {"name": "success", "icon": "callouts/success", "override": True},
     {"name": "failure", "icon": "callouts/failure", "override": True},
     {"name": "bug", "icon": "callouts/bug", "override": True},
-    {
-        # This needs to be defined here so the icon is available when referenced in _templates/base.html
-        "name": "star",
-        "icon": "fontawesome/regular/star",
-        "color": (251, 191, 36),  # Gold
-    },
     {
         "name": "nomenclature",
         "title": "Variable nomenclature",
