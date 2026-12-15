@@ -808,6 +808,28 @@ def highlight_markdown_inline_code(app, doctree, docname):
             node["language"] = "ipython"
 
 
+def index_api_pages(app, env):
+    """Add the index entries that apigen omits when it extracts object descriptions."""
+    index = env.get_domain("index").entries
+    for fullname, obj in env.get_domain("py").objects.items():
+        # Only the public object naming the page, never its aliases or parameters.
+        if obj.docname != f"api/{fullname}":
+            continue
+
+        owner, _, name = fullname.removeprefix("galois.").rpartition(".")
+        if obj.objtype in {"function", "method"}:
+            name += "()"
+        if obj.objtype == "data":
+            kind = "type alias"
+        else:
+            kind = get_class_member_kind(fullname, obj.objtype) or obj.objtype
+        label = f"{name} ({owner} {kind})" if owner else f"{name} ({kind})"
+        entry = ("single", label, obj.node_id, "", None)
+        entries = index.setdefault(obj.docname, [])
+        if entry not in entries:
+            entries.append(entry)
+
+
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
@@ -816,6 +838,7 @@ def setup(app):
     monkey_patch_numpy_typing_ndarray()
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
+    app.connect("env-updated", index_api_pages)
     app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
     app.connect("doctree-resolved", highlight_markdown_inline_code)
