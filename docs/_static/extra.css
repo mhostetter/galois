@@ -569,6 +569,7 @@
     font-weight: 650;
 
     &::before {
+      transform: scale(0.9);
       background-color: var(--galois-callout);
     }
 
@@ -592,7 +593,7 @@
   --galois-callout: var(--galois-callout-warning);
 }
 
-.md-typeset :is(.admonition, details):is(.caution, .attention, .todo, .deprecated) {
+.md-typeset :is(.admonition, details):is(.caution, .attention, .todo, .deprecated, .versionremoved) {
   --galois-callout: var(--galois-callout-caution);
 }
 
