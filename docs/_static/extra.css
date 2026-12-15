@@ -673,9 +673,33 @@ h1#configuration {
   margin-right: 0.5rem;
 }
 
-/* Override md-tab-set colors. */
+/* Let the theme track the selected tab and position its sliding underline. */
 .md-typeset .tabbed-labels {
-  --md-accent-fg-color: var(--md-typeset-a-color);
+  --md-default-fg-color: var(--galois-kind-method-text);
+  --md-accent-fg-color: var(--galois-kind-method-text);
+
+  box-shadow: inset 0 -1px var(--md-typeset-table-color);
+
+  & > label {
+    border-radius: 0.35rem 0.35rem 0 0;
+    color: var(--md-default-fg-color--lighter);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  & > label:hover {
+    background-color: color-mix(in srgb, var(--galois-kind-method-text) 9%, transparent);
+  }
+}
+
+.md-typeset .tabbed-set > input:focus-visible ~ .tabbed-labels::before {
+  height: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .md-typeset .tabbed-labels::before,
+  .md-typeset .tabbed-labels > label {
+    transition: none;
+  }
 }
 
 /* Give names a common color and use the sidebar colors for object kinds. */
