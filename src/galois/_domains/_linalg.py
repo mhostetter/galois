@@ -177,6 +177,30 @@ class outer_jit(Function):
         return np.multiply.outer(a.ravel(), b.ravel(), out=out)
 
 
+class kron_jit(Function):
+    """
+    Computes the Kronecker product of two arrays.
+
+    References:
+        - https://numpy.org/doc/stable/reference/generated/numpy.kron.html
+    """
+
+    def __call__(self, a: Array, b: Array) -> Array:
+        verify_isinstance(a, self.field)
+        verify_isinstance(b, self.field)
+
+        nd = max(a.ndim, b.ndim)
+        a_shape = (1,) * (nd - a.ndim) + a.shape
+        b_shape = (1,) * (nd - b.ndim) + b.shape
+
+        a_shape_interleaved = tuple(value for pair in zip(a_shape, (1,) * nd) for value in pair)
+        b_shape_interleaved = tuple(value for pair in zip((1,) * nd, b_shape) for value in pair)
+        a = a.reshape(a_shape_interleaved)
+        b = b.reshape(b_shape_interleaved)
+
+        return (a * b).reshape(tuple(x * y for x, y in zip(a_shape, b_shape)))
+
+
 class matmul_jit(Function):
     """
     Computes the matrix multiplication of two matrices.
@@ -566,6 +590,7 @@ class LinalgFunctionMixin(FunctionMixin):
             np.vdot: "_vdot",
             np.inner: "_inner",
             np.outer: "_outer",
+            np.kron: "_kron",
             # np.tensordot: "_tensordot",
             np.linalg.det: "_det",
             np.linalg.matrix_rank: "_matrix_rank",
@@ -578,6 +603,7 @@ class LinalgFunctionMixin(FunctionMixin):
     _vdot: Function
     _inner: Function
     _outer: Function
+    _kron: Function
     _det: Function
     _matrix_rank: Function
     _solve: Function
@@ -589,6 +615,7 @@ class LinalgFunctionMixin(FunctionMixin):
         cls._vdot = vdot_jit(cls)
         cls._inner = inner_jit(cls)
         cls._outer = outer_jit(cls)
+        cls._kron = kron_jit(cls)
         cls._det = det_jit(cls)
         cls._matrix_rank = matrix_rank_jit(cls)
         cls._solve = solve_jit(cls)

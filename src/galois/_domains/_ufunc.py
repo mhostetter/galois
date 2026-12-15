@@ -57,10 +57,14 @@ class UFunc:
         return
 
     calculate: Callable
-    """The explicit calculation implementation."""
+    """
+    The explicit calculation implementation.
+    """
 
     lookup: Callable
-    """The lookup table implementation."""
+    """
+    The lookup table implementation.
+    """
 
     ###############################################################################
     # Various ufuncs based on implementation and compilation
@@ -520,7 +524,9 @@ class log_ufunc(UFunc):
         inputs = list(inputs) + [int(self.field.primitive_element)]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        if output.dtype == np.object_:
+        # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
+        # JIT-compiled ufuncs are returned unchanged.
+        if not isinstance(output, int) and output.dtype == np.object_:
             output = output.astype(int)
         return output
 
@@ -534,7 +540,11 @@ class sqrt_ufunc(UFunc):
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
-        return self.implementation(*inputs)
+        a = inputs[0]
+        if a.ndim == 0:
+            # The implementations use fancy indexing, which 0-D arrays do not support
+            return self.implementation(a.reshape(1))[0]
+        return self.implementation(a)
 
     def implementation(self, a: Array) -> Array:
         """
@@ -717,10 +727,16 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
                 target.view(np.ndarray)[...] = tmp_target
                 return output
 
-            orig_out = kwargs.get("out")
-            if orig_out is not None:
-                tmp_outs = tuple(o.view(np.ndarray).copy() if isinstance(o, np.ndarray) else o for o in orig_out)
-                kwargs["out"] = tmp_outs
+            target = kwargs.get("out", (None,))[0]
+            masked = "where" in kwargs
+            masked_new_output = target is None and masked and method in ("__call__", "outer")
+            if isinstance(target, np.ndarray):
+                target_view = target.view(np.ndarray)
+                # With a mask, the ufunc must retain the old values at unwritten positions.
+                tmp_out = target_view.copy() if masked else np.empty_like(target_view)
+                kwargs["out"] = (tmp_out,)
+            elif masked_new_output:
+                kwargs["out"] = (None,)
 
             inputs, kwargs = UFunc(field)._view_inputs_as_ndarray(inputs, kwargs)
             output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
@@ -728,17 +744,19 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
                 return NotImplemented
 
             if output is not None:
+                if masked_new_output:
+                    # NumPy leaves masked positions uninitialized when it allocates the output.
+                    masked_positions = np.logical_not(kwargs["where"])
+                    if np.isscalar(output):
+                        if masked_positions:
+                            output = 0
+                    else:
+                        np.copyto(output, 0, where=masked_positions)
                 output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
 
-            if orig_out is not None:
-                final_outs = []
-                for orig_o, tmp_o in zip(orig_out, tmp_outs):
-                    if isinstance(orig_o, np.ndarray):
-                        orig_o.view(np.ndarray)[...] = tmp_o
-                        final_outs.append(orig_o if isinstance(orig_o, field) else orig_o.view(field))
-                    else:
-                        final_outs.append(orig_o)
-                return final_outs[0] if len(final_outs) == 1 else tuple(final_outs)
+            if isinstance(target, np.ndarray):
+                target_view[...] = tmp_out
+                return target if isinstance(target, field) else field._view(target_view)
 
             return output
 

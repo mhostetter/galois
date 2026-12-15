@@ -45,6 +45,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Security :: Cryptography",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -97,6 +98,8 @@ select = [
     "UP", # pyupgrade
     "B",  # flake8-bugbear
     # "SIM",# flake8-simplify
+    "D209", # Closing quotes on a separate line
+    "D213", # Summary starts on the second line
     "DTZ", # flake8-datetimez
     "I",   # isort
     "PL",  # pylint
@@ -110,6 +113,7 @@ ignore = [
     "PLR0912", # too-many-branches
     "PLR0913", # too-many-arguments
     "PLR0915", # too-many-statements
+    "PLR0917", # too-many-positional-arguments
     "PLR2004", # magic-value-comparison
     "PLR5501", # collapsible-else-if
     "PLW0603", # global-statement
@@ -119,6 +123,10 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
+
+[tool.ruff.format]
+# Preserve Markdown examples, including interactive console transcripts.
+exclude = ["*.md"]
 
 [tool.pytest.ini_options]
 minversion = "6.2"

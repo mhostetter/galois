@@ -37,8 +37,8 @@ class BCH(_CyclicCode):
         :title: Shortened codes
 
         To create the shortened $\mathrm{BCH}(n-s, k-s)$ code, construct the full-length $\mathrm{BCH}(n, k)$
-        parent code, then pass only the first $(k - s)$ message symbols to :func:`encode` and provide only the
-        first $(n - s)$ received symbols to :func:`decode`. This produces the standard shortened BCH construction.
+        parent code, then pass only the first $(k - s)$ message symbols to :meth:`encode` and provide only the
+        first $(n - s)$ received symbols to :meth:`decode`. This produces the standard shortened BCH construction.
 
     The classical narrow-sense BCH construction begins with the following setup. Let $n \mid (q^m - 1)$ for some
     positive integer $m$, so that the multiplicative group of $\mathrm{GF}(q^m)$ contains a primitive $n$-th root
@@ -224,7 +224,7 @@ class BCH(_CyclicCode):
                 )
             k = kk
         elif k is not None:
-            generator_poly, roots = _generator_poly_from_k(n, k, field, extension_field, alpha, c)
+            generator_poly, roots = _generator_poly_from_k(n, k, field, alpha, c)
             # We know `d` wasn't provided, otherwise the previous `if` would have executed
             d = roots.size + 1
         else:
@@ -530,7 +530,7 @@ class BCH(_CyclicCode):
 
         $$\mathbf{s} = [r(\alpha^c),\ \dots,\ r(\alpha^{c+d-2})] \in \mathrm{GF}(q^m)^{d-1}$$
 
-        $$s(x) = r(x)\ \textrm{mod}\ g(x) \in \mathrm{GF}(q^m)[x]$$
+        $$s(x) = r(x) \bmod g(x) \in \mathrm{GF}(q^m)[x]$$
 
         A syndrome of zeros indicates the received codeword is a valid codeword and there are no errors. If the
         syndrome is non-zero, the decoder will find an error-locator polynomial $\sigma(x)$ and the corresponding
@@ -1180,19 +1180,23 @@ def _generator_poly_from_d(
     field: Type[FieldArray],
     alpha: FieldArray,
     c: int,
+    max_degree: int | None = None,
 ) -> tuple[Poly, FieldArray]:
     """
-    Determines the BCH generator polynomial from the design distance d.
+    Builds the BCH generator from consecutive roots, stopping before exceeding max_degree.
     """
-    generator_poly = Poly.One(field)
+    generator_poly = Poly(1, field=field)
     roots = alpha ** (c + np.arange(0, d - 1))
 
-    minimal_polys = []
-    for root in roots:
+    minimal_polys = set()
+    for i, root in enumerate(roots):
         mi = root.minimal_poly()
-        if mi not in minimal_polys:
-            generator_poly *= mi
-            minimal_polys.append(mi)
+        if mi in minimal_polys:
+            continue
+        if max_degree is not None and generator_poly.degree + mi.degree > max_degree:
+            return generator_poly, roots[:i]
+        generator_poly *= mi
+        minimal_polys.add(mi)
 
     return generator_poly, roots
 
@@ -1201,55 +1205,21 @@ def _generator_poly_from_k(
     n: int,
     k: int,
     field: Type[FieldArray],
-    extension_field: Type[FieldArray],
     alpha: FieldArray,
     c: int,
 ) -> tuple[Poly, FieldArray]:
     """
     Determines the BCH generator polynomial from the message size k.
     """
-    m = ilog(extension_field.order, field.order)
+    # A degree n-k generator has at most n-k distinct roots. Include every consecutive
+    # root that shares an existing factor to obtain the largest possible design distance.
+    degree = n - k
+    if 0 <= degree <= n:
+        generator_poly, roots = _generator_poly_from_d(degree + 1, field, alpha, c, max_degree=degree)
+        if generator_poly.degree == degree:
+            return generator_poly, roots
 
-    min_d = (n - k) // m + 1
-    max_d = (n - k) + 1
-    possible_d = list(range(min_d, max_d + 1))
-
-    # Binary search for a d that creates the BCH(n, k) code
-    while len(possible_d) > 0:
-        idx = len(possible_d) // 2
-        d = possible_d[idx]
-        generator_poly, roots = _generator_poly_from_d(d, field, alpha, c)
-
-        if generator_poly.degree < n - k:
-            # This d is too small to produce the BCH code
-            possible_d = possible_d[idx + 1 :]
-        elif generator_poly.degree == n - k:
-            # This d produces the correct BCH code size and g(x) is its generator. However, there may also be a
-            # larger d that generates a BCH code of the same size, so keep looking.
-            break
-        else:
-            # This d is too large to produce the BCH code
-            possible_d = possible_d[0:idx]
-    else:
-        raise ValueError(f"The BCH({n}, {k}) code over {field.name} with alpha={alpha} and c={c} does not exist.")
-
-    # Single step d to ensure there are no codes of the same size with larger design distance
-    # TODO: Can this be another binary search?
-    best_generator_poly = generator_poly
-    best_roots = roots
-    while True:
-        d += 1
-        generator_poly, roots = _generator_poly_from_d(d, field, alpha, c)
-
-        if generator_poly.degree == n - k:
-            # This larger d still produces the same size code
-            best_generator_poly = generator_poly
-            best_roots = roots
-        elif generator_poly.degree > n - k:
-            # This d does not produce a valid code, but the previous d (which is "best") did, so use it
-            break
-
-    return best_generator_poly, best_roots
+    raise ValueError(f"The BCH({n}, {k}) code over {field.name} with alpha={alpha} and c={c} does not exist.")
 
 
 class bch_decode_jit(Function):

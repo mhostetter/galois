@@ -50,6 +50,9 @@ def divmod(a: int, b: int) -> tuple[int, int]:
     """
     a(x) = q(x)*b(x) + r(x)
     """
+    if b == 0:
+        raise ZeroDivisionError("Cannot divide a polynomial by zero.")
+
     deg_a = max(a.bit_length() - 1, 0)
     deg_b = max(b.bit_length() - 1, 0)
     deg_q = deg_a - deg_b
@@ -98,7 +101,7 @@ def pow(a: int, b: int, c: int | None = None) -> int:
     result_s = a  # The "squaring" part
     result_m = 1  # The "multiplicative" part
 
-    if c:
+    if c is not None:
         while b > 1:
             if b % 2 == 0:
                 result_s = mod(multiply(result_s, result_s), c)

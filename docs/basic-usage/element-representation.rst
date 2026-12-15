@@ -14,7 +14,7 @@ over its prime subfield. However, the integer representation is more compact for
 Set the element representation
 ------------------------------
 
-The field element representation can be set during :obj:`~galois.FieldArray` subclass creation by passing the `repr` keyword
+The field element representation can be set during :class:`~galois.FieldArray` subclass creation by passing the `repr` keyword
 argument to the :func:`~galois.GF` class factory.
 
 .. ipython:: python
@@ -24,13 +24,13 @@ argument to the :func:`~galois.GF` class factory.
     x
     print(x)
 
-The current element representation is accessed with the :obj:`~galois.FieldArray.element_repr` class property.
+The current element representation is accessed with the :attr:`~galois.FieldArray.element_repr` class property.
 
 .. ipython:: python
 
     GF.element_repr
 
-The element representation can be temporarily changed using the :func:`~galois.FieldArray.repr` classmethod as a context manager.
+The element representation can be temporarily changed using the :meth:`~galois.FieldArray.repr` classmethod as a context manager.
 
 .. ipython:: python
 
@@ -41,7 +41,7 @@ The element representation can be temporarily changed using the :func:`~galois.F
     # Outside the context manager, x prints using the previous representation
     print(x)
 
-The element representation can be permanently changed using the :func:`~galois.FieldArray.repr` classmethod (not as a context manager).
+The element representation can be permanently changed using the :meth:`~galois.FieldArray.repr` classmethod (not as a context manager).
 
 .. ipython:: python
 
@@ -120,7 +120,7 @@ The power representation displays all finite field elements as powers of the fie
 
 .. slow-performance::
 
-    To display elements in the power representation, :obj:`galois` must compute the discrete logarithm of each element
+    To display elements in the power representation, :mod:`galois` must compute the discrete logarithm of each element
     displayed. For large fields or fields using :ref:`explicit calculation <explicit-calculation>`, this process can
     take a while. However, when using :ref:`lookup tables <lookup-tables>` this representation is just as fast as
     the others.
@@ -154,10 +154,10 @@ In extension fields, the elements are displayed as $\{0, 1, \alpha, \alpha^2, \d
 Vector representation
 ---------------------
 
-The vector representation, while not a valid input to :func:`~galois.FieldArray.repr`, represents finite field elements
+The vector representation, while not a valid input to :meth:`~galois.FieldArray.repr`, represents finite field elements
 as vectors of their polynomial coefficients.
 
-The vector representation is accessed using the :func:`~galois.FieldArray.vector` method.
+The vector representation is accessed using the :meth:`~galois.FieldArray.vector` method.
 
 .. ipython:: python
 
@@ -173,7 +173,7 @@ size $m$. The first value of the vector is the highest-degree coefficient.
     GF(["x^2 + 2x + 2", "2x^4 + x"])
     GF(["x^2 + 2x + 2", "2x^4 + x"]).vector()
 
-Arrays can be created from the vector representation using the :func:`~galois.FieldArray.Vector` classmethod.
+Arrays can be created from the vector representation using the :meth:`~galois.FieldArray.Vector` classmethod.
 
 .. ipython:: python
 
@@ -212,7 +212,7 @@ The readability is improved by increasing the line width using :func:`numpy.set_
 Representation comparisons
 --------------------------
 
-For any finite field, each of the four element representations can be easily compared using the :func:`~galois.FieldArray.repr_table` classmethod.
+For any finite field, each of the four element representations can be easily compared using the :meth:`~galois.FieldArray.repr_table` classmethod.
 
 .. ipython:: python
 

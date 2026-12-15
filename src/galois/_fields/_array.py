@@ -4,6 +4,7 @@ A module that defines the abstract base class FieldArray.
 
 from __future__ import annotations
 
+import math
 from typing import Generator
 
 import numpy as np
@@ -11,9 +12,10 @@ from typing_extensions import Literal, Self
 
 from .._domains import Array, _linalg
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
+from .._math import egcd
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
-from .._prime import divisors
+from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
 from ._meta import FieldArrayMeta
 
@@ -23,19 +25,23 @@ DOCSTRING_MAP = {
     "Array": "FieldArray",
 }
 
+# Elementwise integer helpers that work for int64 and for arbitrarily large Python integers
+_GCD = np.frompyfunc(math.gcd, 2, 1)
+_INVERSE_MOD = np.frompyfunc(lambda a, m: egcd(int(a), int(m))[1] % int(m), 2, 1)  # pow(a, -1, m) needs Python 3.8
+
 
 @export
 class FieldArray(Array, metaclass=FieldArrayMeta):
     r"""
-    An abstract :obj:`~numpy.ndarray` subclass over $\mathrm{GF}(p^m)$.
+    An abstract :class:`~numpy.ndarray` subclass over $\mathrm{GF}(p^m)$.
 
     .. abstract::
 
-        :obj:`~galois.FieldArray` is an abstract base class and cannot be instantiated directly. Instead,
-        :obj:`~galois.FieldArray` subclasses are created using the class factory :func:`~galois.GF`.
+        :class:`~galois.FieldArray` is an abstract base class and cannot be instantiated directly. Instead,
+        :class:`~galois.FieldArray` subclasses are created using the class factory :func:`~galois.GF`.
 
     Examples:
-        Create a :obj:`~galois.FieldArray` subclass over $\mathrm{GF}(3^5)$ using the class factory
+        Create a :class:`~galois.FieldArray` subclass over $\mathrm{GF}(3^5)$ using the class factory
         :func:`~galois.GF`.
 
         .. ipython-with-reprs:: int,poly,power
@@ -44,7 +50,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             issubclass(GF, galois.FieldArray)
             print(GF.properties)
 
-        Create a :obj:`~galois.FieldArray` instance using `GF`'s constructor.
+        Create a :class:`~galois.FieldArray` instance using `GF`'s constructor.
 
         .. ipython-with-reprs:: int,poly,power
 
@@ -59,9 +65,11 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         cls,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
-        copy: bool = True,
+        *,
+        copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        verify: bool = True,
     ) -> Self:
         if cls is FieldArray:
             raise NotImplementedError(
@@ -69,30 +77,42 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 "Instead, create a FieldArray subclass for GF(p^m) arithmetic using `GF = galois.GF(p**m)` "
                 "and instantiate an array using `x = GF(array_like)`."
             )
-        return super().__new__(cls, x, dtype, copy, order, ndmin)
+        return super().__new__(cls, x, dtype, copy=copy, order=order, ndmin=ndmin, verify=verify)
 
     def __init__(
         self,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
-        copy: bool = True,
+        *,
+        copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        verify: bool = True,
     ):
         r"""
         Creates an array over $\mathrm{GF}(p^m)$.
 
         Arguments:
             x: A finite field scalar or array.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
-            copy: The `copy` keyword argument from :func:`numpy.array`. The default is `True`.
+            dtype: The :class:`numpy.dtype` of the array elements. With `dtype=None` and `copy=False`, the
+                constructor preserves the input dtype, which must be supported by the field. With `dtype=None`
+                and `copy=True` or `copy=None`, it uses the first dtype in :attr:`~galois.FieldArray.dtypes`.
+            copy: If `True` (default), the result is independent of the input. If `None`, copy only when
+                necessary. If `False`, require an array that can share storage with the result. A change
+                of dtype or memory layout, or conversion of a sequence or raw object array, requires a copy.
             order: The `order` keyword argument from :func:`numpy.array`. The default is `"K"`.
             ndmin: The `ndmin` keyword argument from :func:`numpy.array`. The default is 0.
+            verify: Verify that input values are in `0 <= x < GF.order` before casting. Set to `False` only if
+                the values are known to be valid. Input type checks and string conversion still apply.
+                Out-of-range values can cause incorrect arithmetic.
+
+        Note:
+            Use `GF(x, copy=False)` for a checked view of an integer array. If the values are already known
+            to be valid, `GF(x, copy=False, verify=False)` skips the bounds check. Keep writes through all
+            aliases within the field bounds.
 
         Examples:
-            Create a :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
+            Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^5)$.
 
             .. ipython-with-reprs:: int,poly,power
 
@@ -126,43 +146,40 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     ###############################################################################
 
     @classmethod
-    def _verify_array_like_types_and_values(cls, x: ElementLike | ArrayLike) -> ElementLike | ArrayLike:
-        if isinstance(x, (int, np.integer)):
-            cls._verify_scalar_value(x)
-        elif isinstance(x, cls):
-            # This was a previously created and vetted array -- there's no need to re-verify
-            if x.ndim == 0:
-                # Ensure that in "large" fields with dtype=object that FieldArray objects aren't assigned to the array.
-                # The arithmetic functions are designed to operate on Python ints.
-                x = int(x)
-        elif isinstance(x, str):
-            x = cls._convert_to_element(x)
-            cls._verify_scalar_value(x)
+    def _convert_array_like(cls, x: ElementLike | ArrayLike, verify: bool = True) -> ElementLike | ArrayLike:
+        if isinstance(x, cls):
+            # Assignments to object arrays must store Python integers, not field scalars.
+            return int(x) if x.ndim == 0 else x
+
+        if isinstance(x, np.ndarray):
+            if x.dtype.kind == "O":
+                x = cls._verify_element_types_and_convert(x)
+            elif x.dtype.kind not in "iu":
+                raise TypeError(f"{cls.name} arrays must have integer dtypes, not {x.dtype}.")
         elif isinstance(x, (list, tuple)):
             x = cls._convert_iterable_to_elements(x)
-            cls._verify_array_values(x)
-        elif isinstance(x, np.ndarray):
-            # If this a NumPy array, but not a FieldArray, verify the array
-            if x.dtype == np.object_:
-                x = cls._verify_element_types_and_convert(x, object_=True)
-            elif not np.issubdtype(x.dtype, np.integer):
-                raise TypeError(f"{cls.name} arrays must have integer dtypes, not {x.dtype}.")
-            cls._verify_array_values(x)
-        else:
+        elif isinstance(x, str):
+            x = cls._convert_to_element(x)
+        elif not isinstance(x, (int, np.integer)):
             raise TypeError(
                 f"{cls.name} arrays can be created with scalars of type int/str, lists/tuples, "
                 f"or ndarrays, not {type(x)}."
             )
 
+        if verify:
+            if isinstance(x, np.ndarray):
+                cls._verify_array_values(x)
+            else:
+                cls._verify_scalar_value(x)
+
         return x
 
     @classmethod
-    def _verify_element_types_and_convert(cls, array: np.ndarray, object_=False) -> np.ndarray:
-        if array.size == 0:
-            return array
-        if object_:
-            return np.vectorize(cls._convert_to_element, otypes=[object])(array)
-        return np.vectorize(cls._convert_to_element)(array)
+    def _verify_element_types_and_convert(cls, array: np.ndarray) -> np.ndarray:
+        # Keep arbitrary-precision Python integers until after bounds checking. An explicit
+        # output also preserves zero-dimensional arrays and avoids modifying the input.
+        values = np.empty_like(array, dtype=object, subok=False)
+        return np.frompyfunc(cls._convert_to_element, 1, 1)(array.view(np.ndarray), out=values)
 
     @classmethod
     def _verify_scalar_value(cls, scalar: int):
@@ -171,10 +188,32 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     @classmethod
     def _verify_array_values(cls, array: np.ndarray):
-        if np.any(array < 0) or np.any(array >= cls.order):
+        if array.size == 0:
+            return
+
+        # Reduce integer storage directly, without allocating comparison masks. Skip any
+        # bound guaranteed by the input dtype (both bounds for uint8 in GF(2^8)).
+        if array.dtype.kind in "iu":
+            array = array.view(np.ndarray)
+            signed = array.dtype.kind == "i"
+            value_bits = 8 * array.itemsize - signed
+            below = signed and int(array.min()) < 0
+            above = cls.order < 1 << value_bits and int(array.max()) >= cls.order
+            if not below and not above:
+                return
+
+            # Only compare against violated bounds. Comparing a strided int8 array
+            # with an out-of-dtype scalar can crash NumPy 2.1.0 (e.g. GF(251)).
+            idxs = array < 0 if below else array >= cls.order
+            if below and above:
+                idxs |= array >= cls.order
+        else:
             idxs = np.logical_or(array < 0, array >= cls.order)
-            values = array if array.ndim == 0 else array[idxs]
-            raise ValueError(f"{cls.name} arrays must have elements in `0 <= x < {cls.order}`, not {values}.")
+            if not np.any(idxs):
+                return
+
+        values = array if array.ndim == 0 else array[idxs]
+        raise ValueError(f"{cls.name} arrays must have elements in `0 <= x < {cls.order}`, not {values}.")
 
     ###############################################################################
     # Element conversion routines
@@ -195,19 +234,13 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     @classmethod
     def _convert_iterable_to_elements(cls, iterable: IterableLike) -> np.ndarray:
-        if cls.dtypes == [np.object_]:
-            array = np.array(iterable, dtype=object)
-            array = cls._verify_element_types_and_convert(array, object_=True)
-        else:
-            # Try to convert to an integer array in one shot
-            array = np.array(iterable)
+        if cls._dtypes[0] is not np.object_:
+            array = np.asarray(iterable)
+            if array.dtype.kind in "iu":
+                return array
 
-            if not np.issubdtype(array.dtype, np.integer):
-                # There are strings in the array, try again and manually convert each element
-                array = np.array(iterable, dtype=object)
-                array = cls._verify_element_types_and_convert(array)
-
-        return array
+        # Re-read the original objects so NumPy cannot coerce integers to strings in mixed inputs.
+        return cls._verify_element_types_and_convert(np.asarray(iterable, dtype=object))
 
     ###############################################################################
     # Alternate constructors
@@ -339,9 +372,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             element: An element $a$ of $\mathrm{GF}(q)$.
             rows: The number of rows $m$ in the Vandermonde matrix.
             cols: The number of columns $n$ in the Vandermonde matrix.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
 
         Returns:
             A $m \times n$ Vandermonde matrix.
@@ -389,15 +422,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             array: An array over $\mathrm{GF}(p)$ with last dimension $m$. An array with shape
                 `(n1, n2, m)` has output shape `(n1, n2)`. By convention, the vectors are ordered from degree
                 $m-1$ to degree 0.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
 
         Returns:
             An array over $\mathrm{GF}(p^m)$.
 
         Notes:
-            This method is the inverse of the :func:`vector` method.
+            This method is the inverse of the :meth:`vector` method.
 
         Examples:
             .. ipython-with-reprs:: int,poly,power
@@ -440,15 +473,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         $\mathrm{GF}(p)$.
 
         Arguments:
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.FieldArray` subclass (the first element in
-                :obj:`~galois.FieldArray.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.FieldArray` subclass (the first element in
+                :attr:`~galois.FieldArray.dtypes`).
 
         Returns:
             An array over $\mathrm{GF}(p)$ with last dimension $m$.
 
         Notes:
-            This method is the inverse of the :func:`Vector` constructor. For an array with shape `(n1, n2)`,
+            This method is the inverse of the :meth:`Vector` constructor. For an array with shape `(n1, n2)`,
             the output shape is `(n1, n2, m)`. By convention, the vectors are ordered from degree $m-1$
             to degree 0.
 
@@ -791,14 +824,14 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         Recompile the just-in-time compiled ufuncs for a new calculation mode.
 
-        This function updates :obj:`ufunc_mode`.
+        This function updates :attr:`ufunc_mode`.
 
         Arguments:
             mode: The ufunc calculation mode.
 
                 - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
                   for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :obj:`numpy.int64`.
+                  :attr:`numpy.int64`.
                 - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
                   efficient computation. In the few cases where explicit calculation is faster than table lookup,
                   explicit calculation is used.
@@ -806,8 +839,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                   mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally,
                   the `"jit-calculate"` mode is slower than `"jit-lookup"`.
                 - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-                  whose elements cannot be represented with :obj:`numpy.int64` and instead use :obj:`numpy.object_`
-                  with Python :obj:`int` (which has arbitrary precision). However, this mode can be used for any
+                  whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
+                  with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
                   field, enabling the code to run without Numba JIT compilation.
 
         Group:
@@ -821,7 +854,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
         r"""
-        Sets the element representation for all arrays from this :obj:`~galois.FieldArray` subclass.
+        Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
 
         Arguments:
             element_repr: The field element representation to be set.
@@ -832,7 +865,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
                 .. slow-performance::
 
-                    To display elements in the power representation, :obj:`galois` must compute the discrete logarithm
+                    To display elements in the power representation, :mod:`galois` must compute the discrete logarithm
                     of each element displayed. For large fields or fields using
                     :ref:`explicit calculation <explicit-calculation>`, this process can take a while. However, when
                     using :ref:`lookup tables <lookup-tables>` this representation is just as fast as the others.
@@ -842,7 +875,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             disregard the return value.
 
         Notes:
-            This function updates :obj:`~galois.FieldArray.element_repr`.
+            This function updates :attr:`~galois.FieldArray.element_repr`.
 
         Examples:
             The default element representation is the integer representation.
@@ -852,7 +885,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF = galois.GF(3**2)
                 x = GF.elements; x
 
-            Permanently set the element representation by calling :func:`repr`.
+            Permanently set the element representation by calling :meth:`repr`.
 
             .. md-tab-set::
 
@@ -872,7 +905,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                         @suppress
                         GF.repr()
 
-            Temporarily modify the element representation by using :func:`repr` as a context manager.
+            Temporarily modify the element representation by using :meth:`repr` as a context manager.
 
             .. md-tab-set::
 
@@ -918,7 +951,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         Arguments:
             element: An element to use as the exponent base in the power representation. The default is `None` which
-                corresponds to :obj:`~galois.FieldArray.primitive_element`.
+                corresponds to :attr:`~galois.FieldArray.primitive_element`.
             sort: The sorting method for the table. The default is `"power"`. Sorting by `"power"` will order the rows
                 of the table by ascending powers of `element`. Sorting by any of the others will order the rows in
                 lexicographical polynomial/vector order, which is equivalent to ascending order of the integer
@@ -929,7 +962,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             of each field element.
 
         Examples:
-            Create a :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(3^3)$.
+            Create a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(3^3)$.
 
             .. ipython:: python
 
@@ -937,7 +970,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 print(GF.properties)
 
             Generate a representation table for $\mathrm{GF}(3^3)$. Since $x^3 + 2x + 1$ is a primitive
-            polynomial, $x$ is a primitive element of the field. Notice, $\textrm{ord}(x) = 26$.
+            polynomial, $x$ is a primitive element of the field. Notice, $\operatorname{ord}(x) = 26$.
 
             .. ipython:: python
 
@@ -945,7 +978,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF("x").multiplicative_order()
 
             Generate a representation table for $\mathrm{GF}(3^3)$ using a different primitive element
-            $2x^2 + 2x + 2$. Notice, $\textrm{ord}(2x^2 + 2x + 2) = 26$.
+            $2x^2 + 2x + 2$. Notice, $\operatorname{ord}(2x^2 + 2x + 2) = 26$.
 
             .. ipython:: python
 
@@ -953,7 +986,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF("2x^2 + 2x + 2").multiplicative_order()
 
             Generate a representation table for $\mathrm{GF}(3^3)$ using a non-primitive element $x^2$.
-            Notice, $\textrm{ord}(x^2) = 13 \ne 26$.
+            Notice, $\operatorname{ord}(x^2) = 13 \ne 26$.
 
             .. ipython:: python
 
@@ -1291,7 +1324,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
     def multiplicative_order(self) -> int | np.ndarray:
         r"""
-        Computes the multiplicative order $\textrm{ord}(x)$ of each element in $x$.
+        Computes the multiplicative order $\operatorname{ord}(x)$ of each element in $x$.
 
         Returns:
             An integer array of the multiplicative order of each element in $x$. The return value is a single
@@ -1302,12 +1335,12 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 no power of 0 that ever results in 1.
 
         Notes:
-            The multiplicative order $\textrm{ord}(x) = a$ of $x$ in $\mathrm{GF}(p^m)$ is the
+            The multiplicative order $\operatorname{ord}(x) = a$ of $x$ in $\mathrm{GF}(p^m)$ is the
             smallest power $a$ such that $x^a = 1$. If $a = p^m - 1$, $a$ is said to be a
             generator of the multiplicative group $\mathrm{GF}(p^m)^\times$.
 
-            Note, :func:`multiplicative_order` should not be confused with :obj:`order`. The former returns the
-            multiplicative order of :obj:`~galois.FieldArray` elements. The latter is a property of the field, namely
+            Note, :meth:`multiplicative_order` should not be confused with :attr:`order`. The former returns the
+            multiplicative order of :class:`~galois.FieldArray` elements. The latter is a property of the field, namely
             the finite field's order or size.
 
         Examples:
@@ -1320,7 +1353,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 order = x.multiplicative_order(); order
                 x ** order
 
-            The elements with $\textrm{ord}(x) = 8$ are multiplicative generators of
+            The elements with $\operatorname{ord}(x) = 8$ are multiplicative generators of
             $\mathrm{GF}(3^2)^\times$, which are also called primitive elements.
 
             .. ipython-with-reprs:: int,poly,power
@@ -1340,6 +1373,22 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             # ord(β) = (p^m - 1) / gcd(p^m - 1, k)
             k = np.log(x)  # x as an exponent of α
             order = (field.order - 1) // np.gcd(field.order - 1, k)
+        elif field.dtypes[-1] == np.object_:
+            # Start with the group order and remove each prime factor as often as possible.
+            # This avoids constructing a potentially huge array of powers for every divisor.
+            primes, multiplicities = factors(field.order - 1)
+            power = field._positive_power.ufunc_call_only
+            order = np.empty(x.shape, dtype=object)
+            for i, a in enumerate(x.view(np.ndarray).flat):
+                n = field.order - 1
+                for prime, multiplicity in zip(primes, multiplicities):
+                    for _ in range(multiplicity):
+                        if power(a, n // prime) != 1:
+                            break
+                        n //= prime
+                order.flat[i] = n
+            if x.ndim == 0:
+                return int(order.item())
         else:
             d = np.array(divisors(field.order - 1), dtype=field.dtypes[-1])  # Divisors d such that d | p^m - 1
             y = np.power.outer(x, d)  # x^d -- the first divisor d for which x^d == 1 is the order of x
@@ -1550,13 +1599,13 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             Given an $m \times n$ matrix $\mathbf{A}$ over $\mathrm{GF}(q)$, the *row space* of
             $\mathbf{A}$ is the vector space $\{\mathbf{x} \in \mathrm{GF}(q)^n\}$ defined by all linear
             combinations of the rows of $\mathbf{A}$. The row space has at most dimension
-            $\textrm{min}(m, n)$.
+            $\min(m, n)$.
 
             The row space has properties $\mathcal{R}(\mathbf{A}) = \mathcal{C}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{R}(\mathbf{A})) + \textrm{dim}(\mathcal{LN}(\mathbf{A})) = m$.
+            $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
-            The :func:`row_space` method defines basis vectors (its rows) that span the row space of
+            The :meth:`row_space` method defines basis vectors (its rows) that span the row space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1601,13 +1650,13 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             Given an $m \times n$ matrix $\mathbf{A}$ over $\mathrm{GF}(q)$, the *column space* of
             $\mathbf{A}$ is the vector space $\{\mathbf{x} \in \mathrm{GF}(q)^m\}$ defined by all linear
             combinations of the columns of $\mathbf{A}$. The column space has at most dimension
-            $\textrm{min}(m, n)$.
+            $\min(m, n)$.
 
             The column space has properties $\mathcal{C}(\mathbf{A}) = \mathcal{R}(\mathbf{A}^T)$  and
-            $\textrm{dim}(\mathcal{C}(\mathbf{A})) + \textrm{dim}(\mathcal{N}(\mathbf{A})) = n$.
+            $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
-            The :func:`column_space` method defines basis vectors (its rows) that span the column space of
+            The :meth:`column_space` method defines basis vectors (its rows) that span the column space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1650,10 +1699,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             rows of $\mathbf{A}$, i.e. $\mathbf{x}\mathbf{A} = \mathbf{0}$.
 
             The left null space has properties $\mathcal{LN}(\mathbf{A}) = \mathcal{N}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{R}(\mathbf{A})) + \textrm{dim}(\mathcal{LN}(\mathbf{A})) = m$.
+            $\dim(\mathcal{R}(\mathbf{A})) + \dim(\mathcal{LN}(\mathbf{A})) = m$.
 
         Examples:
-            The :func:`left_null_space` method defines basis vectors (its rows) that span the left null space of
+            The :meth:`left_null_space` method defines basis vectors (its rows) that span the left null space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1716,10 +1765,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             columns of $\mathbf{A}$, i.e. $\mathbf{A}\mathbf{x} = \mathbf{0}$.
 
             The null space has properties $\mathcal{N}(\mathbf{A}) = \mathcal{LN}(\mathbf{A}^T)$ and
-            $\textrm{dim}(\mathcal{C}(\mathbf{A})) + \textrm{dim}(\mathcal{N}(\mathbf{A})) = n$.
+            $\dim(\mathcal{C}(\mathbf{A})) + \dim(\mathcal{N}(\mathbf{A})) = n$.
 
         Examples:
-            The :func:`null_space` method defines basis vectors (its rows) that span the null space of
+            The :meth:`null_space` method defines basis vectors (its rows) that span the null space of
             $\mathbf{A}$.
 
             .. ipython:: python
@@ -1792,9 +1841,16 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             subfield = field.prime_subfield
             p = field.characteristic
             m = field.degree
-            dtype = field.dtypes[-1]
-            conjugates = np.power.outer(x, p ** np.arange(0, m, dtype=dtype))
-            trace = np.add.reduce(conjugates, axis=-1)
+            if field.ufunc_mode == "python-calculate":
+                # Frobenius distributes over addition. Each step adds one conjugate
+                # without recomputing all the preceding powers or storing them.
+                trace = x
+                for _ in range(m - 1):
+                    trace = trace**p + x
+            else:
+                dtype = field.dtypes[-1]
+                conjugates = np.power.outer(x, p ** np.arange(0, m, dtype=dtype))
+                trace = np.add.reduce(conjugates, axis=-1)
             trace = subfield._view(trace)
 
         return trace
@@ -1837,7 +1893,11 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             subfield = field.prime_subfield
             p = field.characteristic
             m = field.degree
-            norm = x ** ((p**m - 1) // (p - 1))
+            if p == 2:
+                # The norm of a nonzero element is nonzero, and GF(2) has only one unit.
+                norm = np.asarray(x.view(np.ndarray) != 0, dtype=np.uint8).astype(x.dtype, copy=False)
+            else:
+                norm = x ** ((p**m - 1) // (p - 1))
             norm = subfield._view(norm)
 
         return norm
@@ -2129,18 +2189,16 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         Computes the discrete logarithm of the array $x$ base $\beta$.
 
         Arguments:
-            base: A primitive element or elements $\beta$ of the finite field that is the base of the logarithm.
-                The default is `None` which uses :obj:`~FieldArray.primitive_element`.
-
-                .. slow-performance::
-
-                    If the :obj:`FieldArray` is configured to use lookup tables (`ufunc_mode == "jit-lookup"`) and
-                    this method is invoked with a base different from :obj:`~FieldArray.primitive_element`, then
-                    explicit calculation will be used (which is slower than using lookup tables).
+            base: A nonzero element or elements $\beta$ of the finite field that is the base of the logarithm.
+                The default is `None` which uses :attr:`~FieldArray.primitive_element`. If $\beta$ is not a primitive
+                element, $x$ must be in the cyclic subgroup generated by $\beta$.
 
         Returns:
-            An integer array $i$ of powers of $\beta$ such that $\beta^i = x$. The return array
-            shape obeys NumPy broadcasting rules.
+            An integer array $i$ of powers of $\beta$ such that $\beta^i = x$, with $0 \le i < \operatorname{ord}(\beta)$.
+            The return array shape obeys NumPy broadcasting rules.
+
+        Raises:
+            ArithmeticError: If $x$ or $\beta$ is 0, or if $x$ is not a power of $\beta$.
 
         Examples:
             Compute the logarithm of $x$ with default base $\alpha$, which is the specified primitive
@@ -2154,7 +2212,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 i = x.log(); i
                 assert np.array_equal(alpha ** i, x)
 
-            With the default argument, :func:`numpy.log` and :func:`~FieldArray.log` are equivalent.
+            With the default argument, :func:`numpy.log` and :meth:`~FieldArray.log` are equivalent.
 
             .. ipython:: python
 
@@ -2177,26 +2235,58 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 bases = GF.primitive_elements
                 i = x.log(bases); i
                 assert np.all(bases ** i == x)
+
+            The base does not need to be a primitive element. Then $x$ must be a power of $\beta$, and the
+            logarithm is computed in the cyclic subgroup generated by $\beta$.
+
+            .. ipython-with-reprs:: int,poly,power
+
+                beta = GF.primitive_element ** 22; beta
+                beta.multiplicative_order()
+                x = beta ** 7; x
+                i = x.log(beta); i
+                assert beta ** i == x
         """
         x = self
         field = type(self)
         if base is None:
-            base = field.primitive_element
-        elif not isinstance(base, field):
+            return field._log_primitive(x)
+        if not isinstance(base, field):
             base = field(base)  # This will perform type checking
+        if np.any(base == 0):
+            raise ArithmeticError("Cannot compute the discrete logarithm base 0 in a Galois field.")
 
+        # Write x = alpha^a and beta = alpha^b for the primitive element alpha, which is the base of the lookup
+        # tables and of the logarithm algorithms. With n = order - 1 and g = gcd(b, n), beta generates the cyclic
+        # subgroup generated by alpha^g, which has order n / g. So x is a power of beta exactly when g divides a,
+        # and then beta^i = x for i = (a / g) * (b / g)^-1 mod (n / g).
+        n = field.order - 1
+        dtype = np.int64 if n < 2**31 else np.object_  # Keep products of two residues exact
+        a = np.asarray(field._log_primitive(x)).astype(dtype)
+        b = np.asarray(field._log_primitive(base)).astype(dtype)
+        g = np.asarray(_GCD(b, n)).astype(dtype)
+        if np.any(a % g != 0):
+            raise ArithmeticError("Cannot compute the discrete logarithm because x is not a power of the base.")
+        m = n // g
+        b_inv = np.asarray(_INVERSE_MOD(b // g, m)).astype(dtype)
+        output = (a // g) * b_inv % m
+
+        if output.ndim == 0:
+            return int(output)
+        if output.dtype == np.object_:
+            output = output.astype(int)
+        return output
+
+    @classmethod
+    def _log_primitive(cls, x: Self) -> int | np.ndarray:
+        """
+        Computes the discrete logarithm base the primitive element, which the lookup tables and the logarithm
+        algorithms use.
+        """
         kwargs = {}
-        inputs = [x, base]
-        inputs, kwargs = field._log._view_inputs_as_ndarray(inputs, kwargs)
-        if field.ufunc_mode == "jit-lookup" and not np.array_equal(base, field.primitive_element):
-            # Must explicitly use calculation and not lookup tables if the base of the logarithm isn't the base
-            # used in the lookup tables.
-            ufunc = field._log.jit_calculate
-        else:
-            ufunc = field._log.ufunc
-        output = ufunc(*inputs, **kwargs)
-
-        # TODO: Could add a method keyword argument to the function to allow different modes.
+        inputs = [x, cls.primitive_element]
+        inputs, kwargs = cls._log._view_inputs_as_ndarray(inputs, kwargs)
+        output = cls._log.ufunc(*inputs, **kwargs)
 
         if np.isscalar(output):
             output = int(output)
@@ -2364,13 +2454,16 @@ def _poly_det(A: np.ndarray) -> Poly:
     """
     Computes the determinant of a matrix of `Poly` objects.
     """
+    if A.shape == (1, 1):
+        return A[0, 0]
+
     field = A.flatten()[0].field
 
     if A.shape == (2, 2):
         return A[0, 0] * A[1, 1] - A[0, 1] * A[1, 0]
 
     n = A.shape[0]  # Size of the n x n matrix
-    det = Poly.Zero(field)
+    det = Poly(0, field=field)
     for i in range(n):
         idxs = np.delete(np.arange(n), i)
         cofactor = _poly_det(A[1:, idxs])
@@ -2390,7 +2483,7 @@ def _characteristic_poly_element(a: FieldArray) -> Poly:
 
     if field.is_prime_field:
         # Prime field GF(p): characteristic polynomial is just x - a
-        x = Poly.Identity(field)
+        x = Poly([1, 0], field=field)
         return x - a
     else:
         # Extension field GF(p^m)
@@ -2403,7 +2496,7 @@ def _characteristic_poly_element(a: FieldArray) -> Poly:
         # is m_a(x) raised to the power m / deg(m_a).
         multiplicity = m // deg
 
-        return m_a**multiplicity
+        return m_a if multiplicity == 1 else m_a**multiplicity
 
 
 def _characteristic_poly_matrix(A: FieldArray) -> Poly:
@@ -2435,11 +2528,11 @@ def _minimal_poly_element(a: FieldArray) -> Poly:
     Compute the standard minimal polynomial of the finite field element `a` over its prime subfield $\mathrm{GF}(p)$.
     """
     field = type(a)
-    x = Poly.Identity(field)
 
     if field.is_prime_field:
-        # Prime field: m_a(x) = x - a
-        return x - a
+        return Poly([1, 0], field=field) - a
+    elif field.characteristic == 2 and field.ufunc_mode == "python-calculate":
+        return _minimal_poly_binary(a)
     else:
         # Extension field GF(p^m)
         p = field.characteristic
@@ -2461,6 +2554,34 @@ def _minimal_poly_element(a: FieldArray) -> Poly:
         return poly
 
 
+def _minimal_poly_binary(a: FieldArray) -> Poly:
+    """
+    Find the first linear dependence among 1, a, a^2, ... over GF(2).
+    """
+    # Each bit is a polynomial-basis coordinate. Eliminate with XOR, keeping the
+    # polynomial that evaluates to each pivot alongside its field value.
+    pivots = {}
+    power = 1
+    element = int(a)
+    multiply = type(a)._multiply.ufunc_call_only
+    for degree in range(type(a).degree + 1):
+        value = power
+        polynomial = 1 << degree
+        while value:
+            pivot = value.bit_length() - 1
+            if pivot not in pivots:
+                pivots[pivot] = (value, polynomial)
+                break
+            row, relation = pivots[pivot]
+            value ^= row
+            polynomial ^= relation
+        else:
+            return Poly(polynomial, field=type(a).prime_subfield)
+        power = multiply(power, element)
+
+    raise AssertionError("The powers must be linearly dependent.")
+
+
 def _minimal_poly_matrix(A: FieldArray) -> Poly:
     r"""
     Computes the standard minimal polynomial of the finite field matrix `A`.
@@ -2473,13 +2594,21 @@ def _minimal_poly_matrix(A: FieldArray) -> Poly:
     # Characteristic polynomial over GF(p^m)[x]
     cA = _characteristic_poly_matrix(A)
 
+    # Every irreducible factor of the characteristic polynomial must occur at least once.
+    if cA.degree == 1 or cA.is_square_free():
+        return cA
+
     # Factor characteristic polynomial into irreducible factors over GF(p^m)
     factors, multiplicities = cA.factors()
 
     # Start with the monic polynomial 1
-    mA = Poly.One(field=field)
+    mA = Poly(1, field=field)
 
     for f, d_max in zip(factors, multiplicities):
+        if d_max == 1:
+            mA *= f
+            continue
+
         # Evaluate f(A) once
         F = f(A, elementwise=False)  # Shape (n, n) FieldArray
 
@@ -2496,14 +2625,13 @@ def _minimal_poly_matrix(A: FieldArray) -> Poly:
             while e < d_max:
                 # Compute next power: F^{e+1}
                 M_power = M_power @ F
-                e += 1
-
                 nullity = _nullity(M_power)
 
                 if nullity == prev_nullity:
-                    # Nullity stabilizes => largest Jordan/Frobenius block size reached
+                    # Nullity stabilizes at F^e => largest Jordan/Frobenius block size is e
                     break
                 prev_nullity = nullity
+                e += 1
 
         # Multiply the minimal polynomial by f(x)^e
         mA *= f**e

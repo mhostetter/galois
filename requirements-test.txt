@@ -1,6 +1,6 @@
 pytest
 pytest-cov[toml]
-pytest-xdist
+pytest-xdist >= 3.3.1
 pytest-benchmark >= 4.0.0
 requests
 pdfminer.six

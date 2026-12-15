@@ -1,7 +1,7 @@
 Versioning
 ==========
 
-The :obj:`galois` library follows `semantic versioning <https://semver.org/>`_.
+The :mod:`galois` library follows `semantic versioning <https://semver.org/>`_.
 Releases are versioned as `major.minor.patch`.
 
 For versions `>= 1.0.0`:
@@ -14,7 +14,7 @@ Pre-1.0 releases
 ----------------
 
 All releases with version `< 1.0.0` should be considered **unstable** in the
-sense of Semantic Versioning. However, :obj:`galois` adopts the following
+sense of Semantic Versioning. However, :mod:`galois` adopts the following
 stability policy to provide stronger guarantees during development.
 
 Early development (`0.0.x`)
