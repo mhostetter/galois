@@ -89,6 +89,8 @@ irreducible factor can remain. Over GF(7), let `s = x**7 - x` and `z = s * galoi
 
 ### Fixes
 
+- Fixed `np.inner()` on multidimensional extension field arrays to compute all pairs of inner products instead of broadcasting the leading dimensions.
+
 ### Documentation
 
 - Redesigned the website with a new `galois` logo and updated colors for light and dark themes. The cube in the logo replaces the letter “o” and echoes NumPy’s array logo.

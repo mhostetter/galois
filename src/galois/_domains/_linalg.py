@@ -156,7 +156,13 @@ class inner_jit(Function):
                 f"Operation 'inner' requires 'a' and 'b' to have the same last dimension, not {a.shape} and {b.shape}."
             )
 
-        return np.sum(a * b, axis=-1)
+        if a.ndim == 1 or b.ndim == 1:
+            return np.sum(a * b, axis=-1)
+
+        # Contract the last axes for every pair of rows, including when the last axes are empty.
+        a_rows = a.reshape(np.prod(a.shape[:-1]), a.shape[-1])
+        b_rows = b.reshape(np.prod(b.shape[:-1]), b.shape[-1])
+        return (a_rows @ b_rows.T).reshape(a.shape[:-1] + b.shape[:-1])
 
 
 class outer_jit(Function):
