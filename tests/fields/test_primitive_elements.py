@@ -41,7 +41,7 @@ def test_primitive_element_max(characteristic, degree, elements):
 @pytest.mark.parametrize("characteristic,degree,elements", PRIMITIVE_ELEMENTS)
 def test_primitive_element_random(characteristic, degree, elements):
     p = galois.GF(characteristic**degree).irreducible_poly
-    assert galois.primitive_element(p, method="max") in elements
+    assert galois.primitive_element(p, method="random") in elements
 
 
 def test_primitive_elements_exceptions():
