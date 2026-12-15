@@ -236,6 +236,65 @@
   min-inline-size: 1.35rem;
 }
 
+/* Documentation pages */
+.md-content__inner:not(:has(.galois-home-hero)) {
+  & :is(h1, h2, h3) {
+    color: var(--md-default-fg-color);
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  & h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+  }
+
+  & h2 {
+    margin-block: 1.8rem 0.6rem;
+    font-size: 1.35rem;
+    letter-spacing: -0.025em;
+  }
+
+  & h3 {
+    font-size: 1.05rem;
+  }
+
+  /* The API index has several top-level headings. */
+  & h1 ~ h1,
+  & h2 ~ h2 {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--md-typeset-table-color);
+  }
+
+  & .highlight pre {
+    border: 1px solid var(--md-typeset-table-color);
+  }
+
+  & table:not([class]) th {
+    background-color: var(--galois-hero-start);
+    color: var(--md-default-fg-color);
+    font-weight: 650;
+  }
+}
+
+/* The API index marks every section and its disclosure arrow as active.
+   Only show a page marker when the sidebar identifies a single page. */
+.md-sidebar--primary:has(a.md-nav__link--active[href^="#"]:not([href="#"])) .md-nav__link--active,
+.md-sidebar--primary .md-nav__container > label.md-nav__link--active {
+  color: inherit;
+}
+
+.md-sidebar--primary:not(:has(a.md-nav__link--active[href^="#"]:not([href="#"]))) :is(a, label[for="__toc"]).md-nav__link--active,
+.md-sidebar--secondary .md-nav__link--active {
+  color: var(--galois-kind-method-text);
+  font-weight: 650;
+  border-inline-start: 0.15rem solid currentColor;
+  padding-inline-start: 0.45rem;
+}
+
 /* Homepage */
 .galois-home-hero {
   display: grid;
