@@ -553,14 +553,20 @@
 .md-typeset details:not([class]) {
   --galois-callout: var(--md-code-hl-keyword-color);
 
-  border-color: var(--galois-callout);
+  border: 1px solid color-mix(in srgb, var(--galois-callout) 20%, transparent);
+  border-inline-start: 0.18rem solid var(--galois-callout);
+  border-radius: 0.45rem;
+  background-color: color-mix(in srgb, var(--galois-callout) 5%, var(--md-admonition-bg-color));
+  box-shadow: none;
 
   &:focus-within {
     box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--galois-callout) 24%, transparent);
   }
 
   & > :is(.admonition-title, summary) {
-    background-color: color-mix(in srgb, var(--galois-callout) 11%, var(--md-admonition-bg-color));
+    background-color: transparent;
+    color: var(--galois-callout);
+    font-weight: 650;
 
     &::before {
       background-color: var(--galois-callout);
