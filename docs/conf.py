@@ -673,18 +673,55 @@ def label_signature_kinds(app, domain, objtype, contentnode):
         signature.insert(index, label)
 
 
-def compact_summary_parameters(app, domain, objtype, contentnode):
-    """
-    Show every summary parameter and its default without annotations.
-    """
-    for signature in contentnode.parent.children:
-        if not isinstance(signature, addnodes.desc_signature):
+def split_arithmetic_summaries(app, doctree):
+    """Move polynomial overloads to their own section without duplicating the toctree."""
+    if app.env.docname != "api":
+        return
+
+    section = doctree.ids["polynomial-arithmetic"]
+    for signature in list(doctree.findall(addnodes.desc_signature)):
+        if not signature.get("galois_poly_overload"):
             continue
+        desc = signature.parent
+        desc.remove(signature)
+        summary = desc.copy()
+        summary += signature
+        summary += desc[-1].deepcopy()
+        section += summary
+
+
+def arithmetic_overloads(signatures):
+    """Identify the paired integer and polynomial inputs, including Sequence[Poly]."""
+    if len(signatures) != 2:
+        return False
+
+    for signature, expected in zip(signatures, ("int", "Poly")):
+        parameters = signature.get("galois_original_parameters")
+        if parameters is None:
+            return False
+        types = {ref["reftarget"].split(".")[-1] for ref in parameters.findall(addnodes.pending_xref)}
+        if expected not in types:
+            return False
+    return True
+
+
+def compact_summary_parameters(app, domain, objtype, contentnode):
+    """Keep annotations for shared arithmetic functions and compact other summaries."""
+    signatures = [child for child in contentnode.parent if isinstance(child, addnodes.desc_signature)]
+    shared = app.env.docname == "api" and objtype == "function" and arithmetic_overloads(signatures)
+
+    for signature in signatures:
         original = signature.attributes.pop("galois_original_parameters", None)
         if original is None or "summary" not in signature.parent["classes"]:
             continue
         parameters = next(signature.findall(addnodes.desc_parameterlist), None)
         if parameters is None:
+            continue
+
+        if shared:
+            parameters[:] = original.children
+            if signature is signatures[1]:
+                signature["galois_poly_overload"] = True
             continue
 
         compact = list(original.children)
@@ -779,6 +816,7 @@ def setup(app):
     monkey_patch_numpy_typing_ndarray()
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
+    app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
     app.connect("doctree-resolved", highlight_markdown_inline_code)
     app.connect("missing-reference", resolve_numpy_log_reference)
