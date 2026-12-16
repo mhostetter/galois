@@ -106,6 +106,7 @@ html_theme = "sphinx_immaterial"
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
+html_js_files = ["search.js"]
 html_css_files = [
     "extra.css",
 ]
@@ -159,7 +160,6 @@ html_theme_options = {
         "toc.follow",
         "toc.sticky",
         "content.tabs.link",
-        "announce.dismiss",
     ],
     "palette": [
         {
@@ -288,56 +288,57 @@ object_description_options = [
     ("py:.*", dict(include_rubrics_in_toc=True)),
 ]
 
+sphinx_immaterial_icon_path = ["_static/icons"]
 sphinx_immaterial_custom_admonitions = [
     {
         "name": "note",
         "title": "Note",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/pencil",
+        "icon": "callouts/note",
         "override": True,
     },
     {
         "name": "warning",
         "title": "Warning",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/exclamation",
+        "icon": "callouts/warning",
         "override": True,
     },
     {
         "name": "info",
-        "icon": "fontawesome/solid/circle-info",
+        "icon": "callouts/info",
         "override": True,
     },
     {
         "name": "tip",
-        "icon": "fontawesome/regular/lightbulb",
+        "icon": "callouts/tip",
         "override": True,
     },
     {
         "name": "abstract",
-        "icon": "fontawesome/regular/file-lines",
+        "icon": "callouts/abstract",
         "override": True,
     },
     {
         "name": "important",
-        "icon": "fontawesome/solid/bolt",
+        "icon": "callouts/important",
         "override": True,
     },
     {
         "name": "example",
-        "icon": "fontawesome/solid/terminal",
+        "icon": "callouts/example",
         "override": True,
     },
     {
         "name": "quote",
-        "icon": "fontawesome/solid/quote-left",
+        "icon": "callouts/quote",
         "override": True,
     },
     {
         "name": "question",
         "title": "Question",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/question",
+        "icon": "callouts/question",
         "color": (16, 185, 129),  # Emerald
         "override": True,
     },
@@ -345,43 +346,47 @@ sphinx_immaterial_custom_admonitions = [
         "name": "seealso",
         "title": "See also",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/magnifying-glass",
+        "icon": "callouts/seealso",
         "color": (16, 185, 129),  # Emerald
         "override": True,
     },
     {
         "name": "versionadded",
-        "icon": "fontawesome/solid/code-commit",
+        "icon": "callouts/versionadded",
         "override": True,
     },
     {
         "name": "versionchanged",
-        "icon": "fontawesome/solid/code-branch",
+        "icon": "callouts/versionchanged",
         "override": True,
     },
-    {
-        # This needs to be defined here so the icon is available when referenced in _templates/base.html
-        "name": "star",
-        "icon": "fontawesome/regular/star",
-        "color": (251, 191, 36),  # Gold
-    },
+    {"name": "deprecated", "icon": "callouts/deprecated", "override": True},
+    {"name": "versionremoved", "icon": "callouts/versionremoved", "override": True},
+    {"name": "hint", "icon": "callouts/tip", "override": True},
+    {"name": "attention", "icon": "callouts/warning", "override": True},
+    {"name": "caution", "icon": "callouts/warning", "override": True},
+    {"name": "error", "icon": "callouts/danger", "override": True},
+    {"name": "danger", "icon": "callouts/danger", "override": True},
+    {"name": "success", "icon": "callouts/success", "override": True},
+    {"name": "failure", "icon": "callouts/failure", "override": True},
+    {"name": "bug", "icon": "callouts/bug", "override": True},
     {
         "name": "nomenclature",
         "title": "Variable nomenclature",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/arrow-down-a-z",
+        "icon": "callouts/nomenclature",
         "color": (16, 185, 129),  # Emerald
     },
     {
         "name": "fast-performance",
         "title": "Faster performance",
-        "icon": "material/speedometer",
+        "icon": "callouts/fast-performance",
         "color": (52, 211, 153),  # Mint
     },
     {
         "name": "slow-performance",
         "title": "Slower performance",
-        "icon": "material/speedometer-slow",
+        "icon": "callouts/slow-performance",
         "color": (239, 68, 68),  # Red
     },
 ]
@@ -662,18 +667,55 @@ def label_signature_kinds(app, domain, objtype, contentnode):
         signature.insert(index, label)
 
 
-def compact_summary_parameters(app, domain, objtype, contentnode):
-    """
-    Show every summary parameter and its default without annotations.
-    """
-    for signature in contentnode.parent.children:
-        if not isinstance(signature, addnodes.desc_signature):
+def split_arithmetic_summaries(app, doctree):
+    """Move polynomial overloads to their own section without duplicating the toctree."""
+    if app.env.docname != "api":
+        return
+
+    section = doctree.ids["polynomial-arithmetic"]
+    for signature in list(doctree.findall(addnodes.desc_signature)):
+        if not signature.get("galois_poly_overload"):
             continue
+        desc = signature.parent
+        desc.remove(signature)
+        summary = desc.copy()
+        summary += signature
+        summary += desc[-1].deepcopy()
+        section += summary
+
+
+def arithmetic_overloads(signatures):
+    """Identify the paired integer and polynomial inputs, including Sequence[Poly]."""
+    if len(signatures) != 2:
+        return False
+
+    for signature, expected in zip(signatures, ("int", "Poly")):
+        parameters = signature.get("galois_original_parameters")
+        if parameters is None:
+            return False
+        types = {ref["reftarget"].split(".")[-1] for ref in parameters.findall(addnodes.pending_xref)}
+        if expected not in types:
+            return False
+    return True
+
+
+def compact_summary_parameters(app, domain, objtype, contentnode):
+    """Keep annotations for shared arithmetic functions and compact other summaries."""
+    signatures = [child for child in contentnode.parent if isinstance(child, addnodes.desc_signature)]
+    shared = app.env.docname == "api" and objtype == "function" and arithmetic_overloads(signatures)
+
+    for signature in signatures:
         original = signature.attributes.pop("galois_original_parameters", None)
         if original is None or "summary" not in signature.parent["classes"]:
             continue
         parameters = next(signature.findall(addnodes.desc_parameterlist), None)
         if parameters is None:
+            continue
+
+        if shared:
+            parameters[:] = original.children
+            if signature is signatures[1]:
+                signature["galois_poly_overload"] = True
             continue
 
         compact = list(original.children)
@@ -760,6 +802,52 @@ def highlight_markdown_inline_code(app, doctree, docname):
             node["language"] = "ipython"
 
 
+def format_search_math(match):
+    """Render inline math as plain text after Docutils has stripped command backslashes."""
+    text = match[1]
+    text = re.sub(r"(?:mathrm|mathbf|mathit|operatorname|textrm|texttt){([^{}]+)}", r"\1", text)
+    text = re.sub(r"frac{([^{}]+)}{([^{}]+)}", r"\1/\2", text)
+    text = re.sub(r"pmod{([^{}]+)}", r"(mod \1)", text)
+    text = re.sub(r"sqrt{([^{}]+)}", r"√(\1)", text)
+    text = text.replace("mathbb{Z}", "ℤ").replace("lfloor", "⌊").replace("rfloor", "⌋")
+    symbols = {
+        "alpha": "α", "beta": "β", "mu": "μ", "dots": "…", "times": "×", "mid": "∣",
+        "le": "≤", "ge": "≥", "equiv": "≡", "in": "∈", "bmod": "mod",
+    }
+    text = re.sub(r"[a-zA-Z]+", lambda m: symbols.get(m[0], m[0]), text)
+    return re.sub(r"([_^]){([^{}]+)}", r"\1(\2)", text)
+
+
+def format_api_synopses(app, env):
+    """Search results and tooltips use plain text, outside MathJax's content area."""
+    synopses = env.get_domain("py").data["synopses"]
+    for name, synopsis in synopses.items():
+        synopses[name] = re.sub(r"\$([^$]+)\$", format_search_math, synopsis)
+
+
+def api_index_context(app, pagename, templatename, context, doctree):
+    """Group public API pages by short name, keeping overloads and aliases together."""
+    if templatename != "genindex.html":
+        return
+
+    groups = {}
+    for fullname, obj in app.env.get_domain("py").objects.items():
+        if obj.docname != f"api/{fullname}":
+            continue
+
+        owner, _, name = fullname.removeprefix("galois.").rpartition(".")
+        if obj.objtype in {"function", "method"}:
+            name += "()"
+        kind = get_class_member_kind(fullname, obj.objtype) or obj.objtype
+        kind = {"classmethod": "class method", "classproperty": "class property"}.get(kind, kind)
+        label = "type alias" if kind == "data" else owner or kind
+        groups.setdefault(name[0].upper(), []).append((name, label, kind, obj.docname))
+
+    for entries in groups.values():
+        entries.sort(key=lambda entry: (entry[0].casefold(), entry[1]))
+    context["api_groups"] = sorted(groups.items())
+
+
 def setup(app):
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
@@ -768,6 +856,9 @@ def setup(app):
     monkey_patch_numpy_typing_ndarray()
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
+    app.connect("env-updated", format_api_synopses)
+    app.connect("html-page-context", api_index_context)
+    app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
     app.connect("doctree-resolved", highlight_markdown_inline_code)
     app.connect("missing-reference", resolve_numpy_log_reference)
