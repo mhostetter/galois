@@ -11,7 +11,7 @@ import galois
 def test_exceptions():
     p = galois.Poly.Random(5)
     with pytest.raises(TypeError):
-        p.roots(multiplicity=1)
+        p.roots(return_multiplicities=1)
 
 
 def test_vectors(poly_roots):
@@ -26,7 +26,7 @@ def test_vectors(poly_roots):
         assert np.array_equal(r, r_truth)
         assert type(r) is GF
 
-        r, m = x.roots(multiplicity=True)
+        r, m = x.roots(return_multiplicities=True)
         assert np.array_equal(r, r_truth)
         assert type(r) is GF
         assert np.array_equal(m, m_truth)
