@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev81</span>
+  <span class="galois-version-fallback">v0.5.0</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -318,7 +318,7 @@ You're not viewing the latest version.
         
   
   <li class="md-tabs__item md-tabs__item--active">
-    <a href="../v0.4/" class="md-tabs__link">
+    <a href="../v0.5/" class="md-tabs__link">
       
         <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev81</span>
+  <span class="galois-version-fallback">v0.5.0</span>
 
     </a>
     galois
@@ -12799,6 +12799,30 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
+      <a href="../v0.5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>v0.<wbr>5</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../v0.4/" class="md-nav__link">
         
   
@@ -13141,183 +13165,12 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="changes-currently-on-develop">Changes currently on <code class="code highlight docutils literal highlight-ipython"><span class="n">develop</span></code><a class="headerlink" href="#changes-currently-on-develop" title="Link to this heading">¶</a></h2>
 <h3 class="release-category release-breaking-changes" id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h3>
-<ul>
-<li><p>Removed the deprecated <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">Field</span><span class="p">()</span></code> alias. Use <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> to construct finite fields. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/633">#633</a>)</p></li>
-<li><p>The <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span></code> constructor now requires <code class="code highlight docutils literal highlight-ipython"><span class="n">copy</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">order</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">ndmin</span></code> as keyword arguments. For example, use <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span></code>.</p></li>
-<li><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code> now requires shared storage, including on NumPy 1.x, and preserves the input dtype when <code class="code highlight docutils literal highlight-ipython"><span class="n">dtype</span><span class="o">=</span><span class="kc">None</span></code>. Use <code class="code highlight docutils literal highlight-ipython"><span class="n">copy</span><span class="o">=</span><span class="kc">None</span></code> for inputs that may need conversion, such as Python lists. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/696">#696</a>)</p></li>
-<li><p><code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">()</span></code> now accepts any <code class="code highlight docutils literal highlight-ipython"><span class="n">PolyLike</span></code> input. The first parameter was renamed from <code class="code highlight docutils literal highlight-ipython"><span class="n">coeffs</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="n">poly_like</span></code>, and six alternate constructors were removed. <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Degrees</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Roots</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Random</span><span class="p">()</span></code> remain available.</p>
-<table class="docutils data align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Previous syntax</p></th>
-<th class="head"><p>New syntax</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">coeffs</span><span class="o">=</span><span class="n">values</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">poly_like</span><span class="o">=</span><span class="n">values</span><span class="p">)</span></code> or <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Like</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Str</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">)</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Int</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Zero</span><span class="p">(</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">One</span><span class="p">(</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Identity</span><span class="p">(</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-<td><p><code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="nc">GF</span><span class="p">)</span></code></p></td>
-</tr>
-</tbody>
-</table>
-<p>An existing polynomial retains its field. Passing a conflicting <code class="code highlight docutils literal highlight-ipython"><span class="n">field</span></code> now raises <code class="code highlight docutils literal highlight-ipython"><span class="ne">ValueError</span></code> where <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Like</span><span class="p">()</span></code> previously ignored it. Use <code class="code highlight docutils literal highlight-ipython"><span class="n">order</span><span class="o">=</span><span class="s2">"asc"</span></code> only with coefficient sequences.</p>
-</li>
-</ul>
 <h3 class="release-category release-features" id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Added support for Python 3.15. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/686">#686</a>)</p></li>
-<li><p>Accelerated field array construction and added the keyword-only <code class="code highlight docutils literal highlight-ipython"><span class="n">verify</span><span class="o">=</span><span class="kc">False</span></code> option to skip bounds checks for trusted inputs. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/696">#696</a>)</p></li>
-</ul>
 <h3 class="release-category release-performance" id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
-<p>The following speedups compare this version with 0.4.13. Each is the ratio of median times over five batches
-after warming up the operation, with one Numba thread on Linux (Python 3.11, NumPy 2.4.6, Numba 0.68.1).
-Results depend on the field, input size, and arithmetic mode. See <code class="code highlight docutils literal highlight-ipython"><span class="n">benchmarks</span><span class="o">/</span><span class="n">release_speedups</span><span class="o">.</span><span class="na">py</span></code> for the inputs.</p>
-<h4 id="field-arrays-and-codes">Field arrays and codes<a class="headerlink" href="#field-arrays-and-codes" title="Link to this heading">¶</a></h4>
-<table class="docutils data align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Operation</p></th>
-<th class="head"><p>Input</p></th>
-<th class="head text-right"><p>Speedup</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span><span class="p">(</span><span class="n">values</span><span class="p">)</span></code></p></td>
-<td><p>1 million <code class="code highlight docutils literal highlight-ipython"><span class="n">uint8</span></code> values</p></td>
-<td class="text-right"><p>3.4×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">GF2</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">verify</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code></p></td>
-<td><p>Same trusted array, compared with checked construction in 0.4.13</p></td>
-<td class="text-right"><p>5.3×</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">BCH</span><span class="p">(</span><span class="mi">63</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></code></p></td>
-<td><p>Binary code constructed from length and dimension</p></td>
-<td class="text-right"><p>30×</p></td>
-</tr>
-</tbody>
-</table>
-<p>BCH construction now builds the generator polynomial incrementally. The largest gains occur when the dimension
-is small relative to the code length. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/701">#701</a>)</p>
-<h4 id="field-operations">Field operations<a class="headerlink" href="#field-operations" title="Link to this heading">¶</a></h4>
-<p>For the element <code class="code highlight docutils literal highlight-ipython"><span class="n">a</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">100</span><span class="p">)(</span><span class="mi">2</span><span class="o">**</span><span class="mi">97</span> <span class="o">+</span> <span class="mi">12345</span><span class="p">)</span></code> in <code class="code highlight docutils literal highlight-ipython"><span class="n">python</span><span class="o">-</span><span class="n">calculate</span></code> mode, the new algorithms
-avoid enumerating all divisors, computing conjugates independently, or constructing a polynomial from every conjugate.</p>
-<table class="docutils data align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Operation</p></th>
-<th class="head text-right"><p>0.4.13</p></th>
-<th class="head text-right"><p>This version</p></th>
-<th class="head text-right"><p>Speedup</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">a</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>9.23 s</p></td>
-<td class="text-right"><p>23.6 ms</p></td>
-<td class="text-right"><p>390×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">a</span><span class="o">.</span><span class="nf">field_trace</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>71.9 ms</p></td>
-<td class="text-right"><p>6.17 ms</p></td>
-<td class="text-right"><p>12×</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">a</span><span class="o">.</span><span class="nf">field_norm</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>3.12 ms</p></td>
-<td class="text-right"><p>3.63 µs</p></td>
-<td class="text-right"><p>860×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">a</span><span class="o">.</span><span class="nf">minimal_poly</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>203 ms</p></td>
-<td class="text-right"><p>1.69 ms</p></td>
-<td class="text-right"><p>120×</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">a</span><span class="o">.</span><span class="nf">characteristic_poly</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>206 ms</p></td>
-<td class="text-right"><p>1.62 ms</p></td>
-<td class="text-right"><p>128×</p></td>
-</tr>
-</tbody>
-</table>
-<p>The norm shortcut applies to all binary extensions because every nonzero element has norm 1.
-For matrices, <code class="code highlight docutils literal highlight-ipython"><span class="nf">minimal_poly</span><span class="p">()</span></code> skips factorization when the characteristic polynomial is square-free.
-It was <strong>2.8× faster</strong> on the diagonal matrix with entries 1, 2, 3, 4 over GF(7).</p>
-<h4 id="polynomial-arithmetic-and-factorization">Polynomial arithmetic and factorization<a class="headerlink" href="#polynomial-arithmetic-and-factorization" title="Link to this heading">¶</a></h4>
-<p>Dense division reuses the inverse of the divisor’s leading coefficient. Modular exponentiation in
-<code class="code highlight docutils literal highlight-ipython"><span class="n">python</span><span class="o">-</span><span class="n">calculate</span></code> mode normalizes the modulus once. For dense polynomials <code class="code highlight docutils literal highlight-ipython"><span class="n">f</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="n">h</span></code> of degrees 10 and 5
-over GF(2¹⁰⁰), with non-monic <code class="code highlight docutils literal highlight-ipython"><span class="n">h</span></code>, the measured speedups were as follows.</p>
-<table class="docutils data align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Operation</p></th>
-<th class="head text-right"><p>Speedup</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nb">divmod</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span></code></p></td>
-<td class="text-right"><p>5.9×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">f</span> <span class="o">//</span> <span class="n">h</span></code></p></td>
-<td class="text-right"><p>5.8×</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">f</span> <span class="o">%</span> <span class="n">h</span></code></p></td>
-<td class="text-right"><p>6.2×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="nb">pow</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="mi">64</span> <span class="o">+</span> <span class="mi">1234</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span></code></p></td>
-<td class="text-right"><p>16×</p></td>
-</tr>
-</tbody>
-</table>
-<p>Square-free checks now use the GCD with the derivative. Distinct-degree factorization stops when only one
-irreducible factor can remain. Over GF(7), let <code class="code highlight docutils literal highlight-ipython"><span class="n">s</span> <span class="o">=</span> <span class="n">x</span><span class="o">**</span><span class="mi">7</span> <span class="o">-</span> <span class="n">x</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="n">z</span> <span class="o">=</span> <span class="n">s</span> <span class="o">*</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span></code>.</p>
-<table class="docutils data align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Operation</p></th>
-<th class="head text-right"><p>Speedup</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">s</span><span class="o">.</span><span class="nf">is_square_free</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>3.0×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">s</span><span class="o">.</span><span class="nf">square_free_factors</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>2.2×</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">z</span><span class="o">.</span><span class="nf">distinct_degree_factors</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>2.1×</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="code highlight docutils literal highlight-ipython"><span class="n">z</span><span class="o">.</span><span class="nf">factors</span><span class="p">()</span></code></p></td>
-<td class="text-right"><p>1.6×</p></td>
-</tr>
-</tbody>
-</table>
+<h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
 <h3 class="release-category release-fixes" id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">lu_decompose</span><span class="p">()</span></code> raising <code class="code highlight docutils literal highlight-ipython"><span class="ne">IndexError</span></code> for matrices with more than one more row than columns, such as a 3×1 matrix.</p></li>
-</ul>
 <h3 class="release-category release-documentation" id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Redesigned the website with a new <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span></code> logo and updated colors for light and dark themes. The cube in the logo replaces the letter “o” and echoes NumPy’s array logo.</p></li>
-</ul>
 <h3 class="release-category release-contributors" id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
-<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/0xrichardlu?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Richard Lu (<a class="reference external" href="https://github.com/0xrichardlu">&#64;0xrichardlu</a>)</p></li>
-<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/NoVa-LuNo?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer"><a class="reference external" href="https://github.com/NoVa-LuNo">&#64;NoVa-LuNo</a></p></li>
-<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/KainanP?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Kainã (<a class="reference external" href="https://github.com/KainanP">&#64;KainanP</a>)</p></li>
-</ul>
 </div>
 
 
@@ -13339,7 +13192,7 @@ irreducible factor can remain. Over GF(7), let <code class="code highlight docut
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 15, 2026
+    Dec 18, 2026
   </span>
 
     
