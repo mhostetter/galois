@@ -1188,6 +1188,76 @@ h1#configuration {
   font-weight: 700;
 }
 
+/* Keep continuation lines inside the parameter list and literals intact. */
+.md-typeset .galois-api-heading + dl.objdesc > dt.sig-wrap {
+  & > .sig-param-decl {
+    display: block;
+    padding-inline-start: 6ch;
+    text-indent: -2ch;
+  }
+
+  & > .sig-param-decl::before,
+  & > .sig-paren ~ .sig-paren::before {
+    content: none;
+  }
+
+  & .sig-param .s > .pre {
+    white-space: nowrap;
+  }
+}
+
+.galois-overloads {
+  display: none;
+}
+
+@media screen and (max-width: 36em) {
+  .md-typeset .galois-overloads {
+    display: block;
+    margin-top: 0.4rem;
+    min-height: 44px;
+    width: 100%;
+    border-top: 1px solid var(--md-typeset-table-color);
+    color: var(--galois-kind-method-text);
+    font-family: var(--md-text-font-family);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-typeset dt:has(> .galois-overloads[aria-expanded="false"]) ~ dt.sig {
+    display: none;
+  }
+
+  .md-typeset .galois-api-heading + dl.objdesc {
+    & > dd {
+      margin-inline-start: 0;
+    }
+
+    & :is(.field-list, .api-field) > dd {
+      margin-inline-start: 0.6rem;
+    }
+
+    & > dt.sig-wrap > .sig-param-decl {
+      padding-inline-start: 1.2em;
+      text-indent: 0;
+    }
+
+    & div.math {
+      overflow-x: auto;
+    }
+
+    & > dt.sig {
+      overflow-wrap: anywhere;
+      line-height: 1.45;
+    }
+  }
+
+  .md-typeset .tabbed-labels > label,
+  .md-typeset details > summary {
+    min-height: 44px;
+  }
+}
+
 .md-typeset a.reference > code.xref.py {
   font-weight: 600;
 }
