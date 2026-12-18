@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev75</span>
+  <span class="galois-version-fallback">v0.4.14.dev79</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev75</span>
+  <span class="galois-version-fallback">v0.4.14.dev79</span>
 
     </a>
     galois
@@ -13361,12 +13361,12 @@ Berlekamp-Massey Algorithm. <a class="reference external" href="https://www.embe
 </div>
 <p>The characteristic polynomial is <span class="math notranslate nohighlight">\(c(x) = x^4 + x^2 + 3x + 5\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
-<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>The connection (feedback) polynomial is <span class="math notranslate nohighlight">\(C(x) = 5x^4 + 3x^3 + x^2 + 1\)</span> over <span class="math notranslate nohighlight">\(\mathrm{GF}(7)\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="nn">galois</span><span class="o">.</span><span class="nf">berlekamp_massey</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">"connection"</span><span class="p">)</span>
-<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">7</span><span class="go">))</span>
 </code></pre></div>
 </div>
 <p>Use the Berlekamp-Massey algorithm to return equivalent Fibonacci LFSR that reproduces the sequence.</p>

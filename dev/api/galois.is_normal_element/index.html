@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev75</span>
+  <span class="galois-version-fallback">v0.4.14.dev79</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev75</span>
+  <span class="galois-version-fallback">v0.4.14.dev79</span>
 
     </a>
     galois
@@ -13359,7 +13359,7 @@ vectors are obtained from the polynomial representatives of the Frobenius conjug
 <p>Construct the extension field <span class="math notranslate nohighlight">\(\mathrm{GF}(2^3)\)</span> with irreducible polynomial
 <span class="math notranslate nohighlight">\(f(x) = x^3 + x + 1\)</span>.</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="n">f</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span><span class="p">(</span><span class="s2">"x^3 + x + 1"</span><span class="p">);</span> <span class="n">f</span>
-<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">(</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
+<span class="gh">Out[1]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">))</span>
 
 <span class="go"># x + 1 represents α + 1</span>
 <span class="gp">In [2]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_normal_element</span><span class="p">(</span><span class="s2">"x + 1"</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
