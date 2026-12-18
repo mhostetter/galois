@@ -8,10 +8,10 @@ import pytest
 
 import galois
 
-from .luts.primitive_elements import PRIMITIVE_ELEMENTS
+from .test_vectors.luts.primitive_elements import PRIMITIVE_ELEMENTS
 
 
-def test_primitive_element_exceptions():
+def test_exceptions():
     p = galois.conway_poly(2, 8)
 
     with pytest.raises(TypeError):
@@ -23,7 +23,7 @@ def test_primitive_element_exceptions():
     with pytest.raises(ValueError):
         galois.primitive_element(p, method="invalid")
     with pytest.raises(ValueError):
-        galois.primitive_element(galois.Poly.Str("x^4"))
+        galois.primitive_element(galois.Poly("x^4"))
 
 
 @pytest.mark.parametrize("characteristic,degree,elements", PRIMITIVE_ELEMENTS)
@@ -41,7 +41,7 @@ def test_primitive_element_max(characteristic, degree, elements):
 @pytest.mark.parametrize("characteristic,degree,elements", PRIMITIVE_ELEMENTS)
 def test_primitive_element_random(characteristic, degree, elements):
     p = galois.GF(characteristic**degree).irreducible_poly
-    assert galois.primitive_element(p, method="max") in elements
+    assert galois.primitive_element(p, method="random") in elements
 
 
 def test_primitive_elements_exceptions():
@@ -87,7 +87,7 @@ def test_is_primitive_element(characteristic, degree, elements):
 def test_is_not_primitive_element(characteristic, degree, elements):
     p = galois.GF(characteristic**degree).irreducible_poly
     while True:
-        e = galois.Poly.Int(random.randint(0, characteristic**degree - 1), field=galois.GF(characteristic))
+        e = galois.Poly(random.randint(0, characteristic**degree - 1), field=galois.GF(characteristic))
         if e not in elements:
             break
     assert not galois.is_primitive_element(e, p)

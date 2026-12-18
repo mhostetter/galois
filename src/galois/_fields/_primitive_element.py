@@ -34,7 +34,7 @@ def is_primitive_element(element: PolyLike, irreducible_poly: Poly) -> bool:
     Arguments:
         element:
             A polynomial $g(x)$ over $\mathrm{GF}(q)$ with degree less than $m$. This may be any
-            :obj:`~galois.typing.PolyLike` and will be converted to a :class:`~galois.Poly` over the same field
+            :data:`~galois.typing.PolyLike` and will be converted to a :class:`~galois.Poly` over the same field
             as `irreducible_poly`. The corresponding field element is the residue class
             $g(\alpha)$ in $\mathrm{GF}(q)[x] / (f(x))$, where $\alpha$ is the image of $x$ modulo
             $f(x)$.
@@ -113,7 +113,7 @@ def is_primitive_element(element: PolyLike, irreducible_poly: Poly) -> bool:
     field = irreducible_poly.field
 
     # Convert element into a Poly object over the same base field as irreducible_poly
-    element = Poly.Like(element, field=field)
+    element = Poly(element, field=field)
 
     if element.field is not irreducible_poly.field:
         raise ValueError(
@@ -281,18 +281,18 @@ def primitive_element(irreducible_poly: Poly, method: Literal["min", "max", "ran
 
     if method == "min":
         for integer in range(start, stop):
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_primitive_element(element, irreducible_poly):
                 return element
     elif method == "max":
         for integer in range(stop - 1, start - 1, -1):
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_primitive_element(element, irreducible_poly):
                 return element
     else:
         while True:
             integer = random.randint(start, stop - 1)
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_primitive_element(element, irreducible_poly):
                 return element
 
@@ -340,7 +340,7 @@ def primitive_elements(irreducible_poly: Poly) -> list[Poly]:
         $$
 
         The number of primitive elements is $\varphi(N)$, where $\varphi$ is the Euler totient
-        function. See :obj:`~galois.euler_phi`.
+        function. See :func:`~galois.euler_phi`.
 
         This function:
 

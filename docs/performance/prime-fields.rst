@@ -1,15 +1,15 @@
 Prime Fields
 ============
 
-This page compares the performance of :obj:`galois` to native NumPy when performing finite field
+This page compares the performance of :mod:`galois` to native NumPy when performing finite field
 multiplication in $\mathrm{GF}(p)$. Native NumPy can perform finite field multiplication in $\mathrm{GF}(p)$
 because prime fields are very simple. Multiplication is simply $xy \bmod p$.
 
 Lookup table performance
 ------------------------
 
-This section tests :obj:`galois` when using the `"jit-lookup"` compilation mode. For finite fields with order less
-than or equal to $2^{20}$, :obj:`galois` uses lookup tables by default for efficient arithmetic.
+This section tests :mod:`galois` when using the `"jit-lookup"` compilation mode. For finite fields with order less
+than or equal to $2^{20}$, :mod:`galois` uses lookup tables by default for efficient arithmetic.
 
 Below are examples computing 10 million multiplications in the prime field $\mathrm{GF}(31)$.
 
@@ -47,9 +47,9 @@ The equivalent operation using native NumPy ufuncs is ~1.8x slower.
 Explicit calculation performance
 --------------------------------
 
-This section tests :obj:`galois` when using the `"jit-calculate"` compilation mode. For finite fields with order greater
-than $2^{20}$, :obj:`galois` will use explicit arithmetic calculation by default rather than lookup tables. *Even in these cases*,
-:obj:`galois` is faster than NumPy.
+This section tests :mod:`galois` when using the `"jit-calculate"` compilation mode. For finite fields with order greater
+than $2^{20}$, :mod:`galois` will use explicit arithmetic calculation by default rather than lookup tables. *Even in these cases*,
+:mod:`galois` is faster than NumPy.
 
 Below are examples computing 10 million multiplications in the prime field $\mathrm{GF}(2097169)$.
 
@@ -87,11 +87,11 @@ The equivalent operation using native NumPy ufuncs is ~2.5x slower.
 Runtime floor
 -------------
 
-The :obj:`galois` ufunc runtime has a floor, however. This is due to a requirement of the ufuncs to `.view()`
-the output array and convert its dtype with `.astype()`. Also the :obj:`galois` ufuncs must perform input
+The :mod:`galois` ufunc runtime has a floor, however. This is due to a requirement of the ufuncs to `.view()`
+the output array and convert its dtype with `.astype()`. Also the :mod:`galois` ufuncs must perform input
 verification that NumPy ufuncs don't.
 
-For example, for small array sizes, NumPy is faster than :obj:`galois`. This is true whether using lookup tables
+For example, for small array sizes, NumPy is faster than :mod:`galois`. This is true whether using lookup tables
 or explicit calculation.
 
 .. code-block:: ipython
@@ -132,7 +132,7 @@ Linear algebra performance
 --------------------------
 
 Linear algebra performance in prime fields is comparable to the native NumPy implementations, which use BLAS/LAPACK. This is
-because :obj:`galois` uses the native NumPy ufuncs when possible.
+because :mod:`galois` uses the native NumPy ufuncs when possible.
 
 If overflow is prevented, dot products in $\mathrm{GF}(p)$ can be computed by first computing the dot product in
 $\mathbb{Z}$ and then reducing modulo $p$. In this way, the efficient BLAS/LAPACK implementations are used to
@@ -168,7 +168,7 @@ Below are examples computing the matrix multiplication of two $100 \times 100$ m
     In [7]: %timeit A @ B
     708 µs ± 1.48 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)
 
-The equivalent operation using native NumPy ufuncs is slightly faster. This is because :obj:`galois` has some internal overhead
+The equivalent operation using native NumPy ufuncs is slightly faster. This is because :mod:`galois` has some internal overhead
 before invoking the same NumPy calculation.
 
 .. code-block:: ipython

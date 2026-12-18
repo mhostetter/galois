@@ -61,9 +61,6 @@ class ArrayMeta(abc.ABCMeta):
         cls._element_fixed_width = None
         cls._element_fixed_width_counter = 0
 
-        # By default, verify array elements are within the valid range when `.view()` casting
-        cls._verify_on_view = True
-
         cls._assign_ufuncs()
 
     def __repr__(cls) -> str:
@@ -170,7 +167,7 @@ class ArrayMeta(abc.ABCMeta):
     @property
     def dtypes(cls) -> list[np.dtype]:
         """
-        List of valid integer :obj:`numpy.dtype` values that are compatible with this Galois field or Galois ring.
+        List of valid integer :class:`numpy.dtype` values that are compatible with this Galois field or Galois ring.
         """
         return cls._dtypes
 

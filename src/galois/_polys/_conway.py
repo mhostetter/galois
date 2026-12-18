@@ -180,7 +180,7 @@ def is_conway_consistent(f: Poly, search: bool = False) -> bool:
     field = f.field
     p = field.order
     m = f.degree
-    x = Poly.Identity(field)
+    x = Poly([1, 0], field=field)
 
     if not is_primitive(f):
         # A Conway polynomial must be primitive.

@@ -34,13 +34,17 @@ PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests")
 
 
 def set_seed(seed):
-    """Update the RNG seeds so the LUT is reproducible"""
+    """
+    Update the RNG seeds so the LUT is reproducible
+    """
     np.random.seed(seed)
     random.seed(seed)
 
 
 def I(element):  # noqa: E743
-    """Convert from various finite field elements to an integer"""
+    """
+    Convert from various finite field elements to an integer
+    """
     if isinstance(element, sage.rings.finite_rings.element_pari_ffelt.FiniteFieldElement_pari_ffelt):
         coeffs = element._vector_()
         characteristic = int(FIELD.characteristic())
@@ -52,7 +56,9 @@ def I(element):  # noqa: E743
 
 
 def F(integer):
-    """Convert from an integer to various finite field elements"""
+    """
+    Convert from an integer to various finite field elements
+    """
     if isinstance(FIELD, sage.rings.finite_rings.finite_field_pari_ffelt.FiniteField_pari_ffelt):
         l = []
         characteristic = int(FIELD.characteristic())
@@ -178,7 +184,7 @@ def make_luts(field, sub_folder, seed, sparse=False):
     ###############################################################################
     # Finite field arithmetic
     ###############################################################################
-    folder = os.path.join(PATH, "fields", "data", sub_folder)
+    folder = os.path.join(PATH, "fields", "test_vectors", sub_folder)
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)
@@ -737,7 +743,7 @@ def make_luts(field, sub_folder, seed, sparse=False):
     ###############################################################################
     # Polynomial arithmetic
     ###############################################################################
-    folder = os.path.join(PATH, "polys", "data", sub_folder)
+    folder = os.path.join(PATH, "polys", "test_vectors", sub_folder)
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)

@@ -16,7 +16,7 @@ PRINTOPTIONS = {}
 @export
 def set_printoptions(coeffs: Literal["desc", "asc"] = "desc"):
     """
-    Modifies the print options for the package. This function is the :obj:`galois` equivalent of
+    Modifies the print options for the package. This function is the :mod:`galois` equivalent of
     :func:`numpy.set_printoptions`.
 
     Arguments:
@@ -63,7 +63,7 @@ set_printoptions()
 @export
 def get_printoptions() -> Dict[str, Any]:
     """
-    Returns the current print options for the package. This function is the :obj:`galois` equivalent of
+    Returns the current print options for the package. This function is the :mod:`galois` equivalent of
     :func:`numpy.get_printoptions`.
 
     Returns:
@@ -94,7 +94,7 @@ def get_printoptions() -> Dict[str, Any]:
 @contextlib.contextmanager
 def printoptions(**kwargs) -> Generator[None, None, None]:
     """
-    A context manager to temporarily modify the print options for the package. This function is the :obj:`galois`
+    A context manager to temporarily modify the print options for the package. This function is the :mod:`galois`
     equivalent of :func:`numpy.printoptions`.
 
     See :func:`~galois.set_printoptions` for the full list of available options.

@@ -1,7 +1,7 @@
 Array Arithmetic
 ================
 
-After creating a :obj:`~galois.FieldArray` subclass and one or two arrays, nearly any arithmetic operation can be
+After creating a :class:`~galois.FieldArray` subclass and one or two arrays, nearly any arithmetic operation can be
 performed using normal NumPy ufuncs or Python operators.
 
 In the sections below, the finite field $\mathrm{GF}(3^5)$ and arrays $x$ and $y$ are used.
@@ -162,8 +162,8 @@ Expand any section for more details.
         z = np.sqrt(x); z
         z ** 2 == x
 
-    See also :func:`~galois.FieldArray.is_square`, :func:`~galois.FieldArray.squares`, and
-    :func:`~galois.FieldArray.non_squares`.
+    See also :meth:`~galois.FieldArray.is_square`, :attr:`~galois.FieldArray.squares`, and
+    :attr:`~galois.FieldArray.non_squares`.
 
 .. example:: Logarithm: `np.log(x)` or `x.log()`
     :collapsible:
@@ -177,7 +177,7 @@ Expand any section for more details.
         alpha = GF.primitive_element; alpha
         alpha ** z == y
 
-    Compute the logarithm base $\beta$, a different primitive element of the field. See :func:`FieldArray.log`
+    Compute the logarithm base $\beta$, a different primitive element of the field. See :meth:`~galois.FieldArray.log`
     for more details.
 
     .. ipython-with-reprs:: int,poly,power
@@ -190,7 +190,7 @@ Expand any section for more details.
 Ufunc methods
 -------------
 
-:obj:`~galois.FieldArray` instances support `NumPy ufunc methods
+:class:`~galois.FieldArray` instances support `NumPy ufunc methods
 <https://numpy.org/devdocs/reference/ufuncs.html#methods>`_. Ufunc methods allow a user to apply a NumPy ufunc in a
 unique way across the target array. All arithmetic ufuncs are supported.
 
@@ -199,7 +199,7 @@ Expand any section for more details.
 .. example:: `reduce()`
     :collapsible:
 
-    The :obj:`~numpy.ufunc.reduce` methods reduce the input array's dimension by one, applying the ufunc across one
+    The :meth:`~numpy.ufunc.reduce` method reduces the input array's dimension by one, applying the ufunc across one
     axis.
 
     .. ipython-with-reprs:: int,poly,power
@@ -216,7 +216,7 @@ Expand any section for more details.
 .. example:: `accumulate()`
     :collapsible:
 
-    The :obj:`~numpy.ufunc.accumulate` methods accumulate the result of the ufunc across a specified axis.
+    The :meth:`~numpy.ufunc.accumulate` method accumulates the result of the ufunc across a specified axis.
 
     .. ipython-with-reprs:: int,poly,power
 
@@ -232,7 +232,7 @@ Expand any section for more details.
 .. example:: `reduceat()`
     :collapsible:
 
-    The :obj:`~numpy.ufunc.reduceat` methods reduces the input array's dimension by one, applying the ufunc across one
+    The :meth:`~numpy.ufunc.reduceat` method reduces the input array's dimension by one, applying the ufunc across one
     axis in-between certain indices.
 
     .. ipython-with-reprs:: int,poly,power
@@ -249,7 +249,7 @@ Expand any section for more details.
 .. example:: `outer()`
     :collapsible:
 
-    The :obj:`~numpy.ufunc.outer` methods applies the ufunc to each pair of inputs.
+    The :meth:`~numpy.ufunc.outer` method applies the ufunc to each pair of inputs.
 
     .. ipython-with-reprs:: int,poly,power
 
@@ -264,7 +264,7 @@ Expand any section for more details.
 .. example:: `at()`
     :collapsible:
 
-    The :obj:`~numpy.ufunc.at` methods performs the ufunc in-place at the specified indices.
+    The :meth:`~numpy.ufunc.at` method performs the ufunc in-place at the specified indices.
 
     .. ipython-with-reprs:: int,poly,power
 
@@ -304,7 +304,7 @@ Advanced arithmetic
         X = np.fft.fft(x); X
         np.fft.ifft(X)
 
-    See also :func:`~galois.ntt` and :obj:`~galois.FieldArray.primitive_root_of_unity`.
+    See also :func:`~galois.ntt` and :meth:`~galois.FieldArray.primitive_root_of_unity`.
 
 .. example:: Inverse FFT: `np.fft.ifft(X)`
     :collapsible:
@@ -322,13 +322,13 @@ Advanced arithmetic
         X = np.fft.fft(x); X
         np.fft.ifft(X)
 
-    See also :func:`~galois.ntt` and :obj:`~galois.FieldArray.primitive_root_of_unity`.
+    See also :func:`~galois.ntt` and :meth:`~galois.FieldArray.primitive_root_of_unity`.
 
 Linear algebra
 --------------
 
-Linear algebra on :obj:`~galois.FieldArray` arrays/matrices is supported through both native NumPy linear algebra
-functions in :obj:`numpy.linalg` and additional `linear algebra methods
+Linear algebra on :class:`~galois.FieldArray` arrays/matrices is supported through both native NumPy linear algebra
+functions in :mod:`numpy.linalg` and additional `linear algebra methods
 <https://mhostetter.github.io/galois/latest/api/galois.FieldArray/#linear-algebra>`_ not included in NumPy.
 
 Expand any section for more details.

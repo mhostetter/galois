@@ -90,7 +90,7 @@ class _CyclicCode(_LinearCode):
         codeword: ArrayLike,
         erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[False] = False,
+        return_errors: Literal[False] = False,
     ) -> FieldArray: ...
 
     @overload
@@ -99,7 +99,7 @@ class _CyclicCode(_LinearCode):
         codeword: ArrayLike,
         erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[True] = True,
+        return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
     @extend_docstring(
@@ -123,8 +123,8 @@ class _CyclicCode(_LinearCode):
             $$c(x) = c_{n-1} x^{n-1} + \dots + c_1 x + c_0 \in \mathrm{GF}(q)[x]$$
         """,
     )
-    def decode(self, codeword, erasures=None, output="message", errors=False):
-        return super().decode(codeword, erasures=erasures, output=output, errors=errors)
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
+        return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
     def _convert_codeword_to_message(self, codeword: FieldArray) -> FieldArray:
         ns = codeword.shape[-1]  # The number of codeword symbols (could be less than self.n)

@@ -1,4 +1,7 @@
-# ![Galois: A performant NumPy extension for Galois fields and their applications](https://raw.githubusercontent.com/mhostetter/galois/main/logo/galois-heading.png)
+<p align="center">
+  <img alt="Galois wordmark with a cube and orbit" src="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-small.png#gh-light-mode-only" width="480">
+  <img alt="Galois wordmark with a cube and orbit" src="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-white.svg#gh-dark-mode-only" width="480">
+</p>
 
 <div align=center>
   <a href="https://pypi.org/project/galois"><img src="https://img.shields.io/pypi/v/galois"></a>
@@ -18,8 +21,6 @@
 </div>
 
 The `galois` library is a Python 3 package that extends NumPy arrays to operate over finite fields.
-
-> Enjoying the library? Give us a :star: on [GitHub](https://github.com/mhostetter/galois)!
 
 The user creates a [`FieldArray`](https://mhostetter.github.io/galois/latest/api/galois.FieldArray/) subclass using `GF = galois.GF(p**m)`.
 `GF` is a subclass of `np.ndarray` and its constructor `x = GF(array_like)` mimics the signature of `np.array()`. The
@@ -76,9 +77,6 @@ Import the `galois` package in Python.
 
 ```python
 In [1]: import galois
-
-In [2]: galois.__version__
-Out[2]: '0.4.12'
 ```
 
 ### Create a [`FieldArray`](https://mhostetter.github.io/galois/latest/api/galois.FieldArray/) subclass

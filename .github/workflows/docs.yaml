@@ -47,6 +47,9 @@ jobs:
       - name: Install the `galois` package
         run: python3 -m pip install .
 
+      - name: Test IPython highlighting
+        run: python3 -m unittest discover -s docs -p test_ipython_highlighting.py
+
       - name: Run Sphinx to build docs
         run: sphinx-build -b dirhtml -v docs/ docs/build/
 
