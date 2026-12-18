@@ -273,6 +273,7 @@
    :caption: Release Notes
    :hidden:
 
+   release-notes/v0.5.md
    release-notes/v0.4.md
    release-notes/v0.3.md
    release-notes/v0.2.md
