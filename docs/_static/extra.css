@@ -501,6 +501,47 @@
   }
 }
 
+/* Sidebar navigation */
+.md-sidebar--primary .md-nav__link:not(.md-nav__link--active, :hover, :focus-visible) > .objinfo-icon {
+  opacity: 0.75;
+}
+
+/* Leave the drawer's full-height rows and sliding panels to the theme. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav {
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+
+  .md-sidebar--primary .md-nav__item--section > .md-nav__link {
+    margin-bottom: 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .md-sidebar--primary .md-nav[data-md-level="1"] > .md-nav__list > .md-nav__item--nested > .md-nav__link {
+    margin-top: 0.75rem;
+    font-weight: 600;
+  }
+
+  .md-sidebar--primary .md-nav[data-md-level]:not([data-md-level="0"], [data-md-level="1"]) > .md-nav__list {
+    border-inline-start: 1px solid var(--md-typeset-table-color);
+  }
+}
+
+.md-sidebar--secondary .md-nav {
+  line-height: 1.45;
+}
+
+.md-sidebar--secondary .md-nav__title {
+  color: var(--md-default-fg-color);
+  font-weight: 650;
+}
+
+.md-sidebar--secondary .md-nav__link:not(.md-nav__link--active, :hover, :focus-visible) {
+  color: var(--md-default-fg-color--light);
+}
+
 /* Only check group links for the multi-section API index. The primary
    sidebar also contains a copy of the TOC that updates while scrolling. */
 .md-sidebar--primary:has(.md-nav__container > a.md-nav__link--active[href^="#"]:not([href="#"])) .md-nav__link--active,
@@ -514,6 +555,8 @@
   font-weight: 650;
   border-inline-start: 0.15rem solid currentColor;
   padding-inline-start: 0.45rem;
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  border-radius: 0 0.25rem 0.25rem 0;
 }
 
 /* Homepage */
