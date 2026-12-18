@@ -639,7 +639,7 @@
   font-size: 0.9rem;
 }
 
-.galois-home-intro .highlight-bash {
+.galois-home-intro .highlight-console {
   max-width: 20rem;
 }
 
@@ -873,6 +873,11 @@ h1#configuration {
   .md-typeset .highlight pre > code {
     padding-inline: 0.55rem 0;
   }
+
+  /* Fit the install command beside the copy button on narrow phones. */
+  .md-typeset .highlight-console pre > code {
+    font-size: min(0.85em, 3.9vw);
+  }
 }
 
 .md-typeset .highlight pre > .md-clipboard + code {
@@ -895,8 +900,9 @@ h1#configuration {
   background-color: color-mix(in srgb, currentColor 12%, var(--md-code-bg-color));
 }
 
-.md-typeset :is(.highlight-bash, .highlight-console) pre {
-  border-inline-start: 3px solid var(--galois-kind-method-text);
+/* Keep shell prompts out of manually selected commands too. */
+.md-typeset .highlight-console .gp {
+  user-select: none;
 }
 
 /* Top-level navigation */
