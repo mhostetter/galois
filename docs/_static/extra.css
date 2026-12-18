@@ -524,6 +524,21 @@
     font-weight: 600;
   }
 
+  /* Restore the theme's compact row spacing in the API tree. */
+  .md-sidebar--primary .md-nav__item--section:has(.objinfo-icon) {
+    & .md-nav {
+      line-height: 1.3;
+    }
+
+    & > .md-nav__link {
+      margin-bottom: 0;
+    }
+
+    & .md-nav__list > .md-nav__item > .md-nav__link {
+      margin-top: 0.4375rem;
+    }
+  }
+
   .md-sidebar--primary .md-nav[data-md-level]:not([data-md-level="0"], [data-md-level="1"]) > .md-nav__list {
     border-inline-start: 1px solid var(--md-typeset-table-color);
   }
