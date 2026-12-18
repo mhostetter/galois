@@ -820,7 +820,7 @@ h1#configuration {
   border-inline-start: 2px solid var(--md-typeset-table-color);
 }
 
-/* Keep the copy control outside the horizontally scrolling code. */
+/* Reserve space inside the scrollable code so the scrollbar spans the full block. */
 .md-typeset .highlight pre {
   background-color: color-mix(in srgb, var(--md-code-bg-color) 97%, var(--md-default-fg-color));
   border: 1px solid var(--md-typeset-table-color);
@@ -839,12 +839,13 @@ h1#configuration {
   }
 }
 
-.md-typeset .highlight pre:has(> .md-clipboard) {
-  padding-inline-end: 2.35em;
+.md-typeset .highlight pre > .md-clipboard + code {
+  padding-inline-end: 1.9rem;
 }
 
 .md-typeset .highlight pre > .md-clipboard {
   top: 0.55em;
+  background-color: inherit;
   right: 0.35em;
   width: 1.9em;
   height: 1.9em;
@@ -855,7 +856,7 @@ h1#configuration {
 
 .md-typeset .highlight pre > .md-clipboard:is(:hover, :focus-visible) {
   color: var(--galois-kind-method-text);
-  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  background-color: color-mix(in srgb, currentColor 12%, var(--md-code-bg-color));
 }
 
 .md-typeset :is(.highlight-bash, .highlight-console) pre {
