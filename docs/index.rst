@@ -274,12 +274,12 @@
    :hidden:
 
    release-notes/v0.4.md
-   release-notes/unreleased.md
-   release-notes/versioning.rst
    release-notes/v0.3.md
    release-notes/v0.2.md
    release-notes/v0.1.md
    release-notes/v0.0.md
+   release-notes/versioning.rst
+   release-notes/unreleased.md
 
 .. toctree::
    :caption: Index
