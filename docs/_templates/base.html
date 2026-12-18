@@ -12,6 +12,12 @@ You're not viewing the latest version.
   <div class="md-content" data-md-component="content">
     <article class="md-content__inner md-typeset" role="main">
       {{ sphinx_immaterial_set_body(self.body()) }}
+      {% if api_name %}
+        <header class="galois-api-heading">
+          <h1>{% for part in api_name.split(".") %}{{ part | e }}{% if not loop.last %}.<wbr>{% endif %}{% endfor %}</h1>
+          <span>{{ api_kind | e }}</span>
+        </header>
+      {% endif %}
       {{ self.content() }}
     </article>
     {% if (page.previous_page or page.next_page) and "footer" not in (page.meta.hide or []) %}

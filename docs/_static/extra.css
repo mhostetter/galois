@@ -1153,6 +1153,41 @@ h1#configuration {
     var(--galois-signature-kind-fill, var(--md-typeset-table-color)) 45%, var(--md-typeset-table-color));
 }
 
+/* API detail pages */
+.md-typeset .galois-api-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.md-content__inner .galois-api-heading h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.galois-api-heading > span {
+  padding: 0.16rem 0.48rem;
+  border-radius: 0.35rem;
+  color: var(--galois-kind-method-text);
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
+.md-typeset .galois-api-heading + dl.objdesc > dt.sig {
+  padding: 0.65rem clamp(0.45rem, 1.5vw, 0.85rem);
+  border-inline-start-width: 3px;
+  border-radius: 0 0.35rem 0.35rem 0;
+  line-height: 1.6;
+}
+
+.md-typeset .galois-api-heading + dl.objdesc > dt.sig > .sig-name {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+}
+
 .md-typeset a.reference > code.xref.py {
   font-weight: 600;
 }
