@@ -790,6 +790,62 @@ def resolve_numpy_log_reference(app, env, node, contnode):
     return resolve_reference_detect_inventory(env, reference, contnode)
 
 
+def order_release_notes(app, doctree):
+    """Sort parsed sections before Sphinx collects the TOC, preserving Markdown anchors."""
+    if not re.fullmatch(r"release-notes/v\d+\.\d+", app.env.docname):
+        return
+
+    page = next(doctree.findall(nodes.section))
+    releases = [child for child in page if isinstance(child, nodes.section)]
+    releases.sort(key=lambda section: int(section[0].astext().rsplit(".", 1)[1]), reverse=True)
+    for release in releases:
+        page.remove(release)
+        page += release
+
+
+def style_release_notes(app, doctree, docname):
+    """Add presentation metadata only after navigation titles have been collected."""
+    if not re.fullmatch(r"release-notes/(v\d+\.\d+|unreleased)", docname):
+        return
+
+    page = next(doctree.findall(nodes.section))
+    published = not docname.endswith("/unreleased")
+    if published:
+        page[0].insert(0, nodes.Text("Release notes · "))
+
+    releases = [child for child in page if isinstance(child, nodes.section)]
+    for index, release in enumerate(releases):
+        entry = nodes.container(classes=["release-entry"])
+        page.replace(release, entry)
+        entry += release
+        if published:
+            release[1]["classes"].append("release-date")
+            if index == 0 and len(releases) > 1:
+                release[0] += nodes.inline("", "Latest in series", classes=["release-latest"])
+
+        for group in release:
+            if isinstance(group, nodes.section):
+                category = nodes.make_id(group[0].astext())
+                group[0]["classes"].extend(["release-category", f"release-{category}"])
+                if category == "contributors":
+                    add_contributor_avatars(group)
+
+
+def add_contributor_avatars(group):
+    """Use the existing profile links for decorative, lazy-loaded GitHub avatars."""
+    for item in group.findall(nodes.list_item):
+        profile = next(item.findall(nodes.reference), None)
+        if profile is None:
+            continue
+        match = re.fullmatch(r"https://github\.com/([\w-]+)/?", profile.get("refuri", ""))
+        if match:
+            avatar = (
+                f'<img class="release-avatar" src="https://avatars.githubusercontent.com/{match[1]}?s=64" '
+                'alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">'
+            )
+            item[0].insert(0, nodes.raw("", avatar, format="html"))
+
+
 def highlight_markdown_inline_code(app, doctree, docname):
     """
     Apply the default inline lexer to MyST code spans, which bypass the reStructuredText default role.
@@ -878,6 +934,8 @@ def setup(app):
     app.connect("html-page-context", api_index_context)
     app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
+    app.connect("doctree-read", order_release_notes, priority=400)
+    app.connect("doctree-resolved", style_release_notes)
     app.connect("doctree-resolved", highlight_markdown_inline_code)
     app.connect("missing-reference", resolve_numpy_log_reference)
     app.connect("autodoc-skip-member", autodoc_skip_member)

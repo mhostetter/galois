@@ -1391,3 +1391,127 @@ h1#configuration {
   background-color: var(--md-default-bg-color--lighter);
   color: var(--md-default-fg-color);
 }
+
+/* Release history */
+.md-content__inner .release-entry {
+  --release-accent: var(--galois-kind-method-text);
+  position: relative;
+  margin-inline-start: 0.3rem;
+  padding: 0 0 1.2rem clamp(0.8rem, 2vw, 1.4rem);
+  border-inline-start: 1px solid var(--md-typeset-table-color);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem auto auto -0.28rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--release-accent);
+    box-shadow: 0 0 0 0.18rem var(--md-default-bg-color);
+  }
+
+  &:has(+ .release-entry)::after {
+    content: "";
+    display: block;
+    margin-top: 1.2rem;
+    border-bottom: 1px solid var(--md-typeset-table-color);
+  }
+
+  & > h2 {
+    display: inline-block;
+    margin: 0 0.6rem 0 0;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .release-date {
+    display: inline-block;
+    margin: 0.25rem 0;
+    vertical-align: middle;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.72rem;
+
+    & em {
+      font-style: normal;
+    }
+  }
+
+  & .release-latest,
+  & > .release-category {
+    width: fit-content;
+    padding: 0.18rem 0.48rem;
+    border-radius: 0.3rem;
+    color: var(--release-accent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: normal;
+  }
+
+  & .release-latest {
+    margin-inline-start: 0.55rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  & > .release-category {
+    margin: 1rem 0 0.45rem;
+
+    & .headerlink {
+      position: absolute;
+      margin-inline-start: 0.6rem;
+    }
+  }
+
+  & .release-breaking-changes {
+    --release-accent: var(--galois-api-default);
+  }
+
+  & :is(.release-fixes, .release-performance) {
+    --release-accent: var(--galois-code-class);
+  }
+
+  & :is(.release-changes, .release-documentation) {
+    --release-accent: var(--galois-api-parameter);
+  }
+
+  & > ul {
+    margin-block: 0.5rem 0;
+  }
+
+  & > ul > li::marker {
+    color: var(--md-default-fg-color--lighter);
+  }
+
+  & > .release-contributors {
+    width: auto;
+    margin-top: 0.8rem;
+    padding: 0;
+    color: var(--md-default-fg-color--light);
+    background: none;
+  }
+
+  & .release-contributors + ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+    list-style: none;
+
+    & .release-avatar {
+      width: 1.4rem;
+      height: 1.4rem;
+      margin-inline-end: 0.4rem;
+      border-radius: 50%;
+      vertical-align: middle;
+      background-color: var(--md-code-bg-color);
+      box-shadow: 0 0 0 1px var(--md-typeset-table-color);
+    }
+
+    & :is(li, p) {
+      margin: 0;
+    }
+  }
+}
