@@ -826,6 +826,22 @@ def format_api_synopses(app, env):
         synopses[name] = re.sub(r"\$([^$]+)\$", format_search_math, synopsis)
 
 
+def api_detail_context(app, pagename, templatename, context, doctree):
+    """Identify the public object before any nested member summaries."""
+    if not pagename.startswith("api/galois.") or doctree is None:
+        return
+
+    desc = next(doctree.findall(addnodes.desc), None)
+    if desc is None:
+        return
+
+    name = pagename.removeprefix("api/")
+    kind = get_class_member_kind(name, desc["objtype"]) or desc["objtype"]
+    labels = {"classmethod": "Class method", "classproperty": "Class property", "data": "Type alias"}
+    context["api_name"] = name
+    context["api_kind"] = "Constructor" if name.endswith(".__init__") else labels.get(kind, kind.capitalize())
+
+
 def api_index_context(app, pagename, templatename, context, doctree):
     """Group public API pages by short name, keeping overloads and aliases together."""
     if templatename != "genindex.html":
@@ -858,6 +874,7 @@ def setup(app):
     monkey_patch_sidebar_class_members()
     # Register the anchors before the table of contents collector reads the doctree.
     app.connect("env-updated", format_api_synopses)
+    app.connect("html-page-context", api_detail_context)
     app.connect("html-page-context", api_index_context)
     app.connect("doctree-read", split_arithmetic_summaries, priority=400)
     app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
