@@ -863,6 +863,35 @@ h1#configuration {
   border-radius: 0.45rem;
 }
 
+/* Attach the filename to the code with a single shared divider. */
+.md-typeset .literal-block-wrapper .code-block-caption {
+  & > .filename {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--md-typeset-table-color);
+    border-radius: 0.45rem 0.45rem 0 0;
+    background-color: var(--md-default-bg-color--light);
+    color: var(--md-default-fg-color--light);
+    font: 600 0.7rem/1.5 var(--md-code-font-family);
+    overflow-wrap: anywhere;
+  }
+
+  & > .filename::before {
+    content: "";
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-inline-end: 0.5em;
+    vertical-align: -0.2em;
+    background-color: currentColor;
+    mask: url("icons/file.svg") center / contain no-repeat;
+  }
+
+  & + .notranslate pre {
+    border-top: 0;
+    border-radius: 0 0 0.45rem 0.45rem;
+  }
+}
+
 .md-typeset .highlight pre > code {
   background-color: transparent;
   padding-block: 1em;
