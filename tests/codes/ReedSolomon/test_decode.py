@@ -47,7 +47,7 @@ def test_odd_characteristic():
     codeword = rs.encode(message)
     err_codeword = codeword.copy()
     err_codeword[0] += rs.field(1)
-    decoded_message, num_errors = rs.decode(err_codeword, errors=True)
+    decoded_message, num_errors = rs.decode(err_codeword, return_errors=True)
     assert num_errors == 1
     assert np.array_equal(decoded_message, message)
 
@@ -76,7 +76,7 @@ def test_errors_and_erasures(q):
         errors[error_idxs] = True
         c[errors] += rs.field.Random(1, low=1)  # Introduce errors
 
-        decoded_message, n_corrected = rs.decode(c, erasures=erasures, errors=True)
+        decoded_message, n_corrected = rs.decode(c, erasures=erasures, return_errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors
 
@@ -106,6 +106,6 @@ def test_errors_and_erasures_shortened(q):
         errors[error_idxs] = True
         c[errors] += rs.field.Random(1, low=1)  # Introduce errors
 
-        decoded_message, n_corrected = rs.decode(c, erasures=erasures, errors=True)
+        decoded_message, n_corrected = rs.decode(c, erasures=erasures, return_errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors
