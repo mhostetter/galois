@@ -385,10 +385,6 @@
     padding-top: 1.1rem;
     border-top: 1px solid var(--md-typeset-table-color);
   }
-
-  & .highlight pre {
-    border: 1px solid var(--md-typeset-table-color);
-  }
 }
 
 /* Alphabetical API directory */
@@ -621,11 +617,6 @@
   margin-bottom: 0;
 }
 
-.md-typeset .galois-home-example .highlight pre {
-  border: 1px solid var(--md-typeset-table-color);
-  background-color: var(--md-default-bg-color);
-}
-
 .md-typeset .galois-home-example .tabbed-block > p:last-child {
   margin-bottom: 0;
   min-height: 4.8em;
@@ -778,18 +769,54 @@ h1#configuration {
   }
 
   .galois-home-example pre code {
-    padding-inline: 0.55rem;
     font-size: clamp(0.59rem, 3.5vw, 0.7rem);
   }
 }
 
-.md-typeset .highlight pre,
 .md-typeset .objdesc > .sig {
   border-inline-start: 2px solid var(--md-typeset-table-color);
 }
 
+/* Keep the copy control outside the horizontally scrolling code. */
 .md-typeset .highlight pre {
+  background-color: color-mix(in srgb, var(--md-code-bg-color) 97%, var(--md-default-fg-color));
+  border: 1px solid var(--md-typeset-table-color);
   border-radius: 0.45rem;
+}
+
+.md-typeset .highlight pre > code {
+  background-color: transparent;
+  padding-block: 1em;
+  line-height: 1.55;
+}
+
+@media (max-width: 36em) {
+  .md-typeset .highlight pre > code {
+    padding-inline: 0.55rem 0;
+  }
+}
+
+.md-typeset .highlight pre:has(> .md-clipboard) {
+  padding-inline-end: 2.35em;
+}
+
+.md-typeset .highlight pre > .md-clipboard {
+  top: 0.55em;
+  right: 0.35em;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 0.3rem;
+  color: var(--galois-code-prompt);
+  transition: background-color 150ms, color 150ms;
+}
+
+.md-typeset .highlight pre > .md-clipboard:is(:hover, :focus-visible) {
+  color: var(--galois-kind-method-text);
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.md-typeset :is(.highlight-bash, .highlight-console) pre {
+  border-inline-start: 3px solid var(--galois-kind-method-text);
 }
 
 /* Top-level navigation */
@@ -1103,7 +1130,7 @@ h1#configuration {
   color: var(--md-default-fg-color--light);
 }
 
-.md-typeset .highlight pre .gp {
+.md-typeset .highlight pre :is(.gp, .gh) {
   color: var(--galois-code-prompt);
 }
 
@@ -1115,7 +1142,7 @@ h1#configuration {
   --md-code-hl-number-color: #a1392d;
   --md-code-hl-comment-color: #506451;
   --galois-code-module: #00656d;
-  --galois-code-prompt: #6d6a63;
+  --galois-code-prompt: #656259;
 }
 
 [data-md-color-scheme="slate"] :is(.highlight-ipython, .highlight-ipython3) {
@@ -1125,7 +1152,7 @@ h1#configuration {
   --md-code-hl-number-color: #ffa08e;
   --md-code-hl-comment-color: #a2b49d;
   --galois-code-module: #6dd7dc;
-  --galois-code-prompt: #919189;
+  --galois-code-prompt: #a6a69d;
 }
 
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) {
@@ -1137,10 +1164,6 @@ h1#configuration {
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .nn,
 .md-typeset code.highlight-ipython .nn {
   color: var(--galois-code-module);
-}
-
-.md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .gh {
-  color: var(--galois-code-prompt);
 }
 
 /* Pygments retains the generic output class on these IPython subtokens. */
