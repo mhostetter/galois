@@ -6,6 +6,14 @@ on:
   pull_request:
     branches: [main, develop]
   workflow_call:
+    inputs:
+      ref:
+        description: Optional Git ref to build
+        type: string
+    outputs:
+      sha:
+        description: Commit used to build the wheel
+        value: ${{ jobs.build-wheel.outputs.sha }}
 
 permissions:
   contents: read
@@ -14,9 +22,13 @@ jobs:
   build-wheel:
     name: Wheel
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0  # Fetch all commits and tags, needed for intermediate versions
 
       - name: Set up Python 3.13
