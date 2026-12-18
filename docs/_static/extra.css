@@ -110,14 +110,17 @@
 [data-md-color-scheme="slate"] {
   --galois-callout-warning: #efbe65;
   --galois-callout-caution: #f3a576;
-  --galois-hero-start: #332e23;
-  --galois-hero-end: #232620;
+  /* Warm charcoal surfaces, from the page to floating panels. */
+  --galois-surface: #2b2c27;
+  --galois-elevated: #363731;
+  --galois-hero-start: #3e382b;
+  --galois-hero-end: #30362f;
   --galois-action-bg: #ddb565;
   --galois-action-fg: #292319;
-  --md-default-bg-color: #1c1d1b;
-  --md-default-bg-color--light: #242521;
-  --md-default-bg-color--lighter: #2a2b25;
-  --md-default-bg-color--lightest: #34352e;
+  --md-default-bg-color: #191a18;
+  --md-default-bg-color--light: #232420;
+  --md-default-bg-color--lighter: var(--galois-surface);
+  --md-default-bg-color--lightest: var(--galois-elevated);
   --md-default-fg-color: #f3ebdb;
   --md-default-fg-color--light: #d2cab9;
   --md-default-fg-color--lighter: #b5ae9e;
@@ -125,9 +128,10 @@
   --md-typeset-a-color: #e4bd76;
   --md-accent-fg-color: #f2cc85;
   --md-accent-fg-color--transparent: #ddb56526;
-  --md-accent-bg-color: #1c1d1b;
-  --md-accent-bg-color--light: #1c1d1bb3;
-  --md-code-bg-color: #282922;
+  --md-accent-bg-color: #191a18;
+  --md-accent-bg-color--light: #191a18b3;
+  --md-code-bg-color: var(--galois-surface);
+  --md-admonition-bg-color: var(--md-default-bg-color--light);
   --galois-api-parameter: var(--galois-parameter-blue);
   --galois-api-default: #ffab9e;
   --galois-api-type: #c3c0b2;
@@ -156,10 +160,27 @@
   --md-code-hl-number-color: #f8a18f;
   --md-code-hl-constant-color: #ffab9e;
   --md-code-hl-comment-color: #a8ab9d;
-  --md-typeset-table-color: #4d4738;
+  --md-typeset-table-color: #514e42;
   --md-typeset-ins-color: #215540;
   --md-typeset-del-color: #613631;
   --md-typeset-mark-color: #5b471b;
+
+  & .md-typeset table.data:not(.plain) {
+    background-color: var(--galois-surface);
+  }
+
+  & .md-search {
+    --md-default-bg-color: var(--galois-elevated);
+    --md-default-bg-color--light: var(--galois-surface);
+  }
+
+  & .md-typeset .galois-home-example {
+    box-shadow: 0 0.3rem 1rem #0002;
+  }
+
+  & .galois-home-example .highlight pre {
+    background-color: var(--md-default-bg-color--light);
+  }
 }
 
 /* Keep the theme's accessible labels and tooltips on the API symbols. */
