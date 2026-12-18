@@ -208,18 +208,10 @@ class FLFSR(_LFSR):
         directly. The taps are simply the feedback coefficients $[-a_1, -a_2, \dots, -a_n]$ in a fixed left-to-right
         order that matches the chosen shift direction.
 
-        .. code-block:: text
-            :caption: Fibonacci LFSR Configuration
+        .. container:: lfsr-diagram
 
-               y[t]
-                +--------------+<-------------+<-------------+<-------------+
-                |              ^              ^              ^              |
-                |              | -a_1         | -a_2         | -a_{n-1}     | -a_n
-                |              | T[0]         | T[1]         | T[n-2]       | T[n-1]
-                |  +--------+  |  +--------+  |              |  +--------+  |
-                +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t-n]
-                   +--------+     +--------+                    +--------+
-                     y[t-1]         y[t-2]                        y[t-n]
+            .. image:: /figures/flfsr.svg
+                :alt: Fibonacci LFSR shifting right and summing the weighted register values along the feedback path.
 
         The state vector is stored left-to-right as $S = [S_0, S_1, \dots, S_{n-1}]$.
 
@@ -879,17 +871,10 @@ class GLFSR(_LFSR):
         directly. The taps are simply the feedback coefficients $[-a_n, -a_{n-1}, \dots, -a_1]$ in a fixed left-to-right
         order that matches the chosen shift direction.
 
-        .. code-block:: text
-           :caption: Galois LFSR Configuration
+        .. container:: lfsr-diagram
 
-            +--------------+<-------------+<-------------+<-------------+
-            |              |              |              |              |
-            | -a_n         | -a_{n-1}     | -a_{n-2}     | -a_1         |
-            | T[0]         | T[1]         | T[2]         | T[n-1]       |
-            |  +--------+  v  +--------+  v              v  +--------+  |
-            +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t]
-               +--------+     +--------+                    +--------+
-                                                              y[t+1]
+            .. image:: /figures/glfsr.svg
+                :alt: Galois LFSR shifting right with the output fed back through a multiplier at each stage.
 
         The shift register taps $T$ are defined left-to-right as $T = [T_0, T_1, \dots, T_{n-2}, T_{n-1}]$.
         The state vector $S$ is also defined left-to-right as $S = [S_0, S_1, \dots, S_{n-2}, S_{n-1}]$.
