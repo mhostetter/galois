@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.537508827df45559d.min.css?v=70d69222" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=1cb824d9" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=925e0833" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -96,12 +96,17 @@
             <div class="md-banner__inner md-grid md-typeset">
               
 You're not viewing the latest version.
-<a href="../../..">
+<a href="../../../latest/">
   <strong>Click here to go to latest.</strong>
 </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            
+<script>
+  if (__md_get("__outdated", sessionStorage, new URL("../..", location.href))) {
+    document.querySelector('[data-md-component="outdated"]').hidden = false;
+  }
+</script>
           </aside>
         
       </div>
@@ -113,6 +118,9 @@ You're not viewing the latest version.
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     <label class="md-header__button md-icon" for="__drawer">
       
@@ -310,7 +318,7 @@ You're not viewing the latest version.
         
   
   <li class="md-tabs__item md-tabs__item--active">
-    <a href="../versioning/" class="md-tabs__link">
+    <a href="../v0.4/" class="md-tabs__link">
       
         <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
@@ -361,6 +369,9 @@ You're not viewing the latest version.
   <label class="md-nav__title" for="__drawer">
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     galois
   </label>
@@ -12788,12 +12799,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../versioning/" class="md-nav__link">
+      <a href="../v0.4/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Versioning</span>
+    <span>v0.<wbr>4</span>
     
   </span>
   
@@ -12836,12 +12847,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../v0.4/" class="md-nav__link">
+      <a href="../versioning/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>v0.<wbr>4</span>
+    <span>Versioning</span>
     
   </span>
   
@@ -13122,13 +13133,15 @@ You're not viewing the latest version.
     <article class="md-content__inner md-typeset" role="main">
       
       
+      
                   
 
 
-<h1 id="v0-2">v0.2<a class="headerlink" href="#v0-2" title="Link to this heading">¶</a></h1>
+<h1 id="v0-2">Release notes · v0.2<a class="headerlink" href="#v0-2" title="Link to this heading">¶</a></h1>
+<div class="release-entry docutils container">
 <h2 id="v0-2-0">v0.2.0<a class="headerlink" href="#v0-2-0" title="Link to this heading">¶</a></h2>
-<p><em>Released November 17, 2022</em></p>
-<h3 id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h3>
+<p class="release-date"><em>Released November 17, 2022</em></p>
+<h3 class="release-category release-breaking-changes" id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Refactored FEC classes and usage. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/413">#413</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/435">#435</a>)</p>
 <ul>
@@ -13175,17 +13188,18 @@ You're not viewing the latest version.
 </ul>
 </li>
 </ul>
-<h3 id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">output</span><span class="o">=</span><span class="s2">"codeword"</span></code> keyword argument to FEC <code class="code highlight docutils literal highlight-ipython"><span class="nf">encode</span><span class="p">()</span></code> methods. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/435">#435</a>)</p></li>
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">output</span><span class="o">=</span><span class="s2">"message"</span></code> keyword argument to FEC <code class="code highlight docutils literal highlight-ipython"><span class="nf">decode</span><span class="p">()</span></code> methods. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/435">#435</a>)</p></li>
 <li><p>Standardized NumPy scalar return types (<code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">bool_</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">int64</span></code>) to Python types (<code class="code highlight docutils literal highlight-ipython"><span class="nb">bool</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nb">int</span></code>). For example, in <a class="reference external" href="https://mhostetter.github.io/galois/v0.2.0/api/galois.FieldArray.multiplicative_order/"><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span></code></a>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/437">#437</a>)</p></li>
 <li><p>Improved documentation and published docs for pre-release versions (e.g., <code class="code highlight docutils literal highlight-ipython"><span class="n">v0</span><span class="mf">.3</span><span class="o">.</span><span class="na">x</span></code>).</p></li>
 </ul>
-<h3 id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
+</div>
 
 
 
@@ -13333,12 +13347,17 @@ You're not viewing the latest version.
     </div>
     
     
-    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link", "content.code.copy"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
     
       
+  
         <script src="../../_static/sphinx_immaterial_theme.32136f45f91ae6956.min.js?v=a7a9472a"></script>
         <script src="../../_static/design-tabs.js?v=f930bc37"></script>
         <script src="../../_static/search.js?v=0dbcceb7"></script>
+        <script src="../../_static/copy.js?v=5cd0a2a4"></script>
+        <script src="../../_static/overloads.js?v=43f6804f"></script>
     
+  
+
   </body>
 </html>

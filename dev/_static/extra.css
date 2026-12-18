@@ -110,14 +110,17 @@
 [data-md-color-scheme="slate"] {
   --galois-callout-warning: #efbe65;
   --galois-callout-caution: #f3a576;
-  --galois-hero-start: #332e23;
-  --galois-hero-end: #232620;
+  /* Warm charcoal surfaces, from the page to floating panels. */
+  --galois-surface: #2b2c27;
+  --galois-elevated: #363731;
+  --galois-hero-start: #3e382b;
+  --galois-hero-end: #30362f;
   --galois-action-bg: #ddb565;
   --galois-action-fg: #292319;
-  --md-default-bg-color: #1c1d1b;
-  --md-default-bg-color--light: #242521;
-  --md-default-bg-color--lighter: #2a2b25;
-  --md-default-bg-color--lightest: #34352e;
+  --md-default-bg-color: #191a18;
+  --md-default-bg-color--light: #232420;
+  --md-default-bg-color--lighter: var(--galois-surface);
+  --md-default-bg-color--lightest: var(--galois-elevated);
   --md-default-fg-color: #f3ebdb;
   --md-default-fg-color--light: #d2cab9;
   --md-default-fg-color--lighter: #b5ae9e;
@@ -125,9 +128,10 @@
   --md-typeset-a-color: #e4bd76;
   --md-accent-fg-color: #f2cc85;
   --md-accent-fg-color--transparent: #ddb56526;
-  --md-accent-bg-color: #1c1d1b;
-  --md-accent-bg-color--light: #1c1d1bb3;
-  --md-code-bg-color: #282922;
+  --md-accent-bg-color: #191a18;
+  --md-accent-bg-color--light: #191a18b3;
+  --md-code-bg-color: var(--galois-surface);
+  --md-admonition-bg-color: var(--md-default-bg-color--light);
   --galois-api-parameter: var(--galois-parameter-blue);
   --galois-api-default: #ffab9e;
   --galois-api-type: #c3c0b2;
@@ -156,10 +160,27 @@
   --md-code-hl-number-color: #f8a18f;
   --md-code-hl-constant-color: #ffab9e;
   --md-code-hl-comment-color: #a8ab9d;
-  --md-typeset-table-color: #4d4738;
+  --md-typeset-table-color: #514e42;
   --md-typeset-ins-color: #215540;
   --md-typeset-del-color: #613631;
   --md-typeset-mark-color: #5b471b;
+
+  & .md-typeset table.data:not(.plain) {
+    background-color: var(--galois-surface);
+  }
+
+  & .md-search {
+    --md-default-bg-color: var(--galois-elevated);
+    --md-default-bg-color--light: var(--galois-surface);
+  }
+
+  & .md-typeset .galois-home-example {
+    box-shadow: 0 0.3rem 1rem #0002;
+  }
+
+  & .galois-home-example .highlight pre {
+    background-color: var(--md-default-bg-color--light);
+  }
 }
 
 /* Keep the theme's accessible labels and tooltips on the API symbols. */
@@ -385,10 +406,6 @@
     padding-top: 1.1rem;
     border-top: 1px solid var(--md-typeset-table-color);
   }
-
-  & .highlight pre {
-    border: 1px solid var(--md-typeset-table-color);
-  }
 }
 
 /* Alphabetical API directory */
@@ -505,6 +522,62 @@
   }
 }
 
+/* Sidebar navigation */
+.md-sidebar--primary .md-nav__link:not(.md-nav__link--active, :hover, :focus-visible) > .objinfo-icon {
+  opacity: 0.75;
+}
+
+/* Leave the drawer's full-height rows and sliding panels to the theme. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav {
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+
+  .md-sidebar--primary .md-nav__item--section > .md-nav__link {
+    margin-bottom: 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .md-sidebar--primary .md-nav[data-md-level="1"] > .md-nav__list > .md-nav__item--nested > .md-nav__link {
+    margin-top: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Restore the theme's compact row spacing in the API tree. */
+  .md-sidebar--primary .md-nav__item--section:has(.objinfo-icon) {
+    & .md-nav {
+      line-height: 1.3;
+    }
+
+    & > .md-nav__link {
+      margin-bottom: 0;
+    }
+
+    & .md-nav__list > .md-nav__item > .md-nav__link {
+      margin-top: 0.4375rem;
+    }
+  }
+
+  .md-sidebar--primary .md-nav[data-md-level]:not([data-md-level="0"], [data-md-level="1"]) > .md-nav__list {
+    border-inline-start: 1px solid var(--md-typeset-table-color);
+  }
+}
+
+.md-sidebar--secondary .md-nav {
+  line-height: 1.45;
+}
+
+.md-sidebar--secondary .md-nav__title {
+  color: var(--md-default-fg-color);
+  font-weight: 650;
+}
+
+.md-sidebar--secondary .md-nav__link:not(.md-nav__link--active, :hover, :focus-visible) {
+  color: var(--md-default-fg-color--light);
+}
+
 /* Only check group links for the multi-section API index. The primary
    sidebar also contains a copy of the TOC that updates while scrolling. */
 .md-sidebar--primary:has(.md-nav__container > a.md-nav__link--active[href^="#"]:not([href="#"])) .md-nav__link--active,
@@ -518,6 +591,8 @@
   font-weight: 650;
   border-inline-start: 0.15rem solid currentColor;
   padding-inline-start: 0.45rem;
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  border-radius: 0 0.25rem 0.25rem 0;
 }
 
 /* Homepage */
@@ -564,7 +639,7 @@
   font-size: 0.9rem;
 }
 
-.galois-home-intro .highlight-bash {
+.galois-home-intro .highlight-console {
   max-width: 20rem;
 }
 
@@ -619,11 +694,6 @@
 
 .md-typeset .galois-home-example .tabbed-set {
   margin-bottom: 0;
-}
-
-.md-typeset .galois-home-example .highlight pre {
-  border: 1px solid var(--md-typeset-table-color);
-  background-color: var(--md-default-bg-color);
 }
 
 .md-typeset .galois-home-example .tabbed-block > p:last-child {
@@ -778,18 +848,90 @@ h1#configuration {
   }
 
   .galois-home-example pre code {
-    padding-inline: 0.55rem;
     font-size: clamp(0.59rem, 3.5vw, 0.7rem);
   }
 }
 
-.md-typeset .highlight pre,
 .md-typeset .objdesc > .sig {
   border-inline-start: 2px solid var(--md-typeset-table-color);
 }
 
+/* Reserve space inside the scrollable code so the scrollbar spans the full block. */
 .md-typeset .highlight pre {
+  background-color: color-mix(in srgb, var(--md-code-bg-color) 97%, var(--md-default-fg-color));
+  border: 1px solid var(--md-typeset-table-color);
   border-radius: 0.45rem;
+}
+
+/* Attach the filename to the code with a single shared divider. */
+.md-typeset .literal-block-wrapper .code-block-caption {
+  & > .filename {
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--md-typeset-table-color);
+    border-radius: 0.45rem 0.45rem 0 0;
+    background-color: var(--md-default-bg-color--light);
+    color: var(--md-default-fg-color--light);
+    font: 600 0.7rem/1.5 var(--md-code-font-family);
+    overflow-wrap: anywhere;
+  }
+
+  & > .filename::before {
+    content: "";
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-inline-end: 0.5em;
+    vertical-align: -0.2em;
+    background-color: currentColor;
+    mask: url("icons/file.svg") center / contain no-repeat;
+  }
+
+  & + .notranslate pre {
+    border-top: 0;
+    border-radius: 0 0 0.45rem 0.45rem;
+  }
+}
+
+.md-typeset .highlight pre > code {
+  background-color: transparent;
+  padding-block: 1em;
+  line-height: 1.55;
+}
+
+@media (max-width: 36em) {
+  .md-typeset .highlight pre > code {
+    padding-inline: 0.55rem 0;
+  }
+
+  /* Fit the install command beside the copy button on narrow phones. */
+  .md-typeset .highlight-console pre > code {
+    font-size: min(0.85em, 3.9vw);
+  }
+}
+
+.md-typeset .highlight pre > .md-clipboard + code {
+  padding-inline-end: 1.9rem;
+}
+
+.md-typeset .highlight pre > .md-clipboard {
+  top: 0.55em;
+  background-color: inherit;
+  right: 0.35em;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 0.3rem;
+  color: var(--galois-code-prompt);
+  transition: background-color 150ms, color 150ms;
+}
+
+.md-typeset .highlight pre > .md-clipboard:is(:hover, :focus-visible) {
+  color: var(--galois-kind-method-text);
+  background-color: color-mix(in srgb, currentColor 12%, var(--md-code-bg-color));
+}
+
+/* Keep shell prompts out of manually selected commands too. */
+.md-typeset .highlight-console .gp {
+  user-select: none;
 }
 
 /* Top-level navigation */
@@ -828,19 +970,77 @@ h1#configuration {
   padding-block: 0.2rem;
 }
 
-@media (max-width: 59.99em) {
-  .md-header__inner .md-header__title {
-    margin-inline: 0.25rem;
-  }
+/* The theme inserts the version picker next to the redundant project title. */
+.md-header__inner .md-header__title {
+  margin-inline: 0.35rem;
+  min-width: 0;
 }
 
-/* The home link already displays the project name as a wordmark. */
-.md-header__title .md-header__topic:first-child {
-  visibility: hidden;
+.md-header__topic:first-child > .md-ellipsis,
+.galois-version-fallback {
+  display: none;
 }
 
 .md-header__button.md-logo {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Standalone builds have no versions.json and therefore no picker. */
+.md-header__inner:not(:has(.md-version)) .galois-version-fallback,
+.md-header__inner .md-version__current {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.17rem 0.38rem;
+  margin: 0;
+  border-radius: 0.3rem;
+  background-color: color-mix(in srgb, var(--galois-mint) 12%, transparent);
+  color: #a2eacb;
+  font: 600 0.65rem/1.4 var(--md-code-font-family);
+}
+
+.md-version__current:is(:hover, :focus-visible),
+.md-version:focus-within .md-version__current {
+  background-color: color-mix(in srgb, var(--galois-mint) 22%, transparent);
+}
+
+.md-version__current:focus-visible {
+  outline: 2px solid var(--galois-mint);
+  outline-offset: 2px;
+}
+
+.md-header__inner .md-version__list {
+  top: 100%;
+  inset-inline-start: 0;
+  margin: 0;
+  border-radius: 0.4rem;
+  background-color: var(--galois-elevated, var(--md-default-bg-color));
+  font: 0.7rem/1.4 var(--md-code-font-family);
+}
+
+.md-header__inner .md-version:is(:hover, :focus-within) .md-version__list {
+  max-height: min(18rem, 60vh);
+  box-shadow: var(--md-shadow-z2), 0 0 0 1px var(--md-typeset-table-color);
+}
+
+.md-version .md-version__link:is(:hover, :focus) {
+  color: var(--galois-kind-method-text);
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+@media (max-width: 24em) {
+  .md-header__inner .md-header__button {
+    margin-inline: 0;
+  }
+
+  .md-header__inner .md-header__button.md-logo img {
+    height: 1.25rem;
+  }
+
+  .md-header__inner:not(:has(.md-version)) .galois-version-fallback {
+    display: none;
+  }
 }
 
 .md-header__button.md-logo img,
@@ -1082,6 +1282,127 @@ h1#configuration {
     var(--galois-signature-kind-fill, var(--md-typeset-table-color)) 45%, var(--md-typeset-table-color));
 }
 
+/* Keep the register labels legible on narrow screens. */
+.md-typeset .lfsr-diagram {
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+
+.md-typeset .lfsr-diagram img {
+  display: block;
+  width: 100%;
+  min-width: 28rem;
+}
+
+[data-md-color-scheme="slate"] .lfsr-diagram img {
+  filter: invert(94%);
+}
+
+/* API detail pages */
+.md-typeset .galois-api-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+  margin-bottom: 1rem;
+}
+
+.md-content__inner .galois-api-heading h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.galois-api-heading > span {
+  padding: 0.16rem 0.48rem;
+  border-radius: 0.35rem;
+  color: var(--galois-kind-method-text);
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
+.md-typeset .galois-api-heading + dl.objdesc > dt.sig {
+  padding: 0.65rem clamp(0.45rem, 1.5vw, 0.85rem);
+  border-inline-start-width: 3px;
+  border-radius: 0 0.35rem 0.35rem 0;
+  line-height: 1.6;
+}
+
+.md-typeset .galois-api-heading + dl.objdesc > dt.sig > .sig-name {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+}
+
+/* Keep continuation lines inside the parameter list and literals intact. */
+.md-typeset .galois-api-heading + dl.objdesc > dt.sig-wrap {
+  & > .sig-param-decl {
+    display: block;
+    padding-inline-start: 6ch;
+    text-indent: -2ch;
+  }
+
+  & > .sig-param-decl::before,
+  & > .sig-paren ~ .sig-paren::before {
+    content: none;
+  }
+
+  & .sig-param .s > .pre {
+    white-space: nowrap;
+  }
+}
+
+.galois-overloads {
+  display: none;
+}
+
+@media screen and (max-width: 36em) {
+  .md-typeset .galois-overloads {
+    display: block;
+    margin-top: 0.4rem;
+    min-height: 44px;
+    width: 100%;
+    border-top: 1px solid var(--md-typeset-table-color);
+    color: var(--galois-kind-method-text);
+    font-family: var(--md-text-font-family);
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .md-typeset dt:has(> .galois-overloads[aria-expanded="false"]) ~ dt.sig {
+    display: none;
+  }
+
+  .md-typeset .galois-api-heading + dl.objdesc {
+    & > dd {
+      margin-inline-start: 0;
+    }
+
+    & :is(.field-list, .api-field) > dd {
+      margin-inline-start: 0.6rem;
+    }
+
+    & > dt.sig-wrap > .sig-param-decl {
+      padding-inline-start: 1.2em;
+      text-indent: 0;
+    }
+
+    & div.math {
+      overflow-x: auto;
+    }
+
+    & > dt.sig {
+      overflow-wrap: anywhere;
+      line-height: 1.45;
+    }
+  }
+
+  .md-typeset .tabbed-labels > label,
+  .md-typeset details > summary {
+    min-height: 44px;
+  }
+}
+
 .md-typeset a.reference > code.xref.py {
   font-weight: 600;
 }
@@ -1103,7 +1424,7 @@ h1#configuration {
   color: var(--md-default-fg-color--light);
 }
 
-.md-typeset .highlight pre .gp {
+.md-typeset .highlight pre :is(.gp, .gh) {
   color: var(--galois-code-prompt);
 }
 
@@ -1115,7 +1436,7 @@ h1#configuration {
   --md-code-hl-number-color: #a1392d;
   --md-code-hl-comment-color: #506451;
   --galois-code-module: #00656d;
-  --galois-code-prompt: #6d6a63;
+  --galois-code-prompt: #656259;
 }
 
 [data-md-color-scheme="slate"] :is(.highlight-ipython, .highlight-ipython3) {
@@ -1125,7 +1446,7 @@ h1#configuration {
   --md-code-hl-number-color: #ffa08e;
   --md-code-hl-comment-color: #a2b49d;
   --galois-code-module: #6dd7dc;
-  --galois-code-prompt: #919189;
+  --galois-code-prompt: #a6a69d;
 }
 
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) {
@@ -1137,10 +1458,6 @@ h1#configuration {
 .md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .nn,
 .md-typeset code.highlight-ipython .nn {
   color: var(--galois-code-module);
-}
-
-.md-typeset :is(.highlight-ipython, .highlight-ipython3) pre .gh {
-  color: var(--galois-code-prompt);
 }
 
 /* Pygments retains the generic output class on these IPython subtokens. */
@@ -1203,4 +1520,128 @@ h1#configuration {
 .md-banner--warning {
   background-color: var(--md-default-bg-color--lighter);
   color: var(--md-default-fg-color);
+}
+
+/* Release history */
+.md-content__inner .release-entry {
+  --release-accent: var(--galois-kind-method-text);
+  position: relative;
+  margin-inline-start: 0.3rem;
+  padding: 0 0 1.2rem clamp(0.8rem, 2vw, 1.4rem);
+  border-inline-start: 1px solid var(--md-typeset-table-color);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem auto auto -0.28rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--release-accent);
+    box-shadow: 0 0 0 0.18rem var(--md-default-bg-color);
+  }
+
+  &:has(+ .release-entry)::after {
+    content: "";
+    display: block;
+    margin-top: 1.2rem;
+    border-bottom: 1px solid var(--md-typeset-table-color);
+  }
+
+  & > h2 {
+    display: inline-block;
+    margin: 0 0.6rem 0 0;
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .release-date {
+    display: inline-block;
+    margin: 0.25rem 0;
+    vertical-align: middle;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.72rem;
+
+    & em {
+      font-style: normal;
+    }
+  }
+
+  & .release-latest,
+  & > .release-category {
+    width: fit-content;
+    padding: 0.18rem 0.48rem;
+    border-radius: 0.3rem;
+    color: var(--release-accent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: normal;
+  }
+
+  & .release-latest {
+    margin-inline-start: 0.55rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  & > .release-category {
+    margin: 1rem 0 0.45rem;
+
+    & .headerlink {
+      position: absolute;
+      margin-inline-start: 0.6rem;
+    }
+  }
+
+  & .release-breaking-changes {
+    --release-accent: var(--galois-api-default);
+  }
+
+  & :is(.release-fixes, .release-performance) {
+    --release-accent: var(--galois-code-class);
+  }
+
+  & :is(.release-changes, .release-documentation) {
+    --release-accent: var(--galois-api-parameter);
+  }
+
+  & > ul {
+    margin-block: 0.5rem 0;
+  }
+
+  & > ul > li::marker {
+    color: var(--md-default-fg-color--lighter);
+  }
+
+  & > .release-contributors {
+    width: auto;
+    margin-top: 0.8rem;
+    padding: 0;
+    color: var(--md-default-fg-color--light);
+    background: none;
+  }
+
+  & .release-contributors + ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    color: var(--md-default-fg-color--light);
+    font-size: 0.7rem;
+    list-style: none;
+
+    & .release-avatar {
+      width: 1.4rem;
+      height: 1.4rem;
+      margin-inline-end: 0.4rem;
+      border-radius: 50%;
+      vertical-align: middle;
+      background-color: var(--md-code-bg-color);
+      box-shadow: 0 0 0 1px var(--md-typeset-table-color);
+    }
+
+    & :is(li, p) {
+      margin: 0;
+    }
+  }
 }

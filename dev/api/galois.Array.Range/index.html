@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.537508827df45559d.min.css?v=70d69222" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=1cb824d9" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=925e0833" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -96,12 +96,17 @@
             <div class="md-banner__inner md-grid md-typeset">
               
 You're not viewing the latest version.
-<a href="../../..">
+<a href="../../../latest/">
   <strong>Click here to go to latest.</strong>
 </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            
+<script>
+  if (__md_get("__outdated", sessionStorage, new URL("../..", location.href))) {
+    document.querySelector('[data-md-component="outdated"]').hidden = false;
+  }
+</script>
           </aside>
         
       </div>
@@ -113,6 +118,9 @@ You're not viewing the latest version.
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     <label class="md-header__button md-icon" for="__drawer">
       
@@ -310,7 +318,7 @@ You're not viewing the latest version.
         
   
   <li class="md-tabs__item">
-    <a href="../../release-notes/versioning/" class="md-tabs__link">
+    <a href="../../release-notes/v0.4/" class="md-tabs__link">
       
         <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
@@ -361,6 +369,9 @@ You're not viewing the latest version.
   <label class="md-nav__title" for="__drawer">
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     galois
   </label>
@@ -12909,12 +12920,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../release-notes/versioning/" class="md-nav__link">
+      <a href="../../release-notes/v0.4/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Versioning</span>
+    <span>v0.<wbr>4</span>
     
   </span>
   
@@ -12957,12 +12968,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../release-notes/v0.4/" class="md-nav__link">
+      <a href="../../release-notes/versioning/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>v0.<wbr>4</span>
+    <span>Versioning</span>
     
   </span>
   
@@ -13258,6 +13269,12 @@ You're not viewing the latest version.
     <article class="md-content__inner md-typeset" role="main">
       
       
+        <header class="galois-api-heading">
+          <h1>galois.<wbr>Array.<wbr>Range</h1>
+          <span>Class method</span>
+        </header>
+      
+      
                   
 
 
@@ -13414,12 +13431,17 @@ unsigned data type for this <a class="reference internal" href="../galois.Array/
     </div>
     
     
-    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link", "content.code.copy"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
     
       
+  
         <script src="../../_static/sphinx_immaterial_theme.32136f45f91ae6956.min.js?v=a7a9472a"></script>
         <script src="../../_static/design-tabs.js?v=f930bc37"></script>
         <script src="../../_static/search.js?v=0dbcceb7"></script>
+        <script src="../../_static/copy.js?v=5cd0a2a4"></script>
+        <script src="../../_static/overloads.js?v=43f6804f"></script>
     
+  
+
   </body>
 </html>

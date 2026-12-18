@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.537508827df45559d.min.css?v=70d69222" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=1cb824d9" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=925e0833" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -81,7 +81,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#v0-1-0" class="md-skip">
+        <a href="#v0-1-2" class="md-skip">
           Skip to content
         </a>
       
@@ -96,12 +96,17 @@
             <div class="md-banner__inner md-grid md-typeset">
               
 You're not viewing the latest version.
-<a href="../../..">
+<a href="../../../latest/">
   <strong>Click here to go to latest.</strong>
 </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            
+<script>
+  if (__md_get("__outdated", sessionStorage, new URL("../..", location.href))) {
+    document.querySelector('[data-md-component="outdated"]').hidden = false;
+  }
+</script>
           </aside>
         
       </div>
@@ -113,6 +118,9 @@ You're not viewing the latest version.
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     <label class="md-header__button md-icon" for="__drawer">
       
@@ -310,7 +318,7 @@ You're not viewing the latest version.
         
   
   <li class="md-tabs__item md-tabs__item--active">
-    <a href="../versioning/" class="md-tabs__link">
+    <a href="../v0.4/" class="md-tabs__link">
       
         <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
@@ -361,6 +369,9 @@ You're not viewing the latest version.
   <label class="md-nav__title" for="__drawer">
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     galois
   </label>
@@ -12788,12 +12799,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../versioning/" class="md-nav__link">
+      <a href="../v0.4/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Versioning</span>
+    <span>v0.<wbr>4</span>
     
   </span>
   
@@ -12836,12 +12847,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../v0.4/" class="md-nav__link">
+      <a href="../versioning/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>v0.<wbr>4</span>
+    <span>Versioning</span>
     
   </span>
   
@@ -12955,10 +12966,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#v0-1-0" class="md-nav__link">
+  <a href="#v0-1-2" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>v0.<wbr>1.<wbr>0</span>
+      <span>v0.<wbr>1.<wbr>2</span>
     </span>
   </a>
   
@@ -12975,10 +12986,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#v0-1-2" class="md-nav__link">
+  <a href="#v0-1-0" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>v0.<wbr>1.<wbr>2</span>
+      <span>v0.<wbr>1.<wbr>0</span>
     </span>
   </a>
   
@@ -13120,10 +13131,10 @@ You're not viewing the latest version.
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#v0-1-0" class="md-nav__link">
+  <a href="#v0-1-2" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>v0.<wbr>1.<wbr>0</span>
+      <span>v0.<wbr>1.<wbr>2</span>
     </span>
   </a>
   
@@ -13140,10 +13151,10 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
-  <a href="#v0-1-2" class="md-nav__link">
+  <a href="#v0-1-0" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>v0.<wbr>1.<wbr>2</span>
+      <span>v0.<wbr>1.<wbr>0</span>
     </span>
   </a>
   
@@ -13162,43 +13173,15 @@ You're not viewing the latest version.
     <article class="md-content__inner md-typeset" role="main">
       
       
+      
                   
 
 
-<h1 id="v0-1">v0.1<a class="headerlink" href="#v0-1" title="Link to this heading">¶</a></h1>
-<h2 id="v0-1-0">v0.1.0<a class="headerlink" href="#v0-1-0" title="Link to this heading">¶</a></h2>
-<p><em>Released August 27, 2022</em></p>
-<h3 id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>First beta release.</p></li>
-<li><p>Fixed PyPI package metadata.</p></li>
-</ul>
-<h3 id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
-</ul>
-<h2 id="v0-1-1">v0.1.1<a class="headerlink" href="#v0-1-1" title="Link to this heading">¶</a></h2>
-<p><em>Released September 2, 2022</em></p>
-<h3 id="id1">Changes<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
-<ul>
-<li><p>Added support for NumPy 1.23. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/414">#414</a>)</p></li>
-<li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">seed</span></code> keyword argument to <code class="code highlight docutils literal highlight-ipython"><span class="nf">random_prime</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/409">#409</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="go">2218840874040723579228056294021</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="go">2218840874040723579228056294021</span>
-</code></pre></div>
-</div>
-</li>
-<li><p>Deployed documentation to <a class="reference external" href="https://mhostetter.github.io/galois/latest/">https://mhostetter.github.io/galois/latest/</a> with GitHub Pages. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/408">#408</a>)</p></li>
-</ul>
-<h3 id="id2">Contributors<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
-</ul>
-<h2 id="v0-1-2">v0.1.2<a class="headerlink" href="#v0-1-2" title="Link to this heading">¶</a></h2>
-<p><em>Released November 9, 2022</em></p>
-<h3 id="id3">Changes<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<h1 id="v0-1">Release notes · v0.1<a class="headerlink" href="#v0-1" title="Link to this heading">¶</a></h1>
+<div class="release-entry docutils container">
+<h2 id="v0-1-2">v0.1.2<span class="release-latest">Latest in series</span><a class="headerlink" href="#v0-1-2" title="Link to this heading">¶</a></h2>
+<p class="release-date"><em>Released November 9, 2022</em></p>
+<h3 class="release-category release-changes" id="id3">Changes<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Fixed major inefficiency when dividing an array by a scalar or smaller (broadcasted) array. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/429">#429</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
@@ -13276,10 +13259,45 @@ You're not viewing the latest version.
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">Self</span></code> type annotation where appropriate. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/420">#420</a>)</p></li>
 <li><p>Updated documentation and improved examples. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/424">#424</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/430">#430</a>)</p></li>
 </ul>
-<h3 id="id4">Contributors<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id4">Contributors<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
+</div>
+<div class="release-entry docutils container">
+<h2 id="v0-1-1">v0.1.1<a class="headerlink" href="#v0-1-1" title="Link to this heading">¶</a></h2>
+<p class="release-date"><em>Released September 2, 2022</em></p>
+<h3 class="release-category release-changes" id="id1">Changes<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<ul>
+<li><p>Added support for NumPy 1.23. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/414">#414</a>)</p></li>
+<li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">seed</span></code> keyword argument to <code class="code highlight docutils literal highlight-ipython"><span class="nf">random_prime</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/409">#409</a>)</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">2218840874040723579228056294021</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">galois</span><span class="o">.</span><span class="n">random_prime</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">2218840874040723579228056294021</span>
+</code></pre></div>
+</div>
+</li>
+<li><p>Deployed documentation to <a class="reference external" href="https://mhostetter.github.io/galois/latest/">https://mhostetter.github.io/galois/latest/</a> with GitHub Pages. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/408">#408</a>)</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id2">Contributors<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
+</ul>
+</div>
+<div class="release-entry docutils container">
+<h2 id="v0-1-0">v0.1.0<a class="headerlink" href="#v0-1-0" title="Link to this heading">¶</a></h2>
+<p class="release-date"><em>Released August 27, 2022</em></p>
+<h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>First beta release.</p></li>
+<li><p>Fixed PyPI package metadata.</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
+</ul>
+</div>
 
 
 
@@ -13427,12 +13445,17 @@ You're not viewing the latest version.
     </div>
     
     
-    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link", "content.code.copy"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
     
       
+  
         <script src="../../_static/sphinx_immaterial_theme.32136f45f91ae6956.min.js?v=a7a9472a"></script>
         <script src="../../_static/design-tabs.js?v=f930bc37"></script>
         <script src="../../_static/search.js?v=0dbcceb7"></script>
+        <script src="../../_static/copy.js?v=5cd0a2a4"></script>
+        <script src="../../_static/overloads.js?v=43f6804f"></script>
     
+  
+
   </body>
 </html>

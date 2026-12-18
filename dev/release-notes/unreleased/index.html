@@ -11,10 +11,10 @@
       
       
       
-        <link rel="prev" href="../versioning/">
+        <link rel="prev" href="../v0.4/">
       
       
-        <link rel="next" href="../v0.4/">
+        <link rel="next" href="../versioning/">
       
       
       <link rel="icon" href="../../_static/galois-favicon-color.png">
@@ -44,7 +44,7 @@
     
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx_immaterial_theme.537508827df45559d.min.css?v=70d69222" />
         <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
-        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=1cb824d9" />
+        <link rel="stylesheet" type="text/css" href="../../_static/extra.css?v=925e0833" />
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -96,12 +96,17 @@
             <div class="md-banner__inner md-grid md-typeset">
               
 You're not viewing the latest version.
-<a href="../../..">
+<a href="../../../latest/">
   <strong>Click here to go to latest.</strong>
 </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            
+<script>
+  if (__md_get("__outdated", sessionStorage, new URL("../..", location.href))) {
+    document.querySelector('[data-md-component="outdated"]').hidden = false;
+  }
+</script>
           </aside>
         
       </div>
@@ -113,6 +118,9 @@ You're not viewing the latest version.
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     <label class="md-header__button md-icon" for="__drawer">
       
@@ -310,7 +318,7 @@ You're not viewing the latest version.
         
   
   <li class="md-tabs__item md-tabs__item--active">
-    <a href="../versioning/" class="md-tabs__link">
+    <a href="../v0.4/" class="md-tabs__link">
       
         <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round">
@@ -361,6 +369,9 @@ You're not viewing the latest version.
   <label class="md-nav__title" for="__drawer">
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
+
+  <span class="galois-version-fallback">v0.4.14.dev75</span>
+
     </a>
     galois
   </label>
@@ -12788,12 +12799,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../versioning/" class="md-nav__link">
+      <a href="../v0.4/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Versioning</span>
+    <span>v0.<wbr>4</span>
     
   </span>
   
@@ -12885,12 +12896,12 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../v0.4/" class="md-nav__link">
+      <a href="../versioning/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>v0.<wbr>4</span>
+    <span>Versioning</span>
     
   </span>
   
@@ -13122,12 +13133,14 @@ You're not viewing the latest version.
     <article class="md-content__inner md-typeset" role="main">
       
       
+      
                   
 
 
 <h1 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">¶</a></h1>
+<div class="release-entry docutils container">
 <h2 id="changes-currently-on-develop">Changes currently on <code class="code highlight docutils literal highlight-ipython"><span class="n">develop</span></code><a class="headerlink" href="#changes-currently-on-develop" title="Link to this heading">¶</a></h2>
-<h3 id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Removed the deprecated <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">Field</span><span class="p">()</span></code> alias. Use <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> to construct finite fields. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/633">#633</a>)</p></li>
 <li><p>The <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span></code> constructor now requires <code class="code highlight docutils literal highlight-ipython"><span class="n">copy</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">order</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">ndmin</span></code> as keyword arguments. For example, use <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span></code>.</p></li>
@@ -13166,12 +13179,12 @@ You're not viewing the latest version.
 <p>An existing polynomial retains its field. Passing a conflicting <code class="code highlight docutils literal highlight-ipython"><span class="n">field</span></code> now raises <code class="code highlight docutils literal highlight-ipython"><span class="ne">ValueError</span></code> where <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Like</span><span class="p">()</span></code> previously ignored it. Use <code class="code highlight docutils literal highlight-ipython"><span class="n">order</span><span class="o">=</span><span class="s2">"asc"</span></code> only with coefficient sequences.</p>
 </li>
 </ul>
-<h3 id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Added support for Python 3.15. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/686">#686</a>)</p></li>
 <li><p>Accelerated field array construction and added the keyword-only <code class="code highlight docutils literal highlight-ipython"><span class="n">verify</span><span class="o">=</span><span class="kc">False</span></code> option to skip bounds checks for trusted inputs. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/696">#696</a>)</p></li>
 </ul>
-<h3 id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-performance" id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
 <p>The following speedups compare this version with 0.4.13. Each is the ratio of median times over five batches
 after warming up the operation, with one Numba thread on Linux (Python 3.11, NumPy 2.4.6, Numba 0.68.1).
 Results depend on the field, input size, and arithmetic mode. See <code class="code highlight docutils literal highlight-ipython"><span class="n">benchmarks</span><span class="o">/</span><span class="n">release_speedups</span><span class="o">.</span><span class="na">py</span></code> for the inputs.</p>
@@ -13290,21 +13303,22 @@ irreducible factor can remain. Over GF(7), let <code class="code highlight docut
 </tr>
 </tbody>
 </table>
-<h3 id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-fixes" id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">lu_decompose</span><span class="p">()</span></code> raising <code class="code highlight docutils literal highlight-ipython"><span class="ne">IndexError</span></code> for matrices with more than one more row than columns, such as a 3×1 matrix.</p></li>
 </ul>
-<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Redesigned the website with a new <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span></code> logo and updated colors for light and dark themes. The cube in the logo replaces the letter “o” and echoes NumPy’s array logo.</p></li>
 </ul>
-<h3 id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
-<li><p>Richard Lu (<a class="reference external" href="https://github.com/0xrichardlu">&#64;0xrichardlu</a>)</p></li>
-<li><p><a class="reference external" href="https://github.com/NoVa-LuNo">&#64;NoVa-LuNo</a></p></li>
-<li><p>Kainã (<a class="reference external" href="https://github.com/KainanP">&#64;KainanP</a>)</p></li>
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/0xrichardlu?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Richard Lu (<a class="reference external" href="https://github.com/0xrichardlu">&#64;0xrichardlu</a>)</p></li>
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/NoVa-LuNo?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer"><a class="reference external" href="https://github.com/NoVa-LuNo">&#64;NoVa-LuNo</a></p></li>
+<li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/KainanP?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Kainã (<a class="reference external" href="https://github.com/KainanP">&#64;KainanP</a>)</p></li>
 </ul>
+</div>
 
 
 
@@ -13346,22 +13360,22 @@ irreducible factor can remain. Over GF(7), let <code class="code highlight docut
       <nav class="md-content__inner md-typeset galois-pagination" aria-label="Page navigation">
         
           
-            <a href="../versioning/" rel="prev">
+            <a href="../v0.4/" rel="prev">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 12H4m7-7-7 7 7 7"/>
               </svg>
-              <span><small>Previous</small>Versioning</span>
+              <span><small>Previous</small>v0.4</span>
             </a>
           
         
           
-            <a href="../v0.4/" rel="next">
+            <a href="../versioning/" rel="next">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 12H4m7-7-7 7 7 7"/>
               </svg>
-              <span><small>Next</small>v0.4</span>
+              <span><small>Next</small>Versioning</span>
             </a>
           
         
@@ -13452,12 +13466,17 @@ irreducible factor can remain. Over GF(7), let <code class="code highlight docut
     </div>
     
     
-    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.tracking", "toc.follow", "toc.sticky", "content.tabs.link", "content.code.copy"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike", "staticVersions": null, "versionPath": "../versions.json"}}</script>
     
       
+  
         <script src="../../_static/sphinx_immaterial_theme.32136f45f91ae6956.min.js?v=a7a9472a"></script>
         <script src="../../_static/design-tabs.js?v=f930bc37"></script>
         <script src="../../_static/search.js?v=0dbcceb7"></script>
+        <script src="../../_static/copy.js?v=5cd0a2a4"></script>
+        <script src="../../_static/overloads.js?v=43f6804f"></script>
     
+  
+
   </body>
 </html>
