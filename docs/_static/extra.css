@@ -1282,6 +1282,22 @@ h1#configuration {
     var(--galois-signature-kind-fill, var(--md-typeset-table-color)) 45%, var(--md-typeset-table-color));
 }
 
+/* Keep the register labels legible on narrow screens. */
+.md-typeset .lfsr-diagram {
+  overflow-x: auto;
+  margin-block: 1rem;
+}
+
+.md-typeset .lfsr-diagram img {
+  display: block;
+  width: 100%;
+  min-width: 28rem;
+}
+
+[data-md-color-scheme="slate"] .lfsr-diagram img {
+  filter: invert(94%);
+}
+
 /* API detail pages */
 .md-typeset .galois-api-heading {
   display: flex;
