@@ -1,0 +1,4 @@
+{% include "!partials/logo.html" %}
+{% if version %}
+  <span class="galois-version-fallback">v{{ version.split("+")[0] | e }}</span>
+{% endif %}

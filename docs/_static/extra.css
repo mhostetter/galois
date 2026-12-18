@@ -935,19 +935,77 @@ h1#configuration {
   padding-block: 0.2rem;
 }
 
-@media (max-width: 59.99em) {
-  .md-header__inner .md-header__title {
-    margin-inline: 0.25rem;
-  }
+/* The theme inserts the version picker next to the redundant project title. */
+.md-header__inner .md-header__title {
+  margin-inline: 0.35rem;
+  min-width: 0;
 }
 
-/* The home link already displays the project name as a wordmark. */
-.md-header__title .md-header__topic:first-child {
-  visibility: hidden;
+.md-header__topic:first-child > .md-ellipsis,
+.galois-version-fallback {
+  display: none;
 }
 
 .md-header__button.md-logo {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Standalone builds have no versions.json and therefore no picker. */
+.md-header__inner:not(:has(.md-version)) .galois-version-fallback,
+.md-header__inner .md-version__current {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.17rem 0.38rem;
+  margin: 0;
+  border-radius: 0.3rem;
+  background-color: color-mix(in srgb, var(--galois-mint) 12%, transparent);
+  color: #a2eacb;
+  font: 600 0.65rem/1.4 var(--md-code-font-family);
+}
+
+.md-version__current:is(:hover, :focus-visible),
+.md-version:focus-within .md-version__current {
+  background-color: color-mix(in srgb, var(--galois-mint) 22%, transparent);
+}
+
+.md-version__current:focus-visible {
+  outline: 2px solid var(--galois-mint);
+  outline-offset: 2px;
+}
+
+.md-header__inner .md-version__list {
+  top: 100%;
+  inset-inline-start: 0;
+  margin: 0;
+  border-radius: 0.4rem;
+  background-color: var(--galois-elevated, var(--md-default-bg-color));
+  font: 0.7rem/1.4 var(--md-code-font-family);
+}
+
+.md-header__inner .md-version:is(:hover, :focus-within) .md-version__list {
+  max-height: min(18rem, 60vh);
+  box-shadow: var(--md-shadow-z2), 0 0 0 1px var(--md-typeset-table-color);
+}
+
+.md-version .md-version__link:is(:hover, :focus) {
+  color: var(--galois-kind-method-text);
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+@media (max-width: 24em) {
+  .md-header__inner .md-header__button {
+    margin-inline: 0;
+  }
+
+  .md-header__inner .md-header__button.md-logo img {
+    height: 1.25rem;
+  }
+
+  .md-header__inner:not(:has(.md-version)) .galois-version-fallback {
+    display: none;
+  }
 }
 
 .md-header__button.md-logo img,
