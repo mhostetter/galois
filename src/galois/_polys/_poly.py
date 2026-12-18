@@ -738,7 +738,7 @@ class Poly:
                 f = galois.Poly([3, 0, 5, 2], field=GF); f
                 repr(f)
         """
-        return f"Poly({self!s}, {self.field.name})"
+        return f"Poly({str(self)!r}, field={self.field.name})"
 
     def __str__(self) -> str:
         """
