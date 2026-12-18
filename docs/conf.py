@@ -106,7 +106,7 @@ html_theme = "sphinx_immaterial"
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
-html_js_files = ["search.js", "copy.js"]
+html_js_files = ["search.js", "copy.js", "overloads.js"]
 html_css_files = [
     "extra.css",
 ]
