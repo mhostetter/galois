@@ -37,3 +37,17 @@ You're not viewing the latest version.
     {% endif %}
   </div>
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% if pagename == "api" %}
+    <script>
+      // The theme centers each active group on the API index, ending at the last one.
+      document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(() => {
+        if (location.hash || window.scrollY) return;
+        const sidebar = document.querySelector(".md-sidebar--primary .md-sidebar__scrollwrap");
+        if (sidebar) sidebar.scrollTop = 0;
+      }));
+    </script>
+  {% endif %}
+{% endblock %}
