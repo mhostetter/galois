@@ -90,6 +90,7 @@ irreducible factor can remain. Over GF(7), let `s = x**7 - x` and `z = s * galoi
 ### Fixes
 
 - Fixed `FieldArray.lu_decompose()` raising `IndexError` for matrices with more than one more row than columns, such as a 3×1 matrix.
+- Bitwise operations and shifts now validate that the output stays within the field bounds. Invalid results leave existing output arrays unchanged. ([#509](https://github.com/mhostetter/galois/issues/509))
 
 ### Documentation
 
