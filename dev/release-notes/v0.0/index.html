@@ -14,7 +14,7 @@
         <link rel="prev" href="../v0.1/">
       
       
-        <link rel="next" href="../../genindex/">
+        <link rel="next" href="../versioning/">
       
       
       <link rel="icon" href="../../_static/galois-favicon-color.png">
@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev79</span>
+  <span class="galois-version-fallback">v0.4.14.dev81</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev79</span>
+  <span class="galois-version-fallback">v0.4.14.dev81</span>
 
     </a>
     galois
@@ -12823,54 +12823,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../unreleased/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Unreleased</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../versioning/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Versioning</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../v0.3/" class="md-nav__link">
         
   
@@ -13193,6 +13145,54 @@ You're not viewing the latest version.
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Versioning</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../unreleased/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Unreleased</span>
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -13521,7 +13521,7 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-0-33">v0.0.33<span class="release-latest">Latest in series</span><a class="headerlink" href="#v0-0-33" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released August 26, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id50">Breaking changes<a class="headerlink" href="#id50" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id89">Breaking changes<a class="headerlink" href="#id89" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Modified FEC <code class="code highlight docutils literal highlight-ipython"><span class="nf">encode</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">detect</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nf">decode</span><span class="p">()</span></code> methods to always return <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span></code> instances, not <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">ndarray</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/397">#397</a>)</p>
 <ul>
@@ -13529,12 +13529,15 @@ You're not viewing the latest version.
 </ul>
 </li>
 </ul>
-<h3 class="release-category release-changes" id="id51">Changes<a class="headerlink" href="#id51" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id90">Features<a class="headerlink" href="#id90" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Added support for <code class="code highlight docutils literal highlight-ipython"><span class="n">ArrayLike</span></code> inputs to FEC <code class="code highlight docutils literal highlight-ipython"><span class="nf">encode</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">detect</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nf">decode</span><span class="p">()</span></code> methods. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/397">#397</a>)</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id91">Changes<a class="headerlink" href="#id91" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Modified library packaging to use <code class="code highlight docutils literal highlight-ipython"><span class="n">pyproject</span><span class="o">.</span><span class="na">toml</span></code> and a <code class="code highlight docutils literal highlight-ipython"><span class="n">src</span><span class="o">/</span></code> source code folder. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/404">#404</a>)</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id52">Contributors<a class="headerlink" href="#id52" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id92">Contributors<a class="headerlink" href="#id92" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13542,7 +13545,7 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-0-32">v0.0.32<a class="headerlink" href="#v0-0-32" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released July 28, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id47">Breaking changes<a class="headerlink" href="#id47" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id84">Breaking changes<a class="headerlink" href="#id84" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Changed “quadratic residue” language in Galois fields to “square”. This seems to be more canonical. Quadratic residue connotes quadratic residue modulo <span class="math notranslate nohighlight">\(p\)</span>, which is a square in <span class="math notranslate nohighlight">\(\mathrm{GF}(p)\)</span>. However, a quadratic residue modulo <span class="math notranslate nohighlight">\(p^m\)</span> is <em>not</em> a square in <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span>. Hopefully the “square” language is more clear. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/392">#392</a>)</p>
 <ul>
@@ -13552,7 +13555,7 @@ You're not viewing the latest version.
 </ul>
 </li>
 </ul>
-<h3 class="release-category release-changes" id="id48">Changes<a class="headerlink" href="#id48" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id85">Features<a class="headerlink" href="#id85" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added support for Numba 0.56.x. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/389">#389</a>)</p></li>
 <li><p>Added general logarithm base any primitive element in <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">log</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/385">#385</a>)</p>
@@ -13568,6 +13571,9 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
+</ul>
+<h3 class="release-category release-performance" id="id86">Performance<a class="headerlink" href="#id86" title="Link to this heading">¶</a></h3>
+<ul>
 <li><p>Added Pollard-<span class="math notranslate nohighlight">\(\rho\)</span> discrete logarithm for certain <span class="math notranslate nohighlight">\(\mathrm{GF}(2^m)\)</span> fields. The algorithm is only applicable to fields whose multiplicative group has prime order. It has complexity <span class="math notranslate nohighlight">\(O(\sqrt{n})\)</span> compared to <span class="math notranslate nohighlight">\(O(n)\)</span> for the brute-force algorithm. In this example, Pollard-<span class="math notranslate nohighlight">\(\rho\)</span> is <strong>1650%</strong> faster than brute force. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/385">#385</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [3]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">19</span><span class="p">,</span> <span class="nb">compile</span><span class="o">=</span><span class="s2">"jit-calculate"</span><span class="p">)</span>
 
@@ -13620,9 +13626,12 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
+</ul>
+<h3 class="release-category release-fixes" id="id87">Fixes<a class="headerlink" href="#id87" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fixed a bug where <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span></code> subclasses and instances could not be pickled. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/393">#393</a>)</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id49">Contributors<a class="headerlink" href="#id49" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id88">Contributors<a class="headerlink" href="#id88" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13630,7 +13639,7 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-0-31">v0.0.31<a class="headerlink" href="#v0-0-31" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released July 24, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id44">Breaking changes<a class="headerlink" href="#id44" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id80">Breaking changes<a class="headerlink" href="#id80" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Renamed <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">Elements</span><span class="p">()</span></code> classmethod to <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="na">elements</span></code> class property. This naming convention is more consistent with <code class="code highlight docutils literal highlight-ipython"><span class="n">primitive_elements</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">units</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">quadratic_residues</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">quadratic_non_residues</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/373">#373</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
@@ -13643,7 +13652,7 @@ You're not viewing the latest version.
 <li><p>Renamed <code class="code highlight docutils literal highlight-ipython"><span class="nc">BCH</span><span class="o">.</span><span class="na">systematic</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="nc">BCH</span><span class="o">.</span><span class="na">is_systematic</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/376">#376</a>)</p></li>
 <li><p>Renamed <code class="code highlight docutils literal highlight-ipython"><span class="nc">ReedSolomon</span><span class="o">.</span><span class="na">systematic</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="nc">ReedSolomon</span><span class="o">.</span><span class="na">is_systematic</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/376">#376</a>)</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id45">Changes<a class="headerlink" href="#id45" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id81">Features<a class="headerlink" href="#id81" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added support for polynomial composition in <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="fm">__call__</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/377">#377</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
@@ -13665,12 +13674,12 @@ You're not viewing the latest version.
 </div>
 </li>
 </ul>
-<h3 class="release-category release-documentation" id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="id82">Documentation<a class="headerlink" href="#id82" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Reworked API reference using Sphinx Immaterial’s <code class="code highlight docutils literal highlight-ipython"><span class="n">python</span><span class="o">-</span><span class="n">apigen</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/370">#370</a>)</p></li>
 <li><p>Shortened website URLs to use directories. <a class="reference external" href="https://galois.readthedocs.io/en/v0.0.30/getting-started.html">https://galois.readthedocs.io/en/v0.0.30/getting-started.html</a> is converted to <a class="reference external" href="https://galois.readthedocs.io/en/v0.0.31/getting-started/">https://galois.readthedocs.io/en/v0.0.31/getting-started/</a>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/370">#370</a>)</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id46">Contributors<a class="headerlink" href="#id46" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id83">Contributors<a class="headerlink" href="#id83" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13678,9 +13687,12 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-0-30">v0.0.30<a class="headerlink" href="#v0-0-30" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released July 12, 2022</em></p>
-<h3 class="release-category release-changes" id="id42">Changes<a class="headerlink" href="#id42" title="Link to this heading">¶</a></h3>
-<ul>
+<h3 class="release-category release-features" id="id77">Features<a class="headerlink" href="#id77" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Added support for NumPy 1.22 with Numba 0.55.2. This allows users to upgrade NumPy and avoid recently discovered vulnerabilities <a class="reference external" href="https://nvd.nist.gov/vuln/detail/CVE-2021-34141">CVE-2021-34141</a>, <a class="reference external" href="https://nvd.nist.gov/vuln/detail/CVE-2021-41496">CVE-2021-41496</a>, and <a class="reference external" href="https://nvd.nist.gov/vuln/detail/CVE-2021-41495">CVE-2021-41495</a>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/366">#366</a>)</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id78">Changes<a class="headerlink" href="#id78" title="Link to this heading">¶</a></h3>
+<ul>
 <li><p>Made <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">repr_table</span><span class="p">()</span></code> more compact. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/367">#367</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>
 
@@ -13740,7 +13752,7 @@ You're not viewing the latest version.
 </div>
 </li>
 </ul>
-<h3 class="release-category release-contributors" id="id43">Contributors<a class="headerlink" href="#id43" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id79">Contributors<a class="headerlink" href="#id79" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/iyanmv?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Iyán Méndez Veiga (<a class="reference external" href="https://github.com/iyanmv">&#64;iyanmv</a>)</p></li>
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
@@ -13749,7 +13761,7 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-0-29">v0.0.29<a class="headerlink" href="#v0-0-29" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released May 18, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id39">Breaking changes<a class="headerlink" href="#id39" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id72">Breaking changes<a class="headerlink" href="#id72" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Moved <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">square_free_factorization</span><span class="p">()</span></code> function into <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">square_free_factors</span><span class="p">()</span></code> method. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/362">#362</a>)</p></li>
 <li><p>Moved <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">distinct_degree_factorization</span><span class="p">()</span></code> function into <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">distinct_degree_factors</span><span class="p">()</span></code> method. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/362">#362</a>)</p></li>
@@ -13758,7 +13770,7 @@ You're not viewing the latest version.
 <li><p>Moved <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_primitive</span><span class="p">()</span></code> function into <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">is_primitive</span><span class="p">()</span></code> method. This is a method, not property, to indicate it is a computationally expensive operation. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/362">#362</a>)</p></li>
 <li><p>Moved <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_monic</span><span class="p">()</span></code> function into <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="na">is_monic</span></code> property. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/362">#362</a>)</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id40">Changes<a class="headerlink" href="#id40" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id73">Features<a class="headerlink" href="#id73" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">set_printoptions</span><span class="p">()</span></code> function to modify package-wide printing options. This is the equivalent of <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">set_printoptions</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/363">#363</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"poly"</span><span class="p">)</span>
@@ -13783,10 +13795,16 @@ You're not viewing the latest version.
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">printoptions</span><span class="p">()</span></code> context manager to modify printing options inside of a <code class="code highlight docutils literal highlight-ipython"><span class="k">with</span></code> statement. This is the equivalent of <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">printoptions</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/363">#363</a>)</p></li>
 <li><p>Added a separate <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">factors</span><span class="p">()</span></code> method, in addition to the polymorphic <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">factors</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/362">#362</a>)</p></li>
 <li><p>Added a separate <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">is_square_free</span><span class="p">()</span></code> method, in addition to the polymorphic <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_square_free</span><span class="p">()</span></code>. This is a method, not property, to indicate it is a computationally expensive operation. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/362">#362</a>)</p></li>
-<li><p>Fixed a bug (believed to be introduced in v0.0.26) where <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="na">degree</span></code> occasionally returned <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">int64</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="nb">int</span></code>. This could cause overflow in certain large integer operations (e.g., computing <span class="math notranslate nohighlight">\(q^m\)</span> when determining if a degree-<span class="math notranslate nohighlight">\(m\)</span> polynomial over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> is irreducible). When the integer overflowed, this created erroneous results. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/360">#360</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/361">#361</a>)</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id74">Changes<a class="headerlink" href="#id74" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Increased code coverage.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id41">Contributors<a class="headerlink" href="#id41" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-fixes" id="id75">Fixes<a class="headerlink" href="#id75" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Fixed a bug (believed to be introduced in v0.0.26) where <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="na">degree</span></code> occasionally returned <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">int64</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="nb">int</span></code>. This could cause overflow in certain large integer operations (e.g., computing <span class="math notranslate nohighlight">\(q^m\)</span> when determining if a degree-<span class="math notranslate nohighlight">\(m\)</span> polynomial over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> is irreducible). When the integer overflowed, this created erroneous results. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/360">#360</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/361">#361</a>)</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id76">Contributors<a class="headerlink" href="#id76" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13794,7 +13812,24 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-0-28">v0.0.28<a class="headerlink" href="#v0-0-28" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released May 11, 2022</em></p>
-<h3 class="release-category release-changes" id="id37">Changes<a class="headerlink" href="#id37" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id67">Features<a class="headerlink" href="#id67" title="Link to this heading">¶</a></h3>
+<ul>
+<li><p>Added back <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="na">properties</span></code> for a detailed description of the finite field’s relevant properties. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/350">#350</a>)</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
+<span class="go">Galois Field:</span>
+<span class="go">  name: GF(3^5)</span>
+<span class="go">  characteristic: 3</span>
+<span class="go">  degree: 5</span>
+<span class="go">  order: 243</span>
+<span class="go">  irreducible_poly: x^5 + 2x + 1</span>
+<span class="go">  is_primitive_poly: True</span>
+<span class="go">  primitive_element: x</span>
+</code></pre></div>
+</div>
+</li>
+</ul>
+<h3 class="release-category release-performance" id="id68">Performance<a class="headerlink" href="#id68" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Modified JIT-compiled functions to use explicit calculation <em>or</em> lookup tables. Previously, JIT functions only used explicit
 calculation routines. Now all ufuncs and functions are JIT-compiled once on first invocation, but use the current <code class="code highlight docutils literal highlight-ipython"><span class="n">ufunc_mode</span></code> to
@@ -13846,6 +13881,9 @@ greatest performance improvement can be seen in <span class="math notranslate no
 </li>
 </ul>
 </li>
+</ul>
+<h3 class="release-category release-changes" id="id69">Changes<a class="headerlink" href="#id69" title="Link to this heading">¶</a></h3>
+<ul>
 <li><p>Simplified <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span></code> subclasses’ <code class="code highlight docutils literal highlight-ipython"><span class="nb">repr</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nb">str</span><span class="p">()</span></code>. Since these classes may be displayed in error logs, a concise
 representation is necessary. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/350">#350</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
@@ -13854,24 +13892,13 @@ representation is necessary. (<a class="reference external" href="https://github
 </code></pre></div>
 </div>
 </li>
-<li><p>Added back <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="na">properties</span></code> for a detailed description of the finite field’s relevant properties. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/350">#350</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">GF</span><span class="o">.</span><span class="n">properties</span><span class="p">)</span>
-<span class="go">Galois Field:</span>
-<span class="go">  name: GF(3^5)</span>
-<span class="go">  characteristic: 3</span>
-<span class="go">  degree: 5</span>
-<span class="go">  order: 243</span>
-<span class="go">  irreducible_poly: x^5 + 2x + 1</span>
-<span class="go">  is_primitive_poly: True</span>
-<span class="go">  primitive_element: x</span>
-</code></pre></div>
-</div>
-</li>
 <li><p>Increased code coverage.</p></li>
+</ul>
+<h3 class="release-category release-documentation" id="id70">Documentation<a class="headerlink" href="#id70" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Various documentation fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id38">Contributors<a class="headerlink" href="#id38" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id71">Contributors<a class="headerlink" href="#id71" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13879,7 +13906,7 @@ representation is necessary. (<a class="reference external" href="https://github
 <div class="release-entry docutils container">
 <h2 id="v0-0-27">v0.0.27<a class="headerlink" href="#v0-0-27" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released April 22, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id34">Breaking changes<a class="headerlink" href="#id34" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id60">Breaking changes<a class="headerlink" href="#id60" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Sunsetted support for Python 3.6. This was necessary to support forward references with <code class="code highlight docutils literal highlight-ipython"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span></code> (available in
 Python 3.7+). That import is required to support the type aliases in the new <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="na">typing</span></code> subpackage. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/339">#339</a>)</p></li>
@@ -13892,7 +13919,7 @@ in <code class="code highlight docutils literal highlight-ipython"><span class="
 </ul>
 </li>
 </ul>
-<h3 class="release-category release-changes" id="id35">Changes<a class="headerlink" href="#id35" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id61">Features<a class="headerlink" href="#id61" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added the <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="na">typing</span></code> subpackage, similar to <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">typing</span></code>. It contains type hints for common coercible data types used
 throughout the library, including <code class="code highlight docutils literal highlight-ipython"><span class="n">ElementLike</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">ArrayLike</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">PolyLike</span></code>. With these type hints, the annotations are simpler and
@@ -13913,19 +13940,6 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </code></pre></div>
 </div>
 </li>
-<li><p>Implemented the Cooley-Tukey radix-2 <span class="math notranslate nohighlight">\(O(N\ \log(N))\)</span> algorithm for the NTT and JIT compiled it. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/333">#333</a>)</p>
-<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1024</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
-
-<span class="go"># v0.0.26</span>
-<span class="gp">In [4]: </span><span class="o">%</span><span class="k">timeit</span> X = galois.ntt(x)
-<span class="go">5.2 ms ± 121 µs per loop (mean ± std. dev. of 7 runs, 100 loops each)</span>
-
-<span class="go"># v0.0.27</span>
-<span class="gp">In [4]: </span><span class="o">%</span><span class="k">timeit</span> X = galois.ntt(x)
-<span class="go">695 µs ± 4.56 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</span>
-</code></pre></div>
-</div>
-</li>
 <li><p>Added the <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">()</span></code> classmethod. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/333">#333</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span><span class="o">.</span><span class="n">primitive_root_of_unity</span><span class="p">(</span><span class="mi">22</span><span class="p">)</span>
@@ -13940,6 +13954,25 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </code></pre></div>
 </div>
 </li>
+</ul>
+<h3 class="release-category release-performance" id="id62">Performance<a class="headerlink" href="#id62" title="Link to this heading">¶</a></h3>
+<ul>
+<li><p>Implemented the Cooley-Tukey radix-2 <span class="math notranslate nohighlight">\(O(N\ \log(N))\)</span> algorithm for the NTT and JIT compiled it. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/333">#333</a>)</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1024</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+
+<span class="go"># v0.0.26</span>
+<span class="gp">In [4]: </span><span class="o">%</span><span class="k">timeit</span> X = galois.ntt(x)
+<span class="go">5.2 ms ± 121 µs per loop (mean ± std. dev. of 7 runs, 100 loops each)</span>
+
+<span class="go"># v0.0.27</span>
+<span class="gp">In [4]: </span><span class="o">%</span><span class="k">timeit</span> X = galois.ntt(x)
+<span class="go">695 µs ± 4.56 µs per loop (mean ± std. dev. of 7 runs, 1,000 loops each)</span>
+</code></pre></div>
+</div>
+</li>
+</ul>
+<h3 class="release-category release-changes" id="id63">Changes<a class="headerlink" href="#id63" title="Link to this heading">¶</a></h3>
+<ul>
 <li><p>Made 0-th degree coefficients more differentiated when using the polynomial element representation. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/328">#328</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="c1"># v0.0.26</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="nb">print</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
@@ -13951,11 +13984,17 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </div>
 </li>
 <li><p>Restructured code base for clarity. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/336">#336</a>)</p></li>
-<li><p>Fixed display of overloaded functions in API reference. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/337">#337</a>)</p></li>
-<li><p>Fixed broken “References” sections in API reference. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/281">#281</a>)</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id64">Fixes<a class="headerlink" href="#id64" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fixed other small bugs.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id36">Contributors<a class="headerlink" href="#id36" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="id65">Documentation<a class="headerlink" href="#id65" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Fixed display of overloaded functions in API reference. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/337">#337</a>)</p></li>
+<li><p>Fixed broken “References” sections in API reference. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/281">#281</a>)</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id66">Contributors<a class="headerlink" href="#id66" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13963,7 +14002,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-26">v0.0.26<a class="headerlink" href="#v0-0-26" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released March 30, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id31">Breaking changes<a class="headerlink" href="#id31" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id56">Breaking changes<a class="headerlink" href="#id56" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Removed the <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">copy</span><span class="p">()</span></code> method as it was unnecessary. Polynomial objects are immutable. Use <code class="code highlight docutils literal highlight-ipython"><span class="n">g</span> <span class="o">=</span> <span class="n">f</span></code> wherever <code class="code highlight docutils literal highlight-ipython"><span class="n">g</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="nf">copy</span><span class="p">()</span></code> was previously used. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/320">#320</a>)</p></li>
 <li><p>Disabled true division <code class="code highlight docutils literal highlight-ipython"><span class="n">f</span> <span class="o">/</span> <span class="n">g</span></code> on polynomials since true division was not actually being performed. Use floor division <code class="code highlight docutils literal highlight-ipython"><span class="n">f</span> <span class="o">//</span> <span class="n">g</span></code> moving forward. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/312">#312</a>)</p></li>
@@ -13983,9 +14022,8 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </li>
 <li><p>Search functions now raise <code class="code highlight docutils literal highlight-ipython"><span class="ne">RuntimeError</span></code> instead of returning <code class="code highlight docutils literal highlight-ipython"><span class="kc">None</span></code> when failing to find an answer. This applies to <code class="code highlight docutils literal highlight-ipython"><span class="nf">primitive_root</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">pollard_p1</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nf">pollard_rho</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/312">#312</a>)</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id32">Changes<a class="headerlink" href="#id32" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-performance" id="id57">Performance<a class="headerlink" href="#id57" title="Link to this heading">¶</a></h3>
 <ul>
-<li><p>The <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span></code> class no longer returns subclasses <code class="code highlight docutils literal highlight-ipython"><span class="n">BinaryPoly</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">DensePoly</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">SparsePoly</span></code>. Instead, only <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span></code> classes are returned. The classes otherwise operate the same. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/320">#320</a>)</p></li>
 <li><p>Made <em>Galois field array</em> creation much more efficient by avoiding redundant element verification. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/317">#317</a>)</p>
 <ul>
 <li><p>Scalar creation is <strong>625% faster</strong>.</p>
@@ -14129,7 +14167,11 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </li>
 <li><p>Made <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">Vector</span><span class="p">()</span></code> <strong>100% faster</strong> and <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">vector</span><span class="p">()</span></code> <strong>25% faster</strong> by making better use of <code class="code highlight docutils literal highlight-ipython"><span class="nb">divmod</span><span class="p">()</span></code> when converting between integer and vector representations. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/322">#322</a>)</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id33">Contributors<a class="headerlink" href="#id33" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-changes" id="id58">Changes<a class="headerlink" href="#id58" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>The <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">Poly</span></code> class no longer returns subclasses <code class="code highlight docutils literal highlight-ipython"><span class="n">BinaryPoly</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="n">DensePoly</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="n">SparsePoly</span></code>. Instead, only <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span></code> classes are returned. The classes otherwise operate the same. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/320">#320</a>)</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id59">Contributors<a class="headerlink" href="#id59" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14137,7 +14179,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-25">v0.0.25<a class="headerlink" href="#v0-0-25" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released March 21, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id28">Breaking changes<a class="headerlink" href="#id28" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id49">Breaking changes<a class="headerlink" href="#id49" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Separated <code class="code highlight docutils literal highlight-ipython"><span class="n">LFSR</span></code> into <code class="code highlight docutils literal highlight-ipython"><span class="nc">FLFSR</span></code>/<code class="code highlight docutils literal highlight-ipython"><span class="nc">GLFSR</span></code> and fixed/redefined terms (feedback poly, characteristic poly, state). (<a class="reference external" href="https://github.com/mhostetter/galois/pull/285">#285</a>)</p></li>
 <li><p>Removed <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">pow</span><span class="p">()</span></code> and replaced it with the built-in <code class="code highlight docutils literal highlight-ipython"><span class="nb">pow</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/300">#300</a>)</p>
@@ -14189,9 +14231,23 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </div>
 </li>
 </ul>
-<h3 class="release-category release-changes" id="id29">Changes<a class="headerlink" href="#id29" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id50">Features<a class="headerlink" href="#id50" title="Link to this heading">¶</a></h3>
 <ul>
-<li><p>Fixed bug in Fibonacci/Galois LFSRs where feedback polynomial wasn’t interpreted correctly for fields with characteristic greater than 2. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/299">#299</a>)</p></li>
+<li><p>Added support for <code class="code highlight docutils literal highlight-ipython"><span class="nb">bin</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nb">oct</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nb">hex</span><span class="p">()</span></code> on <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span></code> objects. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/300">#300</a>)</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="mi">11</span><span class="p">);</span> <span class="n">f</span>
+<span class="go">Poly(x^3 + x + 1, GF(2))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bin</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="go">'0b1011'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">oct</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="go">'0o13'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">hex</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="go">'0xb'</span>
+</code></pre></div>
+</div>
+</li>
+</ul>
+<h3 class="release-category release-performance" id="id51">Performance<a class="headerlink" href="#id51" title="Link to this heading">¶</a></h3>
+<ul>
 <li><p>Utilized memoization for expensive search routines (<code class="code highlight docutils literal highlight-ipython"><span class="nf">irreducible_poly</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">primitive_poly</span><span class="p">()</span></code>) to speed-up subsequent calls. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/295">#295</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [2]: </span><span class="o">%</span><span class="k">time</span> galois.primitive_poly(7, 4)
 <span class="go">CPU times: user 675 ms, sys: 6.24 ms, total: 682 ms</span>
@@ -14205,24 +14261,22 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </code></pre></div>
 </div>
 </li>
-<li><p>Added support for <code class="code highlight docutils literal highlight-ipython"><span class="nb">bin</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nb">oct</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nb">hex</span><span class="p">()</span></code> on <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span></code> objects. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/300">#300</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">f</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">Poly</span><span class="o">.</span><span class="n">Int</span><span class="p">(</span><span class="mi">11</span><span class="p">);</span> <span class="n">f</span>
-<span class="go">Poly(x^3 + x + 1, GF(2))</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">bin</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">'0b1011'</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">oct</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">'0o13'</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">hex</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="go">'0xb'</span>
-</code></pre></div>
-</div>
-</li>
-<li><p>Made <em>Galois field arrays</em> display with fixed-width elements, like NumPy. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/270">#270</a>)</p></li>
 <li><p>Achieved speed-up of <code class="code highlight docutils literal highlight-ipython"><span class="nb">repr</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nb">str</span><span class="p">()</span></code> on <em>Galois field arrays</em> of at least 25x. Achieved a much greater speed-up for large arrays, since now elements converted to <code class="code highlight docutils literal highlight-ipython"><span class="o">...</span></code> are no longer needlessly converted to their string representation. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/270">#270</a>)</p></li>
-<li><p>Overhauled documentation and website. Type hints are now displayed in the API reference. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/263">#263</a>)</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id52">Changes<a class="headerlink" href="#id52" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Made <em>Galois field arrays</em> display with fixed-width elements, like NumPy. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/270">#270</a>)</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id53">Fixes<a class="headerlink" href="#id53" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Fixed bug in Fibonacci/Galois LFSRs where feedback polynomial wasn’t interpreted correctly for fields with characteristic greater than 2. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/299">#299</a>)</p></li>
 <li><p>Various bug fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id30">Contributors<a class="headerlink" href="#id30" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="id54">Documentation<a class="headerlink" href="#id54" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Overhauled documentation and website. Type hints are now displayed in the API reference. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/263">#263</a>)</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id55">Contributors<a class="headerlink" href="#id55" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14230,14 +14284,14 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-24">v0.0.24<a class="headerlink" href="#v0-0-24" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released February 12, 2022</em></p>
-<h3 class="release-category release-breaking-changes" id="id25">Breaking changes<a class="headerlink" href="#id25" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id45">Breaking changes<a class="headerlink" href="#id45" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Move <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">minimal_poly</span><span class="p">()</span></code> functionality into <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">minimal_poly</span><span class="p">()</span></code>.</p></li>
 <li><p>Refactor <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">lup_decompose</span><span class="p">()</span></code> into <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">plu_decompose</span><span class="p">()</span></code>.</p></li>
 <li><p>Raise <code class="code highlight docutils literal highlight-ipython"><span class="ne">ValueError</span></code> instead of returning <code class="code highlight docutils literal highlight-ipython"><span class="kc">None</span></code> for <code class="code highlight docutils literal highlight-ipython"><span class="nf">prev_prime</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span></code>.</p></li>
 <li><p>Return <code class="code highlight docutils literal highlight-ipython"><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></code> from <code class="code highlight docutils literal highlight-ipython"><span class="nf">perfect_power</span><span class="p">(</span><span class="n">n</span><span class="p">)</span></code> if <code class="code highlight docutils literal highlight-ipython"><span class="n">n</span></code> is not a perfect power rather than returning <code class="code highlight docutils literal highlight-ipython"><span class="kc">None</span></code>.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id26">Changes<a class="headerlink" href="#id26" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id46">Features<a class="headerlink" href="#id46" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Compute a finite field element’s square root (if it exists) with <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">sqrt</span><span class="p">()</span></code>.</p></li>
 <li><p>Test if finite field elements have a square root with <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">is_quadratic_residue</span><span class="p">()</span></code>.</p></li>
@@ -14255,10 +14309,13 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Extend <code class="code highlight docutils literal highlight-ipython"><span class="nf">crt</span><span class="p">()</span></code> to work over non co-prime moduli.</p></li>
 <li><p>Extend <code class="code highlight docutils literal highlight-ipython"><span class="nf">prev_prime</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">next_prime</span><span class="p">()</span></code> to work over arbitrarily large inputs.</p></li>
 <li><p>Allow negative integer inputs to <code class="code highlight docutils literal highlight-ipython"><span class="nf">primes</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_prime</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_composite</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_prime_power</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_perfect_power</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_square_free</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_smooth</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_powersmooth</span><span class="p">()</span></code>.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id47">Fixes<a class="headerlink" href="#id47" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fix various type hinting errors.</p></li>
 <li><p>Various other bug fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id27">Contributors<a class="headerlink" href="#id27" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id48">Contributors<a class="headerlink" href="#id48" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/iyanmv?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Iyán Méndez Veiga (<a class="reference external" href="https://github.com/iyanmv">&#64;iyanmv</a>)</p></li>
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
@@ -14267,7 +14324,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-23">v0.0.23<a class="headerlink" href="#v0-0-23" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released January 14, 2022</em></p>
-<h3 class="release-category release-changes" id="id23">Changes<a class="headerlink" href="#id23" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id42">Features<a class="headerlink" href="#id42" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Add support for Python 3.10.</p></li>
 <li><p>Add support for NumPy 1.21.</p></li>
@@ -14275,11 +14332,14 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Add type hints to library API.</p></li>
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">characteristic_poly</span><span class="p">()</span></code> method to return the characteristic polynomial of a square matrix.</p></li>
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">coefficients</span><span class="p">()</span></code> method to return the coefficient array with fixed size and order.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id43">Fixes<a class="headerlink" href="#id43" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fix bug in <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Degrees</span><span class="p">()</span></code> when duplicate degrees were present.</p></li>
 <li><p>Fix bug in Reed-Solomon decode when <code class="code highlight docutils literal highlight-ipython"><span class="n">c</span> <span class="o">!=</span> <span class="mi">1</span></code>.</p></li>
 <li><p>Various other bug fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id24">Contributors<a class="headerlink" href="#id24" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id44">Contributors<a class="headerlink" href="#id44" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14287,7 +14347,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-22">v0.0.22<a class="headerlink" href="#v0-0-22" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released December 3, 2021</em></p>
-<h3 class="release-category release-breaking-changes" id="id20">Breaking changes<a class="headerlink" href="#id20" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id36">Breaking changes<a class="headerlink" href="#id36" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Random integer generation is handled using <a class="reference external" href="https://numpy.org/doc/stable/reference/random/index.html#random-quick-start">new style</a> random generators. Now each <code class="code highlight docutils literal highlight-ipython"><span class="o">.</span><span class="nf">Random</span><span class="p">()</span></code> call will generate a new seed rather than using the NumPy “global” seed used with <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">random</span><span class="o">.</span><span class="nf">randint</span><span class="p">()</span></code>.</p></li>
 <li><p>Add a <code class="code highlight docutils literal highlight-ipython"><span class="n">seed</span><span class="o">=</span><span class="kc">None</span></code> keyword argument to <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">Random</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">Random</span><span class="p">()</span></code>. A reproducible script can be constructed like this:</p>
@@ -14299,20 +14359,29 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </div>
 </li>
 </ul>
-<h3 class="release-category release-changes" id="id21">Changes<a class="headerlink" href="#id21" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id37">Features<a class="headerlink" href="#id37" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Official support for Python 3.9.</p></li>
-<li><p>Major performance improvements to “large” finite fields (those with <code class="code highlight docutils literal highlight-ipython"><span class="n">dtype</span><span class="o">=</span><span class="nn">np</span><span class="o">.</span><span class="na">object_</span></code>).</p></li>
-<li><p>Minor performance improvements to all finite fields.</p></li>
 <li><p>Add the Number Theoretic Transform (NTT) in <code class="code highlight docutils literal highlight-ipython"><span class="nf">ntt</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">intt</span><span class="p">()</span></code>.</p></li>
 <li><p>Add the trace of finite field elements in <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">field_trace</span><span class="p">()</span></code>.</p></li>
 <li><p>Add the norm of finite field elements in <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">field_norm</span><span class="p">()</span></code>.</p></li>
 <li><p>Support <code class="code highlight docutils literal highlight-ipython"><span class="nb">len</span><span class="p">()</span></code> on <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span></code> objects, which returns the length of the coefficient array (polynomial order + 1).</p></li>
 <li><p>Support <code class="code highlight docutils literal highlight-ipython"><span class="n">x</span><span class="o">.</span><span class="nf">dot</span><span class="p">(</span><span class="n">y</span><span class="p">)</span></code> syntax for the expression <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">dot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span></code>.</p></li>
+</ul>
+<h3 class="release-category release-performance" id="id38">Performance<a class="headerlink" href="#id38" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Major performance improvements to “large” finite fields (those with <code class="code highlight docutils literal highlight-ipython"><span class="n">dtype</span><span class="o">=</span><span class="nn">np</span><span class="o">.</span><span class="na">object_</span></code>).</p></li>
+<li><p>Minor performance improvements to all finite fields.</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id39">Changes<a class="headerlink" href="#id39" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Minimum NumPy version bumped to 1.18.4 for <a class="reference external" href="https://numpy.org/doc/stable/reference/random/index.html#random-quick-start">new style</a> random usage.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id40">Fixes<a class="headerlink" href="#id40" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Various bug fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id22">Contributors<a class="headerlink" href="#id22" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id41">Contributors<a class="headerlink" href="#id41" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/iyanmv?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Iyán Méndez Veiga (<a class="reference external" href="https://github.com/iyanmv">&#64;iyanmv</a>)</p></li>
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
@@ -14321,12 +14390,15 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-21">v0.0.21<a class="headerlink" href="#v0-0-21" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released September 2, 2021</em></p>
-<h3 class="release-category release-changes" id="id18">Changes<a class="headerlink" href="#id18" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-fixes" id="id33">Fixes<a class="headerlink" href="#id33" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Fix docstrings and code completion for Python classes that weren’t rendering correctly in an IDE.</p></li>
+</ul>
+<h3 class="release-category release-documentation" id="id34">Documentation<a class="headerlink" href="#id34" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Various documentation improvements.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id19">Contributors<a class="headerlink" href="#id19" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id35">Contributors<a class="headerlink" href="#id35" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14334,21 +14406,30 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-20">v0.0.20<a class="headerlink" href="#v0-0-20" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released August 24, 2021</em></p>
-<h3 class="release-category release-breaking-changes" id="id15">Breaking changes<a class="headerlink" href="#id15" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id27">Breaking changes<a class="headerlink" href="#id27" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Move <code class="code highlight docutils literal highlight-ipython"><span class="nf">poly_gcd</span><span class="p">()</span></code> functionality into <code class="code highlight docutils literal highlight-ipython"><span class="nf">gcd</span><span class="p">()</span></code>.</p></li>
 <li><p>Move <code class="code highlight docutils literal highlight-ipython"><span class="nf">poly_egcd</span><span class="p">()</span></code> functionality into <code class="code highlight docutils literal highlight-ipython"><span class="nf">egcd</span><span class="p">()</span></code>.</p></li>
 <li><p>Move <code class="code highlight docutils literal highlight-ipython"><span class="nf">poly_factors</span><span class="p">()</span></code> functionality into <code class="code highlight docutils literal highlight-ipython"><span class="nf">factors</span><span class="p">()</span></code>.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id16">Changes<a class="headerlink" href="#id16" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id28">Features<a class="headerlink" href="#id28" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Fix polynomial factorization algorithms. Previously only parital factorization was implemented.</p></li>
 <li><p>Support generating and testing irreducible and primitive polynomials over extension fields.</p></li>
 <li><p>Support polynomial input to <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_square_free</span><span class="p">()</span></code>.</p></li>
-<li><p>Minor documentation improvements.</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id29">Changes<a class="headerlink" href="#id29" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Pin Numba dependency to &lt;0.54</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id17">Contributors<a class="headerlink" href="#id17" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-fixes" id="id30">Fixes<a class="headerlink" href="#id30" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Fix polynomial factorization algorithms. Previously only parital factorization was implemented.</p></li>
+</ul>
+<h3 class="release-category release-documentation" id="id31">Documentation<a class="headerlink" href="#id31" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Minor documentation improvements.</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id32">Contributors<a class="headerlink" href="#id32" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14356,27 +14437,36 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-19">v0.0.19<a class="headerlink" href="#v0-0-19" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released August 9, 2021</em></p>
-<h3 class="release-category release-breaking-changes" id="id12">Breaking changes<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id21">Breaking changes<a class="headerlink" href="#id21" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Remove unnecessary <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_field</span><span class="p">()</span></code> function. Use <code class="code highlight docutils literal highlight-ipython"><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="na">FieldClass</span><span class="p">)</span></code> or <code class="code highlight docutils literal highlight-ipython"><span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nn">galois</span><span class="o">.</span><span class="nc">FieldArray</span><span class="p">)</span></code> instead.</p></li>
 <li><p>Remove <code class="code highlight docutils literal highlight-ipython"><span class="nf">log_naive</span><span class="p">()</span></code> function. Might be re-added later through <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">log</span><span class="p">()</span></code> on a multiplicative group array.</p></li>
 <li><p>Rename <code class="code highlight docutils literal highlight-ipython"><span class="n">mode</span></code> kwarg in <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="nb">compile</span></code>.</p></li>
 <li><p>Revert <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">copy</span><span class="p">()</span></code> override that always returns a subclass. Now, by default it does not return a subclass. To return a Galois field array, use <code class="code highlight docutils literal highlight-ipython"><span class="n">x</span><span class="o">.</span><span class="nf">copy</span><span class="p">()</span></code> or <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">copy</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">subok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code> instead.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id13">Changes<a class="headerlink" href="#id13" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id22">Features<a class="headerlink" href="#id22" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Improve documentation.</p></li>
-<li><p>Improve unit test coverage.</p></li>
-<li><p>Add benchmarking tests.</p></li>
 <li><p>Add initial LFSR implementation.</p></li>
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="n">display</span></code> kwarg to <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> class factory to set the display mode at class-creation time.</p></li>
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">reverse</span><span class="p">()</span></code> method.</p></li>
 <li><p>Allow polynomial strings as input to <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code>. For example, <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span> <span class="n">irreducible_poly</span><span class="o">=</span><span class="s2">"x^4 + x + 1"</span><span class="p">)</span></code>.</p></li>
 <li><p>Enable <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">divmod</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">remainder</span><span class="p">()</span></code> on Galois field arrays. The remainder is always zero, though.</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id23">Changes<a class="headerlink" href="#id23" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Improve unit test coverage.</p></li>
+<li><p>Add benchmarking tests.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id24">Fixes<a class="headerlink" href="#id24" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fix bug in <code class="code highlight docutils literal highlight-ipython"><span class="nf">bch_valid_codes</span><span class="p">()</span></code> where repetition codes weren’t included.</p></li>
 <li><p>Various minor bug fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id14">Contributors<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="id25">Documentation<a class="headerlink" href="#id25" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Improve documentation.</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id26">Contributors<a class="headerlink" href="#id26" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14384,7 +14474,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-18">v0.0.18<a class="headerlink" href="#v0-0-18" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released July 6, 2021</em></p>
-<h3 class="release-category release-breaking-changes" id="id9">Breaking changes<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id14">Breaking changes<a class="headerlink" href="#id14" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Make API more consistent with software like Matlab and Wolfram:</p>
 <ul>
@@ -14399,11 +14489,8 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </li>
 <li><p>Rename polynomial search <code class="code highlight docutils literal highlight-ipython"><span class="n">method</span></code> keyword argument values from <code class="code highlight docutils literal highlight-ipython"><span class="p">[</span><span class="s2">"smallest"</span><span class="p">,</span> <span class="s2">"largest"</span><span class="p">,</span> <span class="s2">"random"</span><span class="p">]</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="p">[</span><span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">,</span> <span class="s2">"random"</span><span class="p">]</span></code>.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id10">Changes<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id15">Features<a class="headerlink" href="#id15" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Clean up <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span></code> API and <code class="code highlight docutils literal highlight-ipython"><span class="nb">dir</span><span class="p">()</span></code> so only public classes and functions are displayed.</p></li>
-<li><p>Speed-up <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_primitive</span><span class="p">()</span></code> test and search for primitive polynomials in <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_poly</span><span class="p">()</span></code>.</p></li>
-<li><p>Speed-up <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_smooth</span><span class="p">()</span></code>.</p></li>
 <li><p>Add Reed-Solomon codes in <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">ReedSolomon</span></code>.</p></li>
 <li><p>Add shortened BCH and Reed-Solomon codes.</p></li>
 <li><p>Add error detection for BCH and Reed-Solomon with the <code class="code highlight docutils literal highlight-ipython"><span class="nf">detect</span><span class="p">()</span></code> method.</p></li>
@@ -14422,10 +14509,25 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">perfect_power</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">trial_division</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">pollard_p1</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">pollard_rho</span><span class="p">()</span></code>.</p></li>
 </ul>
 </li>
-<li><p>Clean up API reference structure and hierarchy.</p></li>
+</ul>
+<h3 class="release-category release-performance" id="id16">Performance<a class="headerlink" href="#id16" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Speed-up <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_primitive</span><span class="p">()</span></code> test and search for primitive polynomials in <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">primitive_poly</span><span class="p">()</span></code>.</p></li>
+<li><p>Speed-up <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">is_smooth</span><span class="p">()</span></code>.</p></li>
+</ul>
+<h3 class="release-category release-changes" id="id17">Changes<a class="headerlink" href="#id17" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Clean up <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span></code> API and <code class="code highlight docutils literal highlight-ipython"><span class="nb">dir</span><span class="p">()</span></code> so only public classes and functions are displayed.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id18">Fixes<a class="headerlink" href="#id18" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fix minor bugs in BCH codes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id11">Contributors<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="id19">Documentation<a class="headerlink" href="#id19" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Clean up API reference structure and hierarchy.</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id20">Contributors<a class="headerlink" href="#id20" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14433,18 +14535,15 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-17">v0.0.17<a class="headerlink" href="#v0-0-17" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released June 15, 2021</em></p>
-<h3 class="release-category release-breaking-changes" id="id6">Breaking changes<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-breaking-changes" id="id8">Breaking changes<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Rename <code class="code highlight docutils literal highlight-ipython"><span class="n">FieldMeta</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="n">FieldClass</span></code>.</p></li>
 <li><p>Remove <code class="code highlight docutils literal highlight-ipython"><span class="n">target</span></code> keyword from <code class="code highlight docutils literal highlight-ipython"><span class="n">FieldClass</span><span class="o">.</span><span class="nf">compile</span><span class="p">()</span></code> until there is better support for GPUs.</p></li>
 <li><p>Consolidate <code class="code highlight docutils literal highlight-ipython"><span class="n">verify_irreducible</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="n">verify_primitive</span></code> keyword arguments into <code class="code highlight docutils literal highlight-ipython"><span class="n">verify</span></code> for the <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">()</span></code> class factory function.</p></li>
 <li><p>Remove group arrays until there is more complete support.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id7">Changes<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id9">Features<a class="headerlink" href="#id9" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Speed-up Galois field class creation time.</p></li>
-<li><p>Speed-up JIT compilation time by caching functions.</p></li>
-<li><p>Speed-up <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">roots</span><span class="p">()</span></code> by JIT compiling it.</p></li>
 <li><p>Add BCH codes with <code class="code highlight docutils literal highlight-ipython"><span class="nn">galois</span><span class="o">.</span><span class="nc">BCH</span></code>.</p></li>
 <li><p>Add ability to generate irreducible polynomials with <code class="code highlight docutils literal highlight-ipython"><span class="nf">irreducible_poly</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">irreducible_polys</span><span class="p">()</span></code>.</p></li>
 <li><p>Add ability to generate primitive polynomials with <code class="code highlight docutils literal highlight-ipython"><span class="nf">primitive_poly</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">primitive_polys</span><span class="p">()</span></code>.</p></li>
@@ -14453,14 +14552,26 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Add display of field element representation table with <code class="code highlight docutils literal highlight-ipython"><span class="n">FieldClass</span><span class="o">.</span><span class="nf">repr_table</span><span class="p">()</span></code>.</p></li>
 <li><p>Add Berlekamp-Massey algorithm in <code class="code highlight docutils literal highlight-ipython"><span class="nf">berlekamp_massey</span><span class="p">()</span></code>.</p></li>
 <li><p>Enable ipython tab-completion of Galois field classes.</p></li>
-<li><p>Cleanup API reference page.</p></li>
-<li><p>Add introduction to Galois fields tutorials.</p></li>
+</ul>
+<h3 class="release-category release-performance" id="id10">Performance<a class="headerlink" href="#id10" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Speed-up Galois field class creation time.</p></li>
+<li><p>Speed-up JIT compilation time by caching functions.</p></li>
+<li><p>Speed-up <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">roots</span><span class="p">()</span></code> by JIT compiling it.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id11">Fixes<a class="headerlink" href="#id11" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fix bug in <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_primitive</span><span class="p">()</span></code> where some reducible polynomials were marked irreducible.</p></li>
 <li><p>Fix bug in integer&lt;–&gt;polynomial conversions for large binary polynomials.</p></li>
 <li><p>Fix bug in “power” display mode of 0.</p></li>
 <li><p>Other minor bug fixes.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id8">Contributors<a class="headerlink" href="#id8" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-documentation" id="id12">Documentation<a class="headerlink" href="#id12" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Cleanup API reference page.</p></li>
+<li><p>Add introduction to Galois fields tutorials.</p></li>
+</ul>
+<h3 class="release-category release-contributors" id="id13">Contributors<a class="headerlink" href="#id13" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/Werni2A?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Dominik Wernberger (<a class="reference external" href="https://github.com/Werni2A">&#64;Werni2A</a>)</p></li>
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
@@ -14469,7 +14580,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <div class="release-entry docutils container">
 <h2 id="v0-0-16">v0.0.16<a class="headerlink" href="#v0-0-16" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released May 19, 2021</em></p>
-<h3 class="release-category release-changes" id="id4">Changes<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id5">Features<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="nf">Field</span><span class="p">()</span></code> alias of <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">()</span></code> class factory.</p></li>
 <li><p>Add finite groups modulo <code class="code highlight docutils literal highlight-ipython"><span class="n">n</span></code> with <code class="code highlight docutils literal highlight-ipython"><span class="nf">Group</span><span class="p">()</span></code> class factory.</p></li>
@@ -14477,11 +14588,14 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Add polynomial constructor <code class="code highlight docutils literal highlight-ipython"><span class="nc">Poly</span><span class="o">.</span><span class="nf">String</span><span class="p">()</span></code>.</p></li>
 <li><p>Add polynomial factorization in <code class="code highlight docutils literal highlight-ipython"><span class="nf">poly_factors</span><span class="p">()</span></code>.</p></li>
 <li><p>Add <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">vdot</span><span class="p">()</span></code> support.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="id6">Fixes<a class="headerlink" href="#id6" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fix PyPI packaging issue from v0.0.15.</p></li>
 <li><p>Fix bug in creation of 0-degree polynomials.</p></li>
 <li><p>Fix bug in <code class="code highlight docutils literal highlight-ipython"><span class="nf">poly_gcd</span><span class="p">()</span></code> not returning monic GCD polynomials.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id5">Contributors<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id7">Contributors<a class="headerlink" href="#id7" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14495,11 +14609,8 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Rename <code class="code highlight docutils literal highlight-ipython"><span class="nf">fermat_primality_test</span><span class="p">()</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_prime_fermat</span><span class="p">()</span></code>.</p></li>
 <li><p>Rename <code class="code highlight docutils literal highlight-ipython"><span class="nf">miller_rabin_primality_test</span><span class="p">()</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_prime_miller_rabin</span><span class="p">()</span></code>.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="id2">Changes<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id2">Features<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
 <ul class="simple">
-<li><p>Massive linear algebra speed-ups. (See #88)</p></li>
-<li><p>Massive polynomial speed-ups. (See #88)</p></li>
-<li><p>Various Galois field performance enhancements. (See #92)</p></li>
 <li><p>Support  <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">convolve</span><span class="p">()</span></code> for two Galois field arrays.</p></li>
 <li><p>Allow polynomial arithmetic with Galois field scalars (of the same field). (See #99), e.g.</p></li>
 </ul>
@@ -14521,10 +14632,22 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 </div>
 <ul class="simple">
 <li><p>Add the four Oakley fields from RFC 2409.</p></li>
+</ul>
+<h3 class="release-category release-performance" id="id3">Performance<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Massive linear algebra speed-ups. (See #88)</p></li>
+<li><p>Massive polynomial speed-ups. (See #88)</p></li>
+<li><p>Various Galois field performance enhancements. (See #92)</p></li>
+</ul>
+<h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Speed-up unit tests.</p></li>
+</ul>
+<h3 class="release-category release-documentation" id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Restructure API reference.</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id3">Contributors<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id4">Contributors<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -14537,10 +14660,16 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
 <li><p>Rename <code class="code highlight docutils literal highlight-ipython"><span class="n">GFArray</span><span class="o">.</span><span class="nf">Eye</span><span class="p">()</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="n">GFArray</span><span class="o">.</span><span class="nf">Identity</span><span class="p">()</span></code>.</p></li>
 <li><p>Rename <code class="code highlight docutils literal highlight-ipython"><span class="nf">chinese_remainder_theorem</span><span class="p">()</span></code> to <code class="code highlight docutils literal highlight-ipython"><span class="nf">crt</span><span class="p">()</span></code>.</p></li>
 </ul>
-<h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p>Additional linear algebra support.</p></li>
+</ul>
+<h3 class="release-category release-performance" id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Lots of performance improvements.</p></li>
-<li><p>Additional linear algebra support.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Various bug fixes.</p></li>
 </ul>
 <h3 class="release-category release-contributors" id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
@@ -14569,7 +14698,7 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 07, 2026
+    Dec 18, 2026
   </span>
 
     
@@ -14600,12 +14729,12 @@ of strictly <code class="code highlight docutils literal highlight-ipython"><spa
           
         
           
-            <a href="../../genindex/" rel="next">
+            <a href="../versioning/" rel="next">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 12H4m7-7-7 7 7 7"/>
               </svg>
-              <span><small>Next</small>Index</span>
+              <span><small>Next</small>Versioning</span>
             </a>
           
         

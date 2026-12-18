@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev79</span>
+  <span class="galois-version-fallback">v0.4.14.dev81</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev79</span>
+  <span class="galois-version-fallback">v0.4.14.dev81</span>
 
     </a>
     galois
@@ -12823,54 +12823,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../unreleased/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Unreleased</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../versioning/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Versioning</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../v0.3/" class="md-nav__link">
         
   
@@ -13018,6 +12970,54 @@ You're not viewing the latest version.
   
   <span class="md-ellipsis">
     <span>v0.<wbr>0</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Versioning</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../unreleased/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Unreleased</span>
     
   </span>
   
@@ -13181,7 +13181,25 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-1-2">v0.1.2<span class="release-latest">Latest in series</span><a class="headerlink" href="#v0-1-2" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released November 9, 2022</em></p>
-<h3 class="release-category release-changes" id="id3">Changes<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="id2">Features<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<ul>
+<li><p>Added ability in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.row_reduce/"><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">row_reduce</span><span class="p">()</span></code></a> to solve for an identity matrix on the right side of a matrix using the <code class="code highlight docutils literal highlight-ipython"><span class="n">eye</span></code> keyword argument. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/426">#426</a>)</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">25</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">29</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">19</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span><span class="o">.</span><span class="n">row_reduce</span><span class="p">()</span>
+<span class="go">GF([[ 1,  0,  0, 11],</span>
+<span class="go">    [ 0,  1,  0,  7],</span>
+<span class="go">    [ 0,  0,  1, 13]], order=31)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span><span class="o">.</span><span class="n">row_reduce</span><span class="p">(</span><span class="n">eye</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+<span class="go">GF([[ 5,  1,  0,  0],</span>
+<span class="go">    [27,  0,  1,  0],</span>
+<span class="go">    [17,  0,  0,  1]], order=31)</span>
+</code></pre></div>
+</div>
+</li>
+</ul>
+<h3 class="release-category release-performance" id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Fixed major inefficiency when dividing an array by a scalar or smaller (broadcasted) array. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/429">#429</a>)</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
@@ -13225,21 +13243,9 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
-<li><p>Added ability in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.row_reduce/"><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">row_reduce</span><span class="p">()</span></code></a> to solve for an identity matrix on the right side of a matrix using the <code class="code highlight docutils literal highlight-ipython"><span class="n">eye</span></code> keyword argument. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/426">#426</a>)</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span> <span class="o">=</span> <span class="n">GF</span><span class="p">([[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">25</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">27</span><span class="p">,</span> <span class="mi">29</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">19</span><span class="p">]])</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span><span class="o">.</span><span class="n">row_reduce</span><span class="p">()</span>
-<span class="go">GF([[ 1,  0,  0, 11],</span>
-<span class="go">    [ 0,  1,  0,  7],</span>
-<span class="go">    [ 0,  0,  1, 13]], order=31)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">A</span><span class="o">.</span><span class="n">row_reduce</span><span class="p">(</span><span class="n">eye</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
-<span class="go">GF([[ 5,  1,  0,  0],</span>
-<span class="go">    [27,  0,  1,  0],</span>
-<span class="go">    [17,  0,  0,  1]], order=31)</span>
-</code></pre></div>
-</div>
-</li>
+</ul>
+<h3 class="release-category release-changes" id="id3">Changes<a class="headerlink" href="#id3" title="Link to this heading">¶</a></h3>
+<ul>
 <li><p>Removed comma separators in <a class="reference external" href="https://mhostetter.github.io/galois/v0.1.2/api/galois.FieldArray.__str__/"><code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span></code></a> to be consistent with NumPy’s use of <code class="code highlight docutils literal highlight-ipython"><span class="nb">str</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nb">repr</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/432">#432</a>)</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">galois</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">GF</span> <span class="o">=</span> <span class="n">galois</span><span class="o">.</span><span class="n">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">,</span> <span class="n">display</span><span class="o">=</span><span class="s2">"power"</span><span class="p">)</span>
@@ -13257,9 +13263,12 @@ You're not viewing the latest version.
 </li>
 <li><p>Modernized type annotations to use abbreviated notation. For example, <code class="code highlight docutils literal highlight-ipython"><span class="n">a</span> <span class="o">|</span> <span class="n">b</span></code> instead of <code class="code highlight docutils literal highlight-ipython"><span class="n">Union</span><span class="p">[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/418">#418</a>)</p></li>
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">Self</span></code> type annotation where appropriate. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/420">#420</a>)</p></li>
+</ul>
+<h3 class="release-category release-documentation" id="id4">Documentation<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Updated documentation and improved examples. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/424">#424</a>, <a class="reference external" href="https://github.com/mhostetter/galois/pull/430">#430</a>)</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id4">Contributors<a class="headerlink" href="#id4" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id5">Contributors<a class="headerlink" href="#id5" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13267,7 +13276,7 @@ You're not viewing the latest version.
 <div class="release-entry docutils container">
 <h2 id="v0-1-1">v0.1.1<a class="headerlink" href="#v0-1-1" title="Link to this heading">¶</a></h2>
 <p class="release-date"><em>Released September 2, 2022</em></p>
-<h3 class="release-category release-changes" id="id1">Changes<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-features" id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
 <ul>
 <li><p>Added support for NumPy 1.23. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/414">#414</a>)</p></li>
 <li><p>Added <code class="code highlight docutils literal highlight-ipython"><span class="n">seed</span></code> keyword argument to <code class="code highlight docutils literal highlight-ipython"><span class="nf">random_prime</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/409">#409</a>)</p>
@@ -13278,9 +13287,12 @@ You're not viewing the latest version.
 </code></pre></div>
 </div>
 </li>
+</ul>
+<h3 class="release-category release-documentation" id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Deployed documentation to <a class="reference external" href="https://mhostetter.github.io/galois/latest/">https://mhostetter.github.io/galois/latest/</a> with GitHub Pages. (<a class="reference external" href="https://github.com/mhostetter/galois/pull/408">#408</a>)</p></li>
 </ul>
-<h3 class="release-category release-contributors" id="id2">Contributors<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h3>
+<h3 class="release-category release-contributors" id="id1">Contributors<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p><img class="release-avatar" src="https://avatars.githubusercontent.com/mhostetter?s=64" alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">Matt Hostetter (<a class="reference external" href="https://github.com/mhostetter">&#64;mhostetter</a>)</p></li>
 </ul>
@@ -13291,6 +13303,9 @@ You're not viewing the latest version.
 <h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>First beta release.</p></li>
+</ul>
+<h3 class="release-category release-fixes" id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
+<ul class="simple">
 <li><p>Fixed PyPI package metadata.</p></li>
 </ul>
 <h3 class="release-category release-contributors" id="contributors">Contributors<a class="headerlink" href="#contributors" title="Link to this heading">¶</a></h3>
@@ -13318,7 +13333,7 @@ You're not viewing the latest version.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Nov 30, 2025
+    Dec 18, 2026
   </span>
 
     

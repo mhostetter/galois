@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev79</span>
+  <span class="galois-version-fallback">v0.4.14.dev81</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.4.14.dev79</span>
+  <span class="galois-version-fallback">v0.4.14.dev81</span>
 
     </a>
     galois
@@ -12910,54 +12910,6 @@ You're not viewing the latest version.
   
   
     <li class="md-nav__item">
-      <a href="../../release-notes/unreleased/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Unreleased</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../release-notes/versioning/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Versioning</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../release-notes/v0.3/" class="md-nav__link">
         
   
@@ -13036,6 +12988,54 @@ You're not viewing the latest version.
   
   <span class="md-ellipsis">
     <span>v0.<wbr>0</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Versioning</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-notes/unreleased/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Unreleased</span>
     
   </span>
   
@@ -13257,13 +13257,13 @@ over <span class="math notranslate nohighlight">\(\mathrm{GF}(q)\)</span> for pr
 </code></pre></div>
 </div>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">g</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">g</span>
-<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">11</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">))</span>
+<span class="gh">Out[4]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">10</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">))</span>
 
 <span class="gp">In [5]: </span><span class="n">h</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">irreducible_poly</span><span class="p">(</span><span class="mi">2</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"random"</span><span class="p">);</span> <span class="n">h</span>
-<span class="gh">Out[5]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">11</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">4</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">))</span>
+<span class="gh">Out[5]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">15</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">3</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">4</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">))</span>
 
 <span class="gp">In [6]: </span><span class="n">f</span> <span class="o">=</span> <span class="n">g</span> <span class="o">*</span> <span class="n">h</span><span class="p">;</span> <span class="n">f</span>
-<span class="gh">Out[6]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Number">13</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">10</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">11</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">))</span>
+<span class="gh">Out[6]: </span><span class="go go-Label">Poly</span><span class="go">('</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">5</span><span class="go"> + </span><span class="go go-Number">5</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">14</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">6</span><span class="go go-Symbol">x</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">13</span><span class="go go-Symbol">x</span><span class="go"> + </span><span class="go go-Number">4</span><span class="go">', field=</span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">))</span>
 
 <span class="gp">In [7]: </span><span class="k">assert</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="nf">is_irreducible</span><span class="p">()</span>
 </code></pre></div>
