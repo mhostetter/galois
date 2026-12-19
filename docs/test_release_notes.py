@@ -6,6 +6,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from docutils import nodes
+from docutils.core import publish_doctree
+from myst_parser.parsers.docutils_ import Parser
+
 from scripts import prepare_release as news
 
 
@@ -60,6 +64,34 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertNotIn("Fixed a bug.", news.github_body("v0.5.0"))
         with self.assertRaises(ValueError):
             news.prepare("v0.5.1")
+
+    def test_multiline_fragments_stay_in_one_bullet_each(self):
+        (self.changes / "124.fix.md").write_text(
+            "Changed behavior.\nWrapped line.\n\nSecond paragraph.\n\n"
+            "- First step\n- Second step\n\n~~~python\nif ready:\n    run()\n~~~"
+        )
+        (self.changes / "125.fix.md").write_text("Migration.\n\n| Old | New |\n| --- | --- |\n| a | b |")
+        news.git("add", "changes")
+        news.git("commit", "-qm", "Add detailed fixes")
+        news.write_unreleased()
+        preview = (self.notes / "unreleased.md").read_text()
+        news.prepare("v0.5.1")
+        for text in (preview, self.page.read_text()):
+            fixes = text.split("### Fixes\n", 1)[1].split("\n### ", 1)[0]
+            self.assertIn("- Changed behavior.\n  Wrapped line.\n\n  Second paragraph.", fixes)
+            tree = publish_doctree(fixes, parser=Parser())
+            self.assertEqual([type(child) for child in tree], [nodes.bullet_list])
+            self.assertEqual(len(tree[0]), 3)
+            items = {item[0].astext().split(".")[0]: item for item in tree[0]}
+            detailed = items["Changed behavior"]
+            self.assertEqual(detailed[1].astext(), "Second paragraph.")
+            self.assertIsInstance(detailed[2], nodes.bullet_list)
+            self.assertIsInstance(detailed[3], nodes.literal_block)
+            self.assertEqual(detailed[3].astext().strip(), "if ready:\n    run()")
+            self.assertIsInstance(items["Migration"][1], nodes.table)
+            for item, number in [(detailed, 124), (items["Migration"], 125)]:
+                self.assertIsInstance(item[-1], nodes.paragraph)
+                self.assertEqual(item[-1].astext(), f"(#{number})")
 
     def test_new_series(self):
         news.prepare("v0.6.0")

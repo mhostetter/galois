@@ -58,6 +58,11 @@ issues automatically. For example, ``changes/+lu-decompose.fix.md`` might contai
 
    Fixed `FieldArray.lu_decompose()` raising `IndexError` for tall matrices.
 
+Write additional paragraphs, lists, tables, and fenced code blocks as ordinary Markdown.
+Leave a blank line between blocks. Towncrier adds two spaces to each nonblank continuation
+line so the entire fragment stays inside one bullet. Only add indentation required by the
+Markdown itself, such as indentation within a code example.
+
 Use Python 3.11 or newer with the documentation requirements. Run ``towncrier build --draft --version unreleased``
 from the repository root to preview the entries. Sphinx regenerates ``docs/release-notes/unreleased.md``
 during the docs build. Never edit or commit that generated file.
