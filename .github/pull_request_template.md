@@ -12,8 +12,8 @@ What does this change do, and why?
 
 ## Release notes
 
-- [ ] Not user-facing (no entry needed)
-- [ ] Added entry to `docs/release-notes/unreleased.md`
+- [ ] Internal change (request the `skip-news` label)
+- [ ] Added a Markdown fragment in `changes/` (see [instructions](https://github.com/mhostetter/galois/blob/develop/docs/development/documentation.rst#release-notes))
 
 ## Testing
 
@@ -31,3 +31,8 @@ What does this change do, and why?
 - [ ] PR base branch is `develop`
 - [ ] CI is green
 - [ ] Docs/docstrings updated where appropriate
+
+## Merge a feature or fix into `develop`
+
+Use **Squash and merge** by default. Edit the commit title to summarize the change.
+Choose **Rebase and merge** when each commit is self-contained and worth keeping separately.

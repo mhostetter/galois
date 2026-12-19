@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 import galois
+from galois._fields import _factory
 
 
 def test_exceptions():
@@ -170,3 +171,19 @@ def test_specify_primitive_element_extension(characteristic, degree):
     assert galois.GF(characteristic**degree, primitive_element=np.array(poly.coeffs)) is GF
     assert galois.GF(characteristic**degree, primitive_element=poly.coeffs) is GF
     assert galois.GF(characteristic**degree, primitive_element=poly) is GF
+
+
+def test_reuse_default_generators(monkeypatch):
+    prime = galois.GF(65521)
+    extension = galois.GF(256, irreducible_poly=283)
+    assert int(prime.primitive_element) == 17
+    assert int(extension.primitive_element) == 3
+
+    def unexpected_search(*args):
+        pytest.fail("Repeated default generator search")
+
+    monkeypatch.setattr(_factory, "primitive_root", unexpected_search)
+    monkeypatch.setattr(_factory, "primitive_element", unexpected_search)
+    assert galois.GF(65521, 1) is prime
+    assert galois.GF(2, 8, irreducible_poly=extension.irreducible_poly) is extension
+    assert galois.GF(256, irreducible_poly=283, primitive_element=3) is extension

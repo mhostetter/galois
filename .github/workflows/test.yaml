@@ -5,13 +5,20 @@ on:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+  workflow_dispatch:
   schedule:
-    # Every night at 03:00 UTC
-    - cron: '0 3 * * *'
+    # UTC: main at 03:00, develop at 04:00. Sunday runs the full matrix.
+    - cron: '0 3 * * 1-6'
+    - cron: '0 4 * * 1-6'
+    - cron: '0 3 * * 0'
+    - cron: '0 4 * * 0'
+
+run-name: >-
+  Test ${{ startsWith(github.event.schedule, '0 4 ') && 'develop' || github.head_ref || github.ref_name }}
+  (${{ endsWith(github.event.schedule, '1-6') && 'nightly' || github.event_name }})
 
 permissions:
   contents: read
-  id-token: write
 
 env:
   # xdist parallelizes the suite across workers. Use one Numba thread per worker.
@@ -23,14 +30,21 @@ jobs:
   build-wheel:
     name: Build the wheel
     uses: ./.github/workflows/build.yaml
-    secrets: inherit
+    with:
+      # Schedules originate on main. Leave checkout's event-specific defaults intact otherwise.
+      ref: ${{ startsWith(github.event.schedule, '0 4 ') && 'refs/heads/develop' || '' }}
 
   test-coverage:
     name: Coverage
+    permissions:
+      contents: read
+      id-token: write
     needs: build-wheel
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-wheel.outputs.sha }}
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -68,6 +82,8 @@ jobs:
         run: python3 -m pytest -n auto --cov=galois --cov-report=xml tests/
 
       - name: Upload coverage report
+        # Scheduled develop runs have main's event SHA, so avoid misattributing coverage.
+        if: ${{ !startsWith(github.event.schedule, '0 4 ') }}
         uses: codecov/codecov-action@v5
         with:
           use_oidc: true
@@ -77,16 +93,18 @@ jobs:
   test-min:
     name: Min
     needs: build-wheel
-    if: ${{ github.event_name == 'pull_request' }}
+    if: ${{ github.event_name != 'push' && !endsWith(github.event.schedule, '1-6') }}
     strategy:
       matrix:
         os: [ubuntu-22.04, windows-2022]
         # Old Numba versions only have binaries for Linux and Windows
-        python-version: [3.7, 3.8, 3.9, '3.10', 3.11, 3.12, 3.13, 3.14, '3.15']
+        python-version: ['3.7', '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
       fail-fast: false
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-wheel.outputs.sha }}
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -130,11 +148,20 @@ jobs:
   test-latest:
     name: Latest
     needs: build-wheel
-    if: ${{ github.event_name == 'pull_request' }}
+    if: ${{ github.event_name != 'push' }}
     strategy:
       matrix:
-        os: [ubuntu-22.04, macos-15, windows-2022]
-        python-version: [3.7, 3.8, 3.9, '3.10', 3.11, 3.12, 3.13, 3.14, '3.15']
+        # Nightly runs cover Linux plus the newest supported Python on macOS and Windows.
+        os: >-
+          ${{ fromJSON(endsWith(github.event.schedule, '1-6')
+            && '["ubuntu-22.04"]'
+            || '["ubuntu-22.04", "macos-15", "windows-2022"]') }}
+        include:
+          - os: macos-15
+            python-version: '3.15'
+          - os: windows-2022
+            python-version: '3.15'
+        python-version: ['3.7', '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
         exclude:  # Python < v3.9 not supported on Apple Silicon ARM64 (macOS 15)
           - python-version: "3.7"
             os: macos-15
@@ -144,6 +171,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build-wheel.outputs.sha }}
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5

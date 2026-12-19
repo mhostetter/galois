@@ -21,9 +21,9 @@
       The :mod:`galois` Python library extends NumPy arrays to work over finite fields.
       Solve linear systems, factor polynomials, and correct errors in a message.
 
-      .. code-block:: bash
+      .. code-block:: console
 
-         python -m pip install galois
+         $ python3 -m pip install galois
 
       .. container:: galois-home-actions
 
@@ -273,13 +273,14 @@
    :caption: Release Notes
    :hidden:
 
-   release-notes/versioning.rst
-   release-notes/unreleased.md
+   release-notes/v0.5.md
    release-notes/v0.4.md
    release-notes/v0.3.md
    release-notes/v0.2.md
    release-notes/v0.1.md
    release-notes/v0.0.md
+   release-notes/versioning.rst
+   release-notes/unreleased.md
 
 .. toctree::
    :caption: Index
