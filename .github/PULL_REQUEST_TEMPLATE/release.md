@@ -4,13 +4,13 @@
 
 - Target tag: `vX.Y.Z`
 - Release type:
-  - [ ] Patch (0.4.x)
-  - [ ] Minor/Major (0.5.0)
+  - [ ] Patch (0.5.x)
+  - [ ] Minor/Major (0.6.0)
 
 ### Release notes
 
-- [ ] Promoted `docs/release-notes/unreleased.md` → versioned notes (e.g., `docs/release-notes/v0.4.md`)
-- [ ] Reset `docs/release-notes/unreleased.md` for the next cycle
+- [ ] Ran `python scripts/prepare_release.py X.Y.Z` on the release branch
+- [ ] Reviewed the appended notes, date, contributor links and fragment deletions
 - [ ] Docs build looks good (dev + versioned)
 
 ### Checks
@@ -21,7 +21,7 @@
 ### Post-merge steps
 
 - [ ] Tag `vX.Y.Z` on `main` and push tag
-- [ ] Verify GitHub Pre-Release created (automation)
-- [ ] Copy release notes into GitHub Release and publish
+- [ ] Verify GitHub draft release created (automation)
+- [ ] Review the generated GitHub release body and publish
 - [ ] Verify docs published for `vX.Y.Z` and `latest` points to it
 - [ ] Verify new version published to PyPI
