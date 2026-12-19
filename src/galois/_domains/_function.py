@@ -46,13 +46,19 @@ class Function:
         return
 
     _SIGNATURE: numba.types.FunctionType
-    """The function's Numba signature."""
+    """
+    The function's Numba signature.
+    """
 
     _PARALLEL = False
-    """Indicates if parallel processing should be performed."""
+    """
+    Indicates if parallel processing should be performed.
+    """
 
     implementation: Callable
-    """The function's implementation in pure Python."""
+    """
+    The function's implementation in pure Python.
+    """
 
     ###############################################################################
     # Various ufuncs based on implementation and compilation
@@ -471,7 +477,7 @@ class FunctionMixin(np.ndarray, metaclass=ArrayMeta):
         else:
             if func is np.insert:
                 args = list(args)
-                args[2] = self._verify_array_like_types_and_values(args[2])
+                args[2] = self._convert_array_like(args[2])
                 args = tuple(args)
 
             output = super().__array_function__(func, types, args, kwargs)

@@ -1,0 +1,25 @@
+{# Sphinx Immaterial resolves each section URL to its first page. #}
+{% set icons = {
+  "Basic Usage": "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+  "Tutorials": "m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7",
+  "Performance": "M3 19a10 10 0 1 1 18 0H3ZM12 15l5-6M12 5v2M4 10l2 1",
+  "Development": "m7 6-5 6 5 6M17 6l5 6-5 6M14 3l-4 18",
+  "API Reference": "m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5",
+  "Release Notes": "M3 3h9l10 10-9 9L3 12ZM8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2",
+  "Index": "M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12"
+} %}
+
+{% macro render(nav_item) %}
+  {% set icon = icons.get(nav_item.title | striptags) %}
+  <li class="md-tabs__item{% if nav_item.active %} md-tabs__item--active{% endif %}">
+    <a href="{{ nav_item.url | url }}" class="md-tabs__link">
+      {% if icon %}
+        <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="{{ icon }}" />
+        </svg>
+      {% endif %}
+      {{ nav_item.title }}
+    </a>
+  </li>
+{% endmacro %}

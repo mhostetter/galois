@@ -1,9 +1,6 @@
 """
-A pytest conftest module that provides pytest fixtures for number theoretic functions.
+Report tested versions and provide shared finite-field fixtures.
 """
-
-import os
-import pickle
 
 import numba
 import numpy
@@ -17,129 +14,117 @@ print(f"  numpy: {numpy.__version__}")
 print(f"  numba: {numba.__version__}")
 print()
 
-###############################################################################
-# Helper functions
-###############################################################################
 
-FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+FIELDS = [
+    # Binary field
+    pytest.param("GF(2)"),
+    # Binary extension fields
+    pytest.param("GF(2^2)"),
+    pytest.param("GF(2^3)"),
+    pytest.param("GF(2^8)"),
+    pytest.param("GF(2^32)"),
+    pytest.param("GF(2^100)"),
+    # Prime fields
+    pytest.param("GF(5)"),
+    pytest.param("GF(7)"),
+    pytest.param("GF(31)"),
+    pytest.param("GF(3191)"),
+    pytest.param("GF(2147483647)"),
+    pytest.param("GF(36893488147419103183)"),
+    # Prime extension fields
+    pytest.param("GF(7^3)"),
+    pytest.param("GF(109987^4)"),
+]
 
-
-def read_pickle(filename):
-    with open(os.path.join(FOLDER, filename), "rb") as f:
-        d = pickle.load(f)
-    return d
-
-
-###############################################################################
-# Fixtures for integer math functions
-###############################################################################
-
-
-@pytest.fixture(scope="session")
-def egcd():
-    return read_pickle("egcd.pkl")
-
-
-@pytest.fixture(scope="session")
-def lcm():
-    return read_pickle("lcm.pkl")
-
-
-@pytest.fixture(scope="session")
-def prod():
-    return read_pickle("prod.pkl")
-
-
-@pytest.fixture(scope="session")
-def crt():
-    return read_pickle("crt.pkl")
-
-
-@pytest.fixture(scope="session")
-def isqrt():
-    return read_pickle("isqrt.pkl")
-
-
-@pytest.fixture(scope="session")
-def iroot():
-    return read_pickle("iroot.pkl")
-
-
-@pytest.fixture(scope="session")
-def ilog():
-    return read_pickle("ilog.pkl")
-
-
-###############################################################################
-# Fixtures for Number Theory functions
-###############################################################################
-
-
-@pytest.fixture(scope="session")
-def euler_phi():
-    return read_pickle("euler_phi.pkl")
+FIELDS_DIFF_MODES = [
+    # Binary field
+    pytest.param("GF(2)-jit-calculate"),
+    pytest.param("GF(2)-python-calculate"),
+    # Binary extension fields
+    pytest.param("GF(2^2)-jit-lookup"),
+    pytest.param("GF(2^2)-jit-calculate"),
+    pytest.param("GF(2^3)-jit-lookup"),
+    pytest.param("GF(2^3)-jit-calculate"),
+    pytest.param("GF(2^8)-jit-lookup"),
+    pytest.param("GF(2^8)-jit-calculate"),
+    pytest.param("GF(2^8, 283, 19)-jit-lookup"),
+    pytest.param("GF(2^8, 283, 19)-jit-calculate"),
+    pytest.param("GF(2^32)-jit-calculate"),
+    pytest.param("GF(2^100)-python-calculate"),
+    # Prime fields
+    pytest.param("GF(5)-jit-lookup"),
+    pytest.param("GF(5)-jit-calculate"),
+    pytest.param("GF(5)-python-calculate"),
+    pytest.param("GF(7)-jit-lookup"),
+    pytest.param("GF(7)-jit-calculate"),
+    pytest.param("GF(7)-python-calculate"),
+    pytest.param("GF(31)-jit-lookup"),
+    pytest.param("GF(31)-jit-calculate"),
+    pytest.param("GF(3191)-jit-lookup"),
+    pytest.param("GF(3191)-jit-calculate"),
+    pytest.param("GF(2147483647)-jit-calculate"),
+    pytest.param("GF(36893488147419103183)-python-calculate"),
+    # Prime extension fields
+    pytest.param("GF(7^3)-jit-lookup"),
+    pytest.param("GF(7^3)-jit-calculate"),
+    pytest.param("GF(7^3, 643, 244)-jit-lookup"),
+    pytest.param("GF(7^3, 643, 244)-jit-calculate"),
+    pytest.param("GF(109987^4)-python-calculate"),
+]
 
 
-@pytest.fixture(scope="session")
-def carmichael_lambda():
-    return read_pickle("carmichael_lambda.pkl")
+def construct_field(case):
+    case_name, _, mode = case.partition("-")
+    ufunc_mode = mode or "auto"
+
+    if case_name == "GF(2)":
+        GF = galois.GF(2, compile=ufunc_mode)
+
+    elif case_name == "GF(5)":
+        GF = galois.GF(5, compile=ufunc_mode)
+    elif case_name == "GF(7)":
+        GF = galois.GF(7, compile=ufunc_mode)
+    elif case_name == "GF(31)":
+        GF = galois.GF(31, compile=ufunc_mode)
+    elif case_name == "GF(3191)":
+        GF = galois.GF(3191, compile=ufunc_mode)
+    elif case_name == "GF(2147483647)":
+        GF = galois.GF(2147483647, compile=ufunc_mode)
+    elif case_name == "GF(36893488147419103183)":
+        GF = galois.GF(36893488147419103183, compile=ufunc_mode)
+
+    elif case_name == "GF(2^2)":
+        GF = galois.GF(2**2, compile=ufunc_mode)
+    elif case_name == "GF(2^3)":
+        GF = galois.GF(2**3, compile=ufunc_mode)
+    elif case_name == "GF(2^8)":
+        GF = galois.GF(2**8, compile=ufunc_mode)
+    elif case_name == "GF(2^8, 283, 19)":
+        GF = galois.GF(2**8, irreducible_poly=283, primitive_element=19, compile=ufunc_mode)
+    elif case_name == "GF(2^32)":
+        GF = galois.GF(2**32, compile=ufunc_mode)
+    elif case_name == "GF(2^100)":
+        GF = galois.GF(2**100, compile=ufunc_mode)
+
+    elif case_name == "GF(7^3)":
+        GF = galois.GF(7**3, compile=ufunc_mode)
+    elif case_name == "GF(7^3, 643, 244)":
+        GF = galois.GF(7**3, irreducible_poly=643, primitive_element=244, compile=ufunc_mode)
+    elif case_name == "GF(109987^4)":
+        GF = galois.GF(109987**4, compile=ufunc_mode)
+
+    else:
+        raise AssertionError(f"Unknown test field {case_name}")
+
+    return GF, case_name
 
 
-@pytest.fixture(scope="session")
-def is_cyclic():
-    return read_pickle("is_cyclic.pkl")
+@pytest.fixture(scope="session", params=FIELDS)
+def field(request):
+    GF, _ = construct_field(request.param)
+    return GF
 
 
-###############################################################################
-# Fixtures for Number Theory functions
-###############################################################################
-
-
-@pytest.fixture(scope="session")
-def primes():
-    return read_pickle("primes.pkl")
-
-
-@pytest.fixture(scope="session")
-def kth_prime():
-    return read_pickle("kth_prime.pkl")
-
-
-@pytest.fixture(scope="session")
-def prev_prime():
-    return read_pickle("prev_prime.pkl")
-
-
-@pytest.fixture(scope="session")
-def next_prime():
-    return read_pickle("next_prime.pkl")
-
-
-@pytest.fixture(scope="session")
-def is_prime():
-    return read_pickle("is_prime.pkl")
-
-
-@pytest.fixture(scope="session")
-def is_prime_power():
-    return read_pickle("is_prime_power.pkl")
-
-
-@pytest.fixture(scope="session")
-def is_perfect_power():
-    return read_pickle("is_perfect_power.pkl")
-
-
-@pytest.fixture(scope="session")
-def is_square_free():
-    return read_pickle("is_square_free.pkl")
-
-
-@pytest.fixture(scope="session")
-def is_smooth():
-    return read_pickle("is_smooth.pkl")
-
-
-@pytest.fixture(scope="session")
-def is_powersmooth():
-    return read_pickle("is_powersmooth.pkl")
+@pytest.fixture(scope="session", params=FIELDS_DIFF_MODES)
+def field_case(request):
+    return construct_field(request.param)

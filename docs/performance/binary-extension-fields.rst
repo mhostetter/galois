@@ -1,7 +1,7 @@
 Binary Extension Fields
 =======================
 
-This page compares the performance of :obj:`galois` performing finite field multiplication in $\mathrm{GF}(2^m)$ with
+This page compares the performance of :mod:`galois` performing finite field multiplication in $\mathrm{GF}(2^m)$ with
 native NumPy performing *only* modular multiplication.
 
 Native NumPy cannot easily perform finite field multiplication in $\mathrm{GF}(2^m)$ because it involves polynomial multiplication
@@ -18,8 +18,8 @@ provide a performance reference point with native NumPy.
 Lookup table performance
 ------------------------
 
-This section tests :obj:`galois` when using the `"jit-lookup"` compilation mode. For finite fields with order less
-than or equal to $2^{20}$, :obj:`galois` uses lookup tables by default for efficient arithmetic.
+This section tests :mod:`galois` when using the `"jit-lookup"` compilation mode. For finite fields with order less
+than or equal to $2^{20}$, :mod:`galois` uses lookup tables by default for efficient arithmetic.
 
 Below are examples computing 10 million multiplications in the binary extension field $\mathrm{GF}(2^8)$.
 
@@ -43,7 +43,7 @@ Below are examples computing 10 million multiplications in the binary extension 
     In [7]: %timeit a * b
     33.9 ms ± 1.64 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)
 
-NumPy, even when computing the incorrect result, is ~1.9x slower than :obj:`galois`. This is because :obj:`galois` is using lookup
+NumPy, even when computing the incorrect result, is ~1.9x slower than :mod:`galois`. This is because :mod:`galois` is using lookup
 tables instead of explicitly performing the polynomial multiplication and division.
 
 .. code-block:: ipython
@@ -61,8 +61,8 @@ tables instead of explicitly performing the polynomial multiplication and divisi
 Explicit calculation performance
 --------------------------------
 
-This section tests :obj:`galois` when using the `"jit-calculate"` compilation mode. For finite fields with order greater
-than $2^{20}$, :obj:`galois` will use explicit arithmetic calculation by default rather than lookup tables.
+This section tests :mod:`galois` when using the `"jit-calculate"` compilation mode. For finite fields with order greater
+than $2^{20}$, :mod:`galois` will use explicit arithmetic calculation by default rather than lookup tables.
 
 Below are examples computing 10 million multiplications in the binary extension field $\mathrm{GF}(2^{32})$.
 
@@ -88,7 +88,7 @@ Below are examples computing 10 million multiplications in the binary extension 
     In [7]: %timeit a * b
     386 ms ± 14 ms per loop (mean ± std. dev. of 7 runs, 1 loop each)
 
-The :obj:`galois` library when using explicit calculation is only ~3.9x slower than native NumPy, which isn't even computing
+The :mod:`galois` library when using explicit calculation is only ~3.9x slower than native NumPy, which isn't even computing
 the correct product.
 
 .. code-block:: ipython
@@ -146,7 +146,7 @@ field $\mathrm{GF}(2^{32})$.
     In [7]: %timeit A @ B
     3.88 ms ± 102 µs per loop (mean ± std. dev. of 7 runs, 100 loops each)
 
-The :obj:`galois` library is about ~5.5x slower than native NumPy (which isn't computing the correct product).
+The :mod:`galois` library is about ~5.5x slower than native NumPy (which isn't computing the correct product).
 
 .. code-block:: ipython
 

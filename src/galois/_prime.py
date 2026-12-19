@@ -9,6 +9,7 @@ import functools
 import itertools
 import math
 import random
+import secrets
 
 import numpy as np
 
@@ -438,10 +439,10 @@ def fermat_primality_test(n: int, a: int | None = None, rounds: int = 1) -> bool
 
     Notes:
         Fermat's theorem says that for prime $p$ and $1 \le a \le p-1$, the congruence
-        $a^{p-1} \equiv 1\ (\textrm{mod}\ p)$ holds. Fermat's primality test of $n$ computes
-        $a^{n-1}\ \textrm{mod}\ n$ for some $1 \le a \le n-1$. If $a$ is such that
-        $a^{p-1} \not\equiv 1\ (\textrm{mod}\ p)$, then $a$ is said to be a *Fermat witness* to the
-        compositeness of $n$. If $n$ is composite and $a^{p-1} \equiv 1\ (\textrm{mod}\ p)$, then
+        $a^{p-1} \equiv 1\pmod{p}$ holds. Fermat's primality test of $n$ computes
+        $a^{n-1} \bmod n$ for some $1 \le a \le n-1$. If $a$ is such that
+        $a^{n-1} \not\equiv 1\pmod{n}$, then $a$ is said to be a *Fermat witness* to the
+        compositeness of $n$. If $n$ is composite and $a^{n-1} \equiv 1\pmod{n}$, then
         $a$ is said to be a *Fermat liar* to the primality of $n$.
 
         Since $a = \{1, n-1\}$ are Fermat liars for all composite $n$, it is common to reduce the range of
@@ -529,15 +530,15 @@ def miller_rabin_primality_test(n: int, a: int = 2, rounds: int = 1) -> bool:
         is_prime, fermat_primality_test
 
     Notes:
-        The Miller-Rabin primality test is based on the fact that for odd $n$ with factorization
-        $n = 2^s r$ for odd $r$ and integer $a$ such that $\textrm{gcd}(a, n) = 1$, then either
-        $a^r \equiv 1\ (\textrm{mod}\ n)$ or $a^{2^j r} \equiv -1\ (\textrm{mod}\ n)$ for some $j$ in
+        The Miller-Rabin primality test is based on the fact that for an odd prime $n$ with
+        $n - 1 = 2^s r$ for odd $r$ and integer $a$ such that $\gcd(a, n) = 1$, either
+        $a^r \equiv 1\pmod{n}$ or $a^{2^j r} \equiv -1\pmod{n}$ for some $j$ in
         $0 \le j \le s - 1$.
 
-        In the Miller-Rabin primality test, if $a^r \not\equiv 1\ (\textrm{mod}\ n)$ and
-        $a^{2^j r} \not\equiv -1\ (\textrm{mod}\ n)$ for all $j$ in $0 \le j \le s - 1$, then
+        In the Miller-Rabin primality test, if $a^r \not\equiv 1\pmod{n}$ and
+        $a^{2^j r} \not\equiv -1\pmod{n}$ for all $j$ in $0 \le j \le s - 1$, then
         $a$ is called a *strong witness* to the compositeness of $n$. If not, namely
-        $a^r \equiv 1\ (\textrm{mod}\ n)$ or $a^{2^j r} \equiv -1\ (\textrm{mod}\ n)$ for any $j$
+        $a^r \equiv 1\pmod{n}$ or $a^{2^j r} \equiv -1\pmod{n}$ for any $j$
         in $0 \le j \le s - 1$, then $a$ is called a *strong liar* to the primality of $n$ and
         $n$ is called a *strong pseudoprime to the base a*.
 
@@ -642,7 +643,7 @@ def legendre_symbol(a: int, p: int) -> int:
     Notes:
         The Legendre symbol is useful for determining if $a$ is a quadratic residue modulo $p$, namely
         $a \in Q_p$. A quadratic residue $a$ modulo $p$ satisfies
-        $x^2 \equiv a\ (\textrm{mod}\ p)$ for some $x$.
+        $x^2 \equiv a\pmod{p}$ for some $x$.
 
         .. math::
             \bigg(\frac{a}{p}\bigg) =
@@ -1209,7 +1210,7 @@ def pollard_rho(n: int, c: int = 1) -> int:
 
     Arguments:
         n: An odd composite integer $n > 2$ that is not a prime power.
-        c: The constant offset in the function $f(x) = x^2 + c\ \textrm{mod}\ n$. The default is 1. A requirement
+        c: The constant offset in the function $f(x) = x^2 + c \bmod n$. The default is 1. A requirement
             of the algorithm is that $c \not\in \{0, -2\}$.
 
     Returns:
@@ -1224,10 +1225,10 @@ def pollard_rho(n: int, c: int = 1) -> int:
     Notes:
         Pollard's $\rho$ algorithm seeks to find a non-trivial factor of $n$ by finding a cycle in a
         sequence of integers $x_0, x_1, \dots$ defined by
-        $x_i = f(x_{i-1}) = x_{i-1}^2 + 1\ \textrm{mod}\ p$ where $p$ is an unknown small prime factor
-        of $n$. This happens when $x_{m} \equiv x_{2m}\ (\textrm{mod}\ p)$. Because $p$ is unknown,
+        $x_i = f(x_{i-1}) = x_{i-1}^2 + 1 \bmod p$ where $p$ is an unknown small prime factor
+        of $n$. This happens when $x_{m} \equiv x_{2m}\pmod{p}$. Because $p$ is unknown,
         this is accomplished by computing the sequence modulo $n$ and looking for
-        $\textrm{gcd}(x_m - x_{2m}, n) > 1$.
+        $\gcd(x_m - x_{2m}, n) > 1$.
 
     References:
         - Section 3.2.2 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf
@@ -1415,14 +1416,15 @@ def is_prime(n: int) -> bool:
         is_composite, is_prime_power, is_perfect_power
 
     Notes:
-        This algorithm will first run Fermat's primality test to check $n$ for compositeness, see
-        :func:`~galois.fermat_primality_test`. If it determines $n$ is composite, the function will quickly
-        return.
+        After checking for small prime factors, this function runs :func:`~galois.miller_rabin_primality_test`
+        with the first 13 prime bases (2 through 41). This gives a deterministic result for
+        $n < 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981$.
 
-        If Fermat's primality test returns `True`, then $n$ could be prime or pseudoprime. If so, then the
-        algorithm will run 10 rounds of Miller-Rabin's primality test, see :func:`~galois.miller_rabin_primality_test`.
-        With this many rounds, a result of `True` should have high probability of $n$ being a true prime,
-        not a pseudoprime.
+        At or above this bound, the function also tests 10 independent, uniformly random bases.
+        For any fixed composite $n$, the probability of returning `True` is at most $4^{-10}$.
+
+    References:
+        - J. Sorenson and J. Webster, *Strong Pseudoprimes to Twelve Prime Bases*, https://arxiv.org/abs/1509.00864.
 
     Examples:
         .. ipython:: python
@@ -1452,13 +1454,17 @@ def is_prime(n: int) -> bool:
         if n % p == 0:
             return False
 
-    if not fermat_primality_test(n):
-        return False  # n is definitely composite
+    if not miller_rabin_primality_test(n, rounds=13):
+        return False
 
-    if not miller_rabin_primality_test(n, rounds=10):
-        return False  # n is definitely composite
+    # Smallest strong pseudoprime to the first 13 prime bases (Sorenson and Webster).
+    if n >= 3_317_044_064_679_887_385_961_981:
+        for _ in range(10):
+            a = 2 + secrets.randbelow(n - 3)
+            if not miller_rabin_primality_test(n, a=a):
+                return False
 
-    return True  # n is a probable prime with high confidence
+    return True
 
 
 @export

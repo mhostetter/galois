@@ -26,33 +26,19 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          fetch-depth: 0  # Fetch all commits and tags
-          ref: ${{ github.ref }}
+          python-version: '3.13'
 
-      - name: Get current version
-        id: current
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Get previous version
-        id: previous
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 2 | tail -1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Construct release notes
-        run: |
-          # cp docs/release-notes/${{ steps.current.outputs.version }}.md release_notes.md
-          echo -e "\n## Commits\n" > release_notes.md
-          git log --oneline ${{ steps.previous.outputs.version }}..${{ steps.current.outputs.version }} >> release_notes.md
+      - name: Extract curated notes for the pushed tag
+        run: python scripts/prepare_release.py --github "$GITHUB_REF_NAME" > release_notes.md
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.current.outputs.version }}
-          name: galois ${{ steps.current.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          name: galois ${{ github.ref_name }}
           body_path: release_notes.md
           draft: true
         env:

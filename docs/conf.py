@@ -33,13 +33,18 @@ setattr(builtins, "__sphinx_build__", True)
 import numpy
 import sphinx
 import sphinx.roles
+from docutils import nodes
+from sphinx import addnodes
+from sphinx.ext.intersphinx import resolve_reference_detect_inventory
+from sphinx_immaterial import html_translator_mixin, nav_adapt
+from sphinx_immaterial.apidoc.object_description_options import get_object_description_options
 
 import galois
 
 # -- Project information -----------------------------------------------------
 
 project = "galois"
-copyright = "2020-2025, Matt Hostetter"
+copyright = "2020-2027, Matt Hostetter"
 author = "Matt Hostetter"
 version = galois.__version__
 
@@ -60,7 +65,7 @@ extensions = [
     "sphinx_math_dollar",
     "myst_parser",
     "sphinx_design",
-    "IPython.sphinxext.ipython_console_highlighting",
+    "ipython_highlighting",
     "IPython.sphinxext.ipython_directive",
     "ipython_with_reprs",
 ]
@@ -101,28 +106,23 @@ html_theme = "sphinx_immaterial"
 # so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ["_static"]
 
+html_js_files = ["search.js", "copy.js", "overloads.js"]
 html_css_files = [
     "extra.css",
 ]
-html_js_files = [
-    ('galois-overrides.js', {'loading_method': 'async'})
-]
 
-# Define a custom inline Python syntax highlighting literal
+# Use the same lexer for single-backtick Python expressions and IPython examples.
 rst_prolog = """
 .. role:: python(code)
-   :language: python
+   :language: ipython
    :class: highlight
 """
-
-# Sets the default role of `content` to :python:`content`, which uses the custom Python syntax highlighting inline
-# literal
 default_role = "python"
 highlight_language = "python"
 
 html_title = "galois"
 html_favicon = "../logo/galois-favicon-color.png"
-html_logo = "../logo/galois-favicon-white.png"
+html_logo = "../logo/galois-logo-white.svg"
 
 # Sphinx Immaterial theme options
 html_theme_options = {
@@ -160,14 +160,14 @@ html_theme_options = {
         "toc.follow",
         "toc.sticky",
         "content.tabs.link",
-        "announce.dismiss",
+        "content.code.copy",
     ],
     "palette": [
         {
             "media": "(prefers-color-scheme: light)",
             "scheme": "default",
-            "primary": "indigo",
-            "accent": "indigo",
+            "primary": "galois",
+            "accent": "galois",
             "toggle": {
                 "icon": "material/weather-night",
                 "name": "Switch to dark mode",
@@ -176,8 +176,8 @@ html_theme_options = {
         {
             "media": "(prefers-color-scheme: dark)",
             "scheme": "slate",
-            "primary": "black",
-            "accent": "indigo",
+            "primary": "galois",
+            "accent": "galois",
             "toggle": {
                 "icon": "material/weather-sunny",
                 "name": "Switch to light mode",
@@ -289,101 +289,106 @@ object_description_options = [
     ("py:.*", dict(include_rubrics_in_toc=True)),
 ]
 
+sphinx_immaterial_icon_path = ["_static/icons"]
 sphinx_immaterial_custom_admonitions = [
     {
         "name": "note",
         "title": "Note",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/pencil",
+        "icon": "callouts/note",
         "override": True,
     },
     {
         "name": "warning",
         "title": "Warning",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/exclamation",
+        "icon": "callouts/warning",
         "override": True,
     },
     {
         "name": "info",
-        "icon": "fontawesome/solid/circle-info",
+        "icon": "callouts/info",
         "override": True,
     },
     {
         "name": "tip",
-        "icon": "fontawesome/regular/lightbulb",
+        "icon": "callouts/tip",
         "override": True,
     },
     {
         "name": "abstract",
-        "icon": "fontawesome/regular/file-lines",
+        "icon": "callouts/abstract",
         "override": True,
     },
     {
         "name": "important",
-        "icon": "fontawesome/solid/bolt",
+        "icon": "callouts/important",
         "override": True,
     },
     {
         "name": "example",
-        "icon": "fontawesome/solid/terminal",
+        "icon": "callouts/example",
         "override": True,
     },
     {
         "name": "quote",
-        "icon": "fontawesome/solid/quote-left",
+        "icon": "callouts/quote",
         "override": True,
     },
     {
         "name": "question",
         "title": "Question",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/question",
-        "color": (108, 117, 125),  # --sd-color-secondary
+        "icon": "callouts/question",
+        "color": (16, 185, 129),  # Emerald
         "override": True,
     },
     {
         "name": "seealso",
         "title": "See also",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/magnifying-glass",
-        "color": (108, 117, 125),  # --sd-color-secondary
+        "icon": "callouts/seealso",
+        "color": (16, 185, 129),  # Emerald
         "override": True,
     },
     {
         "name": "versionadded",
-        "icon": "fontawesome/solid/code-commit",
+        "icon": "callouts/versionadded",
         "override": True,
     },
     {
         "name": "versionchanged",
-        "icon": "fontawesome/solid/code-branch",
+        "icon": "callouts/versionchanged",
         "override": True,
     },
-    {
-        # This needs to be defined here so the icon is available when referenced in _templates/base.html
-        "name": "star",
-        "icon": "fontawesome/regular/star",
-        "color": (255, 233, 3),  # Gold
-    },
+    {"name": "deprecated", "icon": "callouts/deprecated", "override": True},
+    {"name": "versionremoved", "icon": "callouts/versionremoved", "override": True},
+    {"name": "hint", "icon": "callouts/tip", "override": True},
+    {"name": "attention", "icon": "callouts/warning", "override": True},
+    {"name": "caution", "icon": "callouts/warning", "override": True},
+    {"name": "error", "icon": "callouts/danger", "override": True},
+    {"name": "danger", "icon": "callouts/danger", "override": True},
+    {"name": "success", "icon": "callouts/success", "override": True},
+    {"name": "failure", "icon": "callouts/failure", "override": True},
+    {"name": "bug", "icon": "callouts/bug", "override": True},
     {
         "name": "nomenclature",
         "title": "Variable nomenclature",
         "classes": ["collapsible"],
-        "icon": "fontawesome/solid/arrow-down-a-z",
-        "color": (108, 117, 125),  # --sd-color-secondary
+        "icon": "callouts/nomenclature",
+        "color": (16, 185, 129),  # Emerald
     },
     {
         "name": "fast-performance",
         "title": "Faster performance",
-        "icon": "material/speedometer",
-        "color": (47, 177, 112),  # Green: --md-code-hl-string-color
+        "icon": "callouts/fast-performance",
+        "color": (52, 211, 153),  # Mint
     },
     {
         "name": "slow-performance",
         "title": "Slower performance",
-        "icon": "material/speedometer-slow",
-        "color": (230, 105, 91),  # Red: --md-code-hl-number-color
+        "icon": "callouts/slow-performance",
+        "color": (239, 68, 68),  # Red
     },
 ]
 
@@ -534,7 +539,9 @@ def monkey_patch_parse_see_also():
     sphinx.ext.napoleon.GoogleDocstring._parse_numpydoc_see_also_section = method
 
     def _parse_see_also_section(self, section: str):
-        """Copied from NumpyDocstring._parse_see_also_section()."""
+        """
+        Copied from NumpyDocstring._parse_see_also_section().
+        """
         lines = self._consume_to_next_section()
 
         # Added: strip whitespace from lines to satisfy _parse_numpydoc_see_also_section()
@@ -563,16 +570,383 @@ def monkey_patch_numpy_typing_ndarray():
     numpy.typing.NDArray = NDArray
 
 
+def get_class_member_kind(object_name, objtype):
+    """
+    Identify class-level descriptors without evaluating them.
+    """
+    if objtype not in {"method", "property"} or not object_name.startswith("galois."):
+        return None
+
+    owner_name, _, member_name = object_name.removeprefix("galois.").rpartition(".")
+    owner = getattr(galois, owner_name, None)
+    if not isinstance(owner, type):
+        return None
+
+    member = inspect.getattr_static(owner, member_name, None)
+    if objtype == "method" and isinstance(member, classmethod):
+        return "classmethod"
+    if objtype == "property" and isinstance(member, property):
+        if member is inspect.getattr_static(type(owner), member_name, None):
+            return "classproperty"
+    return None
+
+
+def monkey_patch_sidebar_class_members():
+    """
+    Add badges for class-level members to Sphinx Immaterial navigation.
+    """
+    add_objinfo = nav_adapt._add_objinfo_to_entry
+
+    def add_class_member_badge(env, objinfo, entry):
+        add_objinfo(env, objinfo, entry)
+        if objinfo.domain_name != "py":
+            return
+        kind = get_class_member_kind(objinfo.name, objinfo.objtype)
+        if kind == "classmethod":
+            icon_class, text, label = "procedure", "CM", "Python class method"
+        elif kind == "classproperty":
+            icon_class, text, label = "alias", "CP", "Python class property"
+        else:
+            return
+        entry.icon_html = (
+            f'<span class="objinfo-icon objinfo-icon__{icon_class} objinfo-icon__{kind}" '
+            f'aria-label="{label}" title="{label}">{text}</span>'
+        )
+
+    nav_adapt._add_objinfo_to_entry = add_class_member_badge
+
+
+def label_signature_kinds(app, domain, objtype, contentnode):
+    """
+    Label API signatures before apigen shortens summaries.
+    """
+    if domain != "py" or objtype not in {"data", "function", "method", "property"}:
+        return
+
+    for signature in contentnode.parent.children:
+        if not isinstance(signature, addnodes.desc_signature):
+            continue
+        kind = objtype
+        if kind == "property":
+            object_name = f'{signature.get("module", "")}.{signature.get("fullname", "")}'
+            if get_class_member_kind(object_name, kind) == "classproperty":
+                for annotation in signature.children:
+                    if not isinstance(annotation, addnodes.desc_annotation):
+                        break
+                    for keyword in annotation.findall(addnodes.desc_sig_keyword):
+                        if keyword.astext() == "property":
+                            keyword[:] = [nodes.Text("classproperty")]
+                            annotation["classes"].append("galois-classproperty-label")
+            continue
+        if kind == "data" and signature.get("module") == "galois.typing":
+            kind = "type"
+        if kind not in {"function", "method", "type"}:
+            continue
+        parameters = next(signature.findall(addnodes.desc_parameterlist), None)
+        if parameters is not None:
+            signature["galois_original_parameters"] = parameters.deepcopy()
+        if kind == "method" and signature.get("fullname", "").endswith(".__init__"):
+            continue
+
+        index = 0
+        for child in signature.children:
+            if not isinstance(child, addnodes.desc_annotation):
+                break
+            index += 1
+        annotations = {child.astext().strip(): child for child in signature.children[:index]}
+        if "classmethod" in annotations:
+            label = annotations["classmethod"]
+            if "galois-classmethod-label" not in label["classes"]:
+                label["classes"].append("galois-classmethod-label")
+            continue
+        if "staticmethod" in annotations or kind in annotations:
+            continue
+
+        label = addnodes.desc_annotation(classes=[f"galois-{kind}-label"])
+        label += addnodes.desc_sig_keyword(kind, kind)
+        label += addnodes.desc_sig_space()
+        signature.insert(index, label)
+
+
+def split_arithmetic_summaries(app, doctree):
+    """Move polynomial overloads to their own section without duplicating the toctree."""
+    if app.env.docname != "api":
+        return
+
+    section = doctree.ids["polynomial-arithmetic"]
+    for signature in list(doctree.findall(addnodes.desc_signature)):
+        if not signature.get("galois_poly_overload"):
+            continue
+        desc = signature.parent
+        desc.remove(signature)
+        summary = desc.copy()
+        summary += signature
+        summary += desc[-1].deepcopy()
+        section += summary
+
+
+def arithmetic_overloads(signatures):
+    """Identify the paired integer and polynomial inputs, including Sequence[Poly]."""
+    if len(signatures) != 2:
+        return False
+
+    for signature, expected in zip(signatures, ("int", "Poly")):
+        parameters = signature.get("galois_original_parameters")
+        if parameters is None:
+            return False
+        types = {ref["reftarget"].split(".")[-1] for ref in parameters.findall(addnodes.pending_xref)}
+        if expected not in types:
+            return False
+    return True
+
+
+def compact_summary_parameters(app, domain, objtype, contentnode):
+    """Keep annotations for shared arithmetic functions and compact other summaries."""
+    signatures = [child for child in contentnode.parent if isinstance(child, addnodes.desc_signature)]
+    shared = app.env.docname == "api" and objtype == "function" and arithmetic_overloads(signatures)
+
+    for signature in signatures:
+        original = signature.attributes.pop("galois_original_parameters", None)
+        if original is None or "summary" not in signature.parent["classes"]:
+            continue
+        parameters = next(signature.findall(addnodes.desc_parameterlist), None)
+        if parameters is None:
+            continue
+
+        if shared:
+            parameters[:] = original.children
+            if signature is signatures[1]:
+                signature["galois_poly_overload"] = True
+            continue
+
+        compact = list(original.children)
+        if compact and compact[0].astext() == "self":
+            compact.pop(0)
+
+        for parameter in compact:
+            if not isinstance(parameter, addnodes.desc_parameter):
+                continue
+            default = next(
+                (literal for literal in parameter.findall(nodes.literal) if "default_value" in literal["classes"]),
+                None,
+            )
+            for index, child in enumerate(parameter):
+                if isinstance(child, addnodes.desc_sig_punctuation) and child.astext() == ":":
+                    del parameter[index:]
+                    if default is not None:
+                        parameter += addnodes.desc_sig_operator("=", "=")
+                        parameter += default
+                    break
+
+        parameters[:] = compact
+
+        # Measure again after restoring the full summary parameter list.
+        limit = get_object_description_options(app.env, domain, objtype)["wrap_signatures_column_limit"]
+        if compact and len(signature.astext()) > limit:
+            parameters["galois_wrap_summary"] = True
+
+
+@html_translator_mixin.override
+def visit_desc_parameterlist(self, node, super_func):
+    super_func(self, node)
+    if node.get("galois_wrap_summary"):
+        self.body.append('<span class="galois-summary-parameters">')
+
+
+@html_translator_mixin.override
+def depart_desc_parameterlist(self, node, super_func):
+    if node.get("galois_wrap_summary"):
+        self.body.append("</span>")
+    super_func(self, node)
+
+
+def restore_gf_overload_parameter_anchors(app, doctree):
+    """
+    Restore the anchors lost when apigen merges the GF overloads.
+    """
+    if app.env.docname != "api/galois.GF":
+        return
+
+    for term in doctree.findall(nodes.term):
+        name = term.get("paramname")
+        if name not in {"characteristic", "degree"}:
+            continue
+        anchor = f"p-{name}"
+        if anchor not in doctree.ids:
+            term["ids"].append(anchor)
+            doctree.set_id(term)
+
+
+def resolve_numpy_log_reference(app, env, node, contnode):
+    """
+    Resolve the callable reference using NumPy's data inventory entry.
+    """
+    if (node.get("refdomain"), node.get("reftype"), node.get("reftarget")) != ("py", "func", "numpy.log"):
+        return None
+
+    reference = node.copy()
+    reference["reftype"] = "data"
+    reference["refexplicit"] = True
+    return resolve_reference_detect_inventory(env, reference, contnode)
+
+
+def order_release_notes(app, doctree):
+    """Sort parsed sections before Sphinx collects the TOC, preserving Markdown anchors."""
+    if not re.fullmatch(r"release-notes/v\d+\.\d+", app.env.docname):
+        return
+
+    page = next(doctree.findall(nodes.section))
+    releases = [child for child in page if isinstance(child, nodes.section)]
+    releases.sort(key=lambda section: int(section[0].astext().rsplit(".", 1)[1]), reverse=True)
+    for release in releases:
+        page.remove(release)
+        page += release
+
+
+def style_release_notes(app, doctree, docname):
+    """Add presentation metadata only after navigation titles have been collected."""
+    if not re.fullmatch(r"release-notes/(v\d+\.\d+|unreleased)", docname):
+        return
+
+    page = next(doctree.findall(nodes.section))
+    published = not docname.endswith("/unreleased")
+    if published:
+        page[0].insert(0, nodes.Text("Release notes · "))
+
+    releases = [child for child in page if isinstance(child, nodes.section)]
+    for index, release in enumerate(releases):
+        entry = nodes.container(classes=["release-entry"])
+        page.replace(release, entry)
+        entry += release
+        if published:
+            release[1]["classes"].append("release-date")
+            if index == 0 and len(releases) > 1:
+                release[0] += nodes.inline("", "Latest in series", classes=["release-latest"])
+
+        for group in release:
+            if isinstance(group, nodes.section):
+                category = nodes.make_id(group[0].astext())
+                group[0]["classes"].extend(["release-category", f"release-{category}"])
+                if category == "contributors":
+                    add_contributor_avatars(group)
+
+
+def add_contributor_avatars(group):
+    """Use the existing profile links for decorative, lazy-loaded GitHub avatars."""
+    for item in group.findall(nodes.list_item):
+        profile = next(item.findall(nodes.reference), None)
+        if profile is None:
+            continue
+        match = re.fullmatch(r"https://github\.com/([\w-]+)/?", profile.get("refuri", ""))
+        if match:
+            avatar = (
+                f'<img class="release-avatar" src="https://avatars.githubusercontent.com/{match[1]}?s=64" '
+                'alt="" width="28" height="28" loading="lazy" referrerpolicy="no-referrer">'
+            )
+            item[0].insert(0, nodes.raw("", avatar, format="html"))
+
+
+def highlight_markdown_inline_code(app, doctree, docname):
+    """
+    Apply the default inline lexer to MyST code spans, which bypass the reStructuredText default role.
+    """
+    if not str(app.env.doc2path(docname)).endswith(".md"):
+        return
+
+    for node in doctree.findall(nodes.literal):
+        if not node["classes"] and "language" not in node:
+            node["classes"].extend(["code", "highlight"])
+            node["language"] = "ipython"
+
+
+def format_search_math(match):
+    """Render inline math as plain text after Docutils has stripped command backslashes."""
+    text = match[1]
+    text = re.sub(r"(?:mathrm|mathbf|mathit|operatorname|textrm|texttt){([^{}]+)}", r"\1", text)
+    text = re.sub(r"frac{([^{}]+)}{([^{}]+)}", r"\1/\2", text)
+    text = re.sub(r"pmod{([^{}]+)}", r"(mod \1)", text)
+    text = re.sub(r"sqrt{([^{}]+)}", r"√(\1)", text)
+    text = text.replace("mathbb{Z}", "ℤ").replace("lfloor", "⌊").replace("rfloor", "⌋")
+    symbols = {
+        "alpha": "α", "beta": "β", "mu": "μ", "dots": "…", "times": "×", "mid": "∣",
+        "le": "≤", "ge": "≥", "equiv": "≡", "in": "∈", "bmod": "mod",
+    }
+    text = re.sub(r"[a-zA-Z]+", lambda m: symbols.get(m[0], m[0]), text)
+    return re.sub(r"([_^]){([^{}]+)}", r"\1(\2)", text)
+
+
+def format_api_synopses(app, env):
+    """Search results and tooltips use plain text, outside MathJax's content area."""
+    synopses = env.get_domain("py").data["synopses"]
+    for name, synopsis in synopses.items():
+        synopses[name] = re.sub(r"\$([^$]+)\$", format_search_math, synopsis)
+
+
+def api_detail_context(app, pagename, templatename, context, doctree):
+    """Identify the public object before any nested member summaries."""
+    if not pagename.startswith("api/galois.") or doctree is None:
+        return
+
+    desc = next(doctree.findall(addnodes.desc), None)
+    if desc is None:
+        return
+
+    name = pagename.removeprefix("api/")
+    kind = get_class_member_kind(name, desc["objtype"]) or desc["objtype"]
+    labels = {"classmethod": "Class method", "classproperty": "Class property", "data": "Type alias"}
+    context["api_name"] = name
+    context["api_kind"] = "Constructor" if name.endswith(".__init__") else labels.get(kind, kind.capitalize())
+
+
+def api_index_context(app, pagename, templatename, context, doctree):
+    """Group public API pages by short name, keeping overloads and aliases together."""
+    if templatename != "genindex.html":
+        return
+
+    groups = {}
+    for fullname, obj in app.env.get_domain("py").objects.items():
+        if obj.docname != f"api/{fullname}":
+            continue
+
+        owner, _, name = fullname.removeprefix("galois.").rpartition(".")
+        if obj.objtype in {"function", "method"}:
+            name += "()"
+        kind = get_class_member_kind(fullname, obj.objtype) or obj.objtype
+        kind = {"classmethod": "class method", "classproperty": "class property"}.get(kind, kind)
+        label = "type alias" if kind == "data" else owner or kind
+        groups.setdefault(name[0].upper(), []).append((name, label, kind, obj.docname))
+
+    for entries in groups.values():
+        entries.sort(key=lambda entry: (entry[0].casefold(), entry[1]))
+    context["api_groups"] = sorted(groups.items())
+
+
 def setup(app):
+    from scripts.prepare_release import write_unreleased
+
+    write_unreleased()
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
 
     monkey_patch_parse_see_also()
     monkey_patch_numpy_typing_ndarray()
+    monkey_patch_sidebar_class_members()
+    # Register the anchors before the table of contents collector reads the doctree.
+    app.connect("env-updated", format_api_synopses)
+    app.connect("html-page-context", api_detail_context)
+    app.connect("html-page-context", api_index_context)
+    app.connect("doctree-read", split_arithmetic_summaries, priority=400)
+    app.connect("doctree-read", restore_gf_overload_parameter_anchors, priority=400)
+    app.connect("doctree-read", order_release_notes, priority=400)
+    app.connect("doctree-resolved", style_release_notes)
+    app.connect("doctree-resolved", highlight_markdown_inline_code)
+    app.connect("missing-reference", resolve_numpy_log_reference)
     app.connect("autodoc-skip-member", autodoc_skip_member)
     app.connect("autodoc-process-bases", autodoc_process_bases)
     app.connect("autodoc-process-signature", autodoc_process_signature)
+    # Apigen shortens summary signatures at priority 999 on this event.
+    app.connect("object-description-transform", label_signature_kinds, priority=800)
+    app.connect("object-description-transform", compact_summary_parameters, priority=1000)
 
     app.add_autodoc_attrgetter(galois._fields._meta.FieldArrayMeta, fieldarraymeta_attrgetter)
     app.add_autodoc_attrgetter(galois._domains._meta.ArrayMeta, fieldarraymeta_attrgetter)
-    app.add_js_file("galois-overrides.js", loading_method="blocking")
