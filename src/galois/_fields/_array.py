@@ -1477,7 +1477,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             eye: The location of the identity matrix $\mathbf{I}$, either on the left or the right.
 
         Returns:
-            The reduced row echelon form of the input matrix.
+            An array of the same shape with each matrix in reduced row echelon form. For a stack of matrices,
+            the last two axes are the matrix dimensions.
 
         Notes:
             The elementary row operations in Gaussian elimination are:
@@ -1516,13 +1517,10 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         verify_literal(eye, ["left", "right"])
 
-        if eye == "left":
-            A = self
-            A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
-        else:
-            A = self[::-1, ::-1]
-            A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
-            A_rre = A_rre[::-1, ::-1]
+        A = self[..., ::-1, ::-1] if eye == "right" and self.ndim >= 2 else self
+        A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
+        if eye == "right":
+            A_rre = A_rre[..., ::-1, ::-1]
 
         return A_rre
 
