@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev8</span>
+  <span class="galois-version-fallback">v0.5.1.dev9</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev8</span>
+  <span class="galois-version-fallback">v0.5.1.dev9</span>
 
     </a>
     galois
@@ -12493,6 +12493,16 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>References</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#examples" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -13237,6 +13247,16 @@ You're not viewing the latest version.
 </li>
       
         <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>References</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#examples" class="md-nav__link">
     
     <span class="md-ellipsis">
@@ -13288,13 +13308,18 @@ You're not viewing the latest version.
 <p><a class="reference internal" href="../galois.is_composite/" title="galois.is_composite (Python function) — Determines if n is composite."><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_composite</span></code></a>, <a class="reference internal" href="../galois.is_prime_power/" title="galois.is_prime_power (Python function) — Determines if n is a prime power n = p^k for prime p and k ≥ 1."><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_prime_power</span></code></a>, <a class="reference internal" href="../galois.is_perfect_power/" title="galois.is_perfect_power (Python function) — Determines if n is a perfect power n = c^e with e &gt; 1."><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_perfect_power</span></code></a></p>
 </div>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
-<p>This algorithm will first run Fermat’s primality test to check <span class="math notranslate nohighlight">\(n\)</span> for compositeness, see
-<a class="reference internal" href="../galois.fermat_primality_test/" title="galois.fermat_primality_test (Python function) — Determines if n is composite using Fermat's primality test."><code class="xref py py-func docutils literal notranslate"><span class="pre">fermat_primality_test()</span></code></a>. If it determines <span class="math notranslate nohighlight">\(n\)</span> is composite, the function will quickly
-return.</p>
-<p>If Fermat’s primality test returns <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code>, then <span class="math notranslate nohighlight">\(n\)</span> could be prime or pseudoprime. If so, then the
-algorithm will run 10 rounds of Miller-Rabin’s primality test, see <a class="reference internal" href="../galois.miller_rabin_primality_test/" title="galois.miller_rabin_primality_test (Python function) — Determines if n is composite using the Miller-Rabin primality test."><code class="xref py py-func docutils literal notranslate"><span class="pre">miller_rabin_primality_test()</span></code></a>.
-With this many rounds, a result of <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code> should have high probability of <span class="math notranslate nohighlight">\(n\)</span> being a true prime,
-not a pseudoprime.</p>
+<p>After checking for small prime factors, this function runs <a class="reference internal" href="../galois.miller_rabin_primality_test/" title="galois.miller_rabin_primality_test (Python function) — Determines if n is composite using the Miller-Rabin primality test."><code class="xref py py-func docutils literal notranslate"><span class="pre">miller_rabin_primality_test()</span></code></a>
+with the first 13 prime bases (2 through 41). This gives a deterministic result for
+<span class="math notranslate nohighlight">\(n &lt; 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981\)</span>.</p>
+<p>At or above this bound, the function also tests 10 independent, uniformly random bases.
+For any fixed composite <span class="math notranslate nohighlight">\(n\)</span>, the probability of returning <code class="code highlight ipython docutils literal highlight-ipython"><span class="kc">True</span></code> is at most <span class="math notranslate nohighlight">\(4^{-10}\)</span>.</p>
+<p class="rubric" id="references">References<a class="headerlink" href="#references" title="Permalink to this headline">¶</a></p>
+<ul class="simple">
+<li><ol class="upperalpha simple" start="10">
+<li><p>Sorenson and J. Webster, <em>Strong Pseudoprimes to Twelve Prime Bases</em>, <a class="reference external" href="https://arxiv.org/abs/1509.00864">https://arxiv.org/abs/1509.00864</a>.</p></li>
+</ol>
+</li>
+</ul>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="k">assert</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">is_prime</span><span class="p">(</span><span class="mi">13</span><span class="p">)</span>
 
