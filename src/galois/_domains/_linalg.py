@@ -15,6 +15,8 @@ from numba import int64
 from .._helper import verify_isinstance
 from ._function import Function, FunctionMixin
 
+_NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
+
 if TYPE_CHECKING:
     from ._array import Array
 
@@ -555,59 +557,48 @@ class matrix_rank_jit(Function):
         return rank
 
 
+def _check_square(A: Array) -> int:
+    if A.ndim < 2 or A.shape[-2] != A.shape[-1]:
+        raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
+    return A.shape[-1]
+
+
+def _solve(A: Array, B: Array) -> Array:
+    """Reduce [A | B] to [I | X] with one pivot per column of A."""
+    n = A.shape[-1]
+    batch = np.broadcast_shapes(A.shape[:-2], B.shape[:-2])
+    augmented = type(A).Zeros(batch + (n, n + B.shape[-1]), dtype=A.dtype)
+    augmented[..., :n] = A
+    augmented[..., n:] = B
+    reduced, rank = row_reduce_jit(type(A))(augmented, ncols=n)
+    if np.any(rank != n):
+        raise np.linalg.LinAlgError("Singular matrix")
+    return reduced[..., n:]
+
+
 class inv_jit(Function):
-    """
-    Computes the inverse of the square matrix.
-    """
+    """Invert square matrices by augmenting each with the identity."""
 
     def __call__(self, A: Array) -> Array:
         verify_isinstance(A, self.field)
-        if not (A.ndim == 2 and A.shape[0] == A.shape[1]):
-            raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
-
-        n = A.shape[0]
-        I = self.field.Identity(n, dtype=A.dtype)
-
-        # Concatenate A and I to get the matrix AI = [A | I]
-        AI = np.concatenate((A, I), axis=-1)
-
-        # Perform Gaussian elimination to get the reduced row echelon form AI_rre = [I | A^-1]
-        AI_rre, _ = row_reduce_jit(self.field)(AI, ncols=n)
-
-        # The rank is the number of non-zero rows of the row reduced echelon form
-        rank = np.sum(~np.all(AI_rre[:, 0:n] == 0, axis=1))
-        if not rank == n:
-            raise np.linalg.LinAlgError(
-                f"Argument 'A' is singular and not invertible because it does not have full rank of {n}, "
-                f"but rank of {rank}."
-            )
-
-        A_inv = AI_rre[:, -n:]
-
-        return A_inv
+        n = _check_square(A)
+        return _solve(A, self.field.Identity(n, dtype=A.dtype))
 
 
 class solve_jit(Function):
-    """
-    Solves the linear system Ax = b.
-    """
+    """Solve a broadcast stack of systems without forming inverses."""
 
     def __call__(self, A: Array, b: Array) -> Array:
         verify_isinstance(A, self.field)
         verify_isinstance(b, self.field)
-        if not (A.ndim == 2 and A.shape[0] == A.shape[1]):
-            raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
-        if not b.ndim in [1, 2]:
-            raise np.linalg.LinAlgError(f"Argument 'b' must have dimension equal to 'A' or one less, not {b.ndim}.")
-        if not A.shape[-1] == b.shape[0]:
-            raise np.linalg.LinAlgError(
-                f"The last dimension of 'A' must equal the first dimension of 'b', not {A.shape} and {b.shape}."
-            )
+        n = _check_square(A)
 
-        A_inv = inv_jit(self.field)(A)
-        x = A_inv @ b
-
-        return x
+        # NumPy 2.0 treats only a 1-D right-hand side as a vector.
+        vector = b.ndim == (A.ndim - 1 if _NUMPY_1 else 1)
+        if b.ndim < (1 if vector else 2) or b.shape[-1 if vector else -2] != n:
+            raise ValueError(f"Incompatible shapes for solve: {A.shape} and {b.shape}.")
+        X = _solve(A, b[..., None] if vector else b)
+        return X[..., 0] if vector else X
 
 
 ###############################################################################
