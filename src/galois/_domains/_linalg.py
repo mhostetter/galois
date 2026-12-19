@@ -505,53 +505,31 @@ class plu_decompose_jit(Function):
 ###############################################################################
 
 
-class triangular_det_jit(Function):
-    """
-    Computes the determinant of a triangular square matrix.
-    """
-
-    def __call__(self, A: Array) -> Array:
-        verify_isinstance(A, self.field)
-        if not (A.ndim == 2 and A.shape[0] == A.shape[1]):
-            raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
-        idxs = np.arange(0, A.shape[0])
-        return np.multiply.reduce(A[idxs, idxs])
-
-
 class det_jit(Function):
-    """
-    Computes the determinant of a square matrix.
-    """
+    """Compute determinants from the packed diagonal and row swap parity."""
 
     def __call__(self, A: Array) -> Array:
         verify_isinstance(A, self.field)
-        if not (A.ndim == 2 and A.shape[0] == A.shape[1]):
-            raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
-
-        n = A.shape[0]
-
+        n = _check_square(A)
+        if n == 0:
+            return self.field.Ones(A.shape[:-2], dtype=A.dtype)
+        if n == 1:
+            return A[..., 0, 0].copy()
         if n == 2:
-            det = A[0, 0] * A[1, 1] - A[0, 1] * A[1, 0]
-        elif n == 3:
-            det = (
-                A[0, 0] * (A[1, 1] * A[2, 2] - A[1, 2] * A[2, 1])
-                - A[0, 1] * (A[1, 0] * A[2, 2] - A[1, 2] * A[2, 0])
-                + A[0, 2] * (A[1, 0] * A[2, 1] - A[1, 1] * A[2, 0])
+            return A[..., 0, 0] * A[..., 1, 1] - A[..., 0, 1] * A[..., 1, 0]
+        if n == 3:
+            return (
+                A[..., 0, 0] * (A[..., 1, 1] * A[..., 2, 2] - A[..., 1, 2] * A[..., 2, 1])
+                - A[..., 0, 1] * (A[..., 1, 0] * A[..., 2, 2] - A[..., 1, 2] * A[..., 2, 0])
+                + A[..., 0, 2] * (A[..., 1, 0] * A[..., 2, 1] - A[..., 1, 1] * A[..., 2, 0])
             )
-        else:
-            P, L, U, N_permutations = plu_decompose_jit(self.field)(A)
-            P = P.T  # Convert row permutation matrix into column permutation matrix
-            det_P = (-self.field(1)) ** N_permutations
-            det_L = triangular_det_jit(self.field)(L)
-            det_U = triangular_det_jit(self.field)(U)
-            det = det_P * det_L * det_U
 
+        packed, _, swaps = lu_factor_jit(self.field)(A, pivot=True)
+        det = np.multiply.reduce(packed.diagonal(axis1=-2, axis2=-1), axis=-1)
+        if self.field.characteristic != 2:
+            odd = swaps % 2 != 0
+            det[odd] = -det[odd]
         return det
-
-
-###############################################################################
-# Matrix inversions, solutions, rank, etc
-###############################################################################
 
 
 class matrix_rank_jit(Function):
