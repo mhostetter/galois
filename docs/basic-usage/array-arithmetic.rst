@@ -446,6 +446,23 @@ Expand any section for more details.
         x = np.linalg.solve(A, b)
         assert np.array_equal(A @ x, b)
 
+.. example:: Solve a stack of systems with a shared right-hand side
+    :collapsible:
+
+    The last two axes hold each matrix. Leading axes broadcast across systems.
+    Give the column matrix a leading axis of length one to share it on both NumPy 1.x and 2.x.
+    NumPy 2.x also accepts a single one-dimensional vector for the whole stack.
+
+    .. ipython:: python
+
+        GF = galois.GF(7)
+        A = GF([[[1, 2], [0, 1]], [[0, 1], [1, 2]]])
+        B = GF([[[1], [3]]])
+        X = np.linalg.solve(A, B); X
+        assert np.all(A @ X == B)
+        np.linalg.det(A)
+        np.linalg.matrix_rank(A)
+
 .. example:: Matrix inverse: `np.linalg.inv(A)`
     :collapsible:
 
