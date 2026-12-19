@@ -96,21 +96,17 @@ class dot_jit(Function):
         if self.field._is_prime_field:
             return _lapack_linalg(self.field, a, b, np.dot, out=out)
 
-        if a.ndim == 0 or b.ndim == 0:
-            dot = a * b
-        elif a.ndim == 1 and b.ndim == 1:
-            dot = np.sum(a * b)
-        elif a.ndim == 2 and b.ndim == 2:
-            dot = np.matmul(a, b, out=out)
-        elif a.ndim >= 2 and b.ndim == 1:
-            dot = np.sum(a * b, axis=-1, out=out)
-        # elif a.dnim >= 2 and b.ndim >= 2:
+        if a.ndim == 0 or b.ndim <= 1:
+            dot = np.inner(a, b)
+        elif a.ndim == b.ndim == 2:
+            dot = a @ b
         else:
-            raise NotImplementedError(
-                "Currently 'dot' is only supported up to 2-D matrices. "
-                "Please open a GitHub issue at https://github.com/mhostetter/galois/issues."
-            )
+            # Contract the last axis of a with the penultimate axis of b.
+            dot = np.inner(a, b.swapaxes(-1, -2))
 
+        if out is not None:
+            out[...] = dot
+            return out
         return dot
 
 
