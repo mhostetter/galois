@@ -52,14 +52,14 @@ and ``.docs.md``. For internal work such as tests or CI, request the ``skip-news
 Maintainers should create this label once under Issues on GitHub.
 
 Write one entry without a heading or leading bullet. Towncrier adds the bullet and links numbered
-issues automatically. For example, ``changes/+lu-decompose.fix.md`` might contain
+issues at the end of the first paragraph. For example, ``changes/+lu-decompose.fix.md`` might contain
 
 .. code-block:: markdown
 
    Fixed `FieldArray.lu_decompose()` raising `IndexError` for tall matrices.
 
 Write additional paragraphs, lists, tables, and fenced code blocks as ordinary Markdown.
-Leave a blank line between blocks. Towncrier adds two spaces to each nonblank continuation
+Start with a paragraph and leave a blank line between blocks. Towncrier adds two spaces to each nonblank continuation
 line so the entire fragment stays inside one bullet. Only add indentation required by the
 Markdown itself, such as indentation within a code example.
 

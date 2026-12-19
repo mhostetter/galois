@@ -78,7 +78,11 @@ class ReleaseNotesTest(unittest.TestCase):
         news.prepare("v0.5.1")
         for text in (preview, self.page.read_text()):
             fixes = text.split("### Fixes\n", 1)[1].split("\n### ", 1)[0]
-            self.assertIn("- Changed behavior.\n  Wrapped line.\n\n  Second paragraph.", fixes)
+            self.assertIn(
+                "- Changed behavior.\n  Wrapped line. ([#124](https://github.com/mhostetter/galois/issues/124))"
+                "\n\n  Second paragraph.",
+                fixes,
+            )
             tree = publish_doctree(fixes, parser=Parser())
             self.assertEqual([type(child) for child in tree], [nodes.bullet_list])
             self.assertEqual(len(tree[0]), 3)
@@ -90,8 +94,8 @@ class ReleaseNotesTest(unittest.TestCase):
             self.assertEqual(detailed[3].astext().strip(), "if ready:\n    run()")
             self.assertIsInstance(items["Migration"][1], nodes.table)
             for item, number in [(detailed, 124), (items["Migration"], 125)]:
-                self.assertIsInstance(item[-1], nodes.paragraph)
-                self.assertEqual(item[-1].astext(), f"(#{number})")
+                self.assertTrue(item[0].astext().endswith(f" (#{number})"))
+                self.assertEqual(len(list(item.findall(nodes.reference))), 1)
 
     def test_new_series(self):
         news.prepare("v0.6.0")
