@@ -355,6 +355,12 @@ class row_reduce_jit(Function):
     """
 
     def __call__(self, A: Array, ncols: int | None = None) -> tuple[Array, int | np.ndarray]:
+        R, ranks = self.eliminate(A, ncols, reduced=True)
+        R = self.field._view(R.reshape(A.shape).astype(A.dtype, copy=False))
+        return R, ranks
+
+    def eliminate(self, A: Array, ncols: int | None, *, reduced: bool) -> tuple[np.ndarray, int | np.ndarray]:
+        """Return the working array and pivot counts, optionally clearing entries above pivots."""
         verify_isinstance(A, self.field)
         if A.ndim < 2:
             raise ValueError(f"Row reduction requires at least 2 dimensions, got {A.ndim}.")
@@ -368,8 +374,7 @@ class row_reduce_jit(Function):
         ranks = np.empty(A.shape[:-2], dtype=np.int64)
         dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
         R = A.view(np.ndarray).astype(dtype, order="C").reshape(ranks.size, m, n)
-        self.function(R, ncols, ranks.ravel())
-        R = self.field._view(R.reshape(A.shape).astype(A.dtype, copy=False))
+        self.function(R, ncols, ranks.ravel(), reduced)
         return R, ranks if A.ndim > 2 else ranks.item()
 
     def set_globals(self):
@@ -378,11 +383,11 @@ class row_reduce_jit(Function):
         RECIPROCAL = self.field._reciprocal.ufunc_call_only
         SUBTRACT = self.field._subtract.ufunc_call_only
 
-    _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64, int64[::1]))
+    _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64, int64[::1], numba.boolean))
     _PARALLEL = True
 
     @staticmethod
-    def implementation(A, ncols, ranks):
+    def implementation(A, ncols, ranks, reduced):
         batch, m, n = A.shape
         for b in numba.prange(batch):
             p = 0
@@ -404,8 +409,8 @@ class row_reduce_jit(Function):
                     A[b, i, k] = A[b, p, k]
                     A[b, p, k] = MULTIPLY(value, inverse)
 
-                # Clear the pivot column in every other row.
-                for i in range(m):
+                # Rank needs only forward elimination.
+                for i in range(0 if reduced else p + 1, m):
                     factor = A[b, i, j]
                     if i != p and factor != 0:
                         A[b, i, j] = 0
@@ -532,6 +537,12 @@ class det_jit(Function):
         return det
 
 
+class _single_rank_jit(row_reduce_jit):
+    """Avoid launching a thread pool for a single rank computation."""
+
+    _PARALLEL = False
+
+
 class matrix_rank_jit(Function):
     """
     Computes the rank of each matrix from its pivot count.
@@ -541,7 +552,8 @@ class matrix_rank_jit(Function):
         verify_isinstance(A, self.field)
         if A.ndim < 2:
             return int(np.any(A != 0))
-        _, rank = row_reduce_jit(self.field)(A)
+        kernel = _single_rank_jit if A.ndim == 2 else row_reduce_jit
+        _, rank = kernel(self.field).eliminate(A, None, reduced=False)
         return rank
 
 
