@@ -4,7 +4,8 @@
 ### {{ definition.name }}
 
 {% for text, issues in entries.items() %}
-- {{ text }}{% if issues %}{{ "\n\n  " if "\n" in text else " " }}({{ issues | join(", ") }}){% endif %}{{ "\n" }}
+{% set first, separator, rest = text.partition("\n\n") %}
+- {{ first }}{% if issues %} ({{ issues | join(", ") }}){% endif %}{{ separator ~ rest ~ "\n" }}
 {%- endfor %}
 
 {% endif %}
