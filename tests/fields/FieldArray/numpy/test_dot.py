@@ -101,3 +101,26 @@ def test_no_broadcast_of_contracted_axis():
     GF = galois.GF(8)
     with pytest.raises(ValueError):
         np.dot(GF.Ones(3), GF.Ones(1))
+
+
+@pytest.mark.parametrize("order", [7, 8, 2**65])
+@pytest.mark.parametrize("func", [np.dot, np.matmul, np.outer])
+def test_product_out(order, func):
+    GF = galois.GF(order)
+    a = GF([[6, 5], [3, 4]])
+    x, y = (a[0], a[1]) if func is np.outer else (a, a)
+    expected = func(x, y)
+    assert func(x, y, out=a) is a
+    assert np.array_equal(a, expected)
+
+
+@pytest.mark.parametrize("order", [7, 8])
+def test_product_output_validation(order):
+    GF = galois.GF(order)
+    a = GF.Identity(2)
+    assert np.matmul(a, a, dtype=np.int64).dtype == np.int64
+    for out in [GF.Zeros((2, 2, 2)), GF.Zeros((2, 2), dtype=np.int64), a.T]:
+        with pytest.raises(ValueError):
+            np.dot(a, a, out=out)
+    with pytest.raises(TypeError):
+        np.matmul(a, a, out=galois.GF(11).Identity(2))
