@@ -127,12 +127,12 @@ class vdot_jit(Function):
         verify_isinstance(b, self.field)
 
         if self.field._is_prime_field:
-            return _lapack_linalg(self.field, a, b, np.vdot)
+            return _lapack_linalg(self.field, a, b, np.vdot, n_sum=a.size)
 
         a = a.flatten()
         b = b.flatten().reshape(a.shape)  # This is done to mimic NumPy's error scenarios
 
-        return np.sum(a * b)
+        return np.sum(a * b, initial=0)
 
 
 class inner_jit(Function):
