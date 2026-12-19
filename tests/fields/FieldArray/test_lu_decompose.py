@@ -16,7 +16,7 @@ def test_exceptions():
         A = GF.Random(5)
         A.lu_decompose()
     with pytest.raises(ValueError):
-        A = GF.Random((2, 2, 2))
+        A = GF(1)
         A.lu_decompose()
 
 
@@ -47,3 +47,15 @@ def test_tall_matrices():
         assert np.array_equal(L @ U, A)
         assert np.array_equal(L, np.tril(L))
         assert np.array_equal(U, np.triu(U))
+
+
+@pytest.mark.parametrize("order", [7, 8, 2**65])
+def test_stacked_lu(order):
+    GF = galois.GF(order)
+    A = GF([[[1, 2], [2, 1], [0, 0]], [[0, 1], [0, 1], [0, 1]]])
+    L, U = A.lu_decompose()
+    assert L.shape == (2, 3, 3) and U.shape == A.shape
+    assert np.array_equal(L @ U, A)
+    A[1, 1, 0] = 1
+    with pytest.raises(ValueError):
+        A.lu_decompose()
