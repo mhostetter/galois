@@ -1,4 +1,4 @@
-## Release PR (develop → main)
+## Release PR (develop or release/* → main)
 
 ### Version
 
@@ -18,9 +18,15 @@
 - [ ] CI is green on `develop`
 - [ ] CI is green on this PR
 
+### Merge into `main`
+
+Choose **Create a merge commit** to preserve the history shared with `develop`.
+Do not squash or rebase a release PR.
+
 ### Post-merge steps
 
 - [ ] Tag `vX.Y.Z` on `main` and push tag
+- [ ] Bring the release commit back into `develop`. Fast-forward if possible, otherwise open a `main` → `develop` PR with `skip-news` and use **Create a merge commit**.
 - [ ] Verify GitHub draft release created (automation)
 - [ ] Review the generated GitHub release body and publish
 - [ ] Verify docs published for `vX.Y.Z` and `latest` points to it
