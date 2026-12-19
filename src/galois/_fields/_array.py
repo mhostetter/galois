@@ -1528,6 +1528,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         r"""
         Decomposes the input array into the product of lower and upper triangular matrices.
 
+        For a stack of matrices, each matrix on the last two axes is decomposed independently.
+
         Returns:
             - The lower triangular matrix.
             - The upper triangular matrix.
@@ -1560,6 +1562,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     def plu_decompose(self) -> tuple[Self, Self, Self]:
         r"""
         Decomposes the input array into the product of lower and upper triangular matrices using partial pivoting.
+
+        For a stack of matrices, each matrix on the last two axes is decomposed independently.
 
         Returns:
             - The column permutation matrix.

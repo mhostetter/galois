@@ -415,79 +415,89 @@ class row_reduce_jit(Function):
             ranks[b] = p
 
 
+class lu_factor_jit(Function):
+    """Store L below the diagonal of U and track the row permutation by index."""
+
+    def __call__(self, A: Array, pivot: bool):
+        verify_isinstance(A, self.field)
+        if A.ndim < 2:
+            raise ValueError(f"Expected a matrix or stack of matrices, got {A.shape}.")
+        m, n = A.shape[-2:]
+        swaps = np.zeros(A.shape[:-2], dtype=np.int64)
+        indices = np.broadcast_to(np.arange(m, dtype=np.int64), (swaps.size, m)).copy()
+        dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
+        packed = A.view(np.ndarray).astype(dtype, order="C").reshape(swaps.size, m, n)
+        self.function(packed, indices, swaps.ravel(), pivot)
+        packed = self.field._view(packed.reshape(A.shape).astype(A.dtype, copy=False))
+        return packed, indices, swaps
+
+    def set_globals(self):
+        global MULTIPLY, RECIPROCAL, SUBTRACT
+        MULTIPLY = self.field._multiply.ufunc_call_only
+        RECIPROCAL = self.field._reciprocal.ufunc_call_only
+        SUBTRACT = self.field._subtract.ufunc_call_only
+
+    _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64[:, ::1], int64[::1], numba.boolean))
+
+    @staticmethod
+    def implementation(A, indices, swaps, pivot):
+        batch, m, n = A.shape
+        for b in range(batch):
+            for j in range(min(m - 1, n)):
+                i = j
+                while i < m and A[b, i, j] == 0:
+                    i += 1
+                if i == m:
+                    continue
+                if i != j:
+                    if not pivot:
+                        raise ValueError(
+                            "The LU decomposition of 'A' does not exist. Use the PLU decomposition instead."
+                        )
+                    # Swap the entire packed row, including previously computed L entries.
+                    for k in range(n):
+                        A[b, j, k], A[b, i, k] = A[b, i, k], A[b, j, k]
+                    indices[b, j], indices[b, i] = indices[b, i], indices[b, j]
+                    swaps[b] += 1
+
+                inverse = RECIPROCAL(A[b, j, j])
+                for i in range(j + 1, m):
+                    if A[b, i, j] == 0:
+                        continue
+                    factor = MULTIPLY(A[b, i, j], inverse)
+                    A[b, i, j] = factor
+                    for k in range(j + 1, n):
+                        A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, j, k]))
+
+
+def _unpack_lu(packed: Array) -> tuple[Array, Array]:
+    """Expand packed factors, including the trailing identity for tall matrices."""
+    m, n = packed.shape[-2:]
+    L = type(packed).Zeros(packed.shape[:-2] + (m, m), dtype=packed.dtype)
+    L[..., :, : min(m, n)] = np.tril(packed[..., :, :m], -1)
+    rows = np.arange(m)
+    L[..., rows, rows] = 1
+    return L, type(packed)._view(np.triu(packed))
+
+
 class lu_decompose_jit(Function):
-    """
-    Decomposes the matrix into its LU decomposition.
-    """
+    """Decompose A = L U without pivoting."""
 
     def __call__(self, A: Array) -> tuple[Array, Array]:
-        verify_isinstance(A, self.field)
-        if not A.ndim == 2:
-            raise ValueError(f"Argument 'A' must be a 2-D matrix, not have shape {A.shape}.")
-
-        m, n = A.shape
-        Ai = A.copy()
-        L = self.field.Identity(m)
-
-        # Tall matrices have fewer pivot columns than rows to eliminate
-        for i in range(0, min(m - 1, n)):
-            if Ai[i, i] == 0:
-                idxs = np.nonzero(Ai[i:, i])[0]  # The first non-zero entry in column `i` below row `i`
-                if idxs.size == 0:
-                    L[i, i] = 1
-                    continue
-                else:
-                    raise ValueError("The LU decomposition of 'A' does not exist. Use the PLU decomposition instead.")
-
-            l = Ai[i + 1 :, i] / Ai[i, i]
-            Ai[i + 1 :, :] -= np.multiply.outer(l, Ai[i, :])
-            L[i + 1 :, i] = l
-
-        U = Ai
-
-        return L, U
+        packed, _, _ = lu_factor_jit(self.field)(A, pivot=False)
+        return _unpack_lu(packed)
 
 
 class plu_decompose_jit(Function):
-    """
-    Decomposes the matrix into its PLU decomposition.
-    """
+    """Decompose A = P L U with partial pivoting."""
 
-    def __call__(self, A: Array) -> tuple[Array, Array, Array, int]:
-        verify_isinstance(A, self.field)
-        if not A.ndim == 2:
-            raise ValueError(f"Argument 'A' must be a 2-D matrix, not have shape {A.shape}.")
-
-        m, n = A.shape
-        Ai = A.copy()
-        L = self.field.Zeros((m, m))
-        P = self.field.Identity(m)  # Row permutation matrix
-        N_permutations = 0  # Number of permutations
-
-        for i in range(0, min(m, n)):
-            if Ai[i, i] == 0:
-                idxs = np.nonzero(Ai[i:, i])[0]  # The first non-zero entry in column `i` below row `i`
-                if idxs.size == 0:
-                    L[i, i] = 1
-                    continue
-                j = i + idxs[0]
-
-                # Swap rows `i` and `j`
-                P[[i, j], :] = P[[j, i], :]
-                Ai[[i, j], :] = Ai[[j, i], :]
-                L[[i, j], :] = L[[j, i], :]
-                N_permutations += 1
-
-            l = Ai[i + 1 :, i] / Ai[i, i]
-            Ai[i + 1 :, :] -= np.multiply.outer(l, Ai[i, :])  # Zero out rows below row `i`
-            L[i, i] = 1  # Set 1 on the diagonal
-            L[i + 1 :, i] = l
-
-        L[-1, -1] = 1  # Set the final diagonal to 1
-        U = Ai
-
-        # NOTE: Return column permutation matrix
-        return P.T, L, U, N_permutations
+    def __call__(self, A: Array) -> tuple[Array, Array, Array, int | np.ndarray]:
+        packed, indices, swaps = lu_factor_jit(self.field)(A, pivot=True)
+        L, U = _unpack_lu(packed)
+        m = A.shape[-2]
+        P = self.field.Zeros((swaps.size, m, m), dtype=A.dtype)
+        P[np.arange(swaps.size)[:, None], indices, np.arange(m)] = 1
+        return P.reshape(L.shape), L, U, swaps if A.ndim > 2 else swaps.item()
 
 
 ###############################################################################
