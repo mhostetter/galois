@@ -922,6 +922,9 @@ def api_index_context(app, pagename, templatename, context, doctree):
 
 
 def setup(app):
+    from scripts.prepare_release import write_unreleased
+
+    write_unreleased()
     # Register the "python" role so default_role finds it *without* complaining
     app.add_role("python", sphinx.roles.code_role)
 

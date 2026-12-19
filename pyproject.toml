@@ -142,3 +142,19 @@ exclude_lines = [
     "raise NotImplementedError",
     "raise RuntimeError",
 ]
+
+[tool.towncrier]
+directory = "changes"
+filename = "docs/release-notes/unreleased.md"
+template = "docs/_templates/news.md.jinja"
+title_format = false
+issue_format = "[#{issue}](https://github.com/mhostetter/galois/issues/{issue})"
+ignore = [".gitkeep"]
+type = [
+    { directory = "breaking", name = "Breaking changes", showcontent = true },
+    { directory = "feature", name = "Features", showcontent = true },
+    { directory = "performance", name = "Performance", showcontent = true },
+    { directory = "change", name = "Changes", showcontent = true },
+    { directory = "fix", name = "Fixes", showcontent = true },
+    { directory = "docs", name = "Documentation", showcontent = true },
+]
