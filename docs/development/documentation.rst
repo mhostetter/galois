@@ -49,6 +49,7 @@ For each user-facing change, add a Markdown file in ``changes/``. Use an issue n
 Use separate fragments for changes in different categories. The supported suffixes, in display
 order, are ``.breaking.md``, ``.feature.md``, ``.performance.md``, ``.change.md``, ``.fix.md``,
 and ``.docs.md``. For internal work such as tests or CI, request the ``skip-news`` label.
+Maintainers should create this label once under Issues on GitHub.
 
 Write one entry without a heading or leading bullet. Towncrier adds the bullet and links numbered
 issues automatically. For example, ``changes/+lu-decompose.fix.md`` might contain

@@ -66,6 +66,14 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertIn("# v0.6\n\n## v0.6.0", (self.notes / "v0.6.md").read_text())
         self.assertTrue(self.index.read_text().startswith("   release-notes/v0.6.md\n"))
 
+    def test_ignored_fragment_is_never_deleted(self):
+        (news.ROOT / ".gitignore").write_text("changes/456.fix.md")
+        path = self.changes / "456.fix.md"
+        path.write_text("Local only.")
+        with self.assertRaises(ValueError):
+            news.prepare("v0.5.1")
+        self.assertTrue(path.exists())
+
     def test_invalid_or_uncommitted(self):
         for name, content in [("123.typo.md", "Oops"), ("123.docs.md", " "), ("123.docs.md", "Draft")]:
             with self.subTest(name=name, content=content):
