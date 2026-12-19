@@ -548,6 +548,9 @@ class matrix_rank_jit(Function):
     """
 
     def __call__(self, A: Array) -> int | np.ndarray:
+        verify_isinstance(A, self.field)
+        if A.ndim < 2:
+            return int(np.any(A != 0))
         _, rank = row_reduce_jit(self.field)(A)
         return rank
 
