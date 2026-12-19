@@ -84,7 +84,10 @@ def release_path(version):
 def github_body(version):
     page = release_path(version)
     sections = re.split(r"^## ", page.read_text(encoding="utf-8"), flags=re.M)
-    [body] = [s.partition("\n")[2].strip() for s in sections if s.partition("\n")[0] == version]
+    matches = [s.partition("\n")[2].strip() for s in sections[1:] if s.partition("\n")[0] == version]
+    if len(matches) != 1 or not matches[0]:
+        raise ValueError(f"Expected one nonempty section for {version} in {page.name}")
+    body = matches[0]
     url = f"https://mhostetter.github.io/galois/{version}/release-notes/{page.stem}/#{version.replace('.', '-')}"
     return f"{body}\n\n[Full release notes]({url})"
 
@@ -107,7 +110,9 @@ def prepare(version):
         navigation = navigation.replace(marker[0], f"   release-notes/{page.name}\n{marker[0]}", 1)
 
     paths = list(fragments())
-    if not paths or git("status", "--porcelain", "--", "changes", page, index):
+    tracked = set(git("ls-files", "-z", "--", "changes").split("\0"))
+    committed = paths and all(path.relative_to(ROOT).as_posix() in tracked for path in paths)
+    if not committed or git("status", "--porcelain", "--", "changes", page, index):
         raise ValueError("Commit fragments and any pending release notes or index edits before preparing a release")
     body = draft()
     if not body:
