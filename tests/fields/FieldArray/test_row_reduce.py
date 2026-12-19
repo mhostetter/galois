@@ -72,3 +72,17 @@ def test_empty_stacks(shape):
 def test_scalar_vector_rank(values):
     A = galois.GF(7)(values)
     assert np.linalg.matrix_rank(A) == np.linalg.matrix_rank(A.view(np.ndarray))
+
+
+@pytest.mark.parametrize("order", [2, 7, 8, 2**65])
+@pytest.mark.parametrize("shape", [(3, 5), (6, 3), (0, 4), (3, 0)])
+def test_rank_matches_rref(order, shape):
+    GF = galois.GF(order)
+    A = GF.Random((4, *shape), seed=538) if 0 not in shape else GF.Zeros((4, *shape))
+    A[0] = 0
+    A[1, :, :1] = 0
+    A[2, 1:] = A[2, :1]
+    expected = np.count_nonzero(np.any(A.row_reduce() != 0, axis=-1), axis=-1)
+    assert np.array_equal(np.linalg.matrix_rank(A), expected)
+    for matrix, rank in zip(A, expected):
+        assert np.linalg.matrix_rank(matrix) == rank
