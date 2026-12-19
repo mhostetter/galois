@@ -9,6 +9,7 @@ import functools
 import itertools
 import math
 import random
+import secrets
 
 import numpy as np
 
@@ -1415,14 +1416,15 @@ def is_prime(n: int) -> bool:
         is_composite, is_prime_power, is_perfect_power
 
     Notes:
-        This algorithm will first run Fermat's primality test to check $n$ for compositeness, see
-        :func:`~galois.fermat_primality_test`. If it determines $n$ is composite, the function will quickly
-        return.
+        After checking for small prime factors, this function runs :func:`~galois.miller_rabin_primality_test`
+        with the first 13 prime bases (2 through 41). This gives a deterministic result for
+        $n < 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981$.
 
-        If Fermat's primality test returns `True`, then $n$ could be prime or pseudoprime. If so, then the
-        algorithm will run 10 rounds of Miller-Rabin's primality test, see :func:`~galois.miller_rabin_primality_test`.
-        With this many rounds, a result of `True` should have high probability of $n$ being a true prime,
-        not a pseudoprime.
+        At or above this bound, the function also tests 10 independent, uniformly random bases.
+        For any fixed composite $n$, the probability of returning `True` is at most $4^{-10}$.
+
+    References:
+        - J. Sorenson and J. Webster, *Strong Pseudoprimes to Twelve Prime Bases*, https://arxiv.org/abs/1509.00864.
 
     Examples:
         .. ipython:: python
@@ -1452,13 +1454,17 @@ def is_prime(n: int) -> bool:
         if n % p == 0:
             return False
 
-    if not fermat_primality_test(n):
-        return False  # n is definitely composite
+    if not miller_rabin_primality_test(n, rounds=13):
+        return False
 
-    if not miller_rabin_primality_test(n, rounds=10):
-        return False  # n is definitely composite
+    # Smallest strong pseudoprime to the first 13 prime bases (Sorenson and Webster).
+    if n >= 3_317_044_064_679_887_385_961_981:
+        for _ in range(10):
+            a = 2 + secrets.randbelow(n - 3)
+            if not miller_rabin_primality_test(n, a=a):
+                return False
 
-    return True  # n is a probable prime with high confidence
+    return True
 
 
 @export
