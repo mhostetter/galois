@@ -5,6 +5,7 @@ included in NumPy are also included.
 
 from __future__ import annotations
 
+import operator
 from typing import TYPE_CHECKING, Type
 
 import numba
@@ -342,38 +343,65 @@ class row_reduce_jit(Function):
     Converts the matrix into its row-reduced echelon form using Gaussian elimination.
     """
 
-    def __call__(self, A: Array, ncols: int | None = None) -> tuple[Array, int]:
+    def __call__(self, A: Array, ncols: int | None = None) -> tuple[Array, int | np.ndarray]:
         verify_isinstance(A, self.field)
-        if not A.ndim == 2:
-            raise ValueError(f"Only 2-D matrices can be converted to reduced row echelon form, not {A.ndim}-D.")
+        if A.ndim < 2:
+            raise ValueError(f"Row reduction requires at least 2 dimensions, got {A.ndim}.")
 
-        ncols = A.shape[1] if ncols is None else ncols
-        A_rre = A.copy()
-        p = 0  # The pivot
+        m, n = A.shape[-2:]
+        ncols = n if ncols is None else operator.index(ncols)
+        if not 0 <= ncols <= n:
+            raise ValueError("The number of columns must be between zero and the matrix width.")
 
-        for j in range(ncols):
-            # Find a pivot in column `j` at or below row `p`
-            idxs = np.nonzero(A_rre[p:, j])[0]
-            if idxs.size == 0:
-                continue
-            i = p + idxs[0]  # Row with a pivot
+        # Treat a single matrix as a batch of one. Elimination modifies the copy in place.
+        ranks = np.empty(A.shape[:-2], dtype=np.int64)
+        dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
+        R = A.view(np.ndarray).astype(dtype, order="C").reshape(ranks.size, m, n)
+        self.function(R, ncols, ranks.ravel())
+        R = self.field._view(R.reshape(A.shape).astype(A.dtype, copy=False))
+        return R, ranks if A.ndim > 2 else ranks.item()
 
-            # Swap row `p` and `i`. The pivot is now located at row `p`.
-            A_rre[[p, i], :] = A_rre[[i, p], :]
+    def set_globals(self):
+        global MULTIPLY, RECIPROCAL, SUBTRACT
+        MULTIPLY = self.field._multiply.ufunc_call_only
+        RECIPROCAL = self.field._reciprocal.ufunc_call_only
+        SUBTRACT = self.field._subtract.ufunc_call_only
 
-            # Force pivot value to be 1
-            A_rre[p, :] /= A_rre[p, j]
+    _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64, int64[::1]))
+    _PARALLEL = True
 
-            # Force zeros above and below the pivot
-            idxs = np.nonzero(A_rre[:, j])[0].tolist()
-            idxs.remove(p)
-            A_rre[idxs, :] -= np.multiply.outer(A_rre[idxs, j], A_rre[p, :])
+    @staticmethod
+    def implementation(A, ncols, ranks):
+        batch, m, n = A.shape
+        for b in numba.prange(batch):
+            p = 0
+            for j in range(ncols):
+                if p == m:
+                    break
 
-            p += 1
-            if p == A_rre.shape[0]:
-                break
+                # Find the first available pivot and swap it into row p.
+                i = p
+                while i < m and A[b, i, j] == 0:
+                    i += 1
+                if i == m:
+                    continue
 
-        return A_rre, p
+                # Earlier columns are already zero in both rows.
+                inverse = RECIPROCAL(A[b, i, j])
+                for k in range(j, n):
+                    value = A[b, i, k]
+                    A[b, i, k] = A[b, p, k]
+                    A[b, p, k] = MULTIPLY(value, inverse)
+
+                # Clear the pivot column in every other row.
+                for i in range(m):
+                    factor = A[b, i, j]
+                    if i != p and factor != 0:
+                        A[b, i, j] = 0
+                        for k in range(j + 1, n):
+                            A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, p, k]))
+                p += 1
+            ranks[b] = p
 
 
 class lu_decompose_jit(Function):
@@ -507,14 +535,11 @@ class det_jit(Function):
 
 class matrix_rank_jit(Function):
     """
-    Computes the rank of the square matrix.
+    Computes the rank of each matrix from its pivot count.
     """
 
-    def __call__(self, A: Array) -> int:
-        verify_isinstance(A, self.field)
-        A_rre, _ = row_reduce_jit(self.field)(A)
-        rank = np.sum(~np.all(A_rre == 0, axis=1))
-        rank = int(rank)
+    def __call__(self, A: Array) -> int | np.ndarray:
+        _, rank = row_reduce_jit(self.field)(A)
         return rank
 
 
