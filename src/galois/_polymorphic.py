@@ -634,7 +634,9 @@ def factors(value):
         factorization-prime
     """
     if isinstance(value, (int, np.integer)):
-        return int_factors(value)
+        # Keep the cached lists private to prevent callers from modifying future results.
+        primes, multiplicities = int_factors(value)
+        return primes.copy(), multiplicities.copy()
     if isinstance(value, Poly):
         return value.factors()
     raise TypeError(f"Argument 'value' must be either int or Poly, not {type(value)}.")

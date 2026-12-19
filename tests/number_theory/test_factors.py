@@ -166,3 +166,10 @@ def test_bug_624():
     https://github.com/mhostetter/galois/issues/624
     """
     assert galois.factors(80) == ([2, 5], [4, 1])
+
+
+def test_integer_factors_are_independent():
+    primes, multiplicities = galois.factors(360)
+    primes.clear()
+    multiplicities[0] = 0
+    assert galois.factors(360) == ([2, 3, 5], [3, 2, 1])
