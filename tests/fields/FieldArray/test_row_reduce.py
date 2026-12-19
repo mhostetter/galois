@@ -66,3 +66,9 @@ def test_empty_stacks(shape):
     A = galois.GF(2).Zeros(shape)
     assert A.row_reduce().shape == shape
     assert np.array_equal(np.linalg.matrix_rank(A), np.zeros(shape[:-2]))
+
+
+@pytest.mark.parametrize("values", [0, 3, [], [0, 0], [0, 3]])
+def test_scalar_vector_rank(values):
+    A = galois.GF(7)(values)
+    assert np.linalg.matrix_rank(A) == np.linalg.matrix_rank(A.view(np.ndarray))
