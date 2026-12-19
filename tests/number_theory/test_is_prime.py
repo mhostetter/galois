@@ -31,3 +31,20 @@ def test_oeis_a000040():
     for prime in primes:
         is_prime[prime - 1] = True  # -1 for 1-indexed
     assert [galois.is_prime(ni) for ni in n] == is_prime
+
+
+def test_strong_pseudoprime():
+    n = 3_825_123_056_546_413_051
+    assert galois.miller_rabin_primality_test(n, rounds=10)
+    assert not galois.is_prime(n)
+    assert galois.is_composite(n)
+    assert galois.factors(n) == ([149491, 747451, 34233211], [1, 1, 1])
+
+
+def test_first_strong_pseudoprime_to_13_bases(monkeypatch):
+    n = 3_317_044_064_679_887_385_961_981
+    assert galois.miller_rabin_primality_test(n, rounds=13)
+    # Choose base 2 for nine rounds and the witness 43 for the last round.
+    bases = iter([2] * 9 + [43])
+    monkeypatch.setattr("secrets.randbelow", lambda limit: next(bases) - 2)
+    assert not galois.is_prime(n)
