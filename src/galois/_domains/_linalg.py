@@ -19,7 +19,24 @@ if TYPE_CHECKING:
     from ._array import Array
 
 
-def _lapack_linalg(field: Type[Array], a: Array, b: Array, function, out=None, n_sum=None) -> Array:
+def _write_product(result: Array, out, *, strict=False, core_dims=0) -> Array:
+    """Write the reduced field result only after all input reads are complete."""
+    if isinstance(out, tuple):
+        (out,) = out
+    if out is None:
+        return result
+    verify_isinstance(out, np.ndarray)
+    if isinstance(out, LinalgFunctionMixin) and type(out) is not type(result):
+        raise TypeError("The output must belong to the same field as the inputs.")
+    if strict and (out.shape != result.shape or out.dtype != result.dtype or not out.flags.c_contiguous):
+        raise ValueError("The dot output must have the result shape and dtype and be C-contiguous.")
+    if core_dims and out.shape[-core_dims:] != result.shape[-core_dims:]:
+        raise ValueError("The output matrix dimensions do not match the product.")
+    np.copyto(out.view(np.ndarray), result.view(np.ndarray), casting="same_kind")
+    return out
+
+
+def _lapack_linalg(field: Type[Array], a: Array, b: Array, function, n_sum=None) -> Array:
     """
     In prime fields GF(p), it's much more efficient to use LAPACK/BLAS implementations of linear algebra
     and then reduce modulo p rather than compute manually.
@@ -54,11 +71,7 @@ def _lapack_linalg(field: Type[Array], a: Array, b: Array, function, out=None, n
     b = b.astype(dtype)
 
     # Compute result using native NumPy LAPACK/BLAS implementation
-    if function in [np.inner, np.vdot]:
-        # These functions don't have and `out` keyword argument
-        c = function(a, b)
-    else:
-        c = function(a, b, out=out)
+    c = function(a, b)
 
     if dtype in [np.float32, np.float64]:
         # Performing the modulo operation on an int is faster than a float. Convert back to int64 for the time
@@ -94,9 +107,8 @@ class dot_jit(Function):
         verify_isinstance(b, self.field)
 
         if self.field._is_prime_field:
-            return _lapack_linalg(self.field, a, b, np.dot, out=out)
-
-        if a.ndim == 0 or b.ndim <= 1:
+            dot = _lapack_linalg(self.field, a, b, np.dot)
+        elif a.ndim == 0 or b.ndim <= 1:
             dot = np.inner(a, b)
         elif a.ndim == b.ndim == 2:
             dot = a @ b
@@ -104,10 +116,7 @@ class dot_jit(Function):
             # Contract the last axis of a with the penultimate axis of b.
             dot = np.inner(a, b.swapaxes(-1, -2))
 
-        if out is not None:
-            out[...] = dot
-            return out
-        return dot
+        return _write_product(dot, out, strict=True)
 
 
 class vdot_jit(Function):
@@ -175,9 +184,10 @@ class outer_jit(Function):
         verify_isinstance(b, self.field)
 
         if self.field._is_prime_field:
-            return _lapack_linalg(self.field, a, b, np.outer, out=out, n_sum=1)
-
-        return np.multiply.outer(a.ravel(), b.ravel(), out=out)
+            result = _lapack_linalg(self.field, a, b, np.outer, n_sum=1)
+        else:
+            result = np.multiply.outer(a.ravel(), b.ravel())
+        return _write_product(result, out)
 
 
 class kron_jit(Function):
@@ -221,10 +231,14 @@ class matmul_jit(Function):
             raise ValueError(
                 f"Operation 'matmul' requires both arrays have dimension at least 1, not {A.ndim}-D and {B.ndim}-D."
             )
-        dtype = A.dtype
+        core_dims = int(A.ndim > 1) + int(B.ndim > 1)
+        dtype = A.dtype if kwargs.get("dtype") is None else self.field._get_dtype(kwargs["dtype"])
 
         if self.field._is_prime_field:
-            return _lapack_linalg(self.field, A, B, np.matmul, out=out)
+            result = _lapack_linalg(self.field, A, B, np.matmul)
+            if kwargs.get("dtype") is not None:
+                result = result.astype(dtype, copy=False)
+            return _write_product(result, out, core_dims=core_dims)
 
         # Handle 1-D semantics like np.matmul
         A_was_vec = A.ndim == 1
@@ -274,7 +288,7 @@ class matmul_jit(Function):
             C_flat = self.jit(A_flat.astype(np.int64), B_flat.astype(np.int64))
             C_flat = C_flat.astype(dtype)
         else:
-            C_flat = self.python(A_flat.view(np.ndarray), B_flat.view(np.ndarray))
+            C_flat = self.python(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(dtype, copy=False)
         C = C_flat.reshape(batch_shape + (M, N))
         C = self.field._view(C)
 
@@ -293,14 +307,7 @@ class matmul_jit(Function):
             final_shape = batch_shape + (M, N)
         C = C.reshape(final_shape)
 
-        if out is not None:
-            # NumPy ufuncs pass out as a 1-tuple; galois seems to mirror that.
-            assert isinstance(out, tuple) and len(out) == 1
-            out_arr = out[0]
-            out_arr[...] = C[...]
-            return out_arr
-
-        return C
+        return _write_product(C, out, core_dims=core_dims)
 
     def set_globals(self):
         global ADD, MULTIPLY
