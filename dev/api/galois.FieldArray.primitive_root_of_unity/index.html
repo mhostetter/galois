@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev9</span>
+  <span class="galois-version-fallback">v0.5.1.dev12</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev9</span>
+  <span class="galois-version-fallback">v0.5.1.dev12</span>
 
     </a>
     galois
@@ -13336,11 +13336,11 @@ is a primitive element of the field.</p>
 <span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
 <span class="ne">----&gt; </span><span class="mi">1</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">primitive_root_of_unity</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_fields/_array.py:1218,</span> in <span class="ni">FieldArray.primitive_root_of_unity</span><span class="nt">(cls, n)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1216</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Argument 'n' must be in [1, </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span><span class="si">}</span><span class="s2">), not </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1217</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-<span class="ne">-&gt; </span><span class="mi">1218</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are no primitive </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">-th roots of unity in </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="na">name</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1220</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="na">primitive_element</span> <span class="o">**</span> <span class="p">((</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">n</span><span class="p">)</span>
+<span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_fields/_array.py:1227,</span> in <span class="ni">FieldArray.primitive_root_of_unity</span><span class="nt">(cls, n)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1225</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Argument 'n' must be in [1, </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span><span class="si">}</span><span class="s2">), not </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1226</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="ne">-&gt; </span><span class="mi">1227</span>     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There are no primitive </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">-th roots of unity in </span><span class="si">{</span><span class="bp">cls</span><span class="o">.</span><span class="na">name</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1229</span> <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="na">primitive_element</span> <span class="o">**</span> <span class="p">((</span><span class="bp">cls</span><span class="o">.</span><span class="na">order</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="n">n</span><span class="p">)</span>
 
 <span class="ne">ValueError</span>: There are no primitive 7-th roots of unity in GF(31).
 </code></pre></div>
