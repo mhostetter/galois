@@ -47,3 +47,14 @@ def test_matrix_matrix(field):
     assert type(C) is field
     assert C.dtype == dtype
     assert array_equal(C, np.sum(A.flatten() * B.flatten()))
+
+
+def test_flattened_accumulator_precision():
+    GF = galois.GF(251)
+    a = GF(np.full((128, 128), 249))
+    assert np.vdot(a, a) == a.size * 249**2 % 251
+
+
+def test_empty_vdot():
+    GF = galois.GF(9)
+    assert np.vdot(GF.Zeros((2, 0)), GF.Zeros(0)) == 0
