@@ -7,6 +7,7 @@ from __future__ import annotations
 import abc
 import contextlib
 import random
+from contextvars import ContextVar
 from typing import Generator
 
 import numpy as np
@@ -20,15 +21,18 @@ from ._linalg import LinalgFunctionMixin
 from ._lookup import UFuncMixin
 from ._meta import ArrayMeta
 
+_NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
+_trusted_view = ContextVar("_trusted_view", default=None)
+
 
 @export
 class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclass=ArrayMeta):
     r"""
-    An abstract :obj:`~numpy.ndarray` subclass over a Galois field or Galois ring.
+    An abstract :class:`~numpy.ndarray` subclass over a Galois field or Galois ring.
 
     .. abstract::
 
-        :obj:`~galois.Array` is an abstract base class for :obj:`~galois.FieldArray` and cannot be
+        :class:`~galois.Array` is an abstract base class for :class:`~galois.FieldArray` and cannot be
         instantiated directly.
 
     Group:
@@ -39,9 +43,11 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         cls,
         x: ElementLike | ArrayLike,
         dtype: DTypeLike | None = None,
-        copy: bool = True,
+        *,
+        copy: bool | None = True,
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
+        verify: bool = True,
     ) -> Self:
         if cls is Array:
             raise NotImplementedError(
@@ -50,12 +56,33 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
                 "and instantiate an array using `x = GF(array_like)`."
             )
 
+        if copy is False and dtype is None and isinstance(x, np.ndarray) and x.dtype.kind in "iu":
+            dtype = x.dtype
         dtype = cls._get_dtype(dtype)
 
-        x = cls._verify_array_like_types_and_values(x)
-        array = np.array(x, dtype=dtype, copy=copy, order=order, ndmin=ndmin)
+        verify_isinstance(verify, bool)
+        values = x if isinstance(x, cls) else cls._convert_array_like(x, verify=verify)
 
-        # Perform view without verification since the elements were verified in _verify_array_like_types_and_values()
+        if copy is False:
+            # NumPy only sees the normalized values. Reject copies made during normalization too.
+            if values is not x or not isinstance(x, np.ndarray):
+                raise ValueError("Cannot use copy=False when input conversion requires a new array.")
+            if dtype != x.dtype:
+                raise ValueError("Cannot change the input dtype with copy=False.")
+        elif copy is True and isinstance(values, np.ndarray) and values is not x:
+            # A new array created from a sequence or object array is already independent.
+            copy = None
+
+        if copy is None:
+            array = np.asarray(values, dtype=dtype, order=order)
+            if ndmin:
+                array = np.array(array, copy=False, ndmin=ndmin)
+        else:
+            array = np.array(values, dtype=dtype, copy=copy, order=order, ndmin=ndmin)
+            # NumPy 1.x treats copy=False as copy-if-needed.
+            if _NUMPY_1 and copy is False and array.size and not np.shares_memory(array, x):
+                raise ValueError("Cannot use copy=False with the requested dtype or memory order.")
+
         return cls._view(array)
 
     @classmethod
@@ -79,14 +106,14 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     @classmethod
     @abc.abstractmethod
-    def _verify_array_like_types_and_values(cls, x: ElementLike | ArrayLike) -> ElementLike | ArrayLike:
+    def _convert_array_like(cls, x: ElementLike | ArrayLike, verify: bool = True) -> ElementLike | ArrayLike:
         """
-        Verify the types of the array-like object. Also verify the values of the array are within the range [0, order).
+        Convert supported inputs to integers and optionally check bounds before casting.
         """
 
     @classmethod
     @abc.abstractmethod
-    def _verify_element_types_and_convert(cls, array: np.ndarray, object_=False) -> np.ndarray:
+    def _verify_element_types_and_convert(cls, array: np.ndarray) -> np.ndarray:
         """
         Iterate across each element and verify it's a valid type. Also, convert strings to integers along the way.
         """
@@ -130,27 +157,13 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     @classmethod
     def _view(cls, array: np.ndarray) -> Self:
         """
-        View the input array to the Array subclass `A` using the `_view_without_verification()` context manager.
-        This disables bounds checking on the array elements. Instead of `x.view(A)` use `A._view(x)`.
-
-        For internal library use only.
+        View trusted data without disabling validation for other arrays or threads.
         """
-        with cls._view_without_verification():
-            array = array.view(cls)
-        return array
-
-    @classmethod
-    @contextlib.contextmanager
-    def _view_without_verification(cls):
-        """
-        A context manager to disable verifying array element values are within [0, order).
-
-        For internal library use only.
-        """
-        prev_value = cls._verify_on_view
-        cls._verify_on_view = False
-        yield
-        cls._verify_on_view = prev_value
+        token = _trusted_view.set((cls, array))
+        try:
+            return array.view(cls)
+        finally:
+            _trusted_view.reset(token)
 
     ###############################################################################
     # Alternate constructors
@@ -162,10 +175,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Creates an array of all zeros.
 
         Arguments:
-            shape: A NumPy-compliant :obj:`~numpy.ndarray.shape` tuple.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            shape: A NumPy-compliant :attr:`~numpy.ndarray.shape` tuple.
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             An array of zeros.
@@ -180,10 +193,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Creates an array of all ones.
 
         Arguments:
-            shape: A NumPy-compliant :obj:`~numpy.ndarray.shape` tuple.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            shape: A NumPy-compliant :attr:`~numpy.ndarray.shape` tuple.
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             An array of ones.
@@ -207,9 +220,9 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             start: The starting element (inclusive).
             stop: The stopping element (exclusive).
             step: The increment between elements. The default is 1.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             A 1-D array of a range of elements.
@@ -243,15 +256,15 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Creates an array with random elements.
 
         Arguments:
-            shape: A NumPy-compliant :obj:`~numpy.ndarray.shape` tuple. The default is `()` which represents a scalar.
+            shape: A NumPy-compliant :attr:`~numpy.ndarray.shape` tuple. The default is `()` which represents a scalar.
             low: The smallest element (inclusive). The default is 0.
-            high: The largest element (exclusive). The default is `None` which represents :obj:`~galois.Array.order`.
+            high: The largest element (exclusive). The default is `None` which represents :attr:`~galois.Array.order`.
             seed: Non-negative integer used to initialize the PRNG. The default is `None` which means that
                 unpredictable entropy will be pulled from the OS to be used as the seed.
-                A :obj:`numpy.random.Generator` can also be passed.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+                A :class:`numpy.random.Generator` can also be passed.
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             An array of random elements.
@@ -304,9 +317,9 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
         Arguments:
             size: The size $n$ along one dimension of the identity matrix.
-            dtype: The :obj:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
-                unsigned data type for this :obj:`~galois.Array` subclass (the first element in
-                :obj:`~galois.Array.dtypes`).
+            dtype: The :class:`numpy.dtype` of the array elements. The default is `None` which represents the smallest
+                unsigned data type for this :class:`~galois.Array` subclass (the first element in
+                :attr:`~galois.Array.dtypes`).
 
         Returns:
             A 2-D identity matrix with shape `(size, size)`.
@@ -324,14 +337,14 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         """
         Recompile the just-in-time compiled ufuncs for a new calculation mode.
 
-        This function updates :obj:`ufunc_mode`.
+        This function updates :attr:`ufunc_mode`.
 
         Arguments:
             mode: The ufunc calculation mode.
 
                 - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
                   for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :obj:`numpy.int64`.
+                  :attr:`numpy.int64`.
                 - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
                   efficient computation. In the few cases where explicit calculation is faster than table lookup,
                   explicit calculation is used.
@@ -339,8 +352,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
                   mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally,
                   the `"jit-calculate"` mode is slower than `"jit-lookup"`.
                 - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-                  whose elements cannot be represented with :obj:`numpy.int64` and instead use :obj:`numpy.object_`
-                  with Python :obj:`int` (which has arbitrary precision). However, this mode can be used for any
+                  whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
+                  with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
                   field, enabling the code to run without Numba JIT compilation.
         """
         verify_isinstance(mode, str)
@@ -368,7 +381,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
         r"""
-        Sets the element representation for all arrays from this :obj:`~galois.FieldArray` subclass.
+        Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
 
         Arguments:
             element_repr: The field element representation.
@@ -379,7 +392,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
                 .. slow-performance::
 
-                    To display elements in the power representation, :obj:`galois` must compute the discrete logarithm
+                    To display elements in the power representation, :mod:`galois` must compute the discrete logarithm
                     of each element displayed. For large fields or fields using
                     :ref:`explicit calculation <explicit-calculation>`, this process can take a while. However, when
                     using :ref:`lookup tables <lookup-tables>` this representation is just as fast as the others.
@@ -389,7 +402,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             disregard the return value.
 
         Notes:
-            This function updates :obj:`~galois.FieldArray.element_repr`.
+            This function updates :attr:`~galois.FieldArray.element_repr`.
         """
         verify_literal(element_repr, ["int", "poly", "power"])
 
@@ -425,7 +438,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         Before assigning new values to a Galois field array, ensure the values are valid finite field elements.
         That is, they are within [0, p^m).
         """
-        value = self._verify_array_like_types_and_values(value)
+        value = self._convert_array_like(value)
         super().__setitem__(key, value)
 
     def __array_finalize__(self, obj):
@@ -435,7 +448,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         """
         if obj is not None and not isinstance(obj, Array):
             # Only invoked on view casting
-            if type(self)._verify_on_view:
+            trusted = _trusted_view.get()
+            if trusted is None or trusted[0] is not type(self) or trusted[1] is not obj:
                 if obj.dtype not in type(self)._dtypes:
                     raise TypeError(
                         f"{type(self)._name} can only have integer dtypes {type(self)._dtypes}, not {obj.dtype}."

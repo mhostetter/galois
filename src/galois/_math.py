@@ -49,6 +49,9 @@ def lcm(*args: int) -> int:
     """
     This function is wrapped and documented in `_polymorphic.lcm()`.
     """
+    if 0 in args:
+        return 0
+
     lcm_ = 1
     for arg in args:
         lcm_ = (lcm_ * arg) // gcd(lcm_, arg)
@@ -174,7 +177,7 @@ def iroot(n: int, k: int) -> int:
 @export
 def ilog(n: int, b: int) -> int:
     r"""
-    Computes $x = \lfloor\textrm{log}_b(n)\rfloor$ such that $b^x \le n < b^{x + 1}$.
+    Computes $x = \lfloor\log_b(n)\rfloor$ such that $b^x \le n < b^{x + 1}$.
 
     Arguments:
         n: A positive integer.

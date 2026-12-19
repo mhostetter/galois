@@ -208,18 +208,10 @@ class FLFSR(_LFSR):
         directly. The taps are simply the feedback coefficients $[-a_1, -a_2, \dots, -a_n]$ in a fixed left-to-right
         order that matches the chosen shift direction.
 
-        .. code-block:: text
-            :caption: Fibonacci LFSR Configuration
+        .. container:: lfsr-diagram
 
-               y[t]
-                +--------------+<-------------+<-------------+<-------------+
-                |              ^              ^              ^              |
-                |              | -a_1         | -a_2         | -a_{n-1}     | -a_n
-                |              | T[0]         | T[1]         | T[n-2]       | T[n-1]
-                |  +--------+  |  +--------+  |              |  +--------+  |
-                +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t-n]
-                   +--------+     +--------+                    +--------+
-                     y[t-1]         y[t-2]                        y[t-n]
+            .. image:: /figures/flfsr.svg
+                :alt: Fibonacci LFSR shifting right and summing the weighted register values along the feedback path.
 
         The state vector is stored left-to-right as $S = [S_0, S_1, \dots, S_{n-1}]$.
 
@@ -449,7 +441,7 @@ class FLFSR(_LFSR):
                 Fibonacci LFSR will step backwards.
 
         Returns:
-            An array of output symbols of type :obj:`field` with size `abs(steps)`.
+            An array of output symbols of type :attr:`field` with size `abs(steps)`.
 
         Examples:
             Step the Fibonacci LFSR one output at a time. Notice the first $n$ outputs of a Fibonacci LFSR are
@@ -499,7 +491,7 @@ class FLFSR(_LFSR):
             Let $Y(x)$ be the polynomial formed from the next $n$ outputs of the Fibonacci LFSR,
             where $n$ is the order.
 
-            $$Y(x) = y[0] + y[1] x + ... + y[n-1] x^{n-1}$$
+            $$Y(x) = y[0] x^{n-1} + y[1] x^{n-2} + \dots + y[n-1]$$
 
             Here we take $y[0], ..., y[n-1]$ to be the next $n$ outputs, which in this implementation are exactly the
             current state reversed.
@@ -507,21 +499,23 @@ class FLFSR(_LFSR):
             Let $P(x)$ be the characteristic polynomial of the LFSR. In the Galois model, the state polynomial
             $G(x)$ represents the element
 
-            $$G(x) = g_0 + g_1 x + ... + g_{n-1} x^{n-1} \in GF(q)[x] / (P(x)),$$
+            $$G(x) = g_0 + g_1 x + \dots + g_{n-1} x^{n-1} \in \mathrm{GF}(q)[x] / (P(x)),$$
 
-            and one clock of the LFSR corresponds to multiplication by $x \mod P(x)$.
+            and one clock of the LFSR corresponds to multiplication by $x$ modulo $P(x)$.
+            Write $\operatorname{quo}(A, B)$ for the quotient in polynomial division of $A$ by $B$.
 
-            $$G_{t+1}(x) = x G_t(x) \mod P(x)$$
-            $$y[t] = \left\lfloor \frac{x G_t(x)}{P(x)} \right\rfloor$$
+            $$G_{t+1}(x) = x G_t(x) \bmod P(x)$$
+
+            $$y[t] = \operatorname{quo}(x G_t(x), P(x))$$
 
             If we start from an initial Galois state $G_0(x)$ and clock $n$ times, we have
 
             $$x^n G_0(x) = Y(x) P(x) + G_n(x),$$
 
             where $\deg(G_n) < n$. Taking the polynomial quotient by $x^n$ and using
-            $\left\lfloor G_n(x) / x^n \right\rfloor = 0$, we obtain
+            $\operatorname{quo}(G_n(x), x^n) = 0$, we obtain
 
-            $$G_0(x) = \left\lfloor \frac{Y(x) P(x)}{x^n} \right\rfloor.$$
+            $$G_0(x) = \operatorname{quo}(Y(x) P(x), x^n).$$
 
             This method constructs $Y(x)$ from the Fibonacci state, computes $G_0(x)$ from the formula above,
             and then uses the coefficients of $G_0(x)$ as the initial state of an equivalent Galois LFSR.
@@ -553,17 +547,16 @@ class FLFSR(_LFSR):
 
         # Y(x): output-block polynomial.
         # The Fibonacci state S = [S_0, ..., S_{n-1}] holds the next n outputs in *reverse* order: [y[n-1], ..., y[0]].
-        # Reversing gives [y[0], ..., y[n-1]], which we interpret as
-        #   Y(x) = y[0] + y[1] x + ... + y[n-1] x^{n-1}.
+        # Reversing gives the coefficients [y[0], ..., y[n-1]] in descending order.
         Y = Poly(self.state[::-1])
 
         # P(x): characteristic polynomial of the LFSR.
         P = self.characteristic_poly
 
         # x: the monomial x in GF(q)[x].
-        x = Poly.Identity(self.field)
+        x = Poly([1, 0], field=self.field)
 
-        # G_0(x) = floor( Y(x) P(x) / x^n ).
+        # G_0(x) is the polynomial quotient of Y(x) P(x) by x^n.
         G0_poly = Y * P // (x**n)
 
         # Extract the first n coefficients of G_0(x) in ascending order:
@@ -577,7 +570,7 @@ class FLFSR(_LFSR):
     @property
     def field(self) -> Type[FieldArray]:
         """
-        The :obj:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
+        The :class:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
 
         Examples:
             .. ipython:: python
@@ -878,17 +871,10 @@ class GLFSR(_LFSR):
         directly. The taps are simply the feedback coefficients $[-a_n, -a_{n-1}, \dots, -a_1]$ in a fixed left-to-right
         order that matches the chosen shift direction.
 
-        .. code-block:: text
-           :caption: Galois LFSR Configuration
+        .. container:: lfsr-diagram
 
-            +--------------+<-------------+<-------------+<-------------+
-            |              |              |              |              |
-            | -a_n         | -a_{n-1}     | -a_{n-2}     | -a_1         |
-            | T[0]         | T[1]         | T[2]         | T[n-1]       |
-            |  +--------+  v  +--------+  v              v  +--------+  |
-            +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t]
-               +--------+     +--------+                    +--------+
-                                                              y[t+1]
+            .. image:: /figures/glfsr.svg
+                :alt: Galois LFSR shifting right with the output fed back through a multiplier at each stage.
 
         The shift register taps $T$ are defined left-to-right as $T = [T_0, T_1, \dots, T_{n-2}, T_{n-1}]$.
         The state vector $S$ is also defined left-to-right as $S = [S_0, S_1, \dots, S_{n-2}, S_{n-1}]$.
@@ -1118,7 +1104,7 @@ class GLFSR(_LFSR):
                 Galois LFSR will step backwards.
 
         Returns:
-            An array of output symbols of type :obj:`field` with size `abs(steps)`.
+            An array of output symbols of type :attr:`field` with size `abs(steps)`.
 
         Examples:
             Step the Galois LFSR one output at a time.
@@ -1213,7 +1199,7 @@ class GLFSR(_LFSR):
     @property
     def field(self) -> Type[FieldArray]:
         """
-        The :obj:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
+        The :class:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
 
         Examples:
             .. ipython:: python
@@ -1604,11 +1590,19 @@ def berlekamp_massey(sequence, output="characteristic"):
     field = type(sequence)
     coeffs = berlekamp_massey_jit(field)(sequence)  # Connection polynomial coefficients, degree-descending
     connection_poly = Poly(coeffs, field=field)
+    L = coeffs.size - 1  # The linear complexity, which may exceed deg C(x)
 
     if output == "characteristic":
-        return connection_poly.reverse()
+        # c(x) = x^L C(x^{-1}), which has degree exactly L
+        return Poly(coeffs[::-1], field=field)
     if output == "connection":
         return connection_poly
+
+    if connection_poly.degree != L:
+        raise ValueError(
+            f"The sequence has linear complexity {L}, but its connection polynomial {connection_poly} has degree "
+            f"{connection_poly.degree} (a zero final tap), which cannot be represented as an LFSR."
+        )
 
     # The first n outputs are the Fibonacci state reversed
     state = sequence[0 : connection_poly.degree][::-1]
@@ -1647,9 +1641,9 @@ class berlekamp_massey_jit(Function):
     @staticmethod
     def implementation(sequence):  # pragma: no cover
         S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...
-        C = np.zeros_like(S)
+        C = np.zeros(S.size + 1, dtype=S.dtype)  # Linear complexity can be as large as S.size
         C[0] = 1  # The current connection polynomial C(x) = 1
-        B = np.zeros_like(S)
+        B = np.zeros(S.size + 1, dtype=S.dtype)
         B[0] = 1  # The best connection polynomial B(x) = 1
         L = 0  # The current linear complexity
         m = 1  # The number of steps since last update
@@ -1669,7 +1663,7 @@ class berlekamp_massey_jit(Function):
                     # There is room to adjust C(x) without increasing its degree
                     # Update C(x) := C(x) - d/b * x^m * B(x)
                     d_over_b = MULTIPLY(d, RECIPROCAL(b))
-                    for i in range(m, S.size):
+                    for i in range(m, S.size + 1):
                         C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
 
                     # fixed_d = 0
@@ -1682,7 +1676,7 @@ class berlekamp_massey_jit(Function):
                     # The current recurrence is too short. A longer recurrence is needed. Update L and B(x) = C(x).
                     T = C.copy()
                     d_over_b = MULTIPLY(d, RECIPROCAL(b))
-                    for i in range(m, S.size):
+                    for i in range(m, S.size + 1):
                         C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
                     L = n + 1 - L  # New new linear complexity
                     B = T.copy()
@@ -1690,13 +1684,9 @@ class berlekamp_massey_jit(Function):
                     m = 1  # Reset steps since last update
 
         # C is the connection polynomial C(x) = 1 + C1*x + C2*x^2 + ... + CL*x^L
+        # NOTE: Do not trim trailing zeros. C_L may be 0 when the linear complexity L exceeds deg C(x)
+        # (e.g. sequences with a transient prefix such as [1, 0, 0, ...]). The length L + 1 must be kept so
+        # that the characteristic polynomial x^L C(1/x) has the correct degree L.
         C = C[: L + 1]
 
-        # Trim trailing, high-degree zeros
-        idxs = np.where(C != 0)[0]
-        if idxs.size > 0:
-            C = C[: idxs[-1] + 1]
-        else:
-            C = C[:1]  # C(x) = 0 polynomial
-
-        return C[::-1]  # Return C(x) coefficients in degree-descending order
+        return C[::-1]  # Return C(x) coefficients in degree-descending order (leading coefficient may be 0)

@@ -17,7 +17,9 @@ PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "
 
 
 def to_int(field, element):
-    """Convert from various finite field elements to an integer"""
+    """
+    Convert from various finite field elements to an integer
+    """
     if isinstance(element, sage.rings.finite_rings.element_pari_ffelt.FiniteFieldElement_pari_ffelt):
         coeffs = element._vector_()
         characteristic = int(field.characteristic())
@@ -29,7 +31,9 @@ def to_int(field, element):
 
 
 def to_field(field, integer):
-    """Convert from an integer to various finite field elements"""
+    """
+    Convert from an integer to various finite field elements
+    """
     if isinstance(field, sage.rings.finite_rings.finite_field_pari_ffelt.FiniteField_pari_ffelt):
         l = []
         characteristic = int(field.characteristic())
@@ -214,7 +218,7 @@ def add_bch_lut(folder, q, m, n, d, alpha=None, c=1, systematic=True, rng=1):
 
 
 def make_bch_luts():
-    folder = os.path.join(PATH, "data", "bch")
+    folder = os.path.join(PATH, "BCH", "test_vectors")
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)
@@ -338,7 +342,7 @@ def add_reed_solomon_lut(folder, q, n, d, alpha=None, c=1, systematic=True, rng=
 
 
 def make_reed_solomon_luts():
-    folder = os.path.join(PATH, "data", "reed_solomon")
+    folder = os.path.join(PATH, "ReedSolomon", "test_vectors")
     if os.path.exists(folder):
         shutil.rmtree(folder)
     os.mkdir(folder)

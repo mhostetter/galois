@@ -1,0 +1,69 @@
+% Regenerate from docs/figures:
+% latex -halt-on-error -output-directory=/tmp flfsr.tex
+% dvisvgm --no-fonts --exact --bbox=8pt -o flfsr.svg /tmp/flfsr.dvi
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    line width=0.65pt,
+    register/.style={draw, rectangle, minimum width=18mm, minimum height=10mm, inner sep=0pt},
+    operator/.style={draw, circle, minimum size=6mm, inner sep=0pt},
+    adder/.style={operator, path picture={
+        \draw (path picture bounding box.west) -- (path picture bounding box.east);
+        \draw (path picture bounding box.south) -- (path picture bounding box.north);
+    }},
+    multiplier/.style={operator, path picture={
+        \draw (path picture bounding box.center) ++(225:3mm) -- ++(45:6mm);
+        \draw (path picture bounding box.center) ++(135:3mm) -- ++(-45:6mm);
+    }},
+    wire/.style={-},
+    signal/.style={->},
+    dot/.style={circle, fill=black, inner sep=1.4pt},
+]
+    % Shift register
+    \node[register] (s0) at (0,0) {$S[0]$};
+    \node[register] (s1) at (3,0) {$S[1]$};
+    \node[register] (sn) at (9,0) {$S[n-1]$};
+    \node at (6,0) {$\cdots$};
+
+    \coordinate (in) at (-1.6,0);
+    \coordinate (t0) at (1.5,0);
+    \coordinate (t1) at (4.5,0);
+    \coordinate (tn2) at (7.5,0);
+    \coordinate (tn1) at (10.5,0);
+
+    \draw[signal] (in) -- (s0.west);
+    \draw[signal] (s0.east) -- (s1.west);
+    \draw[wire] (s1.east) -- (5.55,0);
+    \draw[signal] (6.45,0) -- (sn.west);
+    \draw[signal] (sn.east) -- (11.5,0) node[right] {$y[t-n]$};
+
+    \node[below=3mm of s0] {$y[t-1]$};
+    \node[below=3mm of s1] {$y[t-2]$};
+    \node[below=3mm of sn] {$y[t-n]$};
+
+    % Feedback multipliers and coefficients
+    \foreach \i/\coef in {0/1,1/2,n2/{n-1},n1/n} {
+        \node[dot] at (t\i) {};
+        \node[multiplier] (m\i) at (t\i |- 0,1.65) {};
+        \draw[signal] (t\i) -- (m\i.south);
+        \draw[signal] ([xshift=-0.85cm]m\i.center) node[left] {$-a_{\coef}$} -- (m\i.west);
+    }
+
+    % Cascaded finite-field adders
+    \foreach \i in {0,1,n2} {
+        \node[adder] (a\i) at (t\i |- 0,3) {};
+        \draw[signal] (m\i.north) -- (a\i.south);
+    }
+    \draw[signal] (mn1.north) |- (an2.east);
+    \draw[wire] (an2.west) -- (6.45,3);
+    \node at (6,3) {$\cdots$};
+    \draw[signal] (5.55,3) -- (a1.east);
+    \draw[signal] (a1.west) -- (a0.east);
+    \draw[wire] (a0.west) -| (in);
+    \node[above right] at (-1.6,3) {$y[t]$};
+\end{tikzpicture}
+\end{document}

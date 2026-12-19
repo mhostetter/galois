@@ -296,12 +296,13 @@ def verify_polylike(
 
     from ._polys._poly import Poly  # noqa: PLC0415
 
-    x = Poly.Like(x, field=field)
-
-    if field is not None and x.field is not field:
-        raise ValueError(
-            f"Argument {_argument_names()[0]!r} must be a polynomial over {field.name}, not {x.field.name}."
-        )
+    if isinstance(x, Poly):
+        if field is not None and x.field is not field:
+            raise ValueError(
+                f"Argument {_argument_names()[0]!r} must be a polynomial over {field.name}, not {x.field.name}."
+            )
+    else:
+        x = Poly(x, field=field)
     if degree is not None and not x.degree == degree:
         raise ValueError(f"Argument {_argument_names()[0]!r} must have degree {degree}, not {x.degree}.")
     if min_degree is not None and not x.degree >= min_degree:

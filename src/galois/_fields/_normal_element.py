@@ -35,7 +35,7 @@ def is_normal_element(element: PolyLike, irreducible_poly: Poly) -> bool:
     Arguments:
         element:
             A polynomial $g(x)$ over $\mathrm{GF}(q)$ with degree less than $m$. This may be any
-            :obj:`~galois.typing.PolyLike` and will be converted to a :class:`~galois.Poly` over the same field
+            :data:`~galois.typing.PolyLike` and will be converted to a :class:`~galois.Poly` over the same field
             as `irreducible_poly`. The corresponding field element is the residue class
             $g(\alpha)$ in $\mathrm{GF}(q)[x] / (f(x))$, where $\alpha$ is the image of $x$ modulo
             $f(x)$.
@@ -104,7 +104,7 @@ def is_normal_element(element: PolyLike, irreducible_poly: Poly) -> bool:
 
         .. ipython:: python
 
-            f = galois.Poly.Str("x^3 + x + 1"); f
+            f = galois.Poly("x^3 + x + 1"); f
 
             # x + 1 represents α + 1
             assert galois.is_normal_element("x + 1", f)
@@ -232,7 +232,7 @@ def normal_element(irreducible_poly: Poly, method: Literal["min", "max", "random
 
         .. ipython:: python
 
-            f = galois.Poly.Str("x^3 + x + 1"); f
+            f = galois.Poly("x^3 + x + 1"); f
 
         Find the smallest normal representative polynomial for $\mathrm{GF}(2^3)$.
 
@@ -271,18 +271,18 @@ def normal_element(irreducible_poly: Poly, method: Literal["min", "max", "random
 
     if method == "min":
         for integer in range(start, stop):
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_normal_element(element, irreducible_poly):
                 return element
     elif method == "max":
         for integer in range(stop - 1, start - 1, -1):
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_normal_element(element, irreducible_poly):
                 return element
     else:
         while True:
             integer = random.randint(start, stop - 1)
-            element = Poly.Int(integer, field=field)
+            element = Poly(integer, field=field)
             if _is_normal_element(element, irreducible_poly):
                 return element
 
@@ -344,7 +344,7 @@ def normal_elements(irreducible_poly: Poly) -> list[Poly]:
 
         1. Iterate over integers $n$ in the range $[q, q^m - 1]$, which correspond to non-constant
            polynomials of degree less than $m$ via the base-$q$ encoding.
-        2. Convert each integer to a polynomial $g(x)$ using :meth:`Poly.Int`.
+        2. Convert each integer to a polynomial $g(x)$ using :class:`Poly`.
         3. Test whether the residue class of $g(x)$ is normal using :func:`is_normal_element`.
         4. Collect all such $g(x)$.
 
@@ -361,7 +361,7 @@ def normal_elements(irreducible_poly: Poly) -> list[Poly]:
 
         .. ipython:: python
 
-            f = galois.Poly.Str("x^3 + x + 1"); f
+            f = galois.Poly("x^3 + x + 1"); f
 
         Find all normal representative polynomials for $\mathrm{GF}(2^3)$.
 
@@ -391,7 +391,7 @@ def normal_elements(irreducible_poly: Poly) -> list[Poly]:
 
     # Iterate over all non-constant representative polynomials g(x) (integers q..q^m-1)
     for integer in range(q, q**m):
-        element = Poly.Int(integer, field=field)
+        element = Poly(integer, field=field)
         if _is_normal_element(element, irreducible_poly):
             elements.append(element)
 

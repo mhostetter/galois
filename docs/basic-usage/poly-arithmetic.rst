@@ -190,7 +190,7 @@ Polynomial objects may also be evaluated at scalars, arrays, or square matrices.
 .. example:: Evaluation (element-wise): `f(x)` or `f(X)`
     :collapsible:
 
-    Polynomials are evaluated by invoking :func:`~galois.Poly.__call__`. They can be evaluated at scalars.
+    Polynomials are evaluated by invoking :meth:`~galois.Poly.__call__`. They can be evaluated at scalars.
 
     .. ipython:: python
 
@@ -234,7 +234,7 @@ Polynomial objects may also be evaluated at scalars, arrays, or square matrices.
 .. example:: Composition: `f(g)`
     :collapsible:
 
-    Polynomial composition $f(g(x))$ is easily performed using an overload to :func:`~galois.Poly.__call__`.
+    Polynomial composition $f(g(x))$ is easily performed using an overload to :meth:`~galois.Poly.__call__`.
 
     .. ipython:: python
 
@@ -282,4 +282,4 @@ Polynomial objects also work on several special arithmetic operations. Expand an
         galois.factors(f)
         f.factors()
 
-    See :func:`~galois.factors` or :func:`galois.Poly.factors` for more details.
+    See :func:`~galois.factors` or :meth:`galois.Poly.factors` for more details.

@@ -30,7 +30,7 @@ def _deterministic_search(
     (either 'is_irreducible()' or 'is_primitive()'). This function returns `None` if no such polynomial exists.
     """
     for element in range(start, stop, step):
-        poly = Poly.Int(element, field=field)
+        poly = Poly(element, field=field)
         if getattr(poly, test)():
             return poly
 
@@ -104,7 +104,7 @@ def _random_search(order: int, degree: int, test: str) -> Iterator[Poly]:
 
     while True:
         integer = random.randint(start, stop - 1)
-        poly = Poly.Int(integer, field=field)
+        poly = Poly(integer, field=field)
         if getattr(poly, test)():
             yield poly
 

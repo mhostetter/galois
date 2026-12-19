@@ -46,16 +46,12 @@ def is_square_free(f) -> bool:
             assert (f1 * f2).is_square_free()
             assert not (f1**2 * f2).is_square_free()
     """
-    if not f.is_monic:
-        f //= f.coeffs[0]
-
     # Constant polynomials are square-free
     if f.degree == 0:
         return True
 
-    _, multiplicities = square_free_factors(f)
-
-    return multiplicities == [1]
+    # A repeated irreducible factor divides both f and its formal derivative.
+    return gcd(f, f.derivative()).degree == 0
 
 
 @method_of(Poly)
@@ -78,7 +74,7 @@ def square_free_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
         Some $h_j(x) = 1$, but those polynomials are not returned by this function.
 
-        A complete polynomial factorization is implemented in :func:`~Poly.factors`.
+        A complete polynomial factorization is implemented in :meth:`~Poly.factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
@@ -128,6 +124,8 @@ def square_free_factors(f: Poly) -> tuple[list[Poly], list[int]]:
     # w is the product (without multiplicity) of all factors of f that have multiplicity not divisible by p
     f_prime = f.derivative()
     d = gcd(f, f_prime)
+    if d == one:
+        return [f], [1]
     w = f // d
 
     # Step 1: Find all factors in w
@@ -193,8 +191,8 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
         the function returns $\{f_1(x), f_2(x), f_3(x)\}$ and $\{1, 2, 3\}$.
 
         The Distinct-Degree Factorization algorithm is often applied after the Square-Free Factorization algorithm,
-        see :func:`~Poly.square_free_factors`. A complete polynomial factorization is implemented in
-        :func:`~Poly.factors`.
+        see :meth:`~Poly.square_free_factors`. A complete polynomial factorization is implemented in
+        :meth:`~Poly.factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.2.2.
@@ -241,7 +239,6 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
     field = f.field
     q = field.order
-    n = f.degree
     one = Poly([1], field=field)
     x = Poly([1, 0], field=field)
 
@@ -252,7 +249,8 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
     h = x
 
     l = 1
-    while l <= n // 2 and a != one:
+    # Remaining factors have degree at least l. Below 2*l only one can remain.
+    while 2 * l <= a.degree:
         h = pow(h, q, a)
         z = gcd(a, h - x)
         if z != one:
@@ -292,8 +290,8 @@ def equal_degree_factors(f: Poly, degree: int, max_tries: int = 1_000) -> list[P
         implements the Cantor-Zassenhaus algorithm, which is probabilistic.
 
         The Equal-Degree Factorization algorithm is often applied after the Distinct-Degree Factorization algorithm,
-        see :func:`~Poly.distinct_degree_factors`. A complete polynomial factorization is implemented in
-        :func:`~Poly.factors`.
+        see :meth:`~Poly.distinct_degree_factors`. A complete polynomial factorization is implemented in
+        :meth:`~Poly.factors`.
 
     References:
         - Section 2.3 from https://people.csail.mit.edu/dmoshkov/courses/codes/poly-factorization.pdf
@@ -414,11 +412,11 @@ def factors(f) -> tuple[list[Poly], list[int]]:
         Steps:
 
         1. Apply the Square-Free Factorization algorithm to factor the monic polynomial into square-free
-           polynomials. See :func:`~Poly.square_free_factors`.
+           polynomials. See :meth:`~Poly.square_free_factors`.
         2. Apply the Distinct-Degree Factorization algorithm to factor each square-free polynomial into a product
-           of factors with the same degree. See :func:`~Poly.distinct_degree_factors`.
+           of factors with the same degree. See :meth:`~Poly.distinct_degree_factors`.
         3. Apply the Equal-Degree Factorization algorithm to factor the product of factors of equal degree into
-           their irreducible factors. See :func:`~Poly.equal_degree_factors`.
+           their irreducible factors. See :meth:`~Poly.equal_degree_factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
