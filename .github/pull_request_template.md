@@ -31,3 +31,8 @@ What does this change do, and why?
 - [ ] PR base branch is `develop`
 - [ ] CI is green
 - [ ] Docs/docstrings updated where appropriate
+
+## Merge a feature or fix into `develop`
+
+Use **Squash and merge** by default. Edit the commit title to summarize the change.
+Choose **Rebase and merge** when each commit is self-contained and worth keeping separately.
