@@ -4,7 +4,7 @@
 ### {{ definition.name }}
 
 {% for text, issues in entries.items() %}
-- {{ text }}{% if issues %} ({{ issues | join(", ") }}){% endif %}{{ "\n" }}
+- {{ text }}{% if issues %}{{ "\n\n  " if "\n" in text else " " }}({{ issues | join(", ") }}){% endif %}{{ "\n" }}
 {%- endfor %}
 
 {% endif %}
