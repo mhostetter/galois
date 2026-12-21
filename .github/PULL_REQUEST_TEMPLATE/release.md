@@ -1,16 +1,16 @@
-## Release PR (develop → main)
+## Release PR (develop or release/* → main)
 
 ### Version
 
 - Target tag: `vX.Y.Z`
 - Release type:
-  - [ ] Patch (0.4.x)
-  - [ ] Minor/Major (0.5.0)
+  - [ ] Patch (0.5.x)
+  - [ ] Minor/Major (0.6.0)
 
 ### Release notes
 
-- [ ] Promoted `docs/release-notes/unreleased.md` → versioned notes (e.g., `docs/release-notes/v0.4.md`)
-- [ ] Reset `docs/release-notes/unreleased.md` for the next cycle
+- [ ] Ran `python scripts/prepare_release.py X.Y.Z` on the release branch
+- [ ] Reviewed the appended notes, date, contributor links and fragment deletions
 - [ ] Docs build looks good (dev + versioned)
 
 ### Checks
@@ -18,10 +18,16 @@
 - [ ] CI is green on `develop`
 - [ ] CI is green on this PR
 
+### Merge into `main`
+
+Choose **Create a merge commit** to preserve the history shared with `develop`.
+Do not squash or rebase a release PR.
+
 ### Post-merge steps
 
 - [ ] Tag `vX.Y.Z` on `main` and push tag
-- [ ] Verify GitHub Pre-Release created (automation)
-- [ ] Copy release notes into GitHub Release and publish
+- [ ] Bring the release commit back into `develop`. Fast-forward if possible, otherwise open a `main` → `develop` PR with `skip-news` and use **Create a merge commit**.
+- [ ] Verify GitHub draft release created (automation)
+- [ ] Review the generated GitHub release body and publish
 - [ ] Verify docs published for `vX.Y.Z` and `latest` points to it
 - [ ] Verify new version published to PyPI

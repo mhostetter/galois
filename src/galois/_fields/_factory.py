@@ -5,6 +5,7 @@ A module to implement the Galois field class factory `GF()`.
 from __future__ import annotations
 
 import copyreg
+import functools
 import sys
 import types
 from typing import Any, Dict, Tuple, Type, overload
@@ -303,6 +304,18 @@ def GF(
     return field
 
 
+# Resolve defaults separately from the class cache so explicit generators never override them.
+@functools.lru_cache(maxsize=256)
+def _default_primitive_root(p: int) -> int:
+    return primitive_root(p)
+
+
+@functools.lru_cache(maxsize=256)
+def _default_primitive_element(prime_subfield: Type[FieldArray], poly_int: int) -> Poly:
+    # The coefficients in base p also determine the degree.
+    return primitive_element(Poly(poly_int, field=prime_subfield))
+
+
 def _GF_prime(
     p: int,
     alpha: int | None = None,
@@ -315,7 +328,7 @@ def _GF_prime(
     """
     # Get default primitive element
     if alpha is None:
-        alpha = primitive_root(p)
+        alpha = _default_primitive_root(p)
 
     # Check primitive element range
     if not 0 < alpha < p:
@@ -403,7 +416,7 @@ def _GF_extension(
 
     # Get default primitive element
     if alpha is None:
-        alpha = primitive_element(irreducible_poly_)
+        alpha = _default_primitive_element(prime_subfield, int(irreducible_poly_))
         verify_element = False
     else:
         alpha = Poly(alpha, field=prime_subfield)

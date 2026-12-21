@@ -4,6 +4,7 @@ A module that defines the abstract base class FieldArray.
 
 from __future__ import annotations
 
+import functools
 import math
 from typing import Generator
 
@@ -28,6 +29,14 @@ DOCSTRING_MAP = {
 # Elementwise integer helpers that work for int64 and for arbitrarily large Python integers
 _GCD = np.frompyfunc(math.gcd, 2, 1)
 _INVERSE_MOD = np.frompyfunc(lambda a, m: egcd(int(a), int(m))[1] % int(m), 2, 1)  # pow(a, -1, m) needs Python 3.8
+
+
+@functools.lru_cache(maxsize=16)
+def _order_divisors(order: int, dtype: type) -> np.ndarray:
+    """Share the sorted divisors across fixed-width fields of the same order."""
+    d = np.array(divisors(order), dtype=dtype)
+    d.flags.writeable = False
+    return d
 
 
 @export
@@ -1390,7 +1399,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             if x.ndim == 0:
                 return int(order.item())
         else:
-            d = np.array(divisors(field.order - 1), dtype=field.dtypes[-1])  # Divisors d such that d | p^m - 1
+            d = _order_divisors(field.order - 1, field.dtypes[-1])
             y = np.power.outer(x, d)  # x^d -- the first divisor d for which x^d == 1 is the order of x
             idxs = np.argmin(y, axis=-1)  # First index of divisors, which is the order of x
             order = d[idxs]  # The order of each element of x
@@ -1468,7 +1477,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             eye: The location of the identity matrix $\mathbf{I}$, either on the left or the right.
 
         Returns:
-            The reduced row echelon form of the input matrix.
+            An array of the same shape with each matrix in reduced row echelon form. For a stack of matrices,
+            the last two axes are the matrix dimensions.
 
         Notes:
             The elementary row operations in Gaussian elimination are:
@@ -1507,19 +1517,18 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         verify_literal(eye, ["left", "right"])
 
-        if eye == "left":
-            A = self
-            A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
-        else:
-            A = self[::-1, ::-1]
-            A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
-            A_rre = A_rre[::-1, ::-1]
+        A = self[..., ::-1, ::-1] if eye == "right" and self.ndim >= 2 else self
+        A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
+        if eye == "right":
+            A_rre = A_rre[..., ::-1, ::-1]
 
         return A_rre
 
     def lu_decompose(self) -> tuple[Self, Self]:
         r"""
         Decomposes the input array into the product of lower and upper triangular matrices.
+
+        For a stack of matrices, each matrix on the last two axes is decomposed independently.
 
         Returns:
             - The lower triangular matrix.
@@ -1553,6 +1562,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     def plu_decompose(self) -> tuple[Self, Self, Self]:
         r"""
         Decomposes the input array into the product of lower and upper triangular matrices using partial pivoting.
+
+        For a stack of matrices, each matrix on the last two axes is decomposed independently.
 
         Returns:
             - The column permutation matrix.

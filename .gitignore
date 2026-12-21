@@ -8,3 +8,4 @@ build/
 dist/
 src/*.egg-info
 src/galois/_version.py
+/docs/release-notes/unreleased.md
