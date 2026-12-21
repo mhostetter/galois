@@ -714,11 +714,54 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
         ]:
             kwargs["casting"] = "unsafe"
 
+        if ufunc in field._UFUNCS_REQUIRING_VIEW:
+            if method == "at" and isinstance(inputs[0], field):
+                target = inputs[0]
+                tmp_target = target.view(np.ndarray).copy()
+                v_inputs, v_kwargs = UFunc(field)._view_inputs_as_ndarray((tmp_target, *inputs[1:]), kwargs)
+                output = super().__array_ufunc__(ufunc, method, *v_inputs, **v_kwargs)
+                if output is NotImplemented:
+                    return NotImplemented
+                # Verify values and dtype before mutating the target array in-place
+                tmp_target.view(field)
+                target.view(np.ndarray)[...] = tmp_target
+                return output
+
+            target = kwargs.get("out", (None,))[0]
+            masked = "where" in kwargs
+            masked_new_output = target is None and masked and method in ("__call__", "outer")
+            if isinstance(target, np.ndarray):
+                target_view = target.view(np.ndarray)
+                # With a mask, the ufunc must retain the old values at unwritten positions.
+                tmp_out = target_view.copy() if masked else np.empty_like(target_view)
+                kwargs["out"] = (tmp_out,)
+            elif masked_new_output:
+                kwargs["out"] = (None,)
+
+            inputs, kwargs = UFunc(field)._view_inputs_as_ndarray(inputs, kwargs)
+            output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
+            if output is NotImplemented:
+                return NotImplemented
+
+            if output is not None:
+                if masked_new_output:
+                    # NumPy leaves masked positions uninitialized when it allocates the output.
+                    masked_positions = np.logical_not(kwargs["where"])
+                    if np.isscalar(output):
+                        if masked_positions:
+                            output = 0
+                    else:
+                        np.copyto(output, 0, where=masked_positions)
+                output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
+
+            if isinstance(target, np.ndarray):
+                target_view[...] = tmp_out
+                return target if isinstance(target, field) else field._view(target_view)
+
+            return output
+
         inputs, kwargs = UFunc(field)._view_inputs_as_ndarray(inputs, kwargs)
         output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
-
-        if ufunc in field._UFUNCS_REQUIRING_VIEW and output is not None:
-            output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
 
         return output
 
