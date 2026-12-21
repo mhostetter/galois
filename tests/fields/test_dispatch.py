@@ -4,6 +4,7 @@ Regression tests for domain dispatch and kernel specialization.
 
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 import pytest
 
 import galois
@@ -36,6 +37,21 @@ def test_saved_python_ufunc():
         assert second._multiply.ufunc(7, 8) == 4
         assert multiply(7, 8) == 1
         assert multiply is first._multiply.ufunc
+    finally:
+        first.compile("auto")
+        second.compile("auto")
+
+
+def test_saved_python_function():
+
+    first = galois.GF(11, compile="python-calculate")
+    second = galois.GF(13, compile="python-calculate")
+    try:
+        a = np.array([7, 8], dtype=object)
+        convolve = first._convolve.function
+        assert second._convolve.function(a, a).tolist() == [10, 8, 12]
+        assert convolve(a, a).tolist() == [5, 2, 9]
+        assert convolve is first._convolve.function
     finally:
         first.compile("auto")
         second.compile("auto")

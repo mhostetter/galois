@@ -286,11 +286,12 @@ class matmul_jit(Function):
         A_flat = A_b.reshape(BATCH, M, K)
         B_flat = B_b.reshape(BATCH, K, N)
 
-        if self.field.ufunc_mode != "python-calculate":
-            C_flat = self.jit(A_flat.astype(np.int64), B_flat.astype(np.int64))
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
+            C_flat = self.resolve(mode)(A_flat.astype(np.int64), B_flat.astype(np.int64))
             C_flat = C_flat.astype(dtype)
         else:
-            C_flat = self.python(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(dtype, copy=False)
+            C_flat = self.resolve(mode)(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(dtype, copy=False)
         C = C_flat.reshape(batch_shape + (M, N))
         C = self.field._view(C)
 
@@ -311,37 +312,37 @@ class matmul_jit(Function):
 
         return _write_product(C, out, core_dims=core_dims)
 
-    def set_globals(self):
-        global ADD, MULTIPLY
-        ADD = self.field._add.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(int64[:, :, :](int64[:, :, :], int64[:, :, :]))
     _PARALLEL = True
 
-    @staticmethod
-    def implementation(A, B):
-        # A: (BATCH, M, K)
-        # B: (BATCH, K, N)
-        assert A.ndim == 3 and B.ndim == 3
+    def _make_implementation(self, mode):
+        ADD = self.field._add.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
 
-        BATCH, M, K = A.shape
-        BATCH2, K2, N = B.shape
-        assert BATCH == BATCH2
-        assert K == K2
+        def implementation(A, B):
+            # A: (BATCH, M, K)
+            # B: (BATCH, K, N)
+            assert A.ndim == 3 and B.ndim == 3
 
-        C = np.zeros((BATCH, M, N), dtype=A.dtype)
+            BATCH, M, K = A.shape
+            BATCH2, K2, N = B.shape
+            assert BATCH == BATCH2
+            assert K == K2
 
-        # Parallelize across batch dimension (and optionally one of M/N if you want)
-        for b in numba.prange(BATCH):
-            for i in range(M):
-                for j in range(N):
-                    acc = 0
-                    for k in range(K):
-                        acc = ADD(acc, MULTIPLY(A[b, i, k], B[b, k, j]))
-                    C[b, i, j] = acc
+            C = np.zeros((BATCH, M, N), dtype=A.dtype)
 
-        return C
+            # Parallelize across batch dimension (and optionally one of M/N if you want)
+            for b in numba.prange(BATCH):
+                for i in range(M):
+                    for j in range(N):
+                        acc = 0
+                        for k in range(K):
+                            acc = ADD(acc, MULTIPLY(A[b, i, k], B[b, k, j]))
+                        C[b, i, j] = acc
+
+            return C
+
+        return implementation
 
 
 ###############################################################################
@@ -372,52 +373,53 @@ class row_reduce_jit(Function):
 
         # Treat a single matrix as a batch of one. Elimination modifies the copy in place.
         ranks = np.empty(A.shape[:-2], dtype=np.int64)
-        dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
+        mode = self.field.ufunc_mode
+        dtype = object if mode == "python-calculate" else np.int64
         R = A.view(np.ndarray).astype(dtype, order="C").reshape(ranks.size, m, n)
-        self.function(R, ncols, ranks.ravel(), reduced)
+        self.resolve(mode)(R, ncols, ranks.ravel(), reduced)
         return R, ranks if A.ndim > 2 else ranks.item()
-
-    def set_globals(self):
-        global MULTIPLY, RECIPROCAL, SUBTRACT
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-        SUBTRACT = self.field._subtract.ufunc_call_only
 
     _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64, int64[::1], numba.boolean))
     _PARALLEL = True
 
-    @staticmethod
-    def implementation(A, ncols, ranks, reduced):
-        batch, m, n = A.shape
-        for b in numba.prange(batch):
-            p = 0
-            for j in range(ncols):
-                if p == m:
-                    break
+    def _make_implementation(self, mode):
+        MULTIPLY = self.field._multiply.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.call_only(mode)
 
-                # Find the first available pivot and swap it into row p.
-                i = p
-                while i < m and A[b, i, j] == 0:
-                    i += 1
-                if i == m:
-                    continue
+        def implementation(A, ncols, ranks, reduced):
+            batch, m, n = A.shape
+            for b in numba.prange(batch):
+                p = 0
+                for j in range(ncols):
+                    if p == m:
+                        break
 
-                # Earlier columns are already zero in both rows.
-                inverse = RECIPROCAL(A[b, i, j])
-                for k in range(j, n):
-                    value = A[b, i, k]
-                    A[b, i, k] = A[b, p, k]
-                    A[b, p, k] = MULTIPLY(value, inverse)
+                    # Find the first available pivot and swap it into row p.
+                    i = p
+                    while i < m and A[b, i, j] == 0:
+                        i += 1
+                    if i == m:
+                        continue
 
-                # Rank needs only forward elimination.
-                for i in range(0 if reduced else p + 1, m):
-                    factor = A[b, i, j]
-                    if i != p and factor != 0:
-                        A[b, i, j] = 0
-                        for k in range(j + 1, n):
-                            A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, p, k]))
-                p += 1
-            ranks[b] = p
+                    # Earlier columns are already zero in both rows.
+                    inverse = RECIPROCAL(A[b, i, j])
+                    for k in range(j, n):
+                        value = A[b, i, k]
+                        A[b, i, k] = A[b, p, k]
+                        A[b, p, k] = MULTIPLY(value, inverse)
+
+                    # Rank needs only forward elimination.
+                    for i in range(0 if reduced else p + 1, m):
+                        factor = A[b, i, j]
+                        if i != p and factor != 0:
+                            A[b, i, j] = 0
+                            for k in range(j + 1, n):
+                                A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, p, k]))
+                    p += 1
+                ranks[b] = p
+
+        return implementation
 
 
 class lu_factor_jit(Function):
@@ -430,49 +432,50 @@ class lu_factor_jit(Function):
         m, n = A.shape[-2:]
         swaps = np.zeros(A.shape[:-2], dtype=np.int64)
         indices = np.broadcast_to(np.arange(m, dtype=np.int64), (swaps.size, m)).copy()
-        dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
+        mode = self.field.ufunc_mode
+        dtype = object if mode == "python-calculate" else np.int64
         packed = A.view(np.ndarray).astype(dtype, order="C").reshape(swaps.size, m, n)
-        self.function(packed, indices, swaps.ravel(), pivot)
+        self.resolve(mode)(packed, indices, swaps.ravel(), pivot)
         packed = self.field._view(packed.reshape(A.shape).astype(A.dtype, copy=False))
         return packed, indices, swaps
 
-    def set_globals(self):
-        global MULTIPLY, RECIPROCAL, SUBTRACT
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-        SUBTRACT = self.field._subtract.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64[:, ::1], int64[::1], numba.boolean))
 
-    @staticmethod
-    def implementation(A, indices, swaps, pivot):
-        batch, m, n = A.shape
-        for b in range(batch):
-            for j in range(min(m - 1, n)):
-                i = j
-                while i < m and A[b, i, j] == 0:
-                    i += 1
-                if i == m:
-                    continue
-                if i != j:
-                    if not pivot:
-                        raise ValueError(
-                            "The LU decomposition of 'A' does not exist. Use the PLU decomposition instead."
-                        )
-                    # Swap the entire packed row, including previously computed L entries.
-                    for k in range(n):
-                        A[b, j, k], A[b, i, k] = A[b, i, k], A[b, j, k]
-                    indices[b, j], indices[b, i] = indices[b, i], indices[b, j]
-                    swaps[b] += 1
+    def _make_implementation(self, mode):
+        MULTIPLY = self.field._multiply.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.call_only(mode)
 
-                inverse = RECIPROCAL(A[b, j, j])
-                for i in range(j + 1, m):
-                    if A[b, i, j] == 0:
+        def implementation(A, indices, swaps, pivot):
+            batch, m, n = A.shape
+            for b in range(batch):
+                for j in range(min(m - 1, n)):
+                    i = j
+                    while i < m and A[b, i, j] == 0:
+                        i += 1
+                    if i == m:
                         continue
-                    factor = MULTIPLY(A[b, i, j], inverse)
-                    A[b, i, j] = factor
-                    for k in range(j + 1, n):
-                        A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, j, k]))
+                    if i != j:
+                        if not pivot:
+                            raise ValueError(
+                                "The LU decomposition of 'A' does not exist. Use the PLU decomposition instead."
+                            )
+                        # Swap the entire packed row, including previously computed L entries.
+                        for k in range(n):
+                            A[b, j, k], A[b, i, k] = A[b, i, k], A[b, j, k]
+                        indices[b, j], indices[b, i] = indices[b, i], indices[b, j]
+                        swaps[b] += 1
+
+                    inverse = RECIPROCAL(A[b, j, j])
+                    for i in range(j + 1, m):
+                        if A[b, i, j] == 0:
+                            continue
+                        factor = MULTIPLY(A[b, i, j], inverse)
+                        A[b, i, j] = factor
+                        for k in range(j + 1, n):
+                            A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, j, k]))
+
+        return implementation
 
 
 def _unpack_lu(packed: Array) -> tuple[Array, Array]:
