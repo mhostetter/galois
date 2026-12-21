@@ -1,0 +1,156 @@
+---
+tocdepth: 2
+---
+
+# v0.5
+
+## v0.5.0
+
+*Released December 18, 2026*
+
+### Breaking changes
+
+- Removed the deprecated `galois.Field()` alias. Use `galois.GF()` to construct finite fields. ([#633](https://github.com/mhostetter/galois/issues/633))
+- The `FieldArray` constructor now requires `copy`, `order`, and `ndmin` as keyword arguments. For example, use `GF(x, dtype, copy=False)` instead of `GF(x, dtype, False)`.
+- `FieldArray(..., copy=False)` now requires shared storage, including on NumPy 1.x, and preserves the input dtype when `dtype=None`. Use `copy=None` for inputs that may need conversion, such as Python lists. ([#696](https://github.com/mhostetter/galois/issues/696))
+- `galois.Poly()` now accepts any `PolyLike` input. The first parameter was renamed from `coeffs` to `poly_like`, and six alternate constructors were removed. `Poly.Degrees()`, `Poly.Roots()`, and `Poly.Random()` remain available.
+
+  | Previous syntax | New syntax |
+  | --- | --- |
+  | `Poly(coeffs=values)` | `Poly(poly_like=values)` or `Poly(values)` |
+  | `Poly.Like(value, field=GF)` | `Poly(value, field=GF)` |
+  | `Poly.Str("x^3 + x + 1")` | `Poly("x^3 + x + 1")` |
+  | `Poly.Int(11)` | `Poly(11)` |
+  | `Poly.Zero(GF)` | `Poly(0, field=GF)` |
+  | `Poly.One(GF)` | `Poly(1, field=GF)` |
+  | `Poly.Identity(GF)` | `Poly("x", field=GF)` |
+
+  An existing polynomial retains its field. Passing a conflicting `field` now raises `ValueError` where `Poly.Like()` previously ignored it. Use `order="asc"` only with coefficient sequences.
+- Renamed `Poly.roots(multiplicity=True)` to `Poly.roots(return_multiplicities=True)`. ([#683](https://github.com/mhostetter/galois/issues/683))
+- Renamed the `errors` keyword in `BCH.decode()` and `ReedSolomon.decode()` to `return_errors`. Use
+  `message, errors = code.decode(codeword, return_errors=True)` to get the number of corrected errors.
+  Both decoders still return only the decoded array by default.
+
+### Features
+
+- Added support for Python 3.15. ([#686](https://github.com/mhostetter/galois/issues/686))
+- Accelerated field array construction and added the keyword-only `verify=False` option to skip bounds checks for trusted inputs. ([#696](https://github.com/mhostetter/galois/issues/696))
+
+### Performance
+
+- The following speedups compare this version with 0.4.13. Each is the ratio of median times over five batches
+  after warming up the operation, with one Numba thread on Linux (Python 3.11, NumPy 2.4.6, Numba 0.68.1).
+  Results depend on the field, input size, and arithmetic mode. See `benchmarks/release_speedups.py` for the inputs.
+
+- **Field arrays and codes**
+
+  | Operation | Input | Speedup |
+  | --- | --- | ---: |
+  | `galois.GF2(values)` | 1 million `uint8` values | 3.4× |
+  | `galois.GF2(values, verify=False)` | Same trusted array, compared with checked construction in 0.4.13 | 5.3× |
+  | `galois.BCH(63, 1)` | Binary code constructed from length and dimension | 30× |
+
+  BCH construction now builds the generator polynomial incrementally. The largest gains occur when the dimension
+  is small relative to the code length. ([#701](https://github.com/mhostetter/galois/pull/701))
+
+- **Field operations**
+
+  For the element `a = galois.GF(2**100)(2**97 + 12345)` in `python-calculate` mode, the new algorithms
+  avoid enumerating all divisors, computing conjugates independently, or constructing a polynomial from every conjugate.
+
+  | Operation | 0.4.13 | This version | Speedup |
+  | --- | ---: | ---: | ---: |
+  | `a.multiplicative_order()` | 9.23 s | 23.6 ms | 390× |
+  | `a.field_trace()` | 71.9 ms | 6.17 ms | 12× |
+  | `a.field_norm()` | 3.12 ms | 3.63 µs | 860× |
+  | `a.minimal_poly()` | 203 ms | 1.69 ms | 120× |
+  | `a.characteristic_poly()` | 206 ms | 1.62 ms | 128× |
+
+  The norm shortcut applies to all binary extensions because every nonzero element has norm 1.
+  For matrices, `minimal_poly()` skips factorization when the characteristic polynomial is square-free.
+  It was **2.8× faster** on the diagonal matrix with entries 1, 2, 3, 4 over GF(7).
+
+- **Polynomial arithmetic and factorization**
+
+  Dense division reuses the inverse of the divisor's leading coefficient. Modular exponentiation in
+  `python-calculate` mode normalizes the modulus once. For dense polynomials `f` and `h` of degrees 10 and 5
+  over GF(2¹⁰⁰), with non-monic `h`, the measured speedups were as follows.
+
+  | Operation | Speedup |
+  | --- | ---: |
+  | `divmod(f, h)` | 5.9× |
+  | `f // h` | 5.8× |
+  | `f % h` | 6.2× |
+  | `pow(f, 2**64 + 1234, h)` | 16× |
+
+  Square-free checks now use the GCD with the derivative. Distinct-degree factorization stops when only one
+  irreducible factor can remain. Over GF(7), let `s = x**7 - x` and `z = s * galois.irreducible_poly(7, 5)`.
+
+  | Operation | Speedup |
+  | --- | ---: |
+  | `s.is_square_free()` | 3.0× |
+  | `s.square_free_factors()` | 2.2× |
+  | `z.distinct_degree_factors()` | 2.1× |
+  | `z.factors()` | 1.6× |
+
+### Changes
+
+- Updated `repr()` for polynomials to quote the expression and name the field argument, for example
+  `Poly('x^3 + x + 1', field=GF(2))`. The output of `str()` is unchanged.
+
+### Fixes
+
+- Fixed `FieldArray.lu_decompose()` raising `IndexError` for matrices with more than one more row than columns, such as a 3×1 matrix.
+
+### Documentation
+
+- Redesigned the website with a new `galois` logo and updated colors for light and dark themes. The cube in the logo replaces the letter “o” and echoes NumPy’s array logo.
+- Added copy buttons to Python examples, improved API signatures on mobile, and added diagrams for Fibonacci and Galois LFSRs.
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+- Ali Al-Rikabi ([@alialrikabi313](https://github.com/alialrikabi313))
+
+## v0.5.1
+
+*Released December 21, 2026*
+
+### Features
+
+- Added support for stacks of matrices in `FieldArray.row_reduce()` and `np.linalg.matrix_rank()`.
+  JIT-compiled fields now reduce independent matrices in parallel. In a 16-thread benchmark after
+  compilation, reducing ten 8 × 8 matrices over GF(2) took 0.23 ms, down from 6.77 ms with a
+  Python loop over the previous implementation. Speedups depend on matrix size, field, and hardware. ([#538](https://github.com/mhostetter/galois/issues/538))
+- Added stacked `np.linalg.inv()` and broadcasted `np.linalg.solve()`. Solving now eliminates directly on the augmented system.
+- Added scalar and vector support to `np.linalg.matrix_rank()`.
+- Added stacked and empty determinants. Larger matrices use packed LU factors without materializing the permutation or triangular matrices.
+
+### Performance
+
+- Accelerated LU and PLU with a shared factorization kernel, added stacks, and fixed empty matrices and
+  the unit diagonal of tall PLU factors. In a local benchmark of 256 × 256 matrices over GF(8), median
+  PLU time fell from 48.55 ms to 8.85 ms after compilation.
+- Accelerated `np.linalg.matrix_rank()` by stopping after forward elimination and skipping the conversion
+  back to a field array. For 256 × 256 matrices over GF(8), median time fell from 69.88 ms to 9.17 ms
+  after compilation in the same environment used for the LU benchmarks.
+- Sped up repeated `FieldArray.multiplicative_order()` calls in fixed-width calculation mode by caching the sorted divisors of the group order.
+- Sped up repeated `GF()` calls by reusing default primitive roots and primitive elements for custom defining polynomials.
+
+### Fixes
+
+- Fixed `is_prime()` misclassifying some strong pseudoprimes as prime.
+- Fixed `np.inner()` on extension fields to compute all pairs of inner products, including empty contractions.
+- Fixed `np.vdot()` losing precision for multidimensional prime-field inputs and failing on empty extension-field vectors.
+- Fixed `out=` for `np.dot()`, `np.outer()`, and `np.matmul()` and honored explicit `matmul` dtypes.
+- Fixed a bug where modifying the lists returned by `factors()` for an integer changed subsequent results.
+- Extended `np.dot()` to arbitrary-dimensional extension-field arrays and rejected mismatched contraction lengths.
+
+### Documentation
+
+- Documented how to contribute release notes with independent Markdown fragments and preview them locally.
+
+### Contributors
+
+- Matt Hostetter ([@mhostetter](https://github.com/mhostetter))
+- Chorispora ([@Chorispora](https://github.com/Chorispora))
