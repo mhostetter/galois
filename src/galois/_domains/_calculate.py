@@ -133,6 +133,8 @@ class add_modular(_lookup.add_ufunc):
     A ufunc dispatcher that provides addition modulo the characteristic.
     """
 
+    _CACHE_ON_DISK = True
+
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
 
@@ -185,6 +187,8 @@ class negative_modular(_lookup.negative_ufunc):
     A ufunc dispatcher that provides additive inverse modulo the characteristic.
     """
 
+    _CACHE_ON_DISK = True
+
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
 
@@ -236,6 +240,8 @@ class subtract_modular(_lookup.subtract_ufunc):
     """
     A ufunc dispatcher that provides subtraction modulo the characteristic.
     """
+
+    _CACHE_ON_DISK = True
 
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
@@ -301,6 +307,8 @@ class multiply_binary(_lookup.multiply_ufunc):
               = c
     """
 
+    _CACHE_ON_DISK = True
+
     def _make_calculate(self, python):
         ORDER = self.field.order
         IRREDUCIBLE_POLY = self.field._irreducible_poly_int
@@ -329,6 +337,8 @@ class multiply_modular(_lookup.multiply_ufunc):
     """
     A ufunc dispatcher that provides multiplication modulo the characteristic.
     """
+
+    _CACHE_ON_DISK = True
 
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
@@ -390,6 +400,8 @@ class reciprocal_modular_egcd(_lookup.reciprocal_ufunc):
     """
     A ufunc dispatcher that provides the multiplicative inverse modulo the characteristic.
     """
+
+    _CACHE_ON_DISK = True
 
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
