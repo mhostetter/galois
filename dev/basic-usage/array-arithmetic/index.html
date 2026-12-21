@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev12</span>
+  <span class="galois-version-fallback">v0.5.1.dev23</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev12</span>
+  <span class="galois-version-fallback">v0.5.1.dev23</span>
 
     </a>
     galois
@@ -15058,24 +15058,52 @@ functions in <a class="reference external" href="https://numpy.org/doc/stable/re
 </div>
 </details>
 <details class="example admonition">
-<summary class="admonition-title">Matrix inverse: <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">inv</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></code></summary><div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [343]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+<summary class="admonition-title">Solve a stack of systems with a shared right-hand side</summary><p>The last two axes hold each matrix. Leading axes broadcast across systems.
+Give the column matrix a leading axis of length one to share it on both NumPy 1.x and 2.x.
+NumPy 2.x also accepts a single one-dimensional vector for the whole stack.</p>
+<div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [343]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
 
-<span class="gp">In [344]: </span><span class="n">A</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">28</span><span class="p">],</span> <span class="p">[</span><span class="mi">24</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">23</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">18</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]);</span> <span class="n">A</span>
-<span class="gh">Out[344]: </span>
+<span class="gp">In [344]: </span><span class="n">A</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]])</span>
+
+<span class="gp">In [345]: </span><span class="n">B</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([[[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">]]])</span>
+
+<span class="gp">In [346]: </span><span class="n">X</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">solve</span><span class="p">(</span><span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">);</span> <span class="n">X</span>
+<span class="gh">Out[346]: </span>
+<span class="go go-Label">GF</span><span class="go">([[[</span><span class="go go-Number">2</span><span class="go">],</span>
+<span class="go">     [</span><span class="go go-Number">3</span><span class="go">]],</span>
+
+<span class="go">    [[</span><span class="go go-Number">1</span><span class="go">],</span>
+<span class="go">     [</span><span class="go go-Number">1</span><span class="go">]]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
+
+<span class="gp">In [347]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">all</span><span class="p">(</span><span class="n">A</span> <span class="o">@</span> <span class="n">X</span> <span class="o">==</span> <span class="n">B</span><span class="p">)</span>
+
+<span class="gp">In [348]: </span><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">det</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+<span class="gh">Out[348]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">6</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">7</span><span class="go">)</span>
+
+<span class="gp">In [349]: </span><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">matrix_rank</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
+<span class="gh">Out[349]: </span><span class="go">array([2, 2])</span>
+</code></pre></div>
+</div>
+</details>
+<details class="example admonition">
+<summary class="admonition-title">Matrix inverse: <code class="code highlight ipython docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">inv</span><span class="p">(</span><span class="n">A</span><span class="p">)</span></code></summary><div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [350]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">31</span><span class="p">)</span>
+
+<span class="gp">In [351]: </span><span class="n">A</span> <span class="o">=</span> <span class="nc">GF</span><span class="p">([[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">28</span><span class="p">],</span> <span class="p">[</span><span class="mi">24</span><span class="p">,</span> <span class="mi">22</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">23</span><span class="p">],</span> <span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">18</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]);</span> <span class="n">A</span>
+<span class="gh">Out[351]: </span>
 <span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">14</span><span class="go">, </span><span class="go go-Number">21</span><span class="go">, </span><span class="go go-Number">14</span><span class="go">, </span><span class="go go-Number">28</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">24</span><span class="go">, </span><span class="go go-Number">22</span><span class="go">, </span><span class="go go-Number">23</span><span class="go">, </span><span class="go go-Number">23</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">16</span><span class="go">, </span><span class="go go-Number">30</span><span class="go">, </span><span class="go go-Number">26</span><span class="go">, </span><span class="go go-Number">18</span><span class="go">],</span>
 <span class="go">    [ </span><span class="go go-Number">4</span><span class="go">, </span><span class="go go-Number">23</span><span class="go">, </span><span class="go go-Number">18</span><span class="go">,  </span><span class="go go-Number">3</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [345]: </span><span class="n">A_inv</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">inv</span><span class="p">(</span><span class="n">A</span><span class="p">);</span> <span class="n">A_inv</span>
-<span class="gh">Out[345]: </span>
+<span class="gp">In [352]: </span><span class="n">A_inv</span> <span class="o">=</span> <span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">inv</span><span class="p">(</span><span class="n">A</span><span class="p">);</span> <span class="n">A_inv</span>
+<span class="gh">Out[352]: </span>
 <span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">27</span><span class="go">, </span><span class="go go-Number">17</span><span class="go">,  </span><span class="go go-Number">9</span><span class="go">,  </span><span class="go go-Number">8</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">20</span><span class="go">, </span><span class="go go-Number">21</span><span class="go">, </span><span class="go go-Number">12</span><span class="go">,  </span><span class="go go-Number">4</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">30</span><span class="go">, </span><span class="go go-Number">10</span><span class="go">, </span><span class="go go-Number">23</span><span class="go">, </span><span class="go go-Number">22</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">13</span><span class="go">, </span><span class="go go-Number">25</span><span class="go">,  </span><span class="go go-Number">6</span><span class="go">, </span><span class="go go-Number">13</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">31</span><span class="go">)</span>
 
-<span class="gp">In [346]: </span><span class="n">A</span> <span class="o">@</span> <span class="n">A_inv</span>
-<span class="gh">Out[346]: </span>
+<span class="gp">In [353]: </span><span class="n">A</span> <span class="o">@</span> <span class="n">A_inv</span>
+<span class="gh">Out[353]: </span>
 <span class="go go-Label">GF</span><span class="go">([[</span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
 <span class="go">    [</span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">, </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Number">0</span><span class="go">],</span>
@@ -15103,7 +15131,7 @@ functions in <a class="reference external" href="https://numpy.org/doc/stable/re
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    Dec 18, 2026
+    Dec 19, 2026
   </span>
 
     
