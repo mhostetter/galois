@@ -95,3 +95,20 @@ def test_prime_convolution_accumulator(order):
         assert c.tolist() == [1, 2, 3, 4, 3, 2, 1]
     finally:
         field.compile("auto")
+
+
+@pytest.mark.parametrize("mode", ["jit-lookup", "jit-calculate", "python-calculate"])
+def test_ufunc_out(mode):
+    field = galois.GF(9, compile=mode)
+    try:
+        a = field([1, 2, 1])
+        out = field([0, 0, 0])
+        assert np.add(a, a, out=out, where=[True, False, True]) is out
+        assert out.tolist() == [2, 0, 2]
+        assert np.negative(a, out=out) is out
+        assert out.tolist() == [2, 1, 2]
+        assert np.divide(a, field([1, 0, 1]), where=[True, False, True]).tolist() == [1, 0, 1]
+        assert np.multiply(a, a, out=a) is a
+        assert a.tolist() == [1, 1, 1]
+    finally:
+        field.compile("auto")
