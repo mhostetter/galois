@@ -50,7 +50,11 @@ class ArrayMeta(abc.ABCMeta):
         cls._name = "Undefined"  # Needs overridden
         cls._is_prime_field = False  # Defaults to False for Galois rings
 
-        # A dictionary of ufuncs and LUTs
+        # Lookup kernels capture this domain's tables. Explicit calculations may
+        # be shared by subclasses with identical arithmetic.
+        cls._kernel_cache = {}
+        cls._calculate_cache = {}
+
         cls._EXP = np.array([], dtype=cls._dtypes[-1])
         cls._LOG = np.array([], dtype=cls._dtypes[-1])
         cls._ZECH_LOG = np.array([], dtype=cls._dtypes[-1])

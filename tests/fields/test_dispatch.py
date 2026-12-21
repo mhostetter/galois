@@ -26,3 +26,16 @@ def test_concurrent_factory():
     with ThreadPoolExecutor(4) as pool:
         fields = list(pool.map(galois.GF, [103] * 8))
     assert all(field is fields[0] for field in fields)
+
+
+def test_saved_python_ufunc():
+    first = galois.GF(11, compile="python-calculate")
+    second = galois.GF(13, compile="python-calculate")
+    try:
+        multiply = first._multiply.ufunc
+        assert second._multiply.ufunc(7, 8) == 4
+        assert multiply(7, 8) == 1
+        assert multiply is first._multiply.ufunc
+    finally:
+        first.compile("auto")
+        second.compile("auto")

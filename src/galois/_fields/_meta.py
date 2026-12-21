@@ -26,11 +26,16 @@ class FieldArrayMeta(ArrayMeta):
     A metaclass that provides documented class properties for `FieldArray` subclasses.
     """
 
+    _calculation_caches = {}
+
     def __new__(mcs, name, bases, namespace, **kwargs):
         return super().__new__(mcs, name, bases, namespace)
 
     def __init__(cls, name, bases, namespace, **kwargs):
         super().__init__(name, bases, namespace, **kwargs)
+        # Explicit arithmetic is independent of the choice of generator.
+        key = (cls._characteristic, cls._degree, cls._irreducible_poly_int)
+        cls._calculate_cache = FieldArrayMeta._calculation_caches.setdefault(key, {})
         cls._is_primitive_poly: bool = kwargs.get("is_primitive_poly", None)
 
         if cls._degree == 1:
