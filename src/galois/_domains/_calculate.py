@@ -147,23 +147,25 @@ class add_modular(_lookup.add_ufunc):
         return calculate
 
 
-class add_vector(_lookup.add_ufunc):
+class _VectorArithmetic:
     """
-    A ufunc dispatcher that provides addition for extensions.
+    Perform elementwise arithmetic on coefficient vectors when possible.
     """
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        if self.field.ufunc_mode == "jit-lookup" or method != "__call__":
-            # Use the lookup ufunc on each array entry
+        # Vector conversion creates a copy of out and adds an axis to mask shapes.
+        if meta["mode"] == "jit-lookup" or method != "__call__" or "out" in kwargs or "where" in kwargs:
             return super().__call__(ufunc, method, inputs, kwargs, meta)
 
-        # Convert entire array to polynomial/vector representation, perform array operation in GF(p), and convert
-        # back to GF(p^m).
         self._verify_operands_in_same_field(ufunc, inputs, meta)
-        inputs, kwargs = self._convert_inputs_to_vector(inputs, kwargs)
-        output = getattr(ufunc, method)(*inputs, **kwargs)
-        output = self._convert_output_from_vector(output, meta["dtype"])
-        return output
+        vectors = [x.vector() for x in inputs]
+        return self.field.Vector(ufunc(*vectors, **kwargs), dtype=meta["dtype"])
+
+
+class add_vector(_VectorArithmetic, _lookup.add_ufunc):
+    """
+    A ufunc dispatcher that provides addition for extensions.
+    """
 
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
@@ -202,23 +204,10 @@ class negative_modular(_lookup.negative_ufunc):
         return calculate
 
 
-class negative_vector(_lookup.negative_ufunc):
+class negative_vector(_VectorArithmetic, _lookup.negative_ufunc):
     """
     A ufunc dispatcher that provides additive inverse for extensions.
     """
-
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
-        if self.field.ufunc_mode == "jit-lookup" or method != "__call__":
-            # Use the lookup ufunc on each array entry
-            return super().__call__(ufunc, method, inputs, kwargs, meta)
-
-        # Convert entire array to polynomial/vector representation, perform array operation in GF(p), and convert
-        # back to GF(p^m).
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
-        inputs, kwargs = self._convert_inputs_to_vector(inputs, kwargs)
-        output = getattr(ufunc, method)(*inputs, **kwargs)
-        output = self._convert_output_from_vector(output, meta["dtype"])
-        return output
 
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic
@@ -257,23 +246,10 @@ class subtract_modular(_lookup.subtract_ufunc):
         return calculate
 
 
-class subtract_vector(_lookup.subtract_ufunc):
+class subtract_vector(_VectorArithmetic, _lookup.subtract_ufunc):
     """
     A ufunc dispatcher that provides subtraction for extensions.
     """
-
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
-        if self.field.ufunc_mode == "jit-lookup" or method != "__call__":
-            # Use the lookup ufunc on each array entry
-            return super().__call__(ufunc, method, inputs, kwargs, meta)
-
-        # Convert entire array to polynomial/vector representation, perform array operation in GF(p), and convert
-        # back to GF(p^m).
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
-        inputs, kwargs = self._convert_inputs_to_vector(inputs, kwargs)
-        output = getattr(ufunc, method)(*inputs, **kwargs)
-        output = self._convert_output_from_vector(output, meta["dtype"])
-        return output
 
     def _make_calculate(self, python):
         CHARACTERISTIC = self.field.characteristic

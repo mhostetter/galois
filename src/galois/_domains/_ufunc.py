@@ -159,15 +159,15 @@ class UFunc(Dispatcher):
         if len(meta["operands"]) == 1:
             return
 
-        if not meta["operands"][0] == meta["field_operands"][0]:
+        if not isinstance(inputs[0], self.field):
             raise TypeError(
                 f"Operation {ufunc.__name__!r} requires the first operand to be a {self.field!r} array, "
-                f"not {meta['types'][meta['operands'][0]]}."
+                f"not {type(inputs[0])}."
             )
-        if len(meta["field_operands"]) > 1 and meta["operands"][1] == meta["field_operands"][1]:
+        if isinstance(inputs[meta["operands"][1]], self.field):
             raise TypeError(
                 f"Operation {ufunc.__name__!r} requires the second operand to be an integer array, "
-                f"not {meta['types'][meta['operands'][1]]}."
+                f"not {type(inputs[meta['operands'][1]])}."
             )
 
         second = inputs[meta["operands"][1]]
@@ -197,69 +197,25 @@ class UFunc(Dispatcher):
     # Input/output conversion
     ###############################################################################
 
-    def _convert_inputs_to_vector(self, inputs, kwargs):
-        v_inputs = list(inputs)
-        for i in range(len(inputs)):
-            if issubclass(type(inputs[i]), self.field):
-                v_inputs[i] = inputs[i].vector()
-
-        # View all output arrays as np.ndarray to avoid infinite recursion
+    def _view_inputs_as_ndarray(self, inputs, kwargs):
+        # Strip domain types to prevent recursive NumPy dispatch.
+        inputs = [x.view(np.ndarray) if isinstance(x, self.field) else x for x in inputs]
         if "out" in kwargs:
-            outputs = kwargs["out"]
-            v_outputs = []
-            for output in outputs:
-                if issubclass(type(output), self.field):
-                    o = output.vector()
-                else:
-                    o = output
-                v_outputs.append(o)
-            kwargs["out"] = tuple(v_outputs)
+            kwargs["out"] = tuple(x.view(np.ndarray) if isinstance(x, self.field) else x for x in kwargs["out"])
+        return inputs, kwargs
 
-        return v_inputs, kwargs
-
-    def _convert_output_from_vector(self, output, dtype):
+    def _view_output_as_field(self, output, meta):
         if output is None:
             return None
-
-        return self.field.Vector(output, dtype=dtype)
-
-    ###############################################################################
-    # Input/output type viewing
-    ###############################################################################
-
-    def _view_inputs_as_ndarray(self, inputs, kwargs, dtype=None):
-        # View all inputs that are FieldArrays as np.ndarray to avoid infinite recursion
-        v_inputs = list(inputs)
-        for i in range(len(inputs)):
-            if issubclass(type(inputs[i]), self.field):
-                v_inputs[i] = inputs[i].view(np.ndarray) if dtype is None else inputs[i].view(np.ndarray).astype(dtype)
-
-        # View all output arrays as np.ndarray to avoid infinite recursion
-        if "out" in kwargs:
-            outputs = kwargs["out"]
-            v_outputs = []
-            for output in outputs:
-                if issubclass(type(output), self.field):
-                    o = output.view(np.ndarray) if dtype is None else output.view(np.ndarray).astype(dtype)
-                else:
-                    o = output
-                v_outputs.append(o)
-            kwargs["out"] = tuple(v_outputs)
-
-        return v_inputs, kwargs
-
-    def _view_output_as_field(self, output, field, dtype):
-        if isinstance(type(output), field):
-            return output
+        if "out" in meta and isinstance(meta["out"], self.field):
+            return meta["out"]
         if isinstance(output, np.ndarray):
-            return field._view(output.astype(dtype))
-        if output is None:
-            return None
-        return field(output, dtype=dtype)
+            return self.field._view(output.astype(meta["dtype"], copy=False))
+        return self.field(output, dtype=meta["dtype"])
 
 
 ###############################################################################
-# Basic ufunc dispatchers, but they still need need lookup and calculate
+# Basic ufunc dispatchers, but they still need lookup and calculate
 # arithmetic implemented
 ###############################################################################
 
@@ -274,8 +230,8 @@ class add_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_operands_in_same_field(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -289,8 +245,8 @@ class negative_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -304,8 +260,8 @@ class subtract_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_operands_in_same_field(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -320,16 +276,16 @@ class multiply_ufunc(UFunc):
         if len(meta["non_field_operands"]) > 0:
             # Scalar multiplication
             self._verify_operands_in_field_or_int(ufunc, inputs, meta)
-            inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        if meta["non_field_operands"]:
             i = meta["non_field_operands"][0]  # Scalar multiplicand
             if meta["dtype"] == np.object_:
                 # Need to explicitly cast to np.object_ in NumPy v2.0 or the integer will overflow
                 inputs[i] = np.mod(inputs[i], self.field.characteristic, dtype=np.object_)
             else:
                 inputs[i] = np.mod(inputs[i], self.field.characteristic)
-        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -343,8 +299,8 @@ class reciprocal_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -358,14 +314,14 @@ class divide_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_operands_in_same_field(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        if method == "__call__":
+        if method == "__call__" and "where" not in kwargs:
             # When dividing two arrays, instead multiply by the reciprocal. This is vastly
             # more efficient when the denominator is a scalar or smaller (broadcasted) array.
-            inputs[1] = self.field._reciprocal.ufunc(inputs[1])
-            output = getattr(self.field._multiply.ufunc, method)(*inputs, **kwargs)
+            inputs[1] = self.field._reciprocal.resolve(meta["mode"])(inputs[1])
+            output = getattr(self.field._multiply.resolve(meta["mode"]), method)(*inputs, **kwargs)
         else:
-            output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+            output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -413,8 +369,8 @@ class power_ufunc(UFunc):
         self._verify_binary_method_not_reduction(ufunc, method)
         self._verify_operands_first_field_second_int(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -431,8 +387,8 @@ class square_ufunc(UFunc):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs = list(inputs) + [2]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.field._power.ufunc, method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, self.field, meta["dtype"])
+        output = getattr(self.field._power.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_field(output, meta)
         return output
 
 
@@ -447,7 +403,7 @@ class log_ufunc(UFunc):
         self._verify_method_only_call(ufunc, method)
         inputs = list(inputs) + [int(self.field.primitive_element)]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.ufunc, method)(*inputs, **kwargs)
+        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
         # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
         # JIT-compiled ufuncs are returned unchanged.
         if not isinstance(output, int) and output.dtype == np.object_:
@@ -597,19 +553,42 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
         """
         field = type(self)
 
-        meta = {}
-        meta["types"] = [type(inputs[i]) for i in range(len(inputs))]
-        meta["operands"] = list(range(len(inputs)))
-        if method in ["at", "reduceat"]:
-            # Remove the second argument for "at" ufuncs which is the indices list
-            meta["operands"].pop(1)
-        meta["field_operands"] = [i for i in meta["operands"] if isinstance(inputs[i], self.__class__)]
-        meta["non_field_operands"] = [i for i in meta["operands"] if not isinstance(inputs[i], self.__class__)]
-        self.field = self.__class__
-        meta["dtype"] = self.dtype
-        # meta["ufuncs"] = self._ufuncs
-
         if ufunc in field._OVERRIDDEN_UFUNCS:
+            # The second input to at/reduceat contains indices, not operands.
+            operands = range(len(inputs))
+            if method in ("at", "reduceat"):
+                operands = (0, 2) if len(inputs) == 3 else (0,)
+            meta = {
+                "operands": operands,
+                "non_field_operands": [i for i in operands if not isinstance(inputs[i], field)],
+                "dtype": self.dtype,
+                "mode": field.ufunc_mode,
+            }
+            if (
+                method == "__call__"
+                and "where" in kwargs
+                and ufunc
+                in (
+                    np.add,
+                    np.subtract,
+                    np.negative,
+                    np.multiply,
+                    np.reciprocal,
+                    np.divide,
+                    np.floor_divide,
+                    np.power,
+                    np.square,
+                )
+            ):
+                # Numba vectorize rejects NumPy's masked iterator. Use the Python
+                # ufunc and avoid converting uninitialized object slots to integers.
+                meta["mode"] = "python-calculate"
+                if "out" not in kwargs:
+                    shape = np.broadcast_shapes(*(np.shape(x) for x in inputs), np.shape(kwargs["where"]))
+                    kwargs["out"] = (field.Zeros(shape, dtype=self.dtype),)
+            if "out" in kwargs:
+                meta["out"] = kwargs["out"][0]
+
             # Set all ufuncs with "casting" keyword argument to "unsafe" so we can cast unsigned integers
             # to integers. We know this is safe because we already verified the inputs.
             if method not in ["reduce", "accumulate", "at", "reduceat"]:
