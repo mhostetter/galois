@@ -11,7 +11,7 @@ from numba import int64
 from .._domains import Array
 from .._domains._function import Function
 from .._helper import export, verify_isinstance
-from ._dense import add_jit, floordiv_jit
+from ._dense import add_jit
 from ._poly import Poly
 
 
@@ -94,40 +94,40 @@ class lagrange_poly_jit(Function):
             raise ValueError(f"Argument 'x' must have unique entries, not {x}.")
         dtype = x.dtype
 
-        if self.field.ufunc_mode != "python-calculate":
-            coeffs = self.jit(x.astype(np.int64), y.astype(np.int64))
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
+            coeffs = self.resolve(mode)(x.astype(np.int64), y.astype(np.int64))
             coeffs = coeffs.astype(dtype)
         else:
-            coeffs = self.python(x.view(np.ndarray), y.view(np.ndarray))
+            coeffs = self.resolve(mode)(x.view(np.ndarray), y.view(np.ndarray))
         coeffs = self.field._view(coeffs)
 
         return coeffs
 
-    def set_globals(self):
-        global NEGATIVE, SUBTRACT, MULTIPLY, RECIPROCAL, POLY_ADD, POLY_FLOORDIV, POLY_MULTIPLY
-        NEGATIVE = self.field._negative.ufunc_call_only
-        SUBTRACT = self.field._subtract.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-        POLY_ADD = add_jit(self.field).function
-        POLY_FLOORDIV = floordiv_jit(self.field).function
-        POLY_MULTIPLY = self.field._convolve.function
-
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    @staticmethod
-    def implementation(x, y):  # pragma: no cover
-        dtype = x.dtype
-        L = np.array([0], dtype=dtype)  # The Lagrange polynomial L(x) = 0
-        k = x.size  # The number of coordinates
+    def _make_implementation(self, mode):
+        NEGATIVE = self.field._negative.call_only(mode)
+        SUBTRACT = self.field._subtract.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        POLY_ADD = add_jit(self.field).resolve(mode)
+        POLY_MULTIPLY = self.field._convolve.resolve(mode)
 
-        for j in range(k):
-            lj = np.array([y[j]], dtype=dtype)
-            for m in range(k):
-                if m == j:
-                    continue
-                ljm = MULTIPLY(np.array([1, NEGATIVE(x[m])], dtype=dtype), RECIPROCAL(SUBTRACT(x[j], x[m])))
-                lj = POLY_MULTIPLY(lj, ljm)
-            L = POLY_ADD(L, lj)
+        def implementation(x, y):  # pragma: no cover
+            dtype = x.dtype
+            L = np.array([0], dtype=dtype)  # The Lagrange polynomial L(x) = 0
+            k = x.size  # The number of coordinates
 
-        return L
+            for j in range(k):
+                lj = np.array([y[j]], dtype=dtype)
+                for m in range(k):
+                    if m == j:
+                        continue
+                    ljm = MULTIPLY(np.array([1, NEGATIVE(x[m])], dtype=dtype), RECIPROCAL(SUBTRACT(x[j], x[m])))
+                    lj = POLY_MULTIPLY(lj, ljm)
+                L = POLY_ADD(L, lj)
+
+            return L
+
+        return implementation

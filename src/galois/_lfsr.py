@@ -735,39 +735,40 @@ class fibonacci_lfsr_step_forward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        if self.field.ufunc_mode != "python-calculate":
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
-            y = self.jit(taps.astype(np.int64), state_, steps)
+            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
             y = y.astype(state.dtype)
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
-            y = self.python(taps.view(np.ndarray), state_, steps)
+            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
         y = self.field._view(y)
 
         return y, state_
 
-    def set_globals(self):
-        global ADD, MULTIPLY
-        ADD = self.field._add.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
-    @staticmethod
-    def implementation(taps, state, steps):
-        n = taps.size
-        y = np.zeros(steps, dtype=state.dtype)  # The output array
+    def _make_implementation(self, mode):
+        ADD = self.field._add.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
 
-        for i in range(steps):
-            f = 0  # The feedback value
-            for j in range(n):
-                f = ADD(f, MULTIPLY(state[j], taps[j]))
+        def implementation(taps, state, steps):
+            n = taps.size
+            y = np.zeros(steps, dtype=state.dtype)  # The output array
 
-            y[i] = state[-1]  # Output is popped off the shift register
-            state[1:] = state[0:-1]  # Shift state rightward
-            state[0] = f  # Insert feedback value at leftmost position
+            for i in range(steps):
+                f = 0  # The feedback value
+                for j in range(n):
+                    f = ADD(f, MULTIPLY(state[j], taps[j]))
 
-        return y
+                y[i] = state[-1]  # Output is popped off the shift register
+                state[1:] = state[0:-1]  # Shift state rightward
+                state[0] = f  # Insert feedback value at leftmost position
+
+            return y
+
+        return implementation
 
 
 class fibonacci_lfsr_step_backward_jit(Function):
@@ -797,43 +798,44 @@ class fibonacci_lfsr_step_backward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        if self.field.ufunc_mode != "python-calculate":
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
-            y = self.jit(taps.astype(np.int64), state_, steps)
+            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
             y = y.astype(state.dtype)
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
-            y = self.python(taps.view(np.ndarray), state_, steps)
+            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
         y = self.field._view(y)
 
         return y, state_
 
-    def set_globals(self):
-        global SUBTRACT, MULTIPLY, RECIPROCAL
-        SUBTRACT = self.field._subtract.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
-    @staticmethod
-    def implementation(taps, state, steps):
-        n = taps.size
-        y = np.zeros(steps, dtype=state.dtype)  # The output array
+    def _make_implementation(self, mode):
+        SUBTRACT = self.field._subtract.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.call_only(mode)
 
-        for i in range(steps):
-            f = state[0]  # The feedback value
-            state[0:-1] = state[1:]  # Shift state leftward
+        def implementation(taps, state, steps):
+            n = taps.size
+            y = np.zeros(steps, dtype=state.dtype)  # The output array
 
-            s = f  # The unknown previous state value
-            for j in range(n - 1):
-                s = SUBTRACT(s, MULTIPLY(state[j], taps[j]))
-            s = MULTIPLY(s, RECIPROCAL(taps[n - 1]))
+            for i in range(steps):
+                f = state[0]  # The feedback value
+                state[0:-1] = state[1:]  # Shift state leftward
 
-            y[i] = s  # The previous output was the last value in the shift register
-            state[-1] = s  # Assign recovered state to the leftmost position
+                s = f  # The unknown previous state value
+                for j in range(n - 1):
+                    s = SUBTRACT(s, MULTIPLY(state[j], taps[j]))
+                s = MULTIPLY(s, RECIPROCAL(taps[n - 1]))
 
-        return y
+                y[i] = s  # The previous output was the last value in the shift register
+                state[-1] = s  # Assign recovered state to the leftmost position
+
+            return y
+
+        return implementation
 
 
 ###############################################################################
@@ -1363,42 +1365,43 @@ class galois_lfsr_step_forward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        if self.field.ufunc_mode != "python-calculate":
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
-            y = self.jit(taps.astype(np.int64), state_, steps)
+            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
             y = y.astype(state.dtype)
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
-            y = self.python(taps.view(np.ndarray), state_, steps)
+            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
         y = self.field._view(y)
 
         return y, state_
 
-    def set_globals(self):
-        global ADD, MULTIPLY
-        ADD = self.field._add.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
-    @staticmethod
-    def implementation(taps, state, steps):
-        n = taps.size
-        y = np.zeros(steps, dtype=state.dtype)  # The output array
+    def _make_implementation(self, mode):
+        ADD = self.field._add.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
 
-        for i in range(steps):
-            f = state[n - 1]  # The feedback value
-            y[i] = f  # The output
+        def implementation(taps, state, steps):
+            n = taps.size
+            y = np.zeros(steps, dtype=state.dtype)  # The output array
 
-            if f == 0:
-                state[1:] = state[0:-1]
-                state[0] = 0
-            else:
-                for j in range(n - 1, 0, -1):
-                    state[j] = ADD(state[j - 1], MULTIPLY(f, taps[j]))
-                state[0] = MULTIPLY(f, taps[0])
+            for i in range(steps):
+                f = state[n - 1]  # The feedback value
+                y[i] = f  # The output
 
-        return y
+                if f == 0:
+                    state[1:] = state[0:-1]
+                    state[0] = 0
+                else:
+                    for j in range(n - 1, 0, -1):
+                        state[j] = ADD(state[j - 1], MULTIPLY(f, taps[j]))
+                    state[0] = MULTIPLY(f, taps[0])
+
+            return y
+
+        return implementation
 
 
 class galois_lfsr_step_backward_jit(Function):
@@ -1427,40 +1430,41 @@ class galois_lfsr_step_backward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        if self.field.ufunc_mode != "python-calculate":
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
-            y = self.jit(taps.astype(np.int64), state_, steps)
+            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
             y = y.astype(state.dtype)
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
-            y = self.python(taps.view(np.ndarray), state_, steps)
+            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
         y = self.field._view(y)
 
         return y, state_
 
-    def set_globals(self):
-        global SUBTRACT, MULTIPLY, RECIPROCAL
-        SUBTRACT = self.field._subtract.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
-    @staticmethod
-    def implementation(taps, state, steps):
-        n = taps.size
-        y = np.zeros(steps, dtype=state.dtype)  # The output array
+    def _make_implementation(self, mode):
+        SUBTRACT = self.field._subtract.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.call_only(mode)
 
-        for i in range(steps):
-            f = MULTIPLY(state[0], RECIPROCAL(taps[0]))  # The feedback value
+        def implementation(taps, state, steps):
+            n = taps.size
+            y = np.zeros(steps, dtype=state.dtype)  # The output array
 
-            for j in range(0, n - 1):
-                state[j] = SUBTRACT(state[j + 1], MULTIPLY(f, taps[j + 1]))
+            for i in range(steps):
+                f = MULTIPLY(state[0], RECIPROCAL(taps[0]))  # The feedback value
 
-            state[n - 1] = f
-            y[i] = f  # The output
+                for j in range(0, n - 1):
+                    state[j] = SUBTRACT(state[j + 1], MULTIPLY(f, taps[j + 1]))
 
-        return y
+                state[n - 1] = f
+                y[i] = f  # The output
+
+            return y
+
+        return implementation
 
 
 ###############################################################################
@@ -1620,73 +1624,74 @@ class berlekamp_massey_jit(Function):
     """
 
     def __call__(self, sequence):
-        if self.field.ufunc_mode != "python-calculate":
-            coeffs = self.jit(sequence.astype(np.int64))
+        mode = self.field.ufunc_mode
+        if mode != "python-calculate":
+            coeffs = self.resolve(mode)(sequence.astype(np.int64))
             coeffs = coeffs.astype(sequence.dtype)
         else:
-            coeffs = self.python(sequence.view(np.ndarray))
+            coeffs = self.resolve(mode)(sequence.view(np.ndarray))
         coeffs = self.field._view(coeffs)
 
         return coeffs
 
-    def set_globals(self):
-        global ADD, SUBTRACT, MULTIPLY, RECIPROCAL
-        ADD = self.field._add.ufunc_call_only
-        SUBTRACT = self.field._subtract.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:]))
 
-    @staticmethod
-    def implementation(sequence):  # pragma: no cover
-        S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...
-        C = np.zeros(S.size + 1, dtype=S.dtype)  # Linear complexity can be as large as S.size
-        C[0] = 1  # The current connection polynomial C(x) = 1
-        B = np.zeros(S.size + 1, dtype=S.dtype)
-        B[0] = 1  # The best connection polynomial B(x) = 1
-        L = 0  # The current linear complexity
-        m = 1  # The number of steps since last update
-        b = 1  # The last discrepancy
+    def _make_implementation(self, mode):
+        ADD = self.field._add.call_only(mode)
+        SUBTRACT = self.field._subtract.call_only(mode)
+        MULTIPLY = self.field._multiply.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.call_only(mode)
 
-        for n in range(0, S.size):
-            d = 0  # The discrepancy at step n, d = Sn*1 + C1*Sn-1 + ... + CL*Sn-L
-            for i in range(0, L + 1):
-                d = ADD(d, MULTIPLY(S[n - i], C[i]))
+        def implementation(sequence):  # pragma: no cover
+            S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...
+            C = np.zeros(S.size + 1, dtype=S.dtype)  # Linear complexity can be as large as S.size
+            C[0] = 1  # The current connection polynomial C(x) = 1
+            B = np.zeros(S.size + 1, dtype=S.dtype)
+            B[0] = 1  # The best connection polynomial B(x) = 1
+            L = 0  # The current linear complexity
+            m = 1  # The number of steps since last update
+            b = 1  # The last discrepancy
 
-            if d == 0:
-                # The current C(x) is still valid, no update needed
-                m += 1
-            else:
-                # The current recurrence fails, need to update C(x)
-                if 2 * L > n:
-                    # There is room to adjust C(x) without increasing its degree
-                    # Update C(x) := C(x) - d/b * x^m * B(x)
-                    d_over_b = MULTIPLY(d, RECIPROCAL(b))
-                    for i in range(m, S.size + 1):
-                        C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
+            for n in range(0, S.size):
+                d = 0  # The discrepancy at step n, d = Sn*1 + C1*Sn-1 + ... + CL*Sn-L
+                for i in range(0, L + 1):
+                    d = ADD(d, MULTIPLY(S[n - i], C[i]))
 
-                    # fixed_d = 0
-                    # for i in range(0, L + 1):
-                    #     fixed_d = ADD(fixed_d, MULTIPLY(S[n - i], C[i]))
-                    # assert fixed_d == 0, "Berlekamp-Massey algorithm failure: discrepancy should be zero after update."
-
+                if d == 0:
+                    # The current C(x) is still valid, no update needed
                     m += 1
                 else:
-                    # The current recurrence is too short. A longer recurrence is needed. Update L and B(x) = C(x).
-                    T = C.copy()
-                    d_over_b = MULTIPLY(d, RECIPROCAL(b))
-                    for i in range(m, S.size + 1):
-                        C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
-                    L = n + 1 - L  # New new linear complexity
-                    B = T.copy()
-                    b = d  # Last discrepancy
-                    m = 1  # Reset steps since last update
+                    # The current recurrence fails, need to update C(x)
+                    if 2 * L > n:
+                        # There is room to adjust C(x) without increasing its degree
+                        # Update C(x) := C(x) - d/b * x^m * B(x)
+                        d_over_b = MULTIPLY(d, RECIPROCAL(b))
+                        for i in range(m, S.size + 1):
+                            C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
 
-        # C is the connection polynomial C(x) = 1 + C1*x + C2*x^2 + ... + CL*x^L
-        # NOTE: Do not trim trailing zeros. C_L may be 0 when the linear complexity L exceeds deg C(x)
-        # (e.g. sequences with a transient prefix such as [1, 0, 0, ...]). The length L + 1 must be kept so
-        # that the characteristic polynomial x^L C(1/x) has the correct degree L.
-        C = C[: L + 1]
+                        # fixed_d = 0
+                        # for i in range(0, L + 1):
+                        #     fixed_d = ADD(fixed_d, MULTIPLY(S[n - i], C[i]))
+                        # assert fixed_d == 0, "Berlekamp-Massey algorithm failure: discrepancy should be zero after update."
 
-        return C[::-1]  # Return C(x) coefficients in degree-descending order (leading coefficient may be 0)
+                        m += 1
+                    else:
+                        # The current recurrence is too short. A longer recurrence is needed. Update L and B(x) = C(x).
+                        T = C.copy()
+                        d_over_b = MULTIPLY(d, RECIPROCAL(b))
+                        for i in range(m, S.size + 1):
+                            C[i] = SUBTRACT(C[i], MULTIPLY(d_over_b, B[i - m]))
+                        L = n + 1 - L  # New new linear complexity
+                        B = T.copy()
+                        b = d  # Last discrepancy
+                        m = 1  # Reset steps since last update
+
+            # C is the connection polynomial C(x) = 1 + C1*x + C2*x^2 + ... + CL*x^L
+            # NOTE: Do not trim trailing zeros. C_L may be 0 when the linear complexity L exceeds deg C(x)
+            # (e.g. sequences with a transient prefix such as [1, 0, 0, ...]). The length L + 1 must be kept so
+            # that the characteristic polynomial x^L C(1/x) has the correct degree L.
+            C = C[: L + 1]
+
+            return C[::-1]  # Return C(x) coefficients in degree-descending order (leading coefficient may be 0)
+
+        return implementation

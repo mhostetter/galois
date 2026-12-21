@@ -1,6 +1,6 @@
 """
 A module that contains a NumPy ufunc dispatcher and an Array mixin class that override NumPy ufuncs. The ufunc
-dispatcher classes have snake_case naming because they are act like functions.
+dispatcher classes have snake_case naming because they act like functions.
 
 The ufunc dispatchers (eg `add_ufunc`) and the UFuncMixin will be subclassed in `_lookup.py` to add the lookup
 arithmetic and lookup table construction. Then in `_calculate.py` the ufunc dispatchers will be subclassed to add
@@ -15,7 +15,7 @@ import numba
 import numpy as np
 from typing_extensions import Literal
 
-from ._dispatch import synchronized_build
+from ._dispatch import Dispatcher
 from ._linalg import matmul_jit
 from ._meta import ArrayMeta
 
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from ._array import Array
 
 
-class UFunc:
+class UFunc(Dispatcher):
     """
     A ufunc dispatcher for Array objects. The dispatcher will invoke a JIT-compiled or pure-Python ufunc depending
     on the size of the Galois field or Galois ring.
@@ -32,7 +32,7 @@ class UFunc:
     type: Literal["unary", "binary"]
 
     def __init__(self, field: Type[Array], override=None, always_calculate=False):
-        self.field = field
+        super().__init__(field)
         self.override = override  # A NumPy ufunc used instead of a custom one
         self.always_calculate = always_calculate  # Indicates to never use lookup tables for this ufunc
 
@@ -50,25 +50,16 @@ class UFunc:
 
     @property
     def ufunc(self):
-        return self._resolve(self.field.ufunc_mode)
+        return self.resolve(self.field.ufunc_mode)
 
-    def _resolve(self, mode):
+    def resolve(self, mode):
         if self.override is not None:
             return self.override
         if mode == "jit-lookup" and self.always_calculate:
             mode = "jit-calculate"
-        cache = self.field._kernel_cache if mode == "jit-lookup" else self.field._calculate_cache
-        key = (type(self), mode)
-        kernel = cache.get(key)
-        if kernel is None:
-            kernel = self._build(cache, key, mode)
-        return kernel
+        return super().resolve(mode)
 
-    @synchronized_build
-    def _build(self, cache, key, mode):
-        if key in cache:
-            return cache[key]
-
+    def _make_kernel(self, mode):
         unary = self.type == "unary"
         if mode == "python-calculate":
             kernel = np.frompyfunc(self._make_calculate(True), 1 if unary else 2, 1)
@@ -76,23 +67,22 @@ class UFunc:
             scalar = self._make_lookup() if mode == "jit-lookup" else self._make_calculate(False)
             signature = "int64(int64)" if unary else "int64(int64, int64)"
             kernel = numba.vectorize([signature], nopython=True)(scalar)
-        cache[key] = kernel
         return kernel
 
     def _calculate(self, python):
-        return self._resolve("python-calculate" if python else "jit-calculate")
+        return self.resolve("python-calculate" if python else "jit-calculate")
 
     @property
     def jit_calculate(self):
-        return self._resolve("jit-calculate")
+        return self.resolve("jit-calculate")
 
     @property
     def jit_lookup(self):
-        return self._resolve("jit-lookup")
+        return self.resolve("jit-lookup")
 
     @property
     def python_calculate(self):
-        return self._resolve("python-calculate")
+        return self.resolve("python-calculate")
 
     @property
     def ufunc_call_only(self):
@@ -104,7 +94,7 @@ class UFunc:
     def call_only(self, mode):
         if self.override is not None and mode == "python-calculate":
             return lambda *args, **kwargs: self.override(*args, **kwargs, dtype=np.object_)
-        return self._resolve(mode)
+        return self.resolve(mode)
 
     ###############################################################################
     # Input/output verification
