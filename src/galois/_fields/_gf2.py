@@ -27,6 +27,8 @@ class reciprocal(reciprocal_ufunc):
     A ufunc dispatcher for the multiplicative inverse in GF(2).
     """
 
+    _CACHE_ON_DISK = True
+
     @staticmethod
     def calculate(a: int) -> int:  # pragma: no cover
         if a == 0:
@@ -39,6 +41,8 @@ class divide(divide_ufunc):
     A ufunc dispatcher for division in GF(2).
     """
 
+    _CACHE_ON_DISK = True
+
     @staticmethod
     def calculate(a: int, b: int) -> int:  # pragma: no cover
         if b == 0:
@@ -50,6 +54,8 @@ class power(power_ufunc):
     """
     A ufunc dispatcher for exponentiation in GF(2).
     """
+
+    _CACHE_ON_DISK = True
 
     @staticmethod
     def calculate(a: int, b: int) -> int:  # pragma: no cover
@@ -64,6 +70,8 @@ class log(log_ufunc):
     """
     A ufunc dispatcher for the logarithm in GF(2).
     """
+
+    _CACHE_ON_DISK = True
 
     @staticmethod
     def calculate(a: int, b: int) -> int:  # pragma: no cover

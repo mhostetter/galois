@@ -31,6 +31,10 @@ class UFunc(Dispatcher):
 
     type: Literal["unary", "binary"]
 
+    # Opt in only for scalar kernels with stable, self-contained closures.
+    # Numba hashes closure values but cannot track all transitive dependencies.
+    _CACHE_ON_DISK = False
+
     def __init__(self, field: Type[Array], override=None, always_calculate=False):
         super().__init__(field)
         self.override = override  # A NumPy ufunc used instead of a custom one
@@ -66,7 +70,8 @@ class UFunc(Dispatcher):
         else:
             scalar = self._make_lookup() if mode == "jit-lookup" else self._make_calculate(False)
             signature = "int64(int64)" if unary else "int64(int64, int64)"
-            kernel = numba.vectorize([signature], nopython=True)(scalar)
+            cache = mode == "jit-calculate" and self._CACHE_ON_DISK
+            kernel = numba.vectorize([signature], nopython=True, cache=cache)(scalar)
         return kernel
 
     def _calculate(self, python):
