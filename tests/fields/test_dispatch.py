@@ -2,6 +2,9 @@
 Regression tests for domain dispatch and kernel specialization.
 """
 
+import os
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -129,3 +132,28 @@ def test_composite_ufunc_outputs():
     assert r.tolist() == [2, 0]
     np.remainder.at(a, [1], b[:1])
     assert a.tolist() == [1, 0]
+
+
+def test_generator_cache_sharing():
+    first = galois.GF(16, compile="jit-lookup")
+    second = galois.GF(16, primitive_element=int(first.primitive_element**2), compile="jit-lookup")
+    assert first is not second
+    assert first._multiply.jit_calculate is second._multiply.jit_calculate
+    assert first._multiply.jit_lookup is not second._multiply.jit_lookup
+    assert np.log(first.primitive_element) == 1
+    assert np.log(second.primitive_element) == 1
+
+
+def test_disk_cache_isolation(tmp_path):
+    # Populate one Numba cache, then request specializations in reverse order.
+    env = dict(os.environ, NUMBA_CACHE_DIR=str(tmp_path))
+    code = """
+import sys
+import galois
+
+for p in map(int, sys.argv[1:]):
+    field = galois.GF(p, compile="jit-calculate")
+    assert int(field(7) * field(8)) == 56 % p
+"""
+    for orders in [("11", "13"), ("13", "11")]:
+        subprocess.run([sys.executable, "-c", code, *orders], env=env, check=True)
