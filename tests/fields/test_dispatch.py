@@ -112,3 +112,20 @@ def test_ufunc_out(mode):
         assert a.tolist() == [1, 1, 1]
     finally:
         field.compile("auto")
+
+
+def test_composite_ufunc_outputs():
+    field = galois.GF(11)
+    a = field([1, 4])
+    b = field([1, 2])
+    q = field([7, 7])
+    r = field([7, 7])
+    assert np.remainder(a, b, out=r, where=[True, False]) is r
+    assert r.tolist() == [0, 7]
+    quotient, remainder = np.divmod(a, b, out=(q, r))
+    assert quotient is q and remainder is r
+    assert q.tolist() == [1, 2] and r.tolist() == [0, 0]
+    assert np.sqrt(field([4, 2]), out=r, where=[True, False]) is r
+    assert r.tolist() == [2, 0]
+    np.remainder.at(a, [1], b[:1])
+    assert a.tolist() == [1, 0]

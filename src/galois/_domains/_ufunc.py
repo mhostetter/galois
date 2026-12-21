@@ -335,27 +335,41 @@ class divmod_ufunc(UFunc):
     type = "binary"
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        q = getattr(np.divide, method)(*inputs, **kwargs)
-        r = self.field.Zeros(q.shape, dtype=meta["dtype"])
-        output = q, r
-        return output
+        quotient, remainder = kwargs.pop("out", (None, None))
+        q = getattr(np.divide, method)(*inputs, out=quotient, **kwargs)
+        r = self.field._remainder.zeros(q.shape, meta["dtype"], remainder, kwargs.get("where", True))
+        return q, r
 
 
-# TODO: Fix this atrocity
 class remainder_ufunc(UFunc):
     """
-    Default remainder ufunc dispatcher.
-
-    NOTE: This does not need its own implementation. Instead, it invokes other ufuncs.
+    A field division has remainder zero.
     """
 
     type = "binary"
 
+    def zeros(self, shape, dtype, out, where):
+        if out is None:
+            return self.field.Zeros(shape, dtype=dtype)
+        if np.broadcast_shapes(shape, out.shape) != out.shape:
+            raise ValueError(f"Cannot broadcast remainder of shape {shape} into output of shape {out.shape}.")
+        np.copyto(out.view(np.ndarray), 0, where=where, casting="unsafe")
+        return out
+
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        # Perform dummy addition operation to get shape of output zeros
-        x = getattr(np.add, method)(*inputs, **kwargs)
-        output = self.field.Zeros(x.shape, dtype=meta["dtype"])
-        return output
+        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        if method in ("__call__", "outer"):
+            a, b = inputs
+            where = kwargs.get("where", True)
+            shape = a.shape + b.shape if method == "outer" else np.broadcast_shapes(a.shape, b.shape)
+            return self.zeros(np.broadcast_shapes(shape, np.shape(where)), meta["dtype"], meta.get("out"), where)
+
+        # NumPy handles indexing, repeated indices and reduction axes.
+        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        output = getattr(self._zero, method)(*inputs, **kwargs)
+        return self._view_output_as_field(output, meta)
+
+    _zero = np.frompyfunc(lambda a, b: 0, 2, 1)
 
 
 class power_ufunc(UFunc):
@@ -421,10 +435,19 @@ class sqrt_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
         a = inputs[0]
+        if "where" in kwargs:
+            # Masked non-squares must not trigger an arithmetic error.
+            a = self.field._view(np.where(kwargs["where"], a.view(np.ndarray), 0))
         if a.ndim == 0:
             # The implementations use fancy indexing, which 0-D arrays do not support
-            return self.implementation(a.reshape(1))[0]
-        return self.implementation(a)
+            roots = self.implementation(a.reshape(1))[0]
+        else:
+            roots = self.implementation(a)
+        out = meta.get("out")
+        if out is None:
+            return roots
+        np.copyto(out.view(np.ndarray), roots.view(np.ndarray), where=kwargs.get("where", True), casting="unsafe")
+        return out
 
     def implementation(self, a: Array) -> Array:
         """
