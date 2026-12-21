@@ -326,46 +326,49 @@ class UFuncMixin(_ufunc.UFuncMixin):
         add = cls._add.python_calculate
         multiply = cls._multiply.python_calculate
 
-        cls._EXP = np.zeros(2 * cls.order, dtype=np.int64)
-        cls._LOG = np.zeros(cls.order, dtype=np.int64)
-        cls._ZECH_LOG = np.zeros(cls.order, dtype=np.int64)
+        exp = np.zeros(2 * cls.order, dtype=np.int64)
+        log = np.zeros(cls.order, dtype=np.int64)
+        zech_log = np.zeros(cls.order, dtype=np.int64)
         if cls.characteristic == 2:
-            cls._ZECH_E = 0
+            zech_e = 0
         else:
-            cls._ZECH_E = (cls.order - 1) // 2
+            zech_e = (cls.order - 1) // 2
 
         element = 1
-        cls._EXP[0] = element
-        cls._LOG[0] = 0  # Technically -Inf
+        exp[0] = element
+        log[0] = 0  # Technically -Inf
         for i in range(1, cls.order):
             # Increment by multiplying by the primitive element, which is a multiplicative generator of the field
             element = multiply(element, primitive_element)
-            cls._EXP[i] = element
+            exp[i] = element
 
             # Assign to the log lookup table but skip indices greater than or equal to `order - 1`
             # because `EXP[0] == EXP[order - 1]`
             if i < cls.order - 1:
-                cls._LOG[cls._EXP[i]] = i
+                log[exp[i]] = i
 
         # Compute Zech log lookup table
         for i in range(0, cls.order):
-            one_plus_element = add(1, cls._EXP[i])
-            cls._ZECH_LOG[i] = cls._LOG[one_plus_element]
+            one_plus_element = add(1, exp[i])
+            zech_log[i] = log[one_plus_element]
 
-        if not cls._EXP[cls.order - 1] == 1:
+        if not exp[cls.order - 1] == 1:
             raise RuntimeError(
                 f"The anti-log lookup table for {cls.name} is not cyclic with size {cls.order - 1}, which means "
                 f"the primitive element {cls._primitive_element} does not have multiplicative order {cls.order - 1} "
                 f"and therefore isn't a multiplicative generator for {cls.name}."
             )
-        if not len(set(cls._EXP[0 : cls.order - 1])) == cls.order - 1:
+        if not len(set(exp[0 : cls.order - 1])) == cls.order - 1:
             raise RuntimeError(
                 f"The anti-log lookup table for {cls.name} is not unique, "
                 f"which means the primitive element {cls._primitive_element} has order less than {cls.order - 1} "
                 f"and is not a multiplicative generator of {cls.name}."
             )
-        if not len(set(cls._LOG[1 : cls.order])) == cls.order - 1:
+        if not len(set(log[1 : cls.order])) == cls.order - 1:
             raise RuntimeError(f"The log lookup table for {cls.name} is not unique.")
 
         # Double the EXP table to prevent computing a `% (order - 1)` on every multiplication lookup
-        cls._EXP[cls.order : 2 * cls.order] = cls._EXP[1 : 1 + cls.order]
+        exp[cls.order : 2 * cls.order] = exp[1 : 1 + cls.order]
+
+        # Publish only validated tables. A failed build must remain retryable.
+        cls._EXP, cls._LOG, cls._ZECH_LOG, cls._ZECH_E = exp, log, zech_log, zech_e

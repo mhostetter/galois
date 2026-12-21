@@ -16,6 +16,7 @@ from typing_extensions import Literal, Self
 
 from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
+from ._dispatch import synchronized_build
 from ._function import FunctionMixin
 from ._linalg import LinalgFunctionMixin
 from ._lookup import UFuncMixin
@@ -333,6 +334,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     ###############################################################################
 
     @classmethod
+    @synchronized_build
     def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]):
         """
         Recompile the just-in-time compiled ufuncs for a new calculation mode.
@@ -369,10 +371,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             # Don't need to rebuild these ufuncs
             return
 
-        cls._ufunc_mode = mode
-
-        if cls.ufunc_mode == "jit-lookup" and cls._EXP.size == 0:
+        if mode == "jit-lookup" and cls._EXP.size == 0:
             cls._build_lookup_tables()
+
+        cls._ufunc_mode = mode
 
     ###############################################################################
     # Element display methods
