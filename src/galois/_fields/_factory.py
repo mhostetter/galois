@@ -12,6 +12,7 @@ from typing import Any, Dict, Tuple, Type, overload
 
 from typing_extensions import Literal
 
+from .._domains._dispatch import synchronized_build
 from .._helper import export, verify_isinstance
 from .._polys import Poly, conway_poly
 from .._prime import factors
@@ -316,6 +317,7 @@ def _default_primitive_element(prime_subfield: Type[FieldArray], poly_int: int) 
     return primitive_element(Poly(poly_int, field=prime_subfield))
 
 
+@synchronized_build
 def _GF_prime(
     p: int,
     alpha: int | None = None,
@@ -384,6 +386,7 @@ def _GF_prime(
 _GF_prime._classes = {}
 
 
+@synchronized_build
 def _GF_extension(
     p: int,
     m: int,
