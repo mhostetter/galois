@@ -15,6 +15,7 @@ import numba
 import numpy as np
 from typing_extensions import Literal
 
+from ._dispatch import synchronized_build
 from ._linalg import matmul_jit
 from ._meta import ArrayMeta
 
@@ -30,9 +31,6 @@ class UFunc:
 
     type: Literal["unary", "binary"]
 
-    _CACHE_CALCULATE = {}  # A cache of compiled ufuncs using explicit calculation
-    _CACHE_LOOKUP = {}  # A cache of compiled ufuncs using lookup tables
-
     def __init__(self, field: Type[Array], override=None, always_calculate=False):
         self.field = field
         self.override = override  # A NumPy ufunc used instead of a custom one
@@ -44,138 +42,69 @@ class UFunc:
         """
         raise NotImplementedError
 
-    def set_calculate_globals(self):
+    def _make_calculate(self, python: bool) -> Callable:
         """
-        Sets the global variables used in `calculate()` before JIT compiling it or before invoking it in pure Python.
+        Bind explicit arithmetic dependencies. GF(2) kernels need no bindings.
         """
-        return
-
-    def set_lookup_globals(self):
-        """
-        Sets the global variables used in `lookup()` before JIT compiling it or before invoking it in pure Python.
-        """
-        return
-
-    calculate: Callable
-    """
-    The explicit calculation implementation.
-    """
-
-    lookup: Callable
-    """
-    The lookup table implementation.
-    """
-
-    ###############################################################################
-    # Various ufuncs based on implementation and compilation
-    ###############################################################################
+        return self.calculate
 
     @property
     def ufunc(self):
-        """
-        A ufunc based on the current state of `ufunc_mode`.
-        """
-        if self.field.ufunc_mode == "python-calculate":
-            return self.python_calculate
-        if self.field.ufunc_mode == "jit-lookup" and not self.always_calculate:
-            return self.jit_lookup
-        return self.jit_calculate
+        return self._resolve(self.field.ufunc_mode)
+
+    def _resolve(self, mode):
+        if self.override is not None:
+            return self.override
+        if mode == "jit-lookup" and self.always_calculate:
+            mode = "jit-calculate"
+        cache = self.field._kernel_cache if mode == "jit-lookup" else self.field._calculate_cache
+        key = (type(self), mode)
+        kernel = cache.get(key)
+        if kernel is None:
+            kernel = self._build(cache, key, mode)
+        return kernel
+
+    @synchronized_build
+    def _build(self, cache, key, mode):
+        if key in cache:
+            return cache[key]
+
+        unary = self.type == "unary"
+        if mode == "python-calculate":
+            kernel = np.frompyfunc(self._make_calculate(True), 1 if unary else 2, 1)
+        else:
+            scalar = self._make_lookup() if mode == "jit-lookup" else self._make_calculate(False)
+            signature = "int64(int64)" if unary else "int64(int64, int64)"
+            kernel = numba.vectorize([signature], nopython=True)(scalar)
+        cache[key] = kernel
+        return kernel
+
+    def _calculate(self, python):
+        return self._resolve("python-calculate" if python else "jit-calculate")
+
+    @property
+    def jit_calculate(self):
+        return self._resolve("jit-calculate")
+
+    @property
+    def jit_lookup(self):
+        return self._resolve("jit-lookup")
+
+    @property
+    def python_calculate(self):
+        return self._resolve("python-calculate")
 
     @property
     def ufunc_call_only(self):
         """
-        A ufunc (that only supports the `__call__()` method) based on the current state of `ufunc_mode`.
-
-        This ufunc is the same as `ufunc`, however it fixes a bug in overridden pure-Python ufuncs
-        (see https://github.com/mhostetter/galois/issues/358). This ufunc should be used in JIT function
-        implementations (`Function.implementation`) to ensure bug #358 does not manifest.
+        Force Python integers for NumPy overrides in Python kernels (issue #358).
         """
-        if self.field.ufunc_mode == "python-calculate":
-            # Specify `dtype=np.object_` for overridden ufuncs so Python int objects are returned, not np.intc (which
-            # will eventually overflow and produce incorrect results).
-            return self.python_calculate_call_only
-        if self.field.ufunc_mode == "jit-lookup" and not self.always_calculate:
-            return self.jit_lookup
-        return self.jit_calculate
+        return self.call_only(self.field.ufunc_mode)
 
-    @property
-    def jit_calculate(self) -> numba.types.FunctionType:
-        """
-        A JIT-compiled ufunc implemented using explicit calculation.
-        """
-        if self.override:
-            return self.override
-
-        key_1 = (self.field.characteristic, self.field.degree, int(self.field.irreducible_poly))
-        key_2 = str(self.__class__)
-        self._CACHE_CALCULATE.setdefault(key_1, {})
-
-        if key_2 not in self._CACHE_CALCULATE[key_1]:
-            self.set_calculate_globals()  # Set the globals once before JIT compiling the function
-
-            if self.type == "unary":
-                ufunc = numba.vectorize(["int64(int64)"], nopython=True)(self.calculate)
-            else:
-                ufunc = numba.vectorize(["int64(int64, int64)"], nopython=True)(self.calculate)
-            self._CACHE_CALCULATE[key_1][key_2] = ufunc
-
-        return self._CACHE_CALCULATE[key_1][key_2]
-
-    @property
-    def jit_lookup(self) -> numba.types.FunctionType:
-        """
-        A JIT-compiled ufunc implemented using lookup tables.
-        """
-        if self.override:
-            return self.override
-
-        key_1 = (self.field.characteristic, self.field.degree, int(self.field.irreducible_poly))
-        key_2 = (str(self.__class__), int(self.field.primitive_element))
-        self._CACHE_LOOKUP.setdefault(key_1, {})
-
-        if key_2 not in self._CACHE_LOOKUP[key_1]:
-            # Ensure the lookup tables were created
-            assert self.field._EXP.size > 0
-            assert self.field._LOG.size > 0
-            assert self.field._ZECH_LOG.size > 0
-            self.set_lookup_globals()  # Set the globals once before JIT compiling the function
-
-            if self.type == "unary":
-                self._CACHE_LOOKUP[key_1][key_2] = numba.vectorize(["int64(int64)"], nopython=True)(self.lookup)
-            else:
-                self._CACHE_LOOKUP[key_1][key_2] = numba.vectorize(["int64(int64, int64)"], nopython=True)(self.lookup)
-
-        return self._CACHE_LOOKUP[key_1][key_2]
-
-    @property
-    def python_calculate(self) -> Callable:
-        """
-        A pure-Python ufunc implemented using explicit calculation.
-        """
-        if self.override:
-            return self.override
-
-        self.set_calculate_globals()  # Set the globals each time before invoking the pure-Python function
-
-        if self.type == "unary":
-            return np.frompyfunc(self.calculate, 1, 1)
-
-        return np.frompyfunc(self.calculate, 2, 1)
-
-    @property
-    def python_calculate_call_only(self) -> Callable:
-        """
-        A pure-Python ufunc (that only supports the `__call__()` method) implemented using explicit calculation.
-
-        This ufunc is the same as `python_calculate_call_only`, however it fixes a bug in overridden pure-Python ufuncs
-        (see https://github.com/mhostetter/galois/issues/358).
-        """
-        if self.override:
-            # Specify `dtype=np.object_` for overridden ufuncs so Python int objects are returned, not np.intc (which
-            # will eventually overflow and produce incorrect results).
+    def call_only(self, mode):
+        if self.override is not None and mode == "python-calculate":
             return lambda *args, **kwargs: self.override(*args, **kwargs, dtype=np.object_)
-
-        return self.python_calculate
+        return self._resolve(mode)
 
     ###############################################################################
     # Input/output verification
