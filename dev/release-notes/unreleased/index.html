@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev23</span>
+  <span class="galois-version-fallback">v0.5.2.dev2</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.1.dev23</span>
+  <span class="galois-version-fallback">v0.5.2.dev2</span>
 
     </a>
     galois
@@ -13164,40 +13164,7 @@ You're not viewing the latest version.
 <h1 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">¶</a></h1>
 <div class="release-entry docutils container">
 <h2 id="changes-currently-on-develop">Changes currently on <code class="code highlight docutils literal highlight-ipython"><span class="n">develop</span></code><a class="headerlink" href="#changes-currently-on-develop" title="Link to this heading">¶</a></h2>
-<h3 class="release-category release-features" id="features">Features<a class="headerlink" href="#features" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Added support for stacks of matrices in <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">row_reduce</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">matrix_rank</span><span class="p">()</span></code>.
-JIT-compiled fields now reduce independent matrices in parallel. In a 16-thread benchmark after
-compilation, reducing ten 8 × 8 matrices over GF(2) took 0.23 ms, down from 6.77 ms with a
-Python loop over the previous implementation. Speedups depend on matrix size, field, and hardware. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/538">#538</a>)</p></li>
-<li><p>Added scalar and vector support to <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">matrix_rank</span><span class="p">()</span></code>.</p></li>
-<li><p>Added stacked <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">inv</span><span class="p">()</span></code> and broadcasted <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">solve</span><span class="p">()</span></code>. Solving now eliminates directly on the augmented system.</p></li>
-<li><p>Added stacked and empty determinants. Larger matrices use packed LU factors without materializing the permutation or triangular matrices.</p></li>
-</ul>
-<h3 class="release-category release-performance" id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Accelerated LU and PLU with a shared factorization kernel, added stacks, and fixed empty matrices and
-the unit diagonal of tall PLU factors. In a local benchmark of 256 × 256 matrices over GF(8), median
-PLU time fell from 48.55 ms to 8.85 ms after compilation.</p></li>
-<li><p>Accelerated <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">matrix_rank</span><span class="p">()</span></code> by stopping after forward elimination and skipping the conversion
-back to a field array. For 256 × 256 matrices over GF(8), median time fell from 69.88 ms to 9.17 ms
-after compilation in the same environment used for the LU benchmarks.</p></li>
-<li><p>Sped up repeated <code class="code highlight docutils literal highlight-ipython"><span class="nc">FieldArray</span><span class="o">.</span><span class="nf">multiplicative_order</span><span class="p">()</span></code> calls in fixed-width calculation mode by caching the sorted divisors of the group order.</p></li>
-<li><p>Sped up repeated <code class="code highlight docutils literal highlight-ipython"><span class="nc">GF</span><span class="p">()</span></code> calls by reusing default primitive roots and primitive elements for custom defining polynomials.</p></li>
-</ul>
-<h3 class="release-category release-fixes" id="fixes">Fixes<a class="headerlink" href="#fixes" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">inner</span><span class="p">()</span></code> on extension fields to compute all pairs of inner products, including empty contractions. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/706">#706</a>)</p></li>
-<li><p>Extended <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">dot</span><span class="p">()</span></code> to arbitrary-dimensional extension-field arrays and rejected mismatched contraction lengths.</p></li>
-<li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nf">is_prime</span><span class="p">()</span></code> misclassifying some strong pseudoprimes as prime.</p></li>
-<li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">vdot</span><span class="p">()</span></code> losing precision for multidimensional prime-field inputs and failing on empty extension-field vectors.</p></li>
-<li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="n">out</span><span class="o">=</span></code> for <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">dot</span><span class="p">()</span></code>, <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">outer</span><span class="p">()</span></code>, and <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">matmul</span><span class="p">()</span></code> and honored explicit <code class="code highlight docutils literal highlight-ipython"><span class="n">matmul</span></code> dtypes.</p></li>
-<li><p>Fixed a bug where modifying the lists returned by <code class="code highlight docutils literal highlight-ipython"><span class="nf">factors</span><span class="p">()</span></code> for an integer changed subsequent results.</p></li>
-</ul>
-<h3 class="release-category release-documentation" id="documentation">Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h3>
-<ul class="simple">
-<li><p>Documented how to contribute release notes with independent Markdown fragments and preview them locally.</p></li>
-</ul>
+<p>No changes yet.</p>
 </div>
 
 
