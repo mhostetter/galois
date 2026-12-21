@@ -256,39 +256,38 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     ###############################################################################
 
     @classmethod
-    @extend_docstring(
-        Array.Zeros,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Zeros, DOCSTRING_MAP)
+    def Zeros(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
         """
         Examples:
             .. ipython:: python
 
                 GF = galois.GF(31)
                 GF.Zeros((2, 5))
-        """,
-    )
-    def Zeros(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
+        """
         return super().Zeros(shape, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Ones,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Ones, DOCSTRING_MAP)
+    def Ones(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
         """
         Examples:
             .. ipython:: python
 
                 GF = galois.GF(31)
                 GF.Ones((2, 5))
-        """,
-    )
-    def Ones(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
+        """
         return super().Ones(shape, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Range,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Range, DOCSTRING_MAP)
+    def Range(
+        cls,
+        start: ElementLike,
+        stop: ElementLike,
+        step: int = 1,
+        dtype: DTypeLike | None = None,
+    ) -> Self:
         """
         Examples:
             For prime fields, the increment is simply a finite field element, since all elements are integers.
@@ -307,21 +306,19 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF = galois.GF(3**3)
                 GF.Range(10, 20)
                 GF.Range(10, 20, 2)
-        """,
-    )
-    def Range(
-        cls,
-        start: ElementLike,
-        stop: ElementLike,
-        step: int = 1,
-        dtype: DTypeLike | None = None,
-    ) -> Self:
+        """
         return super().Range(start, stop, step=step, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Random,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Random, DOCSTRING_MAP)
+    def Random(
+        cls,
+        shape: ShapeLike = (),
+        low: ElementLike = 0,
+        high: ElementLike | None = None,
+        seed: int | np.random.Generator | None = None,
+        dtype: DTypeLike | None = None,
+    ) -> Self:
         """
         Examples:
             Generate a random matrix with an unpredictable seed.
@@ -345,31 +342,19 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 rng = np.random.default_rng(123456789)
                 GF.Random(10, seed=rng)
                 GF.Random(10, seed=rng)
-        """,
-    )
-    def Random(
-        cls,
-        shape: ShapeLike = (),
-        low: ElementLike = 0,
-        high: ElementLike | None = None,
-        seed: int | np.random.Generator | None = None,
-        dtype: DTypeLike | None = None,
-    ) -> Self:
+        """
         return super().Random(shape=shape, low=low, high=high, seed=seed, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Identity,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Identity, DOCSTRING_MAP)
+    def Identity(cls, size: int, dtype: DTypeLike | None = None) -> Self:
         """
         Examples:
             .. ipython:: python
 
                 GF = galois.GF(31)
                 GF.Identity(4)
-        """,
-    )
-    def Identity(cls, size: int, dtype: DTypeLike | None = None) -> Self:
+        """
         return super().Identity(size, dtype=dtype)
 
     @classmethod

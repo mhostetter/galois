@@ -7,7 +7,6 @@ from __future__ import annotations
 import builtins
 import inspect
 import sys
-import textwrap
 from typing import Any, Callable
 
 import numpy as np
@@ -226,33 +225,24 @@ def method_of(class_):
     return decorator
 
 
-def extend_docstring(method: Any, replace: dict[str, str] | None = None, extra: str = "") -> Callable:
+def extend_docstring(method: Any, replace: dict[str, str] | None = None) -> Callable:
     """
-    Decorator to extend the docstring of `method` with `extra`.
+    Prepends the parent method or property's documentation to the overriding method's docstring.
 
-    - Reads the parent docstring (cleaned/dedented).
-    - Applies string replacements.
-    - Appends a dedented version of `extra`.
+    Replacements apply only to the parent docstring.
     """
-    replace = {} if replace is None else replace
-
-    # Get a nicely-cleaned parent docstring (works fine for functions *and* properties)
     parent_doc = inspect.getdoc(method) or ""
-    for from_str, to_str in replace.items():
+    for from_str, to_str in (replace or {}).items():
         parent_doc = parent_doc.replace(from_str, to_str)
 
-    # Clean up the extra text so section headers are at column 0
-    extra_doc = textwrap.dedent(extra).strip("\n")
-
-    if parent_doc and extra_doc:
-        combined = parent_doc.rstrip() + "\n\n" + extra_doc + "\n"
-    elif extra_doc:
-        combined = extra_doc + "\n"
-    else:
-        combined = parent_doc
-
     def decorator(obj: Any) -> Any:
-        obj.__doc__ = combined
+        extra = inspect.cleandoc(obj.__doc__ or "")
+        if parent_doc and extra:
+            obj.__doc__ = parent_doc.rstrip() + "\n\n" + extra + "\n"
+        elif extra:
+            obj.__doc__ = extra + "\n"
+        else:
+            obj.__doc__ = parent_doc
         return obj
 
     return decorator

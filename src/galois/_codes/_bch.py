@@ -304,9 +304,8 @@ class BCH(_CyclicCode):
 
         return string
 
-    @extend_docstring(
-        _CyclicCode.encode,
-        {},
+    @extend_docstring(_CyclicCode.encode)
+    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
         r"""
         Examples:
             .. md-tab-set::
@@ -378,14 +377,11 @@ class BCH(_CyclicCode):
                     .. ipython:: python
 
                         p = bch.encode(m, output="parity"); p
-        """,
-    )
-    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
+        """
         return super().encode(message, output=output)
 
-    @extend_docstring(
-        _CyclicCode.detect,
-        {},
+    @extend_docstring(_CyclicCode.detect)
+    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
         r"""
         Examples:
             .. md-tab-set::
@@ -495,9 +491,7 @@ class BCH(_CyclicCode):
                         c[2, 0:bch.d - 1] ^= 1
                         c
                         bch.detect(c)
-        """,
-    )
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+        """
         return super().detect(codeword)
 
     @overload
@@ -518,9 +512,8 @@ class BCH(_CyclicCode):
         return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
-    @extend_docstring(
-        _CyclicCode.decode,
-        {},
+    @extend_docstring(_CyclicCode.decode)
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
         r"""
         In decoding, the syndrome vector $\mathbf{s}$ is computed by evaluating the received codeword
         $\mathbf{r}$ in the extension field $\mathrm{GF}(q^m)$ at the roots
@@ -713,9 +706,7 @@ class BCH(_CyclicCode):
 
                         d, e = bch.decode(c, erasures=erasures, return_errors=True); d, e
                         assert np.array_equal(d, m)
-        """,
-    )
-    def decode(self, codeword, erasures=None, output="message", return_errors=False):
+        """
         return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
     def _decode_codeword(
@@ -727,9 +718,8 @@ class BCH(_CyclicCode):
         return dec_codeword, n_errors
 
     @property
-    @extend_docstring(
-        _CyclicCode.field,
-        {},
+    @extend_docstring(_CyclicCode.field)
+    def field(self) -> Type[FieldArray]:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -747,9 +737,7 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.field
                 print(bch.field.properties)
-        """,
-    )
-    def field(self) -> Type[FieldArray]:
+        """
         return super().field
 
     @property
@@ -777,9 +765,8 @@ class BCH(_CyclicCode):
         return self._extension_field
 
     @property
-    @extend_docstring(
-        _CyclicCode.n,
-        {},
+    @extend_docstring(_CyclicCode.n)
+    def n(self) -> int:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -795,15 +782,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.n
-        """,
-    )
-    def n(self) -> int:
+        """
         return super().n
 
     @property
-    @extend_docstring(
-        _CyclicCode.k,
-        {},
+    @extend_docstring(_CyclicCode.k)
+    def k(self) -> int:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -819,15 +803,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.k
-        """,
-    )
-    def k(self) -> int:
+        """
         return super().k
 
     @property
-    @extend_docstring(
-        _CyclicCode.d,
-        {},
+    @extend_docstring(_CyclicCode.d)
+    def d(self) -> int:
         r"""
         Notes:
             The minimum distance of a BCH code may be greater than the design distance, i.e. $d_{min} \ge d$.
@@ -846,15 +827,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.d
-        """,
-    )
-    def d(self) -> int:
+        """
         return super().d
 
     @property
-    @extend_docstring(
-        _CyclicCode.t,
-        {},
+    @extend_docstring(_CyclicCode.t)
+    def t(self) -> int:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -870,15 +848,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.t
-        """,
-    )
-    def t(self) -> int:
+        """
         return super().t
 
     @property
-    @extend_docstring(
-        _CyclicCode.generator_poly,
-        {},
+    @extend_docstring(_CyclicCode.generator_poly)
+    def generator_poly(self) -> Poly:
         r"""
         Examples:
             Construct a binary narrow-sense $\textrm{BCH}(15, 7)$ code with first consecutive root
@@ -903,15 +878,12 @@ class BCH(_CyclicCode):
                 bch.roots
                 # Evaluate the generator polynomial at its roots in GF(q^m)
                 bch.generator_poly(bch.roots, field=bch.extension_field)
-        """,
-    )
-    def generator_poly(self) -> Poly:
+        """
         return super().generator_poly
 
     @property
-    @extend_docstring(
-        _CyclicCode.parity_check_poly,
-        {},
+    @extend_docstring(_CyclicCode.parity_check_poly)
+    def parity_check_poly(self) -> Poly:
         r"""
         Examples:
             Construct a binary primitive $\textrm{BCH}(15, 7)$ code.
@@ -929,15 +901,12 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(13, 4, field=galois.GF(3)); bch
                 bch.parity_check_poly
                 bch.H
-        """,
-    )
-    def parity_check_poly(self) -> Poly:
+        """
         return super().parity_check_poly
 
     @property
-    @extend_docstring(
-        _CyclicCode.roots,
-        {},
+    @extend_docstring(_CyclicCode.roots)
+    def roots(self) -> FieldArray:
         r"""
         These are consecutive powers of $\alpha^c$, specifically $\alpha^c, \dots, \alpha^{c+d-2}$.
 
@@ -964,9 +933,7 @@ class BCH(_CyclicCode):
                 bch.generator_poly
                 # Evaluate the generator polynomial at its roots in GF(q^m)
                 bch.generator_poly(bch.roots, field=bch.extension_field)
-        """,
-    )
-    def roots(self) -> FieldArray:
+        """
         return super().roots
 
     @property
@@ -1037,9 +1004,8 @@ class BCH(_CyclicCode):
         return self._c
 
     @property
-    @extend_docstring(
-        _CyclicCode.G,
-        {},
+    @extend_docstring(_CyclicCode.G)
+    def G(self) -> FieldArray:
         r"""
         Examples:
             Construct a binary primitive $\textrm{BCH}(15, 7)$ code.
@@ -1061,15 +1027,12 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(13, 4, field=galois.GF(3), systematic=False); bch
                 bch.G
                 bch.generator_poly
-        """,
-    )
-    def G(self) -> FieldArray:
+        """
         return super().G
 
     @property
-    @extend_docstring(
-        _CyclicCode.H,
-        {},
+    @extend_docstring(_CyclicCode.H)
+    def H(self) -> FieldArray:
         r"""
         Examples:
             Construct a binary primitive $\textrm{BCH}(15, 7)$ code.
@@ -1087,9 +1050,7 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(13, 4, field=galois.GF(3)); bch
                 bch.H
                 bch.parity_check_poly
-        """,
-    )
-    def H(self) -> FieldArray:
+        """
         return super().H
 
     @property
@@ -1148,9 +1109,8 @@ class BCH(_CyclicCode):
         return self._is_narrow_sense
 
     @property
-    @extend_docstring(
-        _CyclicCode.is_systematic,
-        {},
+    @extend_docstring(_CyclicCode.is_systematic)
+    def is_systematic(self) -> bool:
         r"""
         Examples:
             Construct a non-primitive $\textrm{BCH}(13, 4)$ systematic code over $\mathrm{GF}(3)$.
@@ -1169,9 +1129,7 @@ class BCH(_CyclicCode):
                 assert not bch.is_systematic
                 bch.G
                 bch.generator_poly
-        """,
-    )
-    def is_systematic(self) -> bool:
+        """
         return super().is_systematic
 
 
