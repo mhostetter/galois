@@ -43,7 +43,6 @@ def test_saved_python_ufunc():
 
 
 def test_saved_python_function():
-
     first = galois.GF(11, compile="python-calculate")
     second = galois.GF(13, compile="python-calculate")
     try:
@@ -55,3 +54,44 @@ def test_saved_python_function():
     finally:
         first.compile("auto")
         second.compile("auto")
+
+
+def test_concurrent_kernel_build(monkeypatch):
+    field = galois.GF(107, compile="jit-calculate")
+    monkeypatch.setattr(field, "_calculate_cache", {})
+    with ThreadPoolExecutor(4) as pool:
+        kernels = list(pool.map(lambda _: field._multiply.ufunc, range(8)))
+    assert all(kernel is kernels[0] for kernel in kernels)
+    assert kernels[0](106, 106) == 1
+    field.compile("auto")
+
+
+def test_mode_round_trip():
+    field = galois.GF(109, compile="jit-lookup")
+    lookup = field._multiply.ufunc
+    field.compile("jit-calculate")
+    calculate = field._multiply.ufunc
+    field.compile("python-calculate")
+    python = field._multiply.ufunc
+    field.compile("jit-lookup")
+    assert field._multiply.ufunc is lookup
+    assert lookup is not calculate and calculate is not python
+    assert lookup(108, 108) == calculate(108, 108) == python(108, 108) == 1
+
+
+def test_fft_shared_kernel():
+    field = galois.GF(17, compile="jit-lookup")
+    assert field._fft.function is field._ifft.function
+
+
+@pytest.mark.parametrize("order", [17, 2147483647])
+def test_prime_convolution_accumulator(order):
+    field = galois.GF(order, compile="jit-calculate")
+    try:
+        a = field([order - 1] * 4)
+        c = np.convolve(a, a)
+        assert type(c) is field
+        assert c.dtype == a.dtype
+        assert c.tolist() == [1, 2, 3, 4, 3, 2, 1]
+    finally:
+        field.compile("auto")
