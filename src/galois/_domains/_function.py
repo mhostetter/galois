@@ -71,15 +71,20 @@ class convolve_jit(Function):
             raise ValueError(f"Operation 'convolve' currently only supports mode of 'full', not {mode!r}.")
         dtype = a.dtype
 
-        mode = self.field.ufunc_mode
-        if mode != "python-calculate":
-            c = self.resolve(mode)(a.astype(np.int64), b.astype(np.int64))
-            c = c.astype(dtype)
+        # Skip specialization altogether when native integer convolution is exact.
+        # Nested compiled callers still need the general kernel below.
+        p = self.field.characteristic
+        if self.field._is_prime_field and min(a.size, b.size) * (p - 1) ** 2 <= np.iinfo(np.int64).max:
+            c = np.convolve(np.asarray(a, dtype=np.int64), np.asarray(b, dtype=np.int64))
+            c %= p
         else:
-            c = self.resolve(mode)(a.view(np.ndarray), b.view(np.ndarray))
-        c = self.field._view(c)
+            ufunc_mode = self.field.ufunc_mode
+            if ufunc_mode == "python-calculate":
+                c = self.resolve(ufunc_mode)(a.view(np.ndarray), b.view(np.ndarray))
+            else:
+                c = self.resolve(ufunc_mode)(a.astype(np.int64), b.astype(np.int64))
 
-        return c
+        return self.field._view(c.astype(dtype, copy=False))
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
@@ -343,6 +348,10 @@ class ifft_jit(fft_jit):
     """
 
     _direction = "backward"
+
+    def _cache_key(self, mode):
+        # Direction only changes the root supplied by the Python wrapper.
+        return fft_jit, mode
 
 
 ###############################################################################
