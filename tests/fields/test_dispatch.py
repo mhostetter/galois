@@ -32,14 +32,18 @@ def restore_modes():
 
 def test_lookup_build_failure(monkeypatch):
     field = galois.GF(101, compile="jit-calculate")
+    monkeypatch.setattr(field, "_tables", None)
+    monkeypatch.setattr(field, "_lookup_kernel_cache", {})
+    monkeypatch.setattr(field, "_ufunc_mode", field.ufunc_mode)
     with monkeypatch.context() as patch:
-        patch.setattr(field, "_tables", None)
         patch.setattr(field, "_primitive_element", 1)
         with pytest.raises(RuntimeError):
             field.compile("jit-lookup")
         assert field.ufunc_mode == "jit-calculate"
         assert field._tables is None
+        assert not field._lookup_kernel_cache
     field.compile("jit-lookup")
+    assert field._tables is not None
     assert int(field(11) ** 2) == 20
 
 
