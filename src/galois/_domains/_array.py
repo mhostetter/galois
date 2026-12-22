@@ -123,15 +123,10 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
     _FUNCTIONS_REQUIRING_VIEW = frozenset({np.concatenate, np.broadcast_to, np.trace})
 
     @classmethod
-    def _assign_operations(cls):
+    def _register_operations(cls):
         """
         Bind operations once during class construction, before the factory publishes the domain.
         """
-        if cls.order == 0:
-            # ArrayMeta reserves order zero for abstract classes.
-            return
-
-        cls._assign_ufuncs()
         cls._native = UFunc(cls)
         cls._ufuncs = {
             np.add: cls._add,

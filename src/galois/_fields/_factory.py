@@ -22,7 +22,6 @@ from ._array import FieldArray
 from ._gf2 import GF2
 from ._meta import FieldArrayMeta
 from ._primitive_element import is_primitive_element, primitive_element
-from ._ufunc import UFuncMixin_2_m, UFuncMixin_p_1, UFuncMixin_p_m
 
 
 @overload
@@ -355,7 +354,7 @@ def _GF_prime(
     else:
         field = types.new_class(
             name,
-            bases=(FieldArray, UFuncMixin_p_1),
+            bases=(FieldArray,),
             kwds={
                 "p": p,
                 "m": 1,
@@ -454,11 +453,9 @@ def _GF_extension(
     if verify_element and not is_primitive_element(alpha, irreducible_poly_):
         raise ValueError(f"Argument 'primitive_element' must be a multiplicative generator of {name}, {alpha} is not.")
 
-    ufunc_mixin = UFuncMixin_2_m if p == 2 else UFuncMixin_p_m
-
     field = types.new_class(
         name,
-        bases=(FieldArray, ufunc_mixin),
+        bases=(FieldArray,),
         kwds={
             "p": p,
             "m": m,

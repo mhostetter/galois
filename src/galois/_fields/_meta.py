@@ -13,6 +13,7 @@ from .._domains._array import ArrayMeta
 from .._modular import totatives
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str
+from ._arithmetic import configure_arithmetic
 from ._normal_element import normal_element as get_normal_element
 from ._normal_element import normal_elements as get_normal_elements
 
@@ -46,6 +47,12 @@ class FieldArrayMeta(ArrayMeta):
             cls._is_prime_field = False
             cls._prime_subfield = kwargs["prime_subfield"]  # Must be provided
             cls._order_str = f"{cls._characteristic}^{cls._degree}"
+
+        # Prime fields are their own coefficient field. Bind operations before constructing the polynomial.
+        if cls.order != 0:
+            cls._assign_ufuncs()
+            configure_arithmetic(cls)
+            cls._register_operations()
 
         # Construct the irreducible polynomial from its integer representation
         cls._irreducible_poly = Poly(cls._irreducible_poly_int, field=cls._prime_subfield)
