@@ -157,3 +157,71 @@ for p in map(int, sys.argv[1:]):
 """
     for orders in [("11", "13"), ("13", "11")]:
         subprocess.run([sys.executable, "-c", code, *orders], env=env, check=True)
+
+
+@pytest.mark.parametrize(
+    "op",
+    [
+        np.add,
+        np.subtract,
+        np.negative,
+        np.multiply,
+        np.reciprocal,
+        np.divide,
+        np.floor_divide,
+        np.remainder,
+        np.divmod,
+        np.power,
+        np.square,
+        np.sqrt,
+        np.matmul,
+        np.log,
+    ],
+)
+def test_incompatible_output(op):
+    field = galois.GF(11)
+    a = field([4, 0])
+    args = (a,) if op.nin == 1 else (a, 2 if op is np.power else field.Ones(2))
+    out = galois.GF(2).Ones(2)
+    q = field.Ones(2)
+    with pytest.raises(TypeError):
+        op(*args, out=(q, out) if op.nout == 2 else out)
+    assert out.tolist() == q.tolist() == [1, 1]
+
+
+def test_output_representation():
+    field = galois.GF(16)
+    for other in (galois.GF(16, primitive_element=4), galois.GF(16, irreducible_poly=25), galois.GF(2**100)):
+        out = other.Ones(2)
+        with pytest.raises(TypeError):
+            np.add(field.Ones(2), field.Ones(2), out=out)
+        assert out.tolist() == [1, 1]
+    a = galois.GF(11)([4, 0])
+    for op in (np.negative, np.positive, np.square):
+        with pytest.raises(TypeError):
+            op(np.array([12, 13]), out=a)
+    with pytest.raises(ValueError):
+        np.bitwise_or(a, 15, out=a)
+    assert a.tolist() == [4, 0]
+
+
+def test_plain_output():
+    field = galois.GF(11)
+    a = field([4, 0])
+    for dtype in (np.int8, np.uint64, np.int64, object):
+        storage = np.ones(4, dtype=dtype)
+        out = storage[::2]
+        assert np.add(a, a, out=out) is out
+        assert storage.tolist() == [8, 1, 0, 1]
+        out.flags.writeable = False
+        with pytest.raises(ValueError):
+            np.add(a, a, out=out)
+    scalar = field(0, dtype=np.int64)
+    assert np.add(a[0], a[0], out=scalar) is scalar
+    assert int(scalar) == 8
+    b = galois.GF(256)([1, 2])
+    for dtype in (float, bool, np.int8):
+        out = np.ones(2, dtype=dtype)
+        with pytest.raises(TypeError):
+            np.add(b, b, out=out, casting="unsafe")
+        assert out.tolist() == [1, 1]
