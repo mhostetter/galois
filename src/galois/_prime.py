@@ -600,7 +600,7 @@ def miller_rabin_primality_test(n: int, a: int = 2, rounds: int = 1) -> bool:
     assert 2**s * r == n - 1
 
     initial_a = a
-    bases = (p for p in PRIMES if p != initial_a)
+    bases = (p for p in PRIMES if p not in (initial_a, n))
 
     for _ in range(rounds):
         y = pow(a, r, n)
