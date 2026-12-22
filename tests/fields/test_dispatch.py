@@ -599,7 +599,7 @@ def test_bitwise_or_at():
     assert x.tolist() == [1, 1, 1]
 
 
-@pytest.mark.parametrize("order", [2, 11, 16, 9])
+@pytest.mark.parametrize("order", [2, 3, 11, 16, 256, 9, 243])
 def test_arithmetic_selection(order):
     field = galois.GF(order)
     for mode in field.ufunc_modes:
@@ -708,3 +708,17 @@ def test_prime_arithmetic_tables(order):
         inverses = np.array([next(i for i in range(order) if i * v % order == 1) for v in x[1:]])
         assert np.array_equal(a[1:] ** -1, inverses)
         assert np.array_equal(a[:, None] / a[1:], x[:, None] * inverses % order)
+
+
+def test_saved_division_dependencies(monkeypatch):
+    field = galois.GF(11, compile="jit-lookup")
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    # Request a mode different from the active one, including for nested builds.
+    multiply = Mock(wraps=field._multiply.resolve)
+    monkeypatch.setattr(field._multiply, "resolve", multiply)
+    divide = field._divide.resolve("python-calculate")
+    multiply.assert_called_with("python-calculate")
+    field.compile("jit-calculate")
+    assert divide(7, 8) == 5
+    with pytest.raises(ZeroDivisionError):
+        divide(1, 0)
