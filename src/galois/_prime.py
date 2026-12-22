@@ -336,6 +336,7 @@ MERSENNE_EXPONENTS = [
     74207281,  # Found Jan 07, 2016 by Curtis Cooper
     77232917,  # Found Dec 26, 2017 by Jon Pace
     82589933,  # Found Dec 07, 2018 by Patrick Laroche
+    136279841,  # Found Oct 12, 2024 by Luke Durant
 ]
 
 
