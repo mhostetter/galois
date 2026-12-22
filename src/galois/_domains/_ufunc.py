@@ -223,8 +223,8 @@ class UFunc(Dispatcher):
             else:
                 kwargs["out"] = (self.field.Zeros(shape, dtype=meta["dtype"]),)
 
-    def _validate_outputs(self, ufunc, outputs, meta):
-        if len(meta["non_field_operands"]) == len(meta["operands"]):
+    def _validate_outputs(self, ufunc, outputs, inputs):
+        if not any(isinstance(x, self.field) for x in inputs):
             raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.field!r} input.")
         for out in outputs:
             if out is None:
@@ -241,9 +241,6 @@ class UFunc(Dispatcher):
                 maximum = self.field.order - (2 if self._INTEGER_OUTPUT else 1)
                 if out.dtype.kind not in "iu" or np.iinfo(out.dtype).max < maximum:
                     raise TypeError(f"Output dtype {out.dtype} must represent integers from 0 to {maximum}.")
-            # Numba can ignore output strides when buffering narrower inputs for an int64 loop.
-            if out.dtype == np.int64 and not out.flags.c_contiguous:
-                meta["mode"] = "python-calculate"
             if not out.flags.writeable:
                 raise ValueError("The output array is read-only.")
 
@@ -652,7 +649,11 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
             }
             dispatcher = getattr(field, field._OVERRIDDEN_UFUNCS[ufunc])
             if "out" in kwargs:
-                dispatcher._validate_outputs(ufunc, kwargs["out"], meta)
+                dispatcher._validate_outputs(ufunc, kwargs["out"], inputs)
+                # Numba can ignore output strides when buffering narrower inputs for an int64 loop.
+                for out in kwargs["out"]:
+                    if out is not None and out.dtype == np.int64 and not out.flags.c_contiguous:
+                        meta["mode"] = "python-calculate"
             if "where" in kwargs and method in ("__call__", "outer") and dispatcher._MASKED_FALLBACK:
                 dispatcher._prepare_mask(method, inputs, kwargs, meta)
             if "out" in kwargs:
@@ -665,7 +666,9 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
 
             # Need to set the intermediate dtype for reduction operations or an error will be thrown. We
             # use the largest valid dtype for this field.
-            if method in ["reduce"]:
+            if method == "reduce":
+                if kwargs.get("initial") is not None:
+                    kwargs["initial"] = int(field(kwargs["initial"]))
                 kwargs["dtype"] = field.dtypes[-1]
 
             return dispatcher(ufunc, method, inputs, kwargs, meta)
@@ -686,18 +689,23 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
         ]:
             kwargs["casting"] = "unsafe"
 
-        # Native ufuncs can produce values outside the field. Validate before committing writes.
+        # Native bit operations can leave the field. Stage writes until the result is validated.
         destination = None
-        for out in kwargs.get("out", ()):
-            if isinstance(out, UFuncMixin):
-                if (
-                    type(out) is not field
-                    or ufunc not in field._UFUNCS_REQUIRING_VIEW
-                    or not isinstance(inputs[0], field)
-                ):
-                    raise TypeError(f"Cannot write {ufunc.__name__!r} into {type(out)!r}.")
-                destination = out
-                kwargs["out"] = (np.asarray(out).copy(),)
+        as_field = ufunc in field._UFUNCS_REQUIRING_VIEW
+        if "out" in kwargs:
+            if as_field:
+                UFunc(field)._validate_outputs(ufunc, kwargs["out"], inputs)
+                out = kwargs["out"][0]
+                if isinstance(out, field):
+                    destination = out
+                    kwargs["out"] = (np.asarray(out).copy(),)
+                else:
+                    as_field = False
+            elif any(isinstance(out, UFuncMixin) for out in kwargs["out"]):
+                raise TypeError(f"Cannot write {ufunc.__name__!r} into a field array.")
+        elif as_field and "where" in kwargs and method in ("__call__", "outer"):
+            shape = UFunc._broadcast_shape(method, inputs, kwargs["where"])
+            kwargs["out"] = (np.zeros(shape, dtype=self.dtype),)
         if method == "at" and isinstance(inputs[0], field):
             destination = inputs[0]
             inputs = (np.asarray(destination).copy(), *inputs[1:])
@@ -707,8 +715,8 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
         if destination is not None:
             destination[...] = inputs[0] if method == "at" else output
             return None if method == "at" else destination
-        if ufunc in field._UFUNCS_REQUIRING_VIEW and output is not None:
-            output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
+        if as_field and output is not None:
+            output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
 
         return output
 

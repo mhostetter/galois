@@ -456,3 +456,19 @@ def test_convolution_boundary(monkeypatch):
     for domain in (field, galois.GF(9), galois.GF(2**100)):
         with pytest.raises(ValueError):
             np.convolve(domain([]), domain.Ones(3))
+
+
+def test_native_masks_and_initial(mode_field):
+    a = mode_field([4, 0])
+    assert np.positive(a, where=[True, False]).tolist() == [4, 0]
+    out = np.zeros(2, dtype=np.int64)
+    assert np.positive(a, out=out) is out
+    with pytest.raises(ValueError):
+        np.bitwise_or(a, 15)
+    with pytest.raises(ValueError):
+        np.bitwise_or.at(a, [0], 15)
+    assert a.tolist() == [4, 0]
+    scalar = mode_field(1)
+    with pytest.raises(ValueError):
+        np.add.reduce(a[:0], initial=12, out=scalar)
+    assert scalar == 1
