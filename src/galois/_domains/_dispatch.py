@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from functools import wraps
 from threading import RLock
-from typing import Callable
+from typing import Callable, Hashable
 
 from typing_extensions import Literal
 
@@ -48,7 +48,7 @@ class Dispatcher:
     def __init__(self, field):
         self.field = field
 
-    def _cache_key(self, mode: ExecutionMode) -> object:
+    def _cache_key(self, mode: ExecutionMode) -> Hashable:
         return type(self), mode
 
     def resolve(self, mode: ExecutionMode) -> Callable:
@@ -60,7 +60,7 @@ class Dispatcher:
         return kernel
 
     @synchronized_build
-    def _build(self, cache: dict, key: tuple, mode: ExecutionMode) -> Callable:
+    def _build(self, cache: dict, key: Hashable, mode: ExecutionMode) -> Callable:
         # Another thread may have built the kernel while we waited.
         if key not in cache:
             cache[key] = self._make_kernel(mode)
