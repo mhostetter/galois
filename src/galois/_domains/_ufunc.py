@@ -19,6 +19,8 @@ from ._dispatch import Dispatcher, ExecutionMode
 from ._linalg import matmul_jit
 from ._meta import ArrayMeta
 
+_NUMPY_121 = np.lib.NumpyVersion(np.__version__) < "1.22.0"
+
 if TYPE_CHECKING:
     from ._array import Array
 
@@ -211,7 +213,7 @@ class UFunc(Dispatcher):
                 raise ValueError(f"Output shape {out.shape} does not match the broadcast shape {shape}.")
         return shape
 
-    def _prepare_mask(self, method, inputs, kwargs, meta):
+    def _call_masked(self, ufunc, method, inputs, kwargs, meta):
         # Numba vectorize rejects NumPy's masked iterator. Native overrides already support it.
         if self.override is None:
             meta["mode"] = "python-calculate"
@@ -222,6 +224,18 @@ class UFunc(Dispatcher):
                 kwargs["out"] = (np.zeros(shape, dtype=dtype),)
             else:
                 kwargs["out"] = (self.field.Zeros(shape, dtype=meta["dtype"]),)
+
+        out = kwargs["out"][0]
+        meta["out"] = out
+        # NumPy 1.21.0 can segfault casting masked frompyfunc results into numeric
+        # buffers, even for ordinary broadcast calls with explicitly reshaped inputs.
+        if _NUMPY_121 and self.override is None and out.dtype != np.object_:
+            buffer = np.zeros(out.shape, dtype=object)
+            kwargs["out"] = (buffer,)
+            self(ufunc, method, inputs, kwargs, meta)
+            np.copyto(np.asarray(out), buffer, where=kwargs["where"], casting="unsafe")
+            return out
+        return self(ufunc, method, inputs, kwargs, meta)
 
     def _validate_outputs(self, ufunc, outputs, inputs, meta=None):
         if not isinstance(inputs[0], self.field) and not any(isinstance(x, self.field) for x in inputs[1:]):
@@ -397,10 +411,12 @@ class divmod_ufunc(UFunc):
             quotient = self.field.Zeros(shape, dtype=meta["dtype"])
         kwargs["out"] = (quotient,)
         meta["out"] = quotient
-        if "where" in kwargs:
-            meta["mode"] = "python-calculate"
         # Read both operands before clearing the remainder, which may alias either one.
-        q = self.field._divide(np.divide, method, inputs, kwargs, meta)
+        divide = self.field._divide
+        if "where" in kwargs:
+            q = divide._call_masked(np.divide, method, inputs, kwargs, meta)
+        else:
+            q = divide(np.divide, method, inputs, kwargs, meta)
         r = self.field._remainder.zeros(shape, meta["dtype"], remainder, where)
         return q, r
 
@@ -655,15 +671,14 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
             dispatcher = getattr(field, field._OVERRIDDEN_UFUNCS[ufunc])
             if "out" in kwargs:
                 dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
-            if "where" in kwargs and method in ("__call__", "outer") and dispatcher._MASKED_FALLBACK:
-                dispatcher._prepare_mask(method, inputs, kwargs, meta)
-            if "out" in kwargs:
                 meta["out"] = kwargs["out"][0]
 
             # Set all ufuncs with "casting" keyword argument to "unsafe" so we can cast unsigned integers
             # to integers. We know this is safe because we already verified the inputs.
             if method not in ["reduce", "accumulate", "at", "reduceat"]:
                 kwargs["casting"] = "unsafe"
+                if "where" in kwargs and dispatcher._MASKED_FALLBACK:
+                    return dispatcher._call_masked(ufunc, method, inputs, kwargs, meta)
 
             # Need to set the intermediate dtype for reduction operations or an error will be thrown. We
             # use the largest valid dtype for this field.
