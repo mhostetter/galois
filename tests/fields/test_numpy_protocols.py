@@ -86,3 +86,40 @@ def test_foreign_array_function():
             return sentinel
 
     assert np.stack((galois.GF2([1]), Foreign())) is sentinel
+
+
+def test_domain_registration():
+    fields = [galois.GF(order) for order in (2, 11, 13, 16, 256, 9, 3**5, 2**100)]
+    assert fields[0] is galois.GF2
+    for field in fields:
+        assert galois.GF(field.order) is field
+    fields.extend([galois.GF(16, primitive_element=4), galois.GF(16, irreducible_poly=25)])
+
+    assert len({id(field._functions) for field in fields}) == len(fields)
+    assert len({id(field._ufuncs) for field in fields}) == len(fields)
+    for field in fields:
+        for operation in (*field._functions.values(), *field._ufuncs.values()):
+            assert operation.field is field
+        assert field._ufuncs[np.multiply] is field._multiply
+        assert field._ufuncs[np.floor_divide] is field._ufuncs[np.true_divide]
+        assert field._functions[np.convolve] is field._convolve
+        a = field([1, 1])
+        assert type(a * a) is field
+        assert np.convolve(a, a).tolist() == [1, 2 % field.characteristic, 1]
+
+
+def test_registration_across_modes():
+    field = galois.GF(11)
+    previous = field.ufunc_mode
+    functions, ufuncs = field._functions, field._ufuncs
+    multiply, dot = ufuncs[np.multiply], functions[np.dot]
+    a = field([7, 8])
+    try:
+        for mode in field.ufunc_modes:
+            field.compile(mode)
+            assert (a * a).tolist() == [5, 9]
+            assert a.dot(a) == 3
+            assert field._functions is functions and functions[np.dot] is dot
+            assert field._ufuncs is ufuncs and ufuncs[np.multiply] is multiply
+    finally:
+        field.compile(previous)
