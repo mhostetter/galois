@@ -570,3 +570,25 @@ def test_reduction_aliases(mode_field):
     b = field([2**85, 1])
     assert np.add.accumulate(b, out=b) is b
     assert b.tolist() == [2**85, 2**85 + 1]
+
+
+@pytest.mark.parametrize("op, invalid, valid", [(np.left_shift, 1, 0), (np.bitwise_or, 0b10, 1)])
+def test_invalid_bitwise_results(op, invalid, valid):
+    # Issue #509
+    x = galois.GF2([1, 0, 1])
+    with pytest.raises(ValueError):
+        op(x, invalid)
+    with pytest.raises(ValueError):
+        op(x, invalid, out=x)
+    assert x.tolist() == [1, 0, 1]
+    assert op(x, valid, out=x) is x
+    assert x.tolist() == [1, valid, 1]
+
+
+def test_bitwise_or_at():
+    x = galois.GF2([1, 0, 1])
+    with pytest.raises(ValueError):
+        np.bitwise_or.at(x, [0], 0b10)
+    assert x.tolist() == [1, 0, 1]
+    np.bitwise_or.at(x, [1], 1)
+    assert x.tolist() == [1, 1, 1]
