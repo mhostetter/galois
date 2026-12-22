@@ -91,4 +91,5 @@ for order in (256, 27, 2**100):
     assert extension.prime_subfield is galois.GF(extension.characteristic)
     assert int(extension(1) * extension(2)) == 2
 """
-    subprocess.run([sys.executable, "-c", code], check=True)
+    # Allow cold Numba compilation on slow CI workers while bounding initialization deadlocks.
+    subprocess.run([sys.executable, "-c", code], check=True, timeout=300)
