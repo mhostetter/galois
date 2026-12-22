@@ -78,6 +78,31 @@ def test_native_dispatch():
         np.sin(a)
 
 
+def test_insert_values():
+    field = galois.GF(9)
+    a = field([0, 1])
+    for result in (np.insert(a, 1, "1"), np.insert(a, 1, values="1"), np.insert(a, obj=1, values=1)):
+        assert type(result) is field
+        assert result.tolist() == [0, 1, 1]
+
+    options = {"obj": 1, "values": ["x"]}
+    assert np.insert(a, **options).tolist() == [0, 3, 1]
+    assert options == {"obj": 1, "values": ["x"]}
+    assert a.tolist() == [0, 1]
+
+
+def test_insert_invalid_arguments():
+    a = galois.GF(9)([0, 1])
+    with pytest.raises(ValueError):
+        np.insert(a, 1, 9)
+    with pytest.raises(ValueError):
+        np.insert(a, obj=1, values=9)
+    with pytest.raises(TypeError):
+        np.insert(a, 1)
+    with pytest.raises(TypeError):
+        np.insert(a, 1, 1, values=1)
+
+
 @pytest.mark.parametrize("operation", [np.stack, np.concatenate])
 def test_foreign_array_function(operation):
     sentinel = object()
