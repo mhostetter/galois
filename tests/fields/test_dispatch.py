@@ -33,12 +33,12 @@ def restore_modes():
 def test_lookup_build_failure(monkeypatch):
     field = galois.GF(101, compile="jit-calculate")
     with monkeypatch.context() as patch:
-        patch.setattr(field, "_EXP", field._EXP[:0])
+        patch.setattr(field, "_tables", None)
         patch.setattr(field, "_primitive_element", 1)
         with pytest.raises(RuntimeError):
             field.compile("jit-lookup")
         assert field.ufunc_mode == "jit-calculate"
-        assert field._EXP.size == 0
+        assert field._tables is None
     field.compile("jit-lookup")
     assert int(field(11) ** 2) == 20
 
@@ -156,6 +156,7 @@ def test_generator_cache_sharing():
     first = galois.GF(16, compile="jit-lookup")
     second = galois.GF(16, primitive_element=int(first.primitive_element**2), compile="jit-lookup")
     assert first is not second
+    assert first._tables is not second._tables
     assert first._multiply.jit_calculate is second._multiply.jit_calculate
     assert first._multiply.jit_lookup is not second._multiply.jit_lookup
     assert np.log(first.primitive_element) == 1
@@ -345,7 +346,7 @@ def test_masked_arithmetic(mode_field):
 def test_mode_switch_during_execution():
     field = galois.GF(11)
     modes = field.ufunc_modes
-    saved = [field._multiply.resolve(mode) for mode in modes if mode != "jit-lookup" or field._EXP.size]
+    saved = [field._multiply.resolve(mode) for mode in modes if mode != "jit-lookup" or field._tables is not None]
     a = field([7, 8])
     barrier = Barrier(4, timeout=30)
 
