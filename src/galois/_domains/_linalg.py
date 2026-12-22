@@ -1,6 +1,5 @@
 """
-A module that contains Array mixin classes that override NumPy linear algebra functions. Additional functions not
-included in NumPy are also included.
+Linear algebra operations on algebraic arrays.
 """
 
 from __future__ import annotations
@@ -13,7 +12,8 @@ import numpy as np
 from numba import int64
 
 from .._helper import verify_isinstance
-from ._function import Function, FunctionMixin
+from ._function import Function
+from ._meta import ArrayMeta
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 
@@ -28,7 +28,7 @@ def _write_product(result: Array, out, *, strict=False, core_dims=0) -> Array:
     if out is None:
         return result
     verify_isinstance(out, np.ndarray)
-    if isinstance(out, LinalgFunctionMixin) and type(out) is not type(result):
+    if isinstance(type(out), ArrayMeta) and type(out) is not type(result):
         raise TypeError("The output must belong to the same field as the inputs.")
     if strict and (out.shape != result.shape or out.dtype != result.dtype or not out.flags.c_contiguous):
         raise ValueError("The dot output must have the result shape and dtype and be C-contiguous.")
@@ -602,53 +602,3 @@ class solve_jit(Function):
             raise ValueError(f"Incompatible shapes for solve: {A.shape} and {b.shape}.")
         X = _solve(A, b[..., None] if vector else b)
         return X[..., 0] if vector else X
-
-
-###############################################################################
-# Array mixin class
-###############################################################################
-
-
-class LinalgFunctionMixin(FunctionMixin):
-    """
-    A mixin base class that overrides NumPy linear algebra functions to perform self.field arithmetic (+, -, *, /),
-    using *only* explicit calculation.
-    """
-
-    _OVERRIDDEN_FUNCTIONS = {
-        **FunctionMixin._OVERRIDDEN_FUNCTIONS,
-        **{
-            np.dot: "_dot",
-            np.vdot: "_vdot",
-            np.inner: "_inner",
-            np.outer: "_outer",
-            np.kron: "_kron",
-            # np.tensordot: "_tensordot",
-            np.linalg.det: "_det",
-            np.linalg.matrix_rank: "_matrix_rank",
-            np.linalg.solve: "_solve",
-            np.linalg.inv: "_inv",
-        },
-    }
-
-    _dot: Function
-    _vdot: Function
-    _inner: Function
-    _outer: Function
-    _kron: Function
-    _det: Function
-    _matrix_rank: Function
-    _solve: Function
-    _inv: Function
-
-    def __init_subclass__(cls) -> None:
-        super().__init_subclass__()
-        cls._dot = dot_jit(cls)
-        cls._vdot = vdot_jit(cls)
-        cls._inner = inner_jit(cls)
-        cls._outer = outer_jit(cls)
-        cls._kron = kron_jit(cls)
-        cls._det = det_jit(cls)
-        cls._matrix_rank = matrix_rank_jit(cls)
-        cls._solve = solve_jit(cls)
-        cls._inv = inv_jit(cls)

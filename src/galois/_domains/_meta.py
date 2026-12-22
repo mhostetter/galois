@@ -65,7 +65,7 @@ class ArrayMeta(abc.ABCMeta):
         cls._element_fixed_width = None
         cls._element_fixed_width_counter = 0
 
-        cls._assign_ufuncs()
+        cls._assign_operations()
 
     def __repr__(cls) -> str:
         if cls.order == 0:
@@ -102,8 +102,8 @@ class ArrayMeta(abc.ABCMeta):
             dtypes = [np.object_]
         return dtypes
 
-    def _assign_ufuncs(cls):
-        # This will be implemented in UFuncMixin and its children
+    def _assign_operations(cls):
+        # Only Array subclasses register NumPy operations.
         return
 
     ###############################################################################
