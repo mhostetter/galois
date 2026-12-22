@@ -2,8 +2,15 @@
 Synchronization shared by domain factories and kernel builders.
 """
 
+from __future__ import annotations
+
 from functools import wraps
 from threading import RLock
+from typing import Callable
+
+from typing_extensions import Literal
+
+ExecutionMode = Literal["jit-lookup", "jit-calculate", "python-calculate"]
 
 # Building a kernel can recursively request other kernels or a prime subfield.
 # Only construction and mode changes need synchronization. Never lock execution.
@@ -26,17 +33,26 @@ def synchronized_build(func):
 class Dispatcher:
     """
     Cache kernels by dispatcher type and execution mode within the owning domain.
-    Dependencies must use the same mode snapshot as the outer operation.
+    Every captured value affecting arithmetic must be determined by the cache owner,
+    the key, or explicit runtime arguments. Override _cache_key for additional dependencies,
+    such as the extension field of a BCH decoder. Lookup tables belong to one domain.
+    Fields may share calculation caches across generators only when their defining
+    arithmetic agrees and any generator dependence is supplied at runtime.
+
+    Bind nested dependencies using the selected mode, so a later class configuration
+    change cannot affect a resolved callable. Recursive builds take a reentrant lock
+    and publish only completed kernels. Warm calls need no lock. These process-local
+    caches are independent of optional Numba disk caching for self-contained kernels.
     """
 
     def __init__(self, field):
         self.field = field
 
-    def _cache_key(self, mode):
+    def _cache_key(self, mode: ExecutionMode) -> tuple:
         return type(self), mode
 
-    def resolve(self, mode):
-        cache = self.field._kernel_cache if mode == "jit-lookup" else self.field._calculate_cache
+    def resolve(self, mode: ExecutionMode) -> Callable:
+        cache = self.field._lookup_kernel_cache if mode == "jit-lookup" else self.field._calculate_kernel_cache
         key = self._cache_key(mode)
         kernel = cache.get(key)
         if kernel is None:
@@ -44,11 +60,11 @@ class Dispatcher:
         return kernel
 
     @synchronized_build
-    def _build(self, cache, key, mode):
+    def _build(self, cache: dict, key: tuple, mode: ExecutionMode) -> Callable:
         # Another thread may have built the kernel while we waited.
         if key not in cache:
             cache[key] = self._make_kernel(mode)
         return cache[key]
 
-    def _make_kernel(self, mode):
+    def _make_kernel(self, mode: ExecutionMode) -> Callable:
         raise NotImplementedError

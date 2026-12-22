@@ -15,7 +15,7 @@ import numba
 import numpy as np
 from typing_extensions import Literal
 
-from ._dispatch import Dispatcher
+from ._dispatch import Dispatcher, ExecutionMode
 from ._linalg import matmul_jit
 from ._meta import ArrayMeta
 
@@ -58,14 +58,14 @@ class UFunc(Dispatcher):
     def ufunc(self):
         return self.resolve(self.field.ufunc_mode)
 
-    def resolve(self, mode):
+    def resolve(self, mode: ExecutionMode) -> Callable:
         if self.override is not None:
             return self.override
         if mode == "jit-lookup" and self.always_calculate:
             mode = "jit-calculate"
         return super().resolve(mode)
 
-    def _make_kernel(self, mode):
+    def _make_kernel(self, mode: ExecutionMode) -> Callable:
         unary = self.type == "unary"
         if mode == "python-calculate":
             kernel = np.frompyfunc(self._make_calculate(True), 1 if unary else 2, 1)
@@ -98,7 +98,7 @@ class UFunc(Dispatcher):
         """
         return self.call_only(self.field.ufunc_mode)
 
-    def call_only(self, mode):
+    def call_only(self, mode: ExecutionMode) -> Callable:
         if self.override is not None and mode == "python-calculate":
             return lambda *args, **kwargs: self.override(*args, **kwargs, dtype=np.object_)
         return self.resolve(mode)

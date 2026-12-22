@@ -52,8 +52,8 @@ class ArrayMeta(abc.ABCMeta):
 
         # Lookup kernels capture this domain's tables. Explicit calculations may
         # be shared by subclasses with identical arithmetic.
-        cls._kernel_cache = {}
-        cls._calculate_cache = {}
+        cls._lookup_kernel_cache = {}
+        cls._calculate_kernel_cache = {}
 
         cls._EXP = np.array([], dtype=cls._dtypes[-1])
         cls._LOG = np.array([], dtype=cls._dtypes[-1])

@@ -61,7 +61,7 @@ def test_saved_python_function():
 
 def test_concurrent_kernel_build(monkeypatch):
     field = galois.GF(107, compile="jit-calculate")
-    monkeypatch.setattr(field, "_calculate_cache", {})
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
     with ThreadPoolExecutor(4) as pool:
         kernels = list(pool.map(lambda _: field._multiply.ufunc, range(8)))
     assert all(kernel is kernels[0] for kernel in kernels)

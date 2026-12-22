@@ -35,7 +35,7 @@ class FieldArrayMeta(ArrayMeta):
         super().__init__(name, bases, namespace, **kwargs)
         # Explicit arithmetic is independent of the choice of generator.
         key = (cls._characteristic, cls._degree, cls._irreducible_poly_int)
-        cls._calculate_cache = FieldArrayMeta._calculation_caches.setdefault(key, {})
+        cls._calculate_kernel_cache = FieldArrayMeta._calculation_caches.setdefault(key, {})
         cls._is_primitive_poly: bool = kwargs.get("is_primitive_poly", None)
 
         if cls._degree == 1:
