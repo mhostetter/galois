@@ -223,24 +223,26 @@ class UFunc(Dispatcher):
             else:
                 kwargs["out"] = (self.field.Zeros(shape, dtype=meta["dtype"]),)
 
-    def _validate_outputs(self, ufunc, outputs, inputs):
-        if not any(isinstance(x, self.field) for x in inputs):
+    def _validate_outputs(self, ufunc, outputs, inputs, meta=None):
+        if not isinstance(inputs[0], self.field) and not any(isinstance(x, self.field) for x in inputs[1:]):
             raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.field!r} input.")
         for out in outputs:
             if out is None:
                 continue
-            if not isinstance(out, np.ndarray):
+            if type(out) is self.field and not self._INTEGER_OUTPUT:
+                pass
+            elif not isinstance(out, np.ndarray):
                 raise TypeError("The output must be a NumPy array.")
-            if isinstance(out, UFuncMixin):
-                if self._INTEGER_OUTPUT or type(out) is not self.field:
-                    expected = "an ordinary integer array" if self._INTEGER_OUTPUT else repr(self.field)
-                    raise TypeError(
-                        f"Operation {ufunc.__name__!r} requires output of type {expected}, not {type(out)!r}."
-                    )
+            elif isinstance(out, UFuncMixin):
+                expected = "an ordinary integer array" if self._INTEGER_OUTPUT else repr(self.field)
+                raise TypeError(f"Operation {ufunc.__name__!r} requires output of type {expected}, not {type(out)!r}.")
             elif out.dtype.kind != "O":
                 maximum = self.field.order - (2 if self._INTEGER_OUTPUT else 1)
                 if out.dtype.kind not in "iu" or np.iinfo(out.dtype).max < maximum:
                     raise TypeError(f"Output dtype {out.dtype} must represent integers from 0 to {maximum}.")
+            # Numba can ignore output strides when buffering narrower inputs for an int64 loop.
+            if not out.flags.c_contiguous and meta is not None and out.dtype == np.int64:
+                meta["mode"] = "python-calculate"
             if not out.flags.writeable:
                 raise ValueError("The output array is read-only.")
 
@@ -248,13 +250,16 @@ class UFunc(Dispatcher):
         # Strip domain types to prevent recursive NumPy dispatch.
         inputs = [x.view(np.ndarray) if isinstance(x, self.field) else x for x in inputs]
         if "out" in kwargs:
-            kwargs["out"] = tuple(x.view(np.ndarray) if isinstance(x, self.field) else x for x in kwargs["out"])
+            # Composite dispatchers split multiple outputs before invoking scalar kernels.
+            out = kwargs["out"][0]
+            if isinstance(out, self.field):
+                kwargs["out"] = (out.view(np.ndarray),)
         return inputs, kwargs
 
     def _view_output_as_field(self, output, meta):
         if output is None:
             return None
-        if meta.get("out") is not None:
+        if "out" in meta:
             return meta["out"]
         if isinstance(output, np.ndarray):
             return self.field._view(output.astype(meta["dtype"], copy=False))
@@ -476,7 +481,7 @@ class log_ufunc(UFunc):
         output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
         # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
         # JIT-compiled ufuncs are returned unchanged.
-        if meta.get("out") is not None:
+        if "out" in meta:
             return meta["out"]
         if isinstance(output, np.ndarray) and output.dtype == np.object_ and meta["dtype"] != np.object_:
             output = output.astype(int)
@@ -649,11 +654,7 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
             }
             dispatcher = getattr(field, field._OVERRIDDEN_UFUNCS[ufunc])
             if "out" in kwargs:
-                dispatcher._validate_outputs(ufunc, kwargs["out"], inputs)
-                # Numba can ignore output strides when buffering narrower inputs for an int64 loop.
-                for out in kwargs["out"]:
-                    if out is not None and out.dtype == np.int64 and not out.flags.c_contiguous:
-                        meta["mode"] = "python-calculate"
+                dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
             if "where" in kwargs and method in ("__call__", "outer") and dispatcher._MASKED_FALLBACK:
                 dispatcher._prepare_mask(method, inputs, kwargs, meta)
             if "out" in kwargs:
