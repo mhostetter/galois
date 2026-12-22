@@ -597,3 +597,47 @@ def test_bitwise_or_at():
     assert x.tolist() == [1, 0, 1]
     np.bitwise_or.at(x, [1], 1)
     assert x.tolist() == [1, 1, 1]
+
+
+@pytest.mark.parametrize("order", [2, 11, 16, 9])
+def test_arithmetic_selection(order):
+    field = galois.GF(order)
+    for mode in field.ufunc_modes:
+        field.compile(mode)
+        if field.characteristic == 2:
+            assert field._add.ufunc is np.bitwise_xor
+        if order == 2:
+            assert field._multiply.ufunc is np.bitwise_and
+        if mode == "jit-lookup":
+            if order == 11:
+                assert field._add.ufunc is field._add.jit_calculate
+            elif order == 9:
+                assert field._add.ufunc is not field._add.jit_calculate
+            assert field._multiply.ufunc is not field._multiply.jit_calculate
+        a = field([0, 1, order - 1])
+        assert np.array_equal(np.square(a), a * a)
+        assert np.array_equal(a + (-a), field.Zeros(3))
+
+
+@pytest.mark.parametrize("mode", ["python-calculate", "jit-calculate", "jit-lookup"])
+def test_vector_arithmetic_path(monkeypatch, mode):
+    field = galois.GF(9, compile=mode)
+    a = field([1, 5, 8], dtype=np.int64)
+    vector = Mock(side_effect=field.vector)
+
+    def tracked_vector(x):
+        return vector(x)
+
+    monkeypatch.setattr(field, "vector", tracked_vector)
+    for result, expected in [(a + a, [2, 7, 4]), (-a, [2, 7, 4]), (a - a, [0, 0, 0])]:
+        assert result.dtype == a.dtype
+        assert np.array_equal(result, expected)
+    assert vector.call_count == (0 if mode == "jit-lookup" else 5)
+    vector.reset_mock()
+    out = field.Zeros(6, dtype=a.dtype)[::2]
+    assert np.add(a, a, out=out) is out
+    assert np.array_equal(out, [2, 7, 4])
+    assert np.subtract(a, a, where=[True, False, True], out=out) is out
+    assert np.array_equal(out, [0, 7, 0])
+    assert np.add.reduce(a) == 2
+    vector.assert_not_called()
