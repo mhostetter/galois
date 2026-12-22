@@ -65,8 +65,6 @@ class ArrayMeta(abc.ABCMeta):
         cls._element_fixed_width = None
         cls._element_fixed_width_counter = 0
 
-        cls._assign_operations()
-
     def __repr__(cls) -> str:
         if cls.order == 0:
             # This is not a runtime-created subclass, so return the base class name.
@@ -101,10 +99,6 @@ class ArrayMeta(abc.ABCMeta):
         if len(dtypes) == 0:
             dtypes = [np.object_]
         return dtypes
-
-    def _assign_operations(cls):
-        # Only Array subclasses register NumPy operations.
-        return
 
     ###############################################################################
     # Class properties
