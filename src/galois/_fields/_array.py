@@ -816,7 +816,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     @classmethod
     def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]):
         """
-        Recompile the just-in-time compiled ufuncs for a new calculation mode.
+        Select the arithmetic mode for all arrays of this class.
 
         This function updates :attr:`ufunc_mode`.
 
@@ -836,6 +836,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                   whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
                   with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
                   field, enabling the code to run without Numba JIT compilation.
+
+        Notes:
+            The mode is shared by all arrays of this class, including those in other threads.
+            Changing it affects subsequent operations. A resolved kernel retains its implementation
+            and dependencies, but separate operations may observe different modes. Callers must
+            synchronize concurrent writes to shared arrays.
+
+            Kernels may be built on first use. Switching modes can reuse previously built kernels,
+            and cached kernels and lookup tables may remain in memory after a switch.
 
         Group:
             Arithmetic compilation

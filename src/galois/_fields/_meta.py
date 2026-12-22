@@ -649,7 +649,7 @@ class FieldArrayMeta(ArrayMeta):
         The current ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
 
         Notes:
-            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
             Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
@@ -689,7 +689,7 @@ class FieldArrayMeta(ArrayMeta):
         All supported ufunc compilation modes for this :class:`~galois.FieldArray` subclass.
 
         Notes:
-            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
             Fields whose elements and arithmetic can fit within :attr:`numpy.int64` can be JIT compiled
@@ -722,7 +722,7 @@ class FieldArrayMeta(ArrayMeta):
         The default ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
 
         Notes:
-            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
             Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
