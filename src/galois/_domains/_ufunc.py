@@ -442,6 +442,9 @@ class remainder_ufunc(UFunc):
             shape = self._broadcast_shape(method, inputs, where, kwargs.get("out", ()))
             return self.zeros(shape, meta["dtype"], meta.get("out"), where)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        # frompyfunc has only an object loop. NumPy 1.21 otherwise looks for the storage dtype.
+        if method != "at":
+            kwargs["dtype"] = np.object_
         output = getattr(self._zero, method)(*inputs, **kwargs)
         return self._view_output_as_field(output, meta)
 
