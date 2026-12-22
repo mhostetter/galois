@@ -12,7 +12,7 @@ import numpy as np
 from typing_extensions import Literal
 
 from ._kernel import ScalarKernel
-from ._linalg import matmul_jit
+from ._linalg import _lapack_result_dtype, matmul_jit
 from ._meta import ArrayMeta
 
 _NUMPY_121 = np.lib.NumpyVersion(np.__version__) < "1.22.0"
@@ -98,13 +98,14 @@ class UFunc:
         elif method == "reduce" and kwargs.get("initial") is np._NoValue:
             del kwargs["initial"]
 
+    def _result_dtype(self, inputs, kwargs, meta):
+        if self._INTEGER_OUTPUT and meta["dtype"] != np.object_:
+            return np.dtype(np.int64)
+        return meta["dtype"]
+
     def _check_casting(self, ufunc, inputs, kwargs, meta):
         # Apply same_kind to visible storage, independent of the int64/object loop.
-        dtype = meta["dtype"]
-        if "dtype" in self._CALL_KWARGS and kwargs.get("dtype") is not None:
-            dtype = self.field._get_dtype(kwargs["dtype"])
-        if self._INTEGER_OUTPUT and dtype != np.object_:
-            dtype = np.dtype(np.int64)
+        dtype = self._result_dtype(inputs, kwargs, meta)
         for x in inputs:
             if isinstance(x, self.field) and not np.can_cast(x.dtype, dtype, casting="same_kind"):
                 raise TypeError(f"np.{ufunc.__name__}() cannot cast {x.dtype} to {dtype} with casting='same_kind'.")
@@ -543,6 +544,12 @@ class Sqrt(UFunc):
 
     _MASKED_FALLBACK = False
 
+    def _result_dtype(self, inputs, kwargs, meta):
+        # Odd fields with q = 1 mod 4 collect roots in a default-dtype field.Zeros array.
+        if self.field.order % 4 == 1:
+            return np.dtype(self.field.dtypes[0])
+        return meta["dtype"]
+
     def __init__(self, field, *, implementation):
         super().__init__(field)
         self.implementation = implementation
@@ -573,6 +580,13 @@ class Matmul(UFunc):
     _MASKED_FALLBACK = False
 
     _CALL_KWARGS = frozenset(("out", "dtype"))
+
+    def _result_dtype(self, inputs, kwargs, meta):
+        if kwargs.get("dtype") is not None:
+            return self.field._get_dtype(kwargs["dtype"])
+        if self.field._is_prime_field and all(isinstance(x, self.field) for x in inputs):
+            return _lapack_result_dtype(*inputs)
+        return meta["dtype"]
 
     def _normalize_kwargs(self, ufunc, method, inputs, kwargs, meta):
         if "axes" in kwargs:

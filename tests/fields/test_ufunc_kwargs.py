@@ -234,3 +234,63 @@ def test_mask_dtype_and_reduction_defaults():
             op(*args, where=np.array([1, 0]))
     assert np.add.reduce(a, initial=np._NoValue) == 3
     assert np.add.reduce(galois.GF2.Ones((2, 2)), axis=(0, 1)) == 0
+
+
+@pytest.mark.parametrize(
+    "left,right,expected",
+    [(np.uint8, np.int8, np.int8), (np.int8, np.uint8, np.int8), (np.uint32, np.int16, np.int16)],
+)
+def test_matmul_prime_same_kind(left, right, expected):
+    field = galois.GF(7)
+    a = field([[1, 2]], dtype=left)
+    b = field([[1], [2]], dtype=right)
+    default = np.matmul(a, b)
+    assert default.dtype == expected and default.tolist() == [[5]]
+    assert all(np.can_cast(x.dtype, default.dtype, casting="same_kind") for x in (a, b))
+
+    result = np.matmul(a, b, casting="same_kind")
+    assert type(result) is field and result.dtype == default.dtype and np.array_equal(result, default)
+    signed = np.zeros((1, 1), dtype=np.int32)
+    assert np.matmul(a, b, casting="same_kind", out=signed) is signed
+    assert signed.tolist() == [[5]]
+
+    unsigned = field.Ones((1, 1), dtype=np.uint8)
+    with pytest.raises(TypeError, match="same_kind"):
+        np.matmul(a, b, casting="same_kind", out=unsigned)
+    assert unsigned.tolist() == [[1]]
+    assert np.matmul(a, b, casting="unsafe", out=unsigned) is unsigned
+    assert unsigned.tolist() == [[5]]
+
+
+@pytest.mark.parametrize("order", [7, 9])
+def test_matmul_same_kind_override(order):
+    field = galois.GF(order)
+    a = field([[1]], dtype=np.uint8)
+    b = field([[2]], dtype=np.int16)
+    assert np.matmul(a, b).dtype == np.uint8
+    out = field.Ones((1, 1), dtype=np.int32)
+    with pytest.raises(TypeError, match="same_kind"):
+        np.matmul(a, b, casting="same_kind", out=out)
+    assert out.tolist() == [[1]]
+    result = np.matmul(a, b, dtype=np.int32, casting="same_kind")
+    assert result.dtype == np.int32 and result.tolist() == [[2]]
+
+
+@pytest.mark.parametrize("order", [5, 9])
+def test_sqrt_same_kind_default_storage(order):
+    field = galois.GF(order)
+    a = field([1], dtype=np.int64)
+    assert np.sqrt(a).dtype == np.uint8
+    out = field.Zeros(1, dtype=np.int64)
+    with pytest.raises(TypeError, match="same_kind"):
+        np.sqrt(a, casting="same_kind", out=out)
+    assert out.tolist() == [0]
+    assert np.sqrt(a, casting="unsafe", out=out) is out
+    assert out.tolist() == [1]
+
+
+def test_matmul_object_same_kind():
+    field = galois.GF(36893488147419103183)
+    a = field([[2]])
+    result = np.matmul(a, a, casting="same_kind")
+    assert type(result) is field and result.dtype == np.object_ and result.tolist() == [[4]]
