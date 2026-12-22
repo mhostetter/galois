@@ -98,3 +98,85 @@ calls, and do not establish peak throughput or a statistically significant start
   until its arithmetic identity is defined. Field-specific assumptions still live in the domain
   mixins, including inverses for nonzero elements, zero remainders, primitive generators and
   prime-field convolution. A ring must supply or override these operations before reuse.
+
+## Follow-up measurements
+
+The updated script measures one field per process. Run it from this checkout with
+`PYTHONPATH` pointing at the desired source tree. For example, in the project environment:
+
+```sh
+export NUMBA_NUM_THREADS=1 NUMBA_CACHE_DIR=$(mktemp -d)
+PYTHONPATH=src python benchmarks/dispatch.py
+PYTHONPATH=src python benchmarks/dispatch.py
+PYTHONPATH=src python benchmarks/dispatch.py --order 13 --sizes 3 16 --extended
+```
+
+On WSL2 x86-64 with Python 3.11.11, NumPy 2.4.6 and Numba 0.68.1, I ran the same
+script against three Git archives, without concurrent tests. Each revision used
+its own cache directory. The table shows GF(256) lookup mode with uint8 ones,
+in microseconds per call. Each entry is the median of three fresh processes
+with populated disk caches, alternating revision order. Each process warmed
+each operation and took the median of five batches. The script limits batch
+sizes for large arrays and more expensive operations. Masks select alternate
+elements and use supplied outputs.
+
+| Operation | Length | develop 357cf53db | PR f3787ab5e | Follow-up db4d05c08 |
+| --- | ---: | ---: | ---: | ---: |
+| Multiply | scalar | 19.93 | 10.92 | 11.17 |
+| Multiply | 1 | 16.29 | 7.57 | 7.67 |
+| Multiply | 3 | 16.09 | 7.26 | 7.44 |
+| Multiply into out | 3 | 19.27 | 7.62 | 7.98 |
+| Multiply in place | 3 | 20.75 | 7.50 | 7.74 |
+| Masked multiply | 3 | unsupported | 7.31 | 7.09 |
+| Convolve | 3 | 19.75 | 7.32 | 7.50 |
+| Multiply | 16 | 16.97 | 7.31 | 7.53 |
+| Multiply | 256 | 17.77 | 8.10 | 8.39 |
+| Multiply | 4096 | 28.57 | 18.39 | 19.63 |
+| Masked multiply | 4096 | unsupported | 419.19 | 414.51 |
+| Multiply | 65536 | 189.19 | 166.79 | 169.49 |
+| Multiply | 1048576 | 2976.66 | 2724.95 | 2971.80 |
+
+Validation added about 0.36 microseconds for the three-element output case
+relative to the PR. The no-output path skips validation. The largest arrays
+showed considerable variability (2.41–3.02 ms for the PR and 2.41–3.47 ms
+for the follow-up). These data do not establish a throughput improvement.
+Masked Python arithmetic remains expensive. The merge base rejected masked
+multiplication here. Its output timings measure calls without checking identity.
+
+### Startup and cache reuse
+
+Single observations in seconds with empty Numba caches, GF(256) lookup mode.
+Import covers galois after NumPy and Numba. Field construction may itself
+compile dependencies. Resolution includes compilation or loading when needed.
+The first multiplication runs after explicit kernel resolution.
+
+| Revision | Import | Field | Resolve multiply | First multiply |
+| --- | ---: | ---: | ---: | ---: |
+| develop | 1.034 | 0.618 | 0.063 | 0.000173 |
+| PR | 0.107 | 0.851 | 0.061 | 0.000129 |
+| Follow-up | 0.101 | 0.810 | 0.060 | 0.000121 |
+
+For GF(256) jit-calculate on the follow-up, multiply resolution took 0.076 s
+with an empty cache and 0.029 s in the next process. Field construction took
+0.818 and 0.800 s respectively. Startup samples are illustrative only.
+The source archives lacked generated version metadata, so imports emitted a
+version fallback warning.
+
+For direct evidence of persistent reuse, run
+`NUMBA_DEBUG_CACHE=1 python -m pytest -s tests/fields/test_dispatch.py -k disk_cache`.
+With this environment the reverse-order process loaded nine scalar entries
+from the isolated directory, covering addition, negation and multiplication
+for two primes and multiplication for three binary representations. CI checks
+the arithmetic independently of diagnostic wording and cache filenames.
+
+### Output and mask conventions
+
+A field-valued destination must be the same concrete field or a plain integer
+array able to represent every element, or an object array. Logarithms require
+ordinary integer or object arrays. The library retains internal unsafe casting
+for kernel conversions after destination validation. An explicit casting
+keyword cannot bypass the range check. Supplied buffers retain identity.
+Omitted masked outputs start at zero. Numba can ignore int64 destination
+strides when buffering inputs, so affected calls use Python arithmetic.
+Divmod validates both destinations together, writes the quotient first and
+clears selected remainder entries last. Overlapping outputs share storage.
