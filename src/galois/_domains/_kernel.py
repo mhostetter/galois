@@ -96,11 +96,18 @@ class ScalarKernel(Dispatcher):
         return None
 
     def resolve(self, mode: ExecutionMode) -> Callable:
+        """
+        Resolve an explicit execution mode without changing the field's active mode.
+        Native ufuncs serve every mode. Without a lookup factory, jit-lookup uses
+        jit-calculate. For a lookup factory, the caller must first initialize the
+        field's lookup tables through field.compile("jit-lookup").
+        """
         if self._native is not None:
             return self._native
         # Normalize before Dispatcher selects both the cache owner and the key.
         if mode == "jit-lookup" and mode not in self._keys:
             mode = "jit-calculate"
+        # Avoid super() binding overhead on every warm scalar kernel lookup.
         return Dispatcher.resolve(self, mode)
 
     def call_only(self, mode: ExecutionMode) -> Callable:
