@@ -2,6 +2,9 @@
 Regression tests for field initialization and arithmetic configuration.
 """
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -45,3 +48,47 @@ def test_array_hierarchy():
         element = field(1)
         for base in (field, galois.FieldArray, galois.Array, np.ndarray):
             assert isinstance(element, base)
+
+
+def test_fresh_import_and_lookup_lifecycle():
+    # A fresh interpreter guarantees that no earlier tests have populated the factory or lookup caches.
+    code = """
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+import galois
+
+assert galois.GF(2) is galois.GF2
+assert galois.GF2._tables is None
+assert int(galois.GF2(1) + galois.GF2(1)) == 0
+field = galois.GF(11, compile="jit-calculate")
+assert field._tables is None
+assert not field._lookup_kernel_cache
+start = Barrier(4, timeout=30)
+
+def switch(_):
+    start.wait()
+    field.compile("jit-lookup")
+    return field._tables
+
+with ThreadPoolExecutor(4) as pool:
+    results = list(pool.map(switch, range(4)))
+tables = field._tables
+assert tables is not None and all(result is tables for result in results)
+assert len(tables.exp) == 22
+assert len(tables.log) == len(tables.zech_log) == 11
+assert tables.zech_e == 5
+assert int(field(7) * field(8)) == 1
+kernel = field._multiply.ufunc
+field.compile("python-calculate")
+assert field._tables is tables
+assert kernel(7, 8) == 1
+field.compile("jit-lookup")
+assert field._tables is tables and field._multiply.ufunc is kernel
+
+for order in (256, 27, 2**100):
+    extension = galois.GF(order)
+    assert extension.prime_subfield is galois.GF(extension.characteristic)
+    assert int(extension(1) * extension(2)) == 2
+"""
+    subprocess.run([sys.executable, "-c", code], check=True)
