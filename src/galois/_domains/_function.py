@@ -15,7 +15,7 @@ from numba import int64
 
 from .._helper import verify_isinstance
 from .._prime import factors as _factors
-from ._dispatch import Dispatcher
+from ._dispatch import Dispatcher, ExecutionMode
 from ._meta import ArrayMeta
 
 if TYPE_CHECKING:
@@ -37,7 +37,7 @@ class Function(Dispatcher):
         """
         raise NotImplementedError
 
-    def _make_implementation(self, mode) -> Callable:
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         """
         Bind dependencies for a single mode before compiling or invoking a kernel.
         """
@@ -47,7 +47,7 @@ class Function(Dispatcher):
     def function(self):
         return self.resolve(self.field.ufunc_mode)
 
-    def _make_kernel(self, mode):
+    def _make_kernel(self, mode: ExecutionMode) -> Callable:
         kernel = self._make_implementation(mode)
         if mode != "python-calculate":
             kernel = numba.njit(self._SIGNATURE.signature, parallel=self._PARALLEL)(kernel)
