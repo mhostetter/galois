@@ -509,3 +509,32 @@ def test_masked_outer_buffers(mode_field):
     assert np.power.outer(a, np.array(-1), where=[[True], [False]]).tolist() == [[3], [0]]
     assert np.add(a, b, where=mask).tolist() == [[6, 0], [2, 0]]
     assert np.log(a, where=[[True], [False]]).tolist() == [[2], [0]]
+
+
+def check_remainder_reductions(a):
+    field = type(a)
+    first = int(a[0, 0])
+    out = field.Ones((2, 6), dtype=a.dtype)[:, ::2]
+    assert np.remainder.accumulate(a, axis=1, out=out) is out
+    assert out.tolist() == [[first, 0, 0], [2, 0, 0]]
+    assert np.remainder.reduceat(a, [0, 0, 2], axis=1, out=out) is out
+    assert out.tolist() == [[first, 0, 3], [2, 0, 1]]
+    assert np.remainder.reduce(a[:, :1], axis=1).tolist() == [first, 2]
+    assert np.remainder.reduce(a[:, :1], axis=1, initial=1).tolist() == [0, 0]
+    empty = a[:, :0]
+    assert np.remainder.reduce(empty, axis=1, initial=2).tolist() == [2, 2]
+    with pytest.raises(ValueError):
+        np.remainder.reduce(empty, axis=1)
+    assert np.remainder.accumulate(empty, axis=1).shape == empty.shape
+    assert np.remainder.reduceat(empty, [], axis=1).shape == empty.shape
+    np.remainder.at(a, ([0, 0], [1, 1]), field([1, 2]))
+    assert a.tolist() == [[first, 0, 3], [2, 3, 1]]
+
+
+@pytest.mark.parametrize("dtype", [np.uint8, np.int64])
+def test_remainder_segments(mode_field, dtype):
+    check_remainder_reductions(mode_field([[4, 2, 3], [2, 3, 1]], dtype=dtype))
+
+
+def test_object_remainder_segments():
+    check_remainder_reductions(galois.GF(2**100)([[2**85, 2, 3], [2, 3, 1]]))
