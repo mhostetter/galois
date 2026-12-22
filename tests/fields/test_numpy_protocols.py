@@ -78,14 +78,27 @@ def test_native_dispatch():
         np.sin(a)
 
 
-def test_foreign_array_function():
+@pytest.mark.parametrize("operation", [np.stack, np.concatenate])
+def test_foreign_array_function(operation):
     sentinel = object()
 
     class Foreign:
         def __array_function__(self, func, types, args, kwargs):
             return sentinel
 
-    assert np.stack((galois.GF2([1]), Foreign())) is sentinel
+    assert operation((galois.GF2([1]), Foreign())) is sentinel
+
+
+def test_foreign_array_ufunc():
+    sentinel = object()
+
+    class Foreign:
+        def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
+            assert ufunc is np.bitwise_or
+            assert method == "__call__"
+            return sentinel
+
+    assert np.bitwise_or(galois.GF2([1]), Foreign()) is sentinel
 
 
 def test_domain_registration():
