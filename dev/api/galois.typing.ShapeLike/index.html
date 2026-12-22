@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev52</span>
+  <span class="galois-version-fallback">v0.5.2.dev53</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev52</span>
+  <span class="galois-version-fallback">v0.5.2.dev53</span>
 
     </a>
     galois
@@ -13200,7 +13200,7 @@ You're not viewing the latest version.
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [1]: </span><span class="nc">GF</span> <span class="o">=</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">GF</span><span class="p">(</span><span class="mi">3</span><span class="o">**</span><span class="mi">5</span><span class="p">)</span>
 
 <span class="gp">In [2]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">4</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">17</span><span class="go">, </span><span class="go go-Number">192</span><span class="go">,  </span><span class="go go-Number">59</span><span class="go">,  </span><span class="go go-Number">15</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Number">183</span><span class="go">, </span><span class="go go-Number">103</span><span class="go">, </span><span class="go go-Number">142</span><span class="go">,  </span><span class="go go-Number">51</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [3]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[3]: </span><span class="go">(4,)</span>
@@ -13211,27 +13211,27 @@ You're not viewing the latest version.
 iterable, <code class="code highlight ipython docutils literal highlight-ipython"><span class="p">()</span></code> or <code class="code highlight ipython docutils literal highlight-ipython"><span class="p">[]</span></code>, represents a 0-D array (scalar).</p>
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [4]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">));</span> <span class="n">x</span>
 <span class="gh">Out[4]: </span>
-<span class="go go-Label">GF</span><span class="go">([[ </span><span class="go go-Number">62</span><span class="go">,  </span><span class="go go-Number">51</span><span class="go">,  </span><span class="go go-Number">48</span><span class="go">],</span>
-<span class="go">    [ </span><span class="go go-Number">84</span><span class="go">, </span><span class="go go-Number">123</span><span class="go">,  </span><span class="go go-Number">68</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="go go-Label">GF</span><span class="go">([[ </span><span class="go go-Number">80</span><span class="go">,  </span><span class="go go-Number">98</span><span class="go">, </span><span class="go go-Number">210</span><span class="go">],</span>
+<span class="go">    [</span><span class="go go-Number">114</span><span class="go">,  </span><span class="go go-Number">52</span><span class="go">, </span><span class="go go-Number">203</span><span class="go">]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [5]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[5]: </span><span class="go">(2, 3)</span>
 
 <span class="gp">In [6]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">]);</span> <span class="n">x</span>
 <span class="gh">Out[6]: </span>
-<span class="go go-Label">GF</span><span class="go">([[[ </span><span class="go go-Number">80</span><span class="go">, </span><span class="go go-Number">183</span><span class="go">, </span><span class="go go-Number">226</span><span class="go">, </span><span class="go go-Number">147</span><span class="go">],</span>
-<span class="go">     [</span><span class="go go-Number">188</span><span class="go">, </span><span class="go go-Number">175</span><span class="go">, </span><span class="go go-Number">153</span><span class="go">, </span><span class="go go-Number">126</span><span class="go">],</span>
-<span class="go">     [</span><span class="go go-Number">197</span><span class="go">,  </span><span class="go go-Number">26</span><span class="go">, </span><span class="go go-Number">163</span><span class="go">,  </span><span class="go go-Number">84</span><span class="go">]],</span>
+<span class="go go-Label">GF</span><span class="go">([[[</span><span class="go go-Number">226</span><span class="go">,  </span><span class="go go-Number">33</span><span class="go">, </span><span class="go go-Number">129</span><span class="go">, </span><span class="go go-Number">106</span><span class="go">],</span>
+<span class="go">     [ </span><span class="go go-Number">20</span><span class="go">, </span><span class="go go-Number">237</span><span class="go">, </span><span class="go go-Number">114</span><span class="go">,  </span><span class="go go-Number">91</span><span class="go">],</span>
+<span class="go">     [ </span><span class="go go-Number">15</span><span class="go">,  </span><span class="go go-Number">64</span><span class="go">, </span><span class="go go-Number">183</span><span class="go">,  </span><span class="go go-Number">91</span><span class="go">]],</span>
 
-<span class="go">    [[</span><span class="go go-Number">211</span><span class="go">,  </span><span class="go go-Number">28</span><span class="go">, </span><span class="go go-Number">236</span><span class="go">,  </span><span class="go go-Number">77</span><span class="go">],</span>
-<span class="go">     [ </span><span class="go go-Number">93</span><span class="go">,  </span><span class="go go-Number">54</span><span class="go">,  </span><span class="go go-Number">46</span><span class="go">,   </span><span class="go go-Number">4</span><span class="go">],</span>
-<span class="go">     [</span><span class="go go-Number">109</span><span class="go">,  </span><span class="go go-Number">50</span><span class="go">,  </span><span class="go go-Number">14</span><span class="go">,  </span><span class="go go-Number">99</span><span class="go">]]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="go">    [[ </span><span class="go go-Number">36</span><span class="go">, </span><span class="go go-Number">228</span><span class="go">, </span><span class="go go-Number">149</span><span class="go">, </span><span class="go go-Number">157</span><span class="go">],</span>
+<span class="go">     [</span><span class="go go-Number">148</span><span class="go">,  </span><span class="go go-Number">93</span><span class="go">, </span><span class="go go-Number">121</span><span class="go">,  </span><span class="go go-Number">41</span><span class="go">],</span>
+<span class="go">     [ </span><span class="go go-Number">59</span><span class="go">, </span><span class="go go-Number">206</span><span class="go">, </span><span class="go go-Number">112</span><span class="go">, </span><span class="go go-Number">183</span><span class="go">]]], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [7]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[7]: </span><span class="go">(2, 3, 4)</span>
 
 <span class="gp">In [8]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(());</span> <span class="n">x</span>
-<span class="gh">Out[8]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">237</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="gh">Out[8]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">56</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [9]: </span><span class="n">x</span><span class="o">.</span><span class="na">shape</span>
 <span class="gh">Out[9]: </span><span class="go">()</span>
