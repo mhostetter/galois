@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev2</span>
+  <span class="galois-version-fallback">v0.5.2.dev28</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev2</span>
+  <span class="galois-version-fallback">v0.5.2.dev28</span>
 
     </a>
     galois
@@ -1370,7 +1370,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><span>compile</span></span>
+    <span title="galois.Array.compile (Python method) — Select the arithmetic mode for all arrays of this class."><span>compile</span></span>
     
   </span>
   
@@ -3234,7 +3234,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><span>compile</span></span>
+    <span title="galois.FieldArray.compile (Python method) — Select the arithmetic mode for all arrays of this class."><span>compile</span></span>
     
   </span>
   
@@ -13199,7 +13199,7 @@ You're not viewing the latest version.
 <em class="galois-classproperty-label property"><span class="k"><span class="pre">classproperty</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">FieldArray.</span></span><span class="sig-name descname"><span class="pre">ufunc_modes</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></dt>
 <dd><p>All supported ufunc compilation modes for this <a class="reference internal" href="../galois.FieldArray/" title="galois.FieldArray (Python class) — An abstract ndarray subclass over GF(p^m)."><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldArray</span></code></a> subclass.</p>
 <p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
-<p>The ufuncs may be recompiled with <a class="reference internal" href="../galois.FieldArray.compile/" title="galois.FieldArray.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile()</span></code></a>.</p>
+<p>Use <a class="reference internal" href="../galois.FieldArray.compile/" title="galois.FieldArray.compile (Python method) — Select the arithmetic mode for all arrays of this class."><code class="xref py py-meth docutils literal notranslate"><span class="pre">compile()</span></code></a> to select the mode shared by all arrays of this class.</p>
 <p class="example rubric" id="examples">Examples<a class="headerlink" href="#examples" title="Permalink to this headline">¶</a></p>
 <p>Fields whose elements and arithmetic can fit within <a class="reference external" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.int64" title="(in NumPy v2.5)"><code class="xref py py-attr docutils literal notranslate"><span class="pre">numpy.int64</span></code></a> can be JIT compiled
 to use either lookup tables or explicit calculation.</p>

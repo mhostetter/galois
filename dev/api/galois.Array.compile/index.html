@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev2</span>
+  <span class="galois-version-fallback">v0.5.2.dev28</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev2</span>
+  <span class="galois-version-fallback">v0.5.2.dev28</span>
 
     </a>
     galois
@@ -1383,7 +1383,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><span>compile</span></span>
+    <span title="galois.Array.compile (Python method) — Select the arithmetic mode for all arrays of this class."><span>compile</span></span>
     
   </span>
   
@@ -1398,7 +1398,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><span>compile</span></span>
+    <span title="galois.Array.compile (Python method) — Select the arithmetic mode for all arrays of this class."><span>compile</span></span>
     
   </span>
   
@@ -1444,6 +1444,16 @@ You're not viewing the latest version.
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Notes</span>
+    </span>
+  </a>
   
 </li>
       
@@ -3242,7 +3252,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.compile (Python method) — Recompile the just-in-time compiled ufuncs for a new calculation mode."><span>compile</span></span>
+    <span title="galois.FieldArray.compile (Python method) — Select the arithmetic mode for all arrays of this class."><span>compile</span></span>
     
   </span>
   
@@ -13188,6 +13198,16 @@ You're not viewing the latest version.
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Notes</span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -13213,7 +13233,7 @@ You're not viewing the latest version.
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight sig-wrap py">
 <em class="galois-classmethod-label property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">Array.</span></span><span class="sig-name descname"><span class="pre">compile</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#p-mode" title="galois.Array.compile.mode (Python parameter) — The ufunc calculation mode."><span class="n"><span class="pre">mode</span></span></a><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="desctype"><span class="s"><span class="pre">'auto'</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="s"><span class="pre">'jit-lookup'</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="s"><span class="pre">'jit-calculate'</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="s"><span class="pre">'python-calculate'</span></span></span></span></em></span><span class="sig-paren">)</span></dt>
-<dd><p>Recompile the just-in-time compiled ufuncs for a new calculation mode.</p>
+<dd><p>Select the arithmetic mode for all arrays of this class.</p>
 <p>This function updates <a class="reference internal" href="../galois.Array.ufunc_mode/" title="galois.Array.ufunc_mode (Python property) — The current compilation mode of the Galois field or Galois ring."><code class="xref py py-attr docutils literal notranslate"><span class="pre">ufunc_mode</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#parameters" title="Permalink to this headline">¶</a></dt>
@@ -13239,6 +13259,13 @@ field, enabling the code to run without Numba JIT compilation.</p></li>
 </dl>
 </dd>
 </dl>
+<p class="rubric" id="notes">Notes<a class="headerlink" href="#notes" title="Permalink to this headline">¶</a></p>
+<p>The mode is shared by all arrays of this class, including those in other threads.
+Changing it affects subsequent operations. A resolved kernel retains its implementation
+and dependencies, but separate operations may observe different modes. Callers must
+synchronize concurrent writes to shared arrays.</p>
+<p>Kernels may be built on first use. Switching modes can reuse previously built kernels,
+and cached kernels and lookup tables may remain in memory after a switch.</p>
 </dd></dl>
 
 
