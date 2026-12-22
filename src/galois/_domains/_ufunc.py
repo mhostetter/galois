@@ -1,5 +1,5 @@
 """
-A module that contains a NumPy ufunc dispatcher and an Array mixin class that override NumPy ufuncs. The ufunc
+Arithmetic dispatchers for NumPy ufuncs on algebraic arrays. The ufunc
 dispatcher classes have snake_case naming because they act like functions.
 
 The ufunc dispatchers (eg `add_ufunc`) and the UFuncMixin will be subclassed in `_lookup.py` to add the lookup
@@ -247,7 +247,7 @@ class UFunc(Dispatcher):
                 pass
             elif not isinstance(out, np.ndarray):
                 raise TypeError("The output must be a NumPy array.")
-            elif isinstance(out, UFuncMixin):
+            elif isinstance(type(out), ArrayMeta):
                 expected = "an ordinary integer array" if self._INTEGER_OUTPUT else repr(self.field)
                 raise TypeError(f"Operation {ufunc.__name__!r} requires output of type {expected}, not {type(out)!r}.")
             elif out.dtype.kind != "O":
@@ -547,9 +547,13 @@ class matmul_ufunc(UFunc):
     _MASKED_FALLBACK = False
     type = "binary"
 
+    def __init__(self, field):
+        super().__init__(field)
+        self._product = matmul_jit(field)
+
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
-        return matmul_jit(self.field)(*inputs, **kwargs)
+        return self._product(*inputs, **kwargs)
 
 
 ###############################################################################
@@ -559,73 +563,8 @@ class matmul_ufunc(UFunc):
 
 class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
     """
-    An Array mixin class that overrides the invocation of NumPy ufuncs on Array objects.
+    Bind common arithmetic dispatchers before field-specific mixins select their algorithms.
     """
-
-    _UNSUPPORTED_UFUNCS = [
-        # Unary
-        np.invert,
-        np.log2,
-        np.log10,
-        np.exp,
-        np.expm1,
-        np.exp2,
-        np.sin,
-        np.cos,
-        np.tan,
-        np.sinh,
-        np.cosh,
-        np.tanh,
-        np.arcsin,
-        np.arccos,
-        np.arctan,
-        np.arcsinh,
-        np.arccosh,
-        np.arctanh,
-        np.degrees,
-        np.radians,
-        np.deg2rad,
-        np.rad2deg,
-        np.floor,
-        np.ceil,
-        np.trunc,
-        np.rint,
-        # Binary
-        np.hypot,
-        np.arctan2,
-        np.logaddexp,
-        np.logaddexp2,
-        np.fmod,
-        np.modf,
-        np.fmin,
-        np.fmax,
-    ]
-
-    _UFUNCS_REQUIRING_VIEW = [
-        np.bitwise_and,
-        np.bitwise_or,
-        np.bitwise_xor,
-        np.left_shift,
-        np.right_shift,
-        np.positive,
-    ]
-
-    _OVERRIDDEN_UFUNCS = {
-        np.add: "_add",
-        np.negative: "_negative",
-        np.subtract: "_subtract",
-        np.multiply: "_multiply",
-        np.reciprocal: "_reciprocal",
-        np.floor_divide: "_divide",
-        np.true_divide: "_divide",
-        np.divmod: "_divmod",
-        np.remainder: "_remainder",
-        np.power: "_power",
-        np.square: "_square",
-        np.log: "_log",
-        np.sqrt: "_sqrt",
-        np.matmul: "_matmul",
-    }
 
     # These need to be set in subclasses. Depending on the type of Galois field, different arithmetic must be used.
     _add: UFunc
@@ -653,94 +592,3 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
         cls._remainder = remainder_ufunc(cls)
         cls._square = square_ufunc(cls)
         cls._matmul = matmul_ufunc(cls)
-
-    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
-        """
-        Override the standard NumPy ufunc calls with the new finite field ufuncs.
-        """
-        field = type(self)
-
-        if ufunc in field._OVERRIDDEN_UFUNCS:
-            # The second input to at/reduceat contains indices, not operands.
-            operands = range(len(inputs))
-            if method in ("at", "reduceat"):
-                operands = (0, 2) if len(inputs) == 3 else (0,)
-            meta = {
-                "operands": operands,
-                "non_field_operands": [i for i in operands if not isinstance(inputs[i], field)],
-                "dtype": self.dtype,
-                "mode": field.ufunc_mode,
-            }
-            dispatcher = getattr(field, field._OVERRIDDEN_UFUNCS[ufunc])
-            if "out" in kwargs:
-                dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
-                meta["out"] = kwargs["out"][0]
-
-            # Set all ufuncs with "casting" keyword argument to "unsafe" so we can cast unsigned integers
-            # to integers. We know this is safe because we already verified the inputs.
-            if method not in ["reduce", "accumulate", "at", "reduceat"]:
-                kwargs["casting"] = "unsafe"
-                if "where" in kwargs and dispatcher._MASKED_FALLBACK:
-                    return dispatcher._call_masked(ufunc, method, inputs, kwargs, meta)
-
-            elif method != "at":
-                # Resolve the reduction loop independently of the destination dtype.
-                # JIT kernels operate on int64 and frompyfunc offers only an object loop.
-                if method == "reduce" and kwargs.get("initial") is not None:
-                    kwargs["initial"] = int(field(kwargs["initial"]))
-                kwargs["dtype"] = np.object_ if meta["mode"] == "python-calculate" else np.int64
-
-            return dispatcher(ufunc, method, inputs, kwargs, meta)
-
-        if ufunc in field._UNSUPPORTED_UFUNCS:
-            raise NotImplementedError(
-                f"The NumPy ufunc {ufunc.__name__!r} is not supported on {field.name} arrays. "
-                "If you believe this ufunc should be supported, "
-                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues."
-            )
-
-        # Process with our custom ufuncs
-        if ufunc in [np.bitwise_and, np.bitwise_or, np.bitwise_xor] and method not in [
-            "reduce",
-            "accumulate",
-            "at",
-            "reduceat",
-        ]:
-            kwargs["casting"] = "unsafe"
-
-        # Native bit operations can leave the field. Stage writes until the result is validated.
-        destination = None
-        as_field = ufunc in field._UFUNCS_REQUIRING_VIEW
-        if "out" in kwargs:
-            if as_field:
-                UFunc(field)._validate_outputs(ufunc, kwargs["out"], inputs)
-                out = kwargs["out"][0]
-                if isinstance(out, field):
-                    destination = out
-                    kwargs["out"] = (np.asarray(out).copy(),)
-                else:
-                    as_field = False
-            elif any(isinstance(out, UFuncMixin) for out in kwargs["out"]):
-                raise TypeError(f"Cannot write {ufunc.__name__!r} into a field array.")
-        elif as_field and "where" in kwargs and method in ("__call__", "outer"):
-            shape = UFunc._broadcast_shape(method, inputs, kwargs["where"])
-            kwargs["out"] = (np.zeros(shape, dtype=self.dtype),)
-        if method == "at" and isinstance(inputs[0], field):
-            destination = inputs[0]
-            inputs = (np.asarray(destination).copy(), *inputs[1:])
-        inputs, kwargs = UFunc(field)._view_inputs_as_ndarray(inputs, kwargs)
-        output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
-
-        if destination is not None:
-            destination[...] = inputs[0] if method == "at" else output
-            return None if method == "at" else destination
-        if as_field and output is not None:
-            output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
-
-        return output
-
-    def __pow__(self, other):
-        # We call power here instead of `super().__pow__(other)` because when doing so `x ** GF(2)` will invoke
-        # `np.square(x)` and not throw a TypeError. This way `np.power(x, GF(2))` is called which correctly checks
-        # whether the second argument is an integer.
-        return np.power(self, other)
