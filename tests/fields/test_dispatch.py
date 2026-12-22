@@ -277,3 +277,40 @@ def test_remainder_methods(mode_field):
     assert np.remainder(a[0], mode_field(0)) == 0
     np.remainder.at(a, [1], a[:1])
     assert a.tolist() == [4, 0, 3]
+
+
+def test_masked_log(mode_field):
+    a = mode_field([4, 0])
+    mask = [True, False]
+    for dtype in (np.int64, np.uint8, object):
+        out = np.array([9, 9], dtype=dtype)
+        assert np.log(a, out=out, where=mask) is out
+        assert out.tolist() == [2, 9]
+    result = np.log(a, where=[mask, [False, False]])
+    assert type(result) is np.ndarray and result.dtype.kind == "i"
+    assert result.tolist() == [[2, 0], [0, 0]]
+    assert np.log(a[1], where=False) == 0
+    assert np.log(a[0], where=True) == 2
+    with pytest.raises(TypeError):
+        np.log(a, where=mask, out=a)
+
+
+def test_masked_arithmetic(mode_field):
+    field = mode_field
+    a = field([4, 0])
+    where = [True, False]
+    for op, expected in [(np.add, 8), (np.subtract, 0), (np.multiply, 5), (np.divide, 1), (np.floor_divide, 1)]:
+        assert op(a, a, where=where).tolist() == [expected, 0]
+        out = field.Ones((2, 2))
+        assert op.outer(a, a, where=where, out=out) is out
+        assert out[:, 1].tolist() == [1, 1]
+    assert np.divide.outer(a.reshape(1, 2), a, where=where).tolist() == [[[1, 0], [0, 0]]]
+    assert np.power.outer(a, np.array([-1, 2]), where=[[True], [False]]).tolist() == [[3, 5], [0, 0]]
+    assert np.reciprocal(a, where=where).tolist() == [3, 0]
+    assert np.negative(a, where=where).tolist() == [7, 0]
+    assert np.power(a, -1, where=where).tolist() == [3, 0]
+    assert np.square(a, where=where).tolist() == [5, 0]
+    assert np.sqrt(field([4, 2]), where=where).tolist() == [2, 0]
+    assert np.add.reduce(a, where=where, initial=1) == 5
+    q, r = np.divmod(a, a, where=where)
+    assert q.tolist() == [1, 0] and r.tolist() == [0, 0]
