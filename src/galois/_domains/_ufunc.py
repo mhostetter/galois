@@ -1,10 +1,6 @@
 """
-Arithmetic dispatchers for NumPy ufuncs on algebraic arrays. The ufunc
-dispatcher classes have snake_case naming because they act like functions.
-
-The ufunc dispatchers (eg `add_ufunc`) and the UFuncMixin will be subclassed in `_lookup.py` to add the lookup
-arithmetic and lookup table construction. Then in `_calculate.py` the ufunc dispatchers will be subclassed to add
-unique explicit calculation algorithms.
+NumPy ufunc semantics for algebraic arrays. Subclasses in _lookup and _calculate
+supply lookup and explicit calculation kernels, respectively.
 """
 
 from __future__ import annotations
@@ -554,41 +550,3 @@ class matmul_ufunc(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
         return self._product(*inputs, **kwargs)
-
-
-###############################################################################
-# Array mixin class
-###############################################################################
-
-
-class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
-    """
-    Bind common arithmetic dispatchers before field-specific mixins select their algorithms.
-    """
-
-    # These need to be set in subclasses. Depending on the type of Galois field, different arithmetic must be used.
-    _add: UFunc
-    _negative: UFunc
-    _subtract: UFunc
-    _multiply: UFunc
-    _reciprocal: UFunc
-    _divide: UFunc
-    _power: UFunc
-    _log: UFunc
-    _sqrt: UFunc
-
-    # Special helper ufunc dispatchers that are used in other ufuncs
-    _positive_power: UFunc
-
-    # These ufuncs are implementation independent
-    _divmod: UFunc
-    _remainder: UFunc
-    _square: UFunc
-    _matmul: UFunc
-
-    @classmethod
-    def _assign_ufuncs(cls):
-        cls._divmod = divmod_ufunc(cls)
-        cls._remainder = remainder_ufunc(cls)
-        cls._square = square_ufunc(cls)
-        cls._matmul = matmul_ufunc(cls)

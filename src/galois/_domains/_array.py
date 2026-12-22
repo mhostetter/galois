@@ -20,14 +20,14 @@ from . import _function, _linalg
 from ._dispatch import synchronized_build
 from ._lookup import build_lookup_tables
 from ._meta import ArrayMeta
-from ._ufunc import UFunc, UFuncMixin
+from ._ufunc import UFunc
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
 
 
 @export
-class Array(UFuncMixin, metaclass=ArrayMeta):
+class Array(np.ndarray, metaclass=ArrayMeta):
     r"""
     An abstract :class:`~numpy.ndarray` subclass over a Galois field or Galois ring.
 
@@ -43,6 +43,22 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
     Group:
         arrays
     """
+
+    # Domain-bound operations used by NumPy and composite kernels.
+    _add: UFunc
+    _negative: UFunc
+    _subtract: UFunc
+    _multiply: UFunc
+    _reciprocal: UFunc
+    _divide: UFunc
+    _power: UFunc
+    _log: UFunc
+    _sqrt: UFunc
+
+    _divmod: UFunc
+    _remainder: UFunc
+    _square: UFunc
+    _matmul: UFunc
 
     _UNSUPPORTED_UFUNCS = frozenset(
         {

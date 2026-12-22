@@ -12,6 +12,7 @@ import numpy as np
 from typing_extensions import Literal, Self
 
 from .._domains import Array, _linalg
+from .._domains._ufunc import UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
 from .._math import egcd
 from .._polys import Poly
@@ -69,6 +70,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     Group:
         galois-fields
     """
+
+    _positive_power: UFunc  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
         cls,
