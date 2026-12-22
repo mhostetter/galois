@@ -139,3 +139,48 @@ def test_unexpected_options():
         a.__array_ufunc__(np.add, "accumulate", a, where=True)
     with pytest.raises(TypeError, match="at.*out"):
         a.__array_ufunc__(np.add, "at", a, [0], a[0], out=(a,))
+
+
+@pytest.mark.parametrize("order", [7, 9])
+def test_matmul(order):
+    field = galois.GF(order)
+    a = field.Identity(2)
+    out = field.Zeros((2, 2))
+    assert np.matmul(a, a, dtype=np.int64, order="K").dtype == np.int64
+    for key, value in [("axes", [(0, 1)] * 3), ("subok", False), ("order", "F"), ("casting", "no")]:
+        with pytest.raises(NotImplementedError, match=key):
+            np.matmul(a, a, out=out, **{key: value})
+        assert not out.any()
+    for key in ("where", "axis", "keepdims"):
+        with pytest.raises(TypeError, match=key):
+            np.matmul(a, a, out=out, **{key: True})
+    assert np.matmul(a, a, out=out, dtype=np.int64, casting="unsafe") is out
+    assert np.array_equal(out, a)
+    if np.lib.NumpyVersion(np.__version__) >= "1.25.0":
+        saved = a
+        a @= out
+        assert a is saved and np.array_equal(a, out)
+
+
+def test_masked_composites():
+    field = galois.GF(7)
+    a = field([4, 3])
+    mask = [True, False]
+    out = field.Ones(2)
+    assert np.sqrt(a, where=mask, out=out) is out
+    assert out.tolist() == [2, 1]
+    assert np.square(out, out=out, where=mask) is out
+    assert out.tolist() == [4, 1]
+    b = field([2, 0])
+    q, r = np.divmod(a, b, out=(None, out), where=mask)
+    assert q.tolist() == [2, 0] and r is out and r.tolist() == [0, 1]
+    assert np.remainder(a, b, where=mask).tolist() == [0, 0]
+    for op, args in [(np.sqrt, (a,)), (np.square, (a,)), (np.remainder, (a, b)), (np.divmod, (a, b))]:
+        with pytest.raises(NotImplementedError, match="dtype"):
+            op(*args, dtype=np.float64, out=(q, r) if op is np.divmod else out)
+        assert q.tolist() == [2, 0] and r.tolist() == [0, 1]
+    logs = np.ones(2, dtype=np.int64)
+    with pytest.raises(NotImplementedError, match="order"):
+        np.log(b, order="C", out=logs)
+    assert np.log(b, where=mask, out=logs) is logs
+    assert logs.tolist() == [2, 1]

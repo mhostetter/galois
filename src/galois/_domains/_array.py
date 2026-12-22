@@ -197,22 +197,25 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 "dtype": self.dtype,
                 "mode": field.ufunc_mode,
             }
-            if meta["non_field_operands"] and any(_has_foreign_ufunc(inputs[i]) for i in meta["non_field_operands"]):
-                return NotImplemented
+            for i in meta["non_field_operands"]:
+                if _has_foreign_ufunc(inputs[i]):
+                    return NotImplemented
             if kwargs:
                 if "where" in kwargs and _has_foreign_ufunc(kwargs["where"]):
                     return NotImplemented
                 for out in kwargs.get("out", ()):
                     if type(out) is not field and _has_foreign_ufunc(out):
                         return NotImplemented
-                if ufunc is not np.matmul and (len(kwargs) != 1 or "out" not in kwargs or method == "at"):
+                if len(kwargs) != 1 or "out" not in kwargs or method == "at":
                     dispatcher._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
             if "out" in kwargs:
                 dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
                 meta["out"] = kwargs["out"][0]
 
             # Field storage conversions are independent of the internal loop's casting rule.
-            if method not in ["reduce", "accumulate", "at", "reduceat"]:
+            if method in ("__call__", "outer"):
+                if ufunc is np.matmul:
+                    return dispatcher(ufunc, method, inputs, kwargs, meta)
                 kwargs["casting"] = "unsafe"
                 if "where" in kwargs and dispatcher._MASKED_FALLBACK:
                     return dispatcher._call_masked(ufunc, method, inputs, kwargs, meta)
