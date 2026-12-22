@@ -35,6 +35,7 @@ class UFunc(Dispatcher):
     # Numba hashes closure values but cannot track all transitive dependencies.
     _CACHE_ON_DISK = False
     _INTEGER_OUTPUT = False
+    _MASKED_FALLBACK = True
 
     def __init__(self, field: Type[Array], override=None, always_calculate=False):
         super().__init__(field)
@@ -210,6 +211,18 @@ class UFunc(Dispatcher):
                 raise ValueError(f"Output shape {out.shape} does not match the broadcast shape {shape}.")
         return shape
 
+    def _prepare_mask(self, method, inputs, kwargs, meta):
+        # Numba vectorize rejects NumPy's masked iterator. Native overrides already support it.
+        if self.override is None:
+            meta["mode"] = "python-calculate"
+        if "out" not in kwargs:
+            shape = self._broadcast_shape(method, inputs, kwargs["where"])
+            if self._INTEGER_OUTPUT:
+                dtype = object if meta["dtype"] == np.object_ else np.int64
+                kwargs["out"] = (np.zeros(shape, dtype=dtype),)
+            else:
+                kwargs["out"] = (self.field.Zeros(shape, dtype=meta["dtype"]),)
+
     def _validate_outputs(self, ufunc, outputs, meta):
         if len(meta["non_field_operands"]) == len(meta["operands"]):
             raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.field!r} input.")
@@ -369,6 +382,7 @@ class divmod_ufunc(UFunc):
     NOTE: This does not need its own implementation. Instead, it invokes other ufuncs.
     """
 
+    _MASKED_FALLBACK = False
     type = "binary"
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
@@ -394,6 +408,7 @@ class remainder_ufunc(UFunc):
     A field division has remainder zero.
     """
 
+    _MASKED_FALLBACK = False
     type = "binary"
 
     def zeros(self, shape, dtype, out, where):
@@ -466,7 +481,7 @@ class log_ufunc(UFunc):
         # JIT-compiled ufuncs are returned unchanged.
         if meta.get("out") is not None:
             return meta["out"]
-        if not isinstance(output, int) and output.dtype == np.object_:
+        if isinstance(output, np.ndarray) and output.dtype == np.object_ and meta["dtype"] != np.object_:
             output = output.astype(int)
         return output
 
@@ -476,6 +491,7 @@ class sqrt_ufunc(UFunc):
     Default square root ufunc dispatcher.
     """
 
+    _MASKED_FALLBACK = False
     type = "unary"
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
@@ -507,6 +523,7 @@ class matmul_ufunc(UFunc):
     Default matrix multiplication ufunc dispatcher.
     """
 
+    _MASKED_FALLBACK = False
     type = "binary"
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
@@ -636,28 +653,8 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
             dispatcher = getattr(field, field._OVERRIDDEN_UFUNCS[ufunc])
             if "out" in kwargs:
                 dispatcher._validate_outputs(ufunc, kwargs["out"], meta)
-            if (
-                method == "__call__"
-                and "where" in kwargs
-                and ufunc
-                in (
-                    np.add,
-                    np.subtract,
-                    np.negative,
-                    np.multiply,
-                    np.reciprocal,
-                    np.divide,
-                    np.floor_divide,
-                    np.power,
-                    np.square,
-                )
-            ):
-                # Numba vectorize rejects NumPy's masked iterator. Use the Python
-                # ufunc and avoid converting uninitialized object slots to integers.
-                meta["mode"] = "python-calculate"
-                if "out" not in kwargs:
-                    shape = np.broadcast_shapes(*(np.shape(x) for x in inputs), np.shape(kwargs["where"]))
-                    kwargs["out"] = (field.Zeros(shape, dtype=self.dtype),)
+            if "where" in kwargs and method in ("__call__", "outer") and dispatcher._MASKED_FALLBACK:
+                dispatcher._prepare_mask(method, inputs, kwargs, meta)
             if "out" in kwargs:
                 meta["out"] = kwargs["out"][0]
 
