@@ -538,3 +538,35 @@ def test_remainder_segments(mode_field, dtype):
 
 def test_object_remainder_segments():
     check_remainder_reductions(galois.GF(2**100)([[2**85, 2, 3], [2, 3, 1]]))
+
+
+@pytest.mark.parametrize("op, total", [(np.add, 2), (np.multiply, 3)])
+@pytest.mark.parametrize("dtype", [np.int8, np.int64, np.uint8, np.uint64, object])
+@pytest.mark.parametrize("stride", [1, 2])
+def test_reduction_outputs(mode_field, op, total, dtype, stride):
+    a = mode_field([4, 9])
+    storage = np.ones(2 * stride, dtype=dtype)
+    out = storage[::stride]
+    assert op.accumulate(a, out=out) is out
+    assert out.tolist() == [4, total]
+    assert op.reduceat(a, [0, 1], out=out) is out
+    assert out.tolist() == [4, 9]
+    assert op.reduceat(a, [0, 0], out=out) is out
+    assert out.tolist() == [4, total]
+    if stride == 2:
+        assert storage[1::2].tolist() == [1, 1]
+    scalar = np.zeros((), dtype=dtype)
+    assert op.reduce(a, out=scalar) is scalar
+    assert scalar.item() == total
+
+
+def test_reduction_aliases(mode_field):
+    a = mode_field([4, 9])
+    assert np.add.accumulate(a, out=a) is a
+    assert a.tolist() == [4, 2]
+    assert np.multiply.reduceat(a, [0, 0], out=a) is a
+    assert a.tolist() == [4, 8]
+    field = galois.GF(2**100)
+    b = field([2**85, 1])
+    assert np.add.accumulate(b, out=b) is b
+    assert b.tolist() == [2**85, 2**85 + 1]
