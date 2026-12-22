@@ -281,9 +281,10 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
             )
 
         if func is np.insert:
-            args = list(args)
-            args[2] = self._convert_array_like(args[2])
-            args = tuple(args)
+            if len(args) >= 3:
+                args = (*args[:2], self._convert_array_like(args[2]), *args[3:])
+            elif "values" in kwargs:
+                kwargs = {**kwargs, "values": self._convert_array_like(kwargs["values"])}
 
         output = super().__array_function__(func, types, args, kwargs)
 
