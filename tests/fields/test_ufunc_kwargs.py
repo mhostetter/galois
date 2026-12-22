@@ -225,3 +225,12 @@ def test_mode_switch(order):
             assert field.ufunc_mode == mode
     finally:
         field.compile(previous)
+
+
+def test_mask_dtype_and_reduction_defaults():
+    a = galois.GF(7)([1, 2])
+    for op, args in [(np.add, (a, a)), (np.sqrt, (a,)), (np.remainder, (a, a)), (np.add.reduce, (a,))]:
+        with pytest.raises(TypeError, match="where"):
+            op(*args, where=np.array([1, 0]))
+    assert np.add.reduce(a, initial=np._NoValue) == 3
+    assert np.add.reduce(galois.GF2.Ones((2, 2)), axis=(0, 1)) == 0

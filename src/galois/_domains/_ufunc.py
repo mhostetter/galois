@@ -58,38 +58,45 @@ class UFunc:
         """
         call = method in ("__call__", "outer")
         allowed = self._CALL_KWARGS if call else self._METHOD_KWARGS[method]
+        if "where" in kwargs and "where" in allowed:
+            mask = kwargs["where"]
+            if isinstance(mask, np.ndarray) and mask.dtype.kind != "b":
+                raise TypeError(f"np.{ufunc.__name__}() requires a boolean array for 'where', not {mask.dtype}.")
+            # Masked calls with just an optional destination need no loop options stripped.
+            if len(kwargs) == 1 or (len(kwargs) == 2 and "out" in kwargs):
+                return
+
         for key, value in kwargs.items():
             if key in allowed:
                 continue
+            name = ufunc.__name__ if method == "__call__" else f"{ufunc.__name__}.{method}"
             if key == "dtype" and method != "at":
-                if value is None:
-                    continue
+                supported = value is None
             elif call and key in ("signature", "sig"):
-                if value is None:
-                    continue
+                supported = value is None
             elif call and key == "order":
-                if isinstance(value, str) and value == "K":
-                    continue
+                supported = isinstance(value, str) and value == "K"
             elif call and key == "subok":
-                if value is True:
-                    continue
+                supported = value is True
             elif call and key == "casting":
-                if isinstance(value, str) and value in ("same_kind", "unsafe"):
-                    if value == "same_kind":
-                        self._check_casting(ufunc, inputs, kwargs, meta)
-                    continue
-            elif not (call and key == "extobj"):
-                name = ufunc.__name__ if method == "__call__" else f"{ufunc.__name__}.{method}"
+                supported = isinstance(value, str) and value in ("same_kind", "unsafe")
+                if supported and value == "same_kind":
+                    self._check_casting(ufunc, inputs, kwargs, meta)
+            elif call and key == "extobj":
+                supported = False
+            else:
                 raise TypeError(f"np.{name}() received an unexpected keyword argument {key!r}.")
 
-            name = ufunc.__name__ if method == "__call__" else f"{ufunc.__name__}.{method}"
-            raise NotImplementedError(f"np.{name}() does not support {key}={value!r} on finite-field arrays.")
+            if not supported:
+                raise NotImplementedError(f"np.{name}() does not support {key}={value!r} on finite-field arrays.")
 
         if call:
             if "dtype" not in allowed:
                 kwargs.pop("dtype", None)
             for key in ("signature", "sig", "order", "subok"):
                 kwargs.pop(key, None)
+        elif method == "reduce" and kwargs.get("initial") is np._NoValue:
+            del kwargs["initial"]
 
     def _check_casting(self, ufunc, inputs, kwargs, meta):
         # Apply same_kind to visible storage, independent of the int64/object loop.
@@ -573,7 +580,8 @@ class Matmul(UFunc):
             axes = kwargs.pop("axes")
             left = (-1,) if np.ndim(inputs[0]) == 1 else (-2, -1)
             right = (-1,) if np.ndim(inputs[1]) == 1 else (-2, -1)
-            result = (-2, -1) if len(left) == len(right) == 2 else (-1,) if len(left) != len(right) else ()
+            core_dims = int(len(left) == 2) + int(len(right) == 2)
+            result = tuple(range(-core_dims, 0))
             if not (
                 isinstance(axes, list)
                 and all(isinstance(axis, tuple) and all(isinstance(i, int) for i in axis) for axis in axes)
