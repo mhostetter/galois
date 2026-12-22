@@ -197,20 +197,25 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 "dtype": self.dtype,
                 "mode": field.ufunc_mode,
             }
+            # Let other array implementations negotiate before applying field-only rules.
             for i in meta["non_field_operands"]:
-                if _has_foreign_ufunc(inputs[i]):
+                if type(inputs[i]) is not int and _has_foreign_ufunc(inputs[i]):
                     return NotImplemented
             if kwargs:
-                if "where" in kwargs and _has_foreign_ufunc(kwargs["where"]):
-                    return NotImplemented
-                for out in kwargs.get("out", ()):
+                outputs = kwargs.get("out", ())
+                for out in outputs:
                     if type(out) is not field and _has_foreign_ufunc(out):
                         return NotImplemented
-                if len(kwargs) != 1 or "out" not in kwargs or method == "at":
+                if "where" in kwargs:
+                    mask = kwargs["where"]
+                    if type(mask) is not np.ndarray and _has_foreign_ufunc(mask):
+                        return NotImplemented
+                # A lone out is validated below for every method except at.
+                if not outputs or len(kwargs) > 1 or method == "at":
                     dispatcher._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
-            if "out" in kwargs:
-                dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
-                meta["out"] = kwargs["out"][0]
+                if outputs:
+                    dispatcher._validate_outputs(ufunc, outputs, inputs, meta)
+                    meta["out"] = outputs[0]
 
             # Field storage conversions are independent of the internal loop's casting rule.
             if method in ("__call__", "outer"):
