@@ -184,3 +184,44 @@ def test_masked_composites():
         np.log(b, order="C", out=logs)
     assert np.log(b, where=mask, out=logs) is logs
     assert logs.tolist() == [2, 1]
+
+
+def test_field_storage(field):
+    a = field([1, 0])
+    result = np.add(a, a, casting="same_kind", dtype=None)
+    assert type(result) is field and result.dtype == a.dtype
+    assert result.tolist() == [2 % field.characteristic, 0]
+    with pytest.raises(NotImplementedError, match="dtype"):
+        np.multiply(a, a, dtype=a.dtype)
+    out = np.ones(2, dtype=a.dtype)
+    assert np.multiply(a, a, where=False, out=out) is out
+    assert out.tolist() == [1, 1]
+
+
+@pytest.mark.parametrize("order", [2, 7, 16, 256, 9, 243])
+def test_mode_switch(order):
+    field = galois.GF(order)
+    previous = field.ufunc_mode
+    a = field([1, 0])
+    try:
+        for mode in field.ufunc_modes:
+            field.compile(mode)
+            expected = [2 % field.characteristic, 0]
+            assert np.add(a, a, order="K", subok=True).tolist() == expected
+            assert np.multiply(a, a, casting="unsafe").tolist() == [1, 0]
+            assert np.add.reduce(a, initial=0, dtype=None) == 1
+            assert np.multiply.accumulate(a, axis=0, dtype=None).tolist() == [1, 0]
+            out = a.copy()
+            out += a
+            assert out.tolist() == expected
+            assert np.divide.outer(a, a, where=[True, False]).tolist() == [[1, 0], [0, 0]]
+            with pytest.raises(NotImplementedError, match="dtype"):
+                np.negative(a, dtype=np.float64)
+            with pytest.raises(NotImplementedError, match="casting"):
+                np.multiply(a, a, casting="safe", out=a, where=True)
+            with pytest.raises(NotImplementedError, match="dtype"):
+                np.add.reduce(a, dtype=np.int64)
+            assert a.tolist() == [1, 0]
+            assert field.ufunc_mode == mode
+    finally:
+        field.compile(previous)
