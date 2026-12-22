@@ -13,6 +13,8 @@ import numpy as np
 import pytest
 
 import galois
+from galois._codes._bch import bch_decode_jit
+from galois._codes._reed_solomon import reed_solomon_decode_jit
 from galois._domains import _calculate
 from galois._fields import _factory
 
@@ -397,3 +399,34 @@ def test_polynomial_specialization():
         b.compile(mode)
         assert int(a(8) * a(2)) == 3
         assert int(b(8) * b(2)) == 9
+
+
+@pytest.mark.parametrize("family", ["BCH", "ReedSolomon"])
+def test_decoder_modes(family):
+
+    fields = [galois.GF(16), galois.GF(16, primitive_element=4), galois.GF(16, irreducible_poly=25)]
+    codes = []
+    for extension in fields:
+        if family == "BCH":
+            code = galois.BCH(15, 7, extension_field=extension)
+            decoder = bch_decode_jit(code.field, extension)
+        else:
+            code = galois.ReedSolomon(15, 11, field=extension)
+            decoder = reed_solomon_decode_jit(code.field, extension)
+        codes.append((extension, code, decoder))
+    saved = []
+    for mode in ("python-calculate", "jit-lookup", "jit-calculate"):
+        codes.reverse()
+        for extension, code, decoder in codes:
+            if family == "BCH":
+                code.field.compile("jit-calculate" if mode == "python-calculate" else "python-calculate")
+            extension.compile(mode)
+            # 1 + x + ... + x^14 vanishes at every nontrivial 15th root.
+            received = code.field.Ones(15)
+            received[[1, 8]] = 0
+            erasures = np.arange(15) == 8
+            assert code.decode(received, erasures=erasures).tolist() == [1] * code.k
+            assert code.decode(received, output="codeword").tolist() == [1] * 15
+            saved.append((decoder, mode, decoder.resolve(mode)))
+    for decoder, mode, kernel in saved:
+        assert decoder.resolve(mode) is kernel
