@@ -4,7 +4,7 @@ Lazy scalar arithmetic for NumPy operations and numerical functions.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 import numba
@@ -24,9 +24,14 @@ class _Specialization:
     factory: Callable
     arity: Literal[1, 2]
     mode: ExecutionMode
+    _hash: int = field(init=False, repr=False)
+
+    def __post_init__(self):
+        # Avoid constructing and hashing a new tuple on every warm resolution.
+        object.__setattr__(self, "_hash", hash((id(self.factory), self.arity, self.mode)))
 
     def __hash__(self):
-        return hash((id(self.factory), self.arity, self.mode))
+        return self._hash
 
     def __eq__(self, other):
         return (
@@ -47,12 +52,20 @@ class ScalarKernel(Dispatcher):
 
     def __init__(self, field, *, arity: Literal[1, 2], native=None, calculate=None, lookup=None):
         super().__init__(field)
-        if arity not in (1, 2):
+        if type(arity) is not int or arity not in (1, 2):
             raise ValueError("Scalar arithmetic requires an arity of one or two.")
         if native is not None and (calculate is not None or lookup is not None):
             raise ValueError("Native arithmetic cannot be combined with scalar factories.")
         if native is None and calculate is None:
             raise ValueError("Scalar arithmetic requires a calculation factory or a native ufunc.")
+
+        if native is not None:
+            if not isinstance(native, np.ufunc):
+                raise TypeError("Native arithmetic requires a NumPy ufunc.")
+            if native.nin != arity or native.nout != 1:
+                raise ValueError("Native ufunc must match the scalar arity and have one output.")
+        if native is None and (not callable(calculate) or (lookup is not None and not callable(lookup))):
+            raise TypeError("Scalar factories must be callable.")
 
         self._native = native
         self._keys = {}
@@ -61,6 +74,10 @@ class ScalarKernel(Dispatcher):
                 self._keys[mode] = _Specialization(calculate, arity, mode)
             if lookup is not None:
                 self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup")
+
+    @property
+    def arity(self):
+        return self._native.nin if self._native is not None else self._keys["jit-calculate"].arity
 
     @property
     def native(self):
@@ -72,13 +89,19 @@ class ScalarKernel(Dispatcher):
             return self._keys["jit-calculate"].factory
         return None
 
+    @property
+    def lookup(self):
+        if "jit-lookup" in self._keys:
+            return self._keys["jit-lookup"].factory
+        return None
+
     def resolve(self, mode: ExecutionMode) -> Callable:
         if self._native is not None:
             return self._native
         # Normalize before Dispatcher selects both the cache owner and the key.
         if mode == "jit-lookup" and mode not in self._keys:
             mode = "jit-calculate"
-        return super().resolve(mode)
+        return Dispatcher.resolve(self, mode)
 
     def call_only(self, mode: ExecutionMode) -> Callable:
         # Force Python integers for native ufunc calls in Python kernels (issue #358).
