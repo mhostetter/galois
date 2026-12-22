@@ -430,3 +430,21 @@ def test_decoder_modes(family):
             saved.append((decoder, mode, decoder.resolve(mode)))
     for decoder, mode, kernel in saved:
         assert decoder.resolve(mode) is kernel
+
+
+def test_convolution_boundary(monkeypatch):
+    p = 2**31 - 1
+    field = galois.GF(p, compile="jit-calculate")
+    resolve = Mock(wraps=field._convolve.resolve)
+    monkeypatch.setattr(field._convolve, "resolve", resolve)
+    a = field([p - 1] * 4, dtype=np.int64)
+    b = field([p - 1] * 3, dtype=np.int32)
+    safe = np.convolve(b[:2], a)
+    resolve.assert_not_called()
+    assert safe.tolist() == [1, 2, 2, 2, 1] and safe.dtype == b.dtype
+    unsafe = np.convolve(a, b)
+    resolve.assert_called_once_with("jit-calculate")
+    assert unsafe.tolist() == [1, 2, 3, 3, 2, 1] and unsafe.dtype == a.dtype
+    for domain in (field, galois.GF(9), galois.GF(2**100)):
+        with pytest.raises(ValueError):
+            np.convolve(domain([]), domain.Ones(3))

@@ -69,6 +69,8 @@ class convolve_jit(Function):
         verify_isinstance(b, self.field)
         if not mode == "full":
             raise ValueError(f"Operation 'convolve' currently only supports mode of 'full', not {mode!r}.")
+        if a.size == 0 or b.size == 0:
+            raise ValueError("Convolution inputs must be non-empty.")
         dtype = a.dtype
 
         # Skip specialization altogether when native integer convolution is exact.
