@@ -220,7 +220,7 @@ class matmul_jit(Function):
     """
     Computes the matrix multiplication of two matrices.
 
-    np.matmul is technically a NumPy ufunc, so this JIT function will be called from matmul_ufunc.
+    np.matmul is technically a NumPy ufunc, so this JIT function will be called from the Matmul operation.
 
     References:
         - https://numpy.org/doc/stable/reference/generated/numpy.matmul.html#numpy.matmul

@@ -1,14 +1,15 @@
 """
-A module containing various ufunc dispatchers with explicit calculation arithmetic added. Various algorithms for
-each type of arithmetic are implemented here.
+Explicit arithmetic factories take (field, mode) and return scalar functions.
+They bind constants and dependencies once for Python or JIT calculation.
+Coefficient-vector arithmetic and square roots operate directly on arrays.
 """
 
 import numba
 import numpy as np
 
 from .._prime import factors
-from . import _lookup
 from ._array import Array
+from ._ufunc import Log
 
 ###############################################################################
 # Helper JIT functions
@@ -128,149 +129,140 @@ crt = numba.njit(cache=True)(_make_crt(egcd))
 ###############################################################################
 
 
-class add_modular(_lookup.add_ufunc):
+def _cacheable(factory):
     """
-    A ufunc dispatcher that provides addition modulo the characteristic.
+    Mark self-contained scalar factories without wrapping them. Numba hashes
+    closure values but cannot track all transitive dependencies.
     """
-
-    _CACHE_ON_DISK = True
-
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
-
-        def calculate(a: int, b: int) -> int:
-            c = a + b
-            if c >= CHARACTERISTIC:
-                c -= CHARACTERISTIC
-            return c
-
-        return calculate
+    factory._cache_on_disk = True
+    return factory
 
 
-class _VectorArithmetic:
+def vector_arithmetic(field, ufunc, inputs, kwargs, dtype):
     """
-    Perform elementwise arithmetic on coefficient vectors when possible.
+    Apply an additive operation to coefficient vectors over the prime subfield.
     """
-
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
-        # Vector conversion creates a copy of out and adds an axis to mask shapes.
-        if meta["mode"] == "jit-lookup" or method != "__call__" or "out" in kwargs or "where" in kwargs:
-            return super().__call__(ufunc, method, inputs, kwargs, meta)
-
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
-        vectors = [x.vector() for x in inputs]
-        return self.field.Vector(ufunc(*vectors, **kwargs), dtype=meta["dtype"])
+    vectors = [x.vector() for x in inputs]
+    return field.Vector(ufunc(*vectors, **kwargs), dtype=dtype)
 
 
-class add_vector(_VectorArithmetic, _lookup.add_ufunc):
+@_cacheable
+def add_modular(field, mode):
     """
-    A ufunc dispatcher that provides addition for extensions.
+    Return a scalar function for addition modulo the characteristic.
     """
+    CHARACTERISTIC = field.characteristic
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
-        DEGREE = self.field.degree
-        INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
-        VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
+    def calculate(a: int, b: int) -> int:
+        c = a + b
+        if c >= CHARACTERISTIC:
+            c -= CHARACTERISTIC
+        return c
 
-        def calculate(a: int, b: int) -> int:
-            a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
-            b_vec = INT_TO_VECTOR(b, CHARACTERISTIC, DEGREE)
-            c_vec = (a_vec + b_vec) % CHARACTERISTIC
-            c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
-
-            return c
-
-        return calculate
+    return calculate
 
 
-class negative_modular(_lookup.negative_ufunc):
+def add_vector(field, mode):
     """
-    A ufunc dispatcher that provides additive inverse modulo the characteristic.
+    Return a scalar function for addition for extensions.
     """
+    python = mode == "python-calculate"
+    CHARACTERISTIC = field.characteristic
+    DEGREE = field.degree
+    INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
+    VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
 
-    _CACHE_ON_DISK = True
+    def calculate(a: int, b: int) -> int:
+        a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
+        b_vec = INT_TO_VECTOR(b, CHARACTERISTIC, DEGREE)
+        c_vec = (a_vec + b_vec) % CHARACTERISTIC
+        c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
+        return c
 
-        def calculate(a: int) -> int:
-            if a == 0:
-                c = 0
-            else:
-                c = CHARACTERISTIC - a
-            return c
-
-        return calculate
+    return calculate
 
 
-class negative_vector(_VectorArithmetic, _lookup.negative_ufunc):
+@_cacheable
+def negative_modular(field, mode):
     """
-    A ufunc dispatcher that provides additive inverse for extensions.
+    Return a scalar function for additive inverse modulo the characteristic.
     """
+    CHARACTERISTIC = field.characteristic
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
-        DEGREE = self.field.degree
-        INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
-        VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
+    def calculate(a: int) -> int:
+        if a == 0:
+            c = 0
+        else:
+            c = CHARACTERISTIC - a
+        return c
 
-        def calculate(a: int) -> int:
-            a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
-            c_vec = (-a_vec) % CHARACTERISTIC
-            c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
-
-            return c
-
-        return calculate
+    return calculate
 
 
-class subtract_modular(_lookup.subtract_ufunc):
+def negative_vector(field, mode):
     """
-    A ufunc dispatcher that provides subtraction modulo the characteristic.
+    Return a scalar function for additive inverse for extensions.
     """
+    python = mode == "python-calculate"
+    CHARACTERISTIC = field.characteristic
+    DEGREE = field.degree
+    INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
+    VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
 
-    _CACHE_ON_DISK = True
+    def calculate(a: int) -> int:
+        a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
+        c_vec = (-a_vec) % CHARACTERISTIC
+        c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
+        return c
 
-        def calculate(a: int, b: int) -> int:
-            if a >= b:
-                c = a - b
-            else:
-                c = CHARACTERISTIC + a - b
-
-            return c
-
-        return calculate
+    return calculate
 
 
-class subtract_vector(_VectorArithmetic, _lookup.subtract_ufunc):
+@_cacheable
+def subtract_modular(field, mode):
     """
-    A ufunc dispatcher that provides subtraction for extensions.
+    Return a scalar function for subtraction modulo the characteristic.
     """
+    CHARACTERISTIC = field.characteristic
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
-        DEGREE = self.field.degree
-        INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
-        VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
+    def calculate(a: int, b: int) -> int:
+        if a >= b:
+            c = a - b
+        else:
+            c = CHARACTERISTIC + a - b
 
-        def calculate(a: int, b: int) -> int:
-            a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
-            b_vec = INT_TO_VECTOR(b, CHARACTERISTIC, DEGREE)
-            c_vec = (a_vec - b_vec) % CHARACTERISTIC
-            c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
+        return c
 
-            return c
-
-        return calculate
+    return calculate
 
 
-class multiply_binary(_lookup.multiply_ufunc):
+def subtract_vector(field, mode):
     """
-    A ufunc dispatcher that provides multiplication modulo 2.
+    Return a scalar function for subtraction for extensions.
+    """
+    python = mode == "python-calculate"
+    CHARACTERISTIC = field.characteristic
+    DEGREE = field.degree
+    INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
+    VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
+
+    def calculate(a: int, b: int) -> int:
+        a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
+        b_vec = INT_TO_VECTOR(b, CHARACTERISTIC, DEGREE)
+        c_vec = (a_vec - b_vec) % CHARACTERISTIC
+        c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
+
+        return c
+
+    return calculate
+
+
+@_cacheable
+def multiply_binary(field, mode):
+    """
+    Return a scalar function for multiplication modulo 2.
 
     Algorithm:
         a in GF(2^m), can be represented as a degree m-1 polynomial a(x) in GF(2)[x]
@@ -282,135 +274,124 @@ class multiply_binary(_lookup.multiply_ufunc):
               = c(x)
               = c
     """
+    ORDER = field.order
+    IRREDUCIBLE_POLY = field._irreducible_poly_int
 
-    _CACHE_ON_DISK = True
+    def calculate(a: int, b: int) -> int:
+        # Re-order operands such that a > b so the while loop has less loops
+        if b > a:
+            a, b = b, a
 
-    def _make_calculate(self, python):
-        ORDER = self.field.order
-        IRREDUCIBLE_POLY = self.field._irreducible_poly_int
+        c = 0
+        while b > 0:
+            if b & 0b1:
+                c ^= a  # Add a(x) to c(x)
 
-        def calculate(a: int, b: int) -> int:
-            # Re-order operands such that a > b so the while loop has less loops
-            if b > a:
-                a, b = b, a
+            b >>= 1  # Divide b(x) by x
+            a <<= 1  # Multiply a(x) by x
+            if a >= ORDER:
+                a ^= IRREDUCIBLE_POLY  # Compute a(x) % p(x)
 
-            c = 0
-            while b > 0:
-                if b & 0b1:
-                    c ^= a  # Add a(x) to c(x)
+        return c
 
-                b >>= 1  # Divide b(x) by x
-                a <<= 1  # Multiply a(x) by x
-                if a >= ORDER:
-                    a ^= IRREDUCIBLE_POLY  # Compute a(x) % p(x)
-
-            return c
-
-        return calculate
+    return calculate
 
 
-class multiply_modular(_lookup.multiply_ufunc):
+@_cacheable
+def multiply_modular(field, mode):
     """
-    A ufunc dispatcher that provides multiplication modulo the characteristic.
+    Return a scalar function for multiplication modulo the characteristic.
     """
+    CHARACTERISTIC = field.characteristic
 
-    _CACHE_ON_DISK = True
+    def calculate(a: int, b: int) -> int:
+        c = (a * b) % CHARACTERISTIC
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
+        return c
 
-        def calculate(a: int, b: int) -> int:
-            c = (a * b) % CHARACTERISTIC
-
-            return c
-
-        return calculate
+    return calculate
 
 
-class multiply_vector(_lookup.multiply_ufunc):
+def multiply_vector(field, mode):
     """
-    A ufunc dispatcher that provides multiplication for extensions.
+    Return a scalar function for multiplication for extensions.
     """
+    python = mode == "python-calculate"
+    CHARACTERISTIC = field.characteristic
+    DEGREE = field.degree
+    IRREDUCIBLE_POLY = field._irreducible_poly_int
+    DTYPE = np.object_ if python else np.int64
+    INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
+    VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
-        DEGREE = self.field.degree
-        IRREDUCIBLE_POLY = self.field._irreducible_poly_int
-        DTYPE = np.object_ if python else np.int64
-        INT_TO_VECTOR = int_to_vector_python if python else int_to_vector
-        VECTOR_TO_INT = vector_to_int_python if python else vector_to_int
+    def calculate(a: int, b: int) -> int:
+        a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
+        b_vec = INT_TO_VECTOR(b, CHARACTERISTIC, DEGREE)
 
-        def calculate(a: int, b: int) -> int:
-            a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
-            b_vec = INT_TO_VECTOR(b, CHARACTERISTIC, DEGREE)
+        # The irreducible polynomial with the x^degree term removed
+        irreducible_poly_vec = INT_TO_VECTOR(IRREDUCIBLE_POLY - CHARACTERISTIC**DEGREE, CHARACTERISTIC, DEGREE)
 
-            # The irreducible polynomial with the x^degree term removed
-            irreducible_poly_vec = INT_TO_VECTOR(IRREDUCIBLE_POLY - CHARACTERISTIC**DEGREE, CHARACTERISTIC, DEGREE)
+        c_vec = np.zeros(DEGREE, dtype=DTYPE)
+        for _ in range(DEGREE):
+            if b_vec[-1] > 0:
+                c_vec = (c_vec + b_vec[-1] * a_vec) % CHARACTERISTIC
 
-            c_vec = np.zeros(DEGREE, dtype=DTYPE)
-            for _ in range(DEGREE):
-                if b_vec[-1] > 0:
-                    c_vec = (c_vec + b_vec[-1] * a_vec) % CHARACTERISTIC
+            # Multiply a(x) by x
+            q = a_vec[0]
+            a_vec[:-1] = a_vec[1:]
+            a_vec[-1] = 0
 
-                # Multiply a(x) by x
-                q = a_vec[0]
-                a_vec[:-1] = a_vec[1:]
-                a_vec[-1] = 0
+            # Reduce a(x) modulo the irreducible polynomial
+            if q > 0:
+                a_vec = (a_vec - q * irreducible_poly_vec) % CHARACTERISTIC
 
-                # Reduce a(x) modulo the irreducible polynomial
-                if q > 0:
-                    a_vec = (a_vec - q * irreducible_poly_vec) % CHARACTERISTIC
+            # Divide b(x) by x
+            b_vec[1:] = b_vec[:-1]
+            b_vec[0] = 0
 
-                # Divide b(x) by x
-                b_vec[1:] = b_vec[:-1]
-                b_vec[0] = 0
+        c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
 
-            c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
+        return c
 
-            return c
-
-        return calculate
+    return calculate
 
 
-class reciprocal_modular_egcd(_lookup.reciprocal_ufunc):
+@_cacheable
+def reciprocal_modular_egcd(field, mode):
     """
-    A ufunc dispatcher that provides the multiplicative inverse modulo the characteristic.
+    Return a scalar function for the multiplicative inverse modulo the characteristic.
     """
+    CHARACTERISTIC = field.characteristic
 
-    _CACHE_ON_DISK = True
+    def calculate(a: int) -> int:
+        """
+        s*x + t*y = gcd(x, y) = 1
+        x = p
+        y = a in GF(p)
+        t = a**-1 in GF(p)
+        """
+        if a == 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
+        r2, r1 = CHARACTERISTIC, a
+        t2, t1 = 0, 1
 
-        def calculate(a: int) -> int:
-            """
-            s*x + t*y = gcd(x, y) = 1
-            x = p
-            y = a in GF(p)
-            t = a**-1 in GF(p)
-            """
-            if a == 0:
-                raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        while r1 != 0:
+            q = r2 // r1
+            r2, r1 = r1, r2 - q * r1
+            t2, t1 = t1, t2 - q * t1
 
-            r2, r1 = CHARACTERISTIC, a
-            t2, t1 = 0, 1
+        if t2 < 0:
+            t2 += CHARACTERISTIC
 
-            while r1 != 0:
-                q = r2 // r1
-                r2, r1 = r1, r2 - q * r1
-                t2, t1 = t1, t2 - q * t1
+        return t2
 
-            if t2 < 0:
-                t2 += CHARACTERISTIC
-
-            return t2
-
-        return calculate
+    return calculate
 
 
-class reciprocal_itoh_tsujii(_lookup.reciprocal_ufunc):
+def reciprocal_itoh_tsujii(field, mode):
     """
-    A ufunc dispatcher that provides the multiplicative inverse using the Itoh-Tsujii inversion algorithm.
+    Return a scalar function for the multiplicative inverse using the Itoh-Tsujii inversion algorithm.
 
     Algorithm:
         a in GF(p^m)
@@ -421,65 +402,61 @@ class reciprocal_itoh_tsujii(_lookup.reciprocal_ufunc):
         4. Compute (a^r)^-1 in GF(p)
         5. Compute a^-1 = (a^r)^-1 * a^(r - 1)
     """
+    CHARACTERISTIC = field.characteristic
+    ORDER = field.order
+    MULTIPLY = field._multiply.resolve(mode)
+    POSITIVE_POWER = field._positive_power.resolve(mode)
+    SUBFIELD_RECIPROCAL = field.prime_subfield._reciprocal.resolve(mode)
 
-    def _make_calculate(self, python):
-        CHARACTERISTIC = self.field.characteristic
-        ORDER = self.field.order
-        MULTIPLY = self.field._multiply._calculate(python)
-        POSITIVE_POWER = self.field._positive_power._calculate(python)
-        SUBFIELD_RECIPROCAL = self.field.prime_subfield._reciprocal._calculate(python)
+    def calculate(a: int) -> int:
+        if a == 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
 
-        def calculate(a: int) -> int:
-            if a == 0:
-                raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        # Step 1: Compute r = (p^m - 1) / (p - 1)
+        r = (ORDER - 1) // (CHARACTERISTIC - 1)
 
-            # Step 1: Compute r = (p^m - 1) / (p - 1)
-            r = (ORDER - 1) // (CHARACTERISTIC - 1)
+        # Step 2: Compute a^(r - 1)
+        a_r1 = POSITIVE_POWER(a, r - 1)
 
-            # Step 2: Compute a^(r - 1)
-            a_r1 = POSITIVE_POWER(a, r - 1)
+        # Step 3: Compute a^r = a^(r - 1) * a, a^r is in GF(p)
+        a_r = MULTIPLY(a_r1, a)
 
-            # Step 3: Compute a^r = a^(r - 1) * a, a^r is in GF(p)
-            a_r = MULTIPLY(a_r1, a)
+        # Step 4: Compute (a^r)^-1 in GF(p)
+        a_r_inv = SUBFIELD_RECIPROCAL(a_r)
 
-            # Step 4: Compute (a^r)^-1 in GF(p)
-            a_r_inv = SUBFIELD_RECIPROCAL(a_r)
+        # Step 5: Compute a^-1 = (a^r)^-1 * a^(r - 1)
+        a_inv = MULTIPLY(a_r_inv, a_r1)
 
-            # Step 5: Compute a^-1 = (a^r)^-1 * a^(r - 1)
-            a_inv = MULTIPLY(a_r_inv, a_r1)
+        return a_inv
 
-            return a_inv
-
-        return calculate
+    return calculate
 
 
-class divide(_lookup.divide_ufunc):
+def divide(field, mode):
     """
-    A ufunc dispatcher that provides division.
+    Return a scalar function for division.
     """
+    MULTIPLY = field._multiply.resolve(mode)
+    RECIPROCAL = field._reciprocal.resolve(mode)
 
-    def _make_calculate(self, python):
-        MULTIPLY = self.field._multiply._calculate(python)
-        RECIPROCAL = self.field._reciprocal._calculate(python)
+    def calculate(a: int, b: int) -> int:
+        if b == 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
 
-        def calculate(a: int, b: int) -> int:
-            if b == 0:
-                raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        if a == 0:
+            c = 0
+        else:
+            b_inv = RECIPROCAL(b)
+            c = MULTIPLY(a, b_inv)
 
-            if a == 0:
-                c = 0
-            else:
-                b_inv = RECIPROCAL(b)
-                c = MULTIPLY(a, b_inv)
+        return c
 
-            return c
-
-        return calculate
+    return calculate
 
 
-class positive_power_square_and_multiply(_lookup.power_ufunc):
+def positive_power_square_and_multiply(field, mode):
     """
-    A ufunc dispatcher that provides exponentiation (positive exponents only) using the Square and Multiply algorithm.
+    Return a scalar function for exponentiation (positive exponents only) using the Square and Multiply algorithm.
 
     Algorithm:
         a^13 = (1) * (a)^13
@@ -490,38 +467,36 @@ class positive_power_square_and_multiply(_lookup.power_ufunc):
              = (a * a^4) * (a^8)
            c = c_m * c_s
     """
+    MULTIPLY = field._multiply.resolve(mode)
 
-    def _make_calculate(self, python):
-        MULTIPLY = self.field._multiply._calculate(python)
+    def calculate(a: int, b: int) -> int:
+        if a == 0 and b < 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        assert b >= 0
 
-        def calculate(a: int, b: int) -> int:
-            if a == 0 and b < 0:
-                raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
-            assert b >= 0
+        if b == 0:
+            return 1
 
-            if b == 0:
-                return 1
+        c_square = a  # The "squaring" part
+        c_mult = 1  # The "multiplicative" part
 
-            c_square = a  # The "squaring" part
-            c_mult = 1  # The "multiplicative" part
+        while b > 1:
+            if b % 2 == 0:
+                c_square = MULTIPLY(c_square, c_square)
+                b //= 2
+            else:
+                c_mult = MULTIPLY(c_mult, c_square)
+                b -= 1
+        c = MULTIPLY(c_mult, c_square)
 
-            while b > 1:
-                if b % 2 == 0:
-                    c_square = MULTIPLY(c_square, c_square)
-                    b //= 2
-                else:
-                    c_mult = MULTIPLY(c_mult, c_square)
-                    b -= 1
-            c = MULTIPLY(c_mult, c_square)
+        return c
 
-            return c
-
-        return calculate
+    return calculate
 
 
-class power_square_and_multiply(_lookup.power_ufunc):
+def power_square_and_multiply(field, mode):
     """
-    A ufunc dispatcher that provides exponentiation using the Square and Multiply algorithm.
+    Return a scalar function for exponentiation using the Square and Multiply algorithm.
 
     - This algorithm is applicable to fields since the exponent may be negative.
 
@@ -534,260 +509,309 @@ class power_square_and_multiply(_lookup.power_ufunc):
              = (a * a^4) * (a^8)
              = result_m * result_s
     """
+    RECIPROCAL = field._reciprocal.resolve(mode)
+    POSITIVE_POWER = field._positive_power.resolve(mode)
 
-    def _make_calculate(self, python):
-        RECIPROCAL = self.field._reciprocal._calculate(python)
-        POSITIVE_POWER = self.field._positive_power._calculate(python)
+    def calculate(a: int, b: int) -> int:
+        if a == 0 and b < 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
 
-        def calculate(a: int, b: int) -> int:
-            if a == 0 and b < 0:
-                raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
-
-            if b == 0:
-                c = 1
-            elif b > 0:
-                c = POSITIVE_POWER(a, b)
-            else:
-                a_inv = RECIPROCAL(a)
-                c = POSITIVE_POWER(a_inv, abs(b))
-
-            return c
-
-        return calculate
-
-
-class log_brute_force(_lookup.log_ufunc):
-    """
-    A ufunc dispatcher that provides logarithm calculation using a brute-force search.
-    """
-
-    def _make_calculate(self, python):
-        ORDER = self.field.order
-        MULTIPLY = self.field._multiply._calculate(python)
-
-        def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
-            """
-            beta is an element of GF(p^m)
-            alpha is a primitive element of GF(p^m)
-
-            i = log(beta, alpha)
-            beta = alpha^i
-            """
-            if beta == 0:
-                raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
-
+        if b == 0:
             c = 1
-            for i in range(0, ORDER - 1):
-                if c == beta:
-                    return i
-                c = MULTIPLY(c, alpha)
-
-            raise ArithmeticError("The specified logarithm base is not a primitive element of the Galois field.")
-
-        return calculate
-
-
-class log_pollard_rho(_lookup.log_ufunc):
-    """
-    A ufunc dispatcher that provides logarithm calculation using the Pollard ρ algorithm.
-    """
-
-    def _make_calculate(self, python):
-        ORDER = self.field.order
-        MULTIPLY = self.field._multiply._calculate(python)
-        EGCD = egcd_python if python else egcd
-
-        def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
-            """
-            beta is an element of GF(p^m)
-            alpha is a primitive element of GF(p^m)
-            Compute x = log_alpha(beta)
-
-            Algorithm 3.60 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf
-            """
-            if beta == 0:
-                raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
-
-            n = ORDER - 1  # Order of the multiplicative group of GF(p^m), must be prime
-            x0, a0, b0 = 1, 0, 0
-            xi, ai, bi = x0, a0, b0
-            x2i, a2i, b2i = xi, ai, bi
-
-            def compute_x(x):
-                # Equation 3.2
-                if x % 3 == 1:
-                    return MULTIPLY(beta, x)
-                if x % 3 == 2:
-                    return MULTIPLY(x, x)
-                return MULTIPLY(alpha, x)
-
-            def compute_a(a, x):
-                # Equation 3.3
-                if x % 3 == 1:
-                    return a
-                if x % 3 == 2:
-                    return (2 * a) % n
-                return (a + 1) % n
-
-            def compute_b(b, x):
-                # Equation 3.4
-                if x % 3 == 1:
-                    return (b + 1) % n
-                if x % 3 == 2:
-                    return (2 * b) % n
-                return b
-
-            while True:
-                xi, ai, bi = compute_x(xi), compute_a(ai, xi), compute_b(bi, xi)
-
-                x2i, a2i, b2i = compute_x(x2i), compute_a(a2i, x2i), compute_b(b2i, x2i)
-                x2i, a2i, b2i = compute_x(x2i), compute_a(a2i, x2i), compute_b(b2i, x2i)
-
-                if xi == x2i:
-                    r = (bi - b2i) % n
-                    if r != 0:
-                        d, r_inv = EGCD(r, n)[0:2]
-                        assert d == 1
-                        return (r_inv * (a2i - ai)) % n
-
-                    # Re-try with different x0, a0, and b0
-                    a0 += 1
-                    b0 += 1
-                    x0 = MULTIPLY(x0, beta)
-                    x0 = MULTIPLY(x0, alpha)
-                    xi, ai, bi = x0, a0, b0
-                    x2i, a2i, b2i = xi, ai, bi
-
-        return calculate
-
-
-class log_pohlig_hellman(_lookup.log_ufunc):
-    """
-    A ufunc dispatcher that provides logarithm calculation using the Pohlig-Hellman algorithm.
-    """
-
-    def _make_calculate(self, python):
-        ORDER = self.field.order
-        MULTIPLY = self.field._multiply._calculate(python)
-        RECIPROCAL = self.field._reciprocal._calculate(python)
-        POWER = self.field._power._calculate(python)
-        BRUTE_FORCE_LOG = log_brute_force(self.field)._calculate(python)
-        FACTORS, MULTIPLICITIES = factors(self.field.order - 1)
-        DTYPE = np.object_ if python else np.int64
-        CRT = crt_python if python else crt
-        FACTORS = np.array(FACTORS, dtype=DTYPE)
-        MULTIPLICITIES = np.array(MULTIPLICITIES, dtype=DTYPE)
-
-        def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
-            """
-            beta is an element of GF(p^m)
-            alpha is a primitive element of GF(p^m)
-            The n = p1^e1 * ... * pr^er prime factorization is required
-            Compute x = log_alpha(beta)
-
-            Algorithm 3.63 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf
-            """
-            if beta == 0:
-                raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
-
-            r = len(FACTORS)
-            n = ORDER - 1  # Order of the multiplicative group of GF(p^m), must be prime
-
-            x = np.zeros(r, dtype=DTYPE)
-            m = np.zeros(r, dtype=DTYPE)
-            for i in range(r):
-                q = FACTORS[i]
-                e = MULTIPLICITIES[i]
-                m[i] = q**e
-                gamma = 1
-                alpha_bar = POWER(alpha, n // q)
-                l_prev = 0  # Starts as l_i-1
-                q_prev = 0  # Starts as q^(-1)
-                for j in range(e):
-                    gamma = MULTIPLY(gamma, POWER(alpha, l_prev * q_prev))
-                    beta_bar = POWER(MULTIPLY(beta, RECIPROCAL(gamma)), n // (q ** (j + 1)))
-                    l = BRUTE_FORCE_LOG(beta_bar, alpha_bar)
-                    x[i] += l * q**j
-                    l_prev = l
-                    q_prev = q**j
-
-            return CRT(x, m)
-
-        return calculate
-
-
-class sqrt_binary(_lookup.sqrt_ufunc):
-    """
-    A ufunc dispatcher that provides the square root in binary extension fields.
-    """
-
-    def implementation(self, a: Array) -> Array:
-        """
-        Fact 3.42 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
-        """
-        return a ** (self.field.characteristic ** (self.field.degree - 1))
-
-
-class sqrt(_lookup.sqrt_ufunc):
-    """
-    A ufunc dispatcher that provides square root using NumPy array arithmetic.
-    """
-
-    def implementation(self, a: Array) -> Array:
-        """
-        Algorithm 3.34 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
-        Algorithm 3.36 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
-        """
-        if not np.all(a.is_square()):
-            raise ArithmeticError(
-                f"Input array has elements that are non-squares in {self.field.name}.\n{a[~a.is_square()]}"
-            )
-
-        p = self.field.characteristic
-        q = self.field.order
-
-        if q % 4 == 3:
-            roots = a ** ((q + 1) // 4)
-
-        elif q % 8 == 5:
-            d = a ** ((q - 1) // 4)
-            roots = self.field.Zeros(a.shape)
-
-            idxs = np.where(d == 1)
-            roots[idxs] = a[idxs] ** ((q + 3) // 8)
-
-            idxs = np.where(d == p - 1)
-            roots[idxs] = 2 * a[idxs] * (4 * a[idxs]) ** ((q - 5) // 8)
-
+        elif b > 0:
+            c = POSITIVE_POWER(a, b)
         else:
-            # Find a non-square element `b`
-            while True:
-                b = self.field.Random(low=1)
-                if not b.is_square():
-                    break
+            a_inv = RECIPROCAL(a)
+            c = POSITIVE_POWER(a_inv, abs(b))
 
-            # Write q - 1 = 2^s * t
-            n = q - 1
-            s = 0
-            while n % 2 == 0:
-                n >>= 1
-                s += 1
-            t = n
-            assert q - 1 == 2**s * t
+        return c
 
-            roots = self.field.Zeros(a.shape)  # Empty array of roots
+    return calculate
 
-            # Compute a root `r` for the non-zero elements
-            idxs = np.where(a > 0)  # Indices where a has a reciprocal
-            a_inv = np.reciprocal(a[idxs])
-            c = b**t
-            r = a[idxs] ** ((t + 1) // 2)
-            for i in range(1, s):
-                d = (r**2 * a_inv) ** (2 ** (s - i - 1))
-                r[np.where(d == p - 1)] *= c
-                c = c**2
-            roots[idxs] = r  # Assign non-zero roots to the original array
 
-        roots = self.field._view(np.minimum(roots, -roots))  # Return only the smaller root
+def log_brute_force(field, mode):
+    """
+    Return a scalar function for logarithm calculation using a brute-force search.
+    """
+    ORDER = field.order
+    MULTIPLY = field._multiply.resolve(mode)
 
-        return roots
+    def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
+        """
+        beta is an element of GF(p^m)
+        alpha is a primitive element of GF(p^m)
+
+        i = log(beta, alpha)
+        beta = alpha^i
+        """
+        if beta == 0:
+            raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
+
+        c = 1
+        for i in range(0, ORDER - 1):
+            if c == beta:
+                return i
+            c = MULTIPLY(c, alpha)
+
+        raise ArithmeticError("The specified logarithm base is not a primitive element of the Galois field.")
+
+    return calculate
+
+
+def log_pollard_rho(field, mode):
+    """
+    Return a scalar function for logarithm calculation using the Pollard ρ algorithm.
+    """
+    python = mode == "python-calculate"
+    ORDER = field.order
+    MULTIPLY = field._multiply.resolve(mode)
+    EGCD = egcd_python if python else egcd
+
+    def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
+        """
+        beta is an element of GF(p^m)
+        alpha is a primitive element of GF(p^m)
+        Compute x = log_alpha(beta)
+
+        Algorithm 3.60 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf
+        """
+        if beta == 0:
+            raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
+
+        n = ORDER - 1  # Order of the multiplicative group of GF(p^m), must be prime
+        x0, a0, b0 = 1, 0, 0
+        xi, ai, bi = x0, a0, b0
+        x2i, a2i, b2i = xi, ai, bi
+
+        def compute_x(x):
+            # Equation 3.2
+            if x % 3 == 1:
+                return MULTIPLY(beta, x)
+            if x % 3 == 2:
+                return MULTIPLY(x, x)
+            return MULTIPLY(alpha, x)
+
+        def compute_a(a, x):
+            # Equation 3.3
+            if x % 3 == 1:
+                return a
+            if x % 3 == 2:
+                return (2 * a) % n
+            return (a + 1) % n
+
+        def compute_b(b, x):
+            # Equation 3.4
+            if x % 3 == 1:
+                return (b + 1) % n
+            if x % 3 == 2:
+                return (2 * b) % n
+            return b
+
+        while True:
+            xi, ai, bi = compute_x(xi), compute_a(ai, xi), compute_b(bi, xi)
+
+            x2i, a2i, b2i = compute_x(x2i), compute_a(a2i, x2i), compute_b(b2i, x2i)
+            x2i, a2i, b2i = compute_x(x2i), compute_a(a2i, x2i), compute_b(b2i, x2i)
+
+            if xi == x2i:
+                r = (bi - b2i) % n
+                if r != 0:
+                    d, r_inv = EGCD(r, n)[0:2]
+                    assert d == 1
+                    return (r_inv * (a2i - ai)) % n
+
+                # Re-try with different x0, a0, and b0
+                a0 += 1
+                b0 += 1
+                x0 = MULTIPLY(x0, beta)
+                x0 = MULTIPLY(x0, alpha)
+                xi, ai, bi = x0, a0, b0
+                x2i, a2i, b2i = xi, ai, bi
+
+    return calculate
+
+
+def log_pohlig_hellman(field, mode):
+    """
+    Return a scalar function for logarithm calculation using the Pohlig-Hellman algorithm.
+    """
+    python = mode == "python-calculate"
+    ORDER = field.order
+    MULTIPLY = field._multiply.resolve(mode)
+    RECIPROCAL = field._reciprocal.resolve(mode)
+    POWER = field._power.resolve(mode)
+    BRUTE_FORCE_LOG = Log(field, calculate=log_brute_force).resolve(mode)
+    FACTORS, MULTIPLICITIES = factors(field.order - 1)
+    DTYPE = np.object_ if python else np.int64
+    CRT = crt_python if python else crt
+    FACTORS = np.array(FACTORS, dtype=DTYPE)
+    MULTIPLICITIES = np.array(MULTIPLICITIES, dtype=DTYPE)
+
+    def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
+        """
+        beta is an element of GF(p^m)
+        alpha is a primitive element of GF(p^m)
+        The n = p1^e1 * ... * pr^er prime factorization is required
+        Compute x = log_alpha(beta)
+
+        Algorithm 3.63 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf
+        """
+        if beta == 0:
+            raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
+
+        r = len(FACTORS)
+        n = ORDER - 1  # Order of the multiplicative group of GF(p^m), must be prime
+
+        x = np.zeros(r, dtype=DTYPE)
+        m = np.zeros(r, dtype=DTYPE)
+        for i in range(r):
+            q = FACTORS[i]
+            e = MULTIPLICITIES[i]
+            m[i] = q**e
+            gamma = 1
+            alpha_bar = POWER(alpha, n // q)
+            l_prev = 0  # Starts as l_i-1
+            q_prev = 0  # Starts as q^(-1)
+            for j in range(e):
+                gamma = MULTIPLY(gamma, POWER(alpha, l_prev * q_prev))
+                beta_bar = POWER(MULTIPLY(beta, RECIPROCAL(gamma)), n // (q ** (j + 1)))
+                l = BRUTE_FORCE_LOG(beta_bar, alpha_bar)
+                x[i] += l * q**j
+                l_prev = l
+                q_prev = q**j
+
+        return CRT(x, m)
+
+    return calculate
+
+
+def sqrt_binary(field, a: Array) -> Array:
+    """
+    Fact 3.42 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
+    """
+    return a ** (field.characteristic ** (field.degree - 1))
+
+
+def sqrt(field, a: Array) -> Array:
+    """
+    Algorithm 3.34 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
+    Algorithm 3.36 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
+    """
+    if not np.all(a.is_square()):
+        raise ArithmeticError(f"Input array has elements that are non-squares in {field.name}.\n{a[~a.is_square()]}")
+
+    p = field.characteristic
+    q = field.order
+
+    if q % 4 == 3:
+        roots = a ** ((q + 1) // 4)
+
+    elif q % 8 == 5:
+        d = a ** ((q - 1) // 4)
+        roots = field.Zeros(a.shape)
+
+        idxs = np.where(d == 1)
+        roots[idxs] = a[idxs] ** ((q + 3) // 8)
+
+        idxs = np.where(d == p - 1)
+        roots[idxs] = 2 * a[idxs] * (4 * a[idxs]) ** ((q - 5) // 8)
+
+    else:
+        # Find a non-square element `b`
+        while True:
+            b = field.Random(low=1)
+            if not b.is_square():
+                break
+
+        # Write q - 1 = 2^s * t
+        n = q - 1
+        s = 0
+        while n % 2 == 0:
+            n >>= 1
+            s += 1
+        t = n
+        assert q - 1 == 2**s * t
+
+        roots = field.Zeros(a.shape)  # Empty array of roots
+
+        # Compute a root `r` for the non-zero elements
+        idxs = np.where(a > 0)  # Indices where a has a reciprocal
+        a_inv = np.reciprocal(a[idxs])
+        c = b**t
+        r = a[idxs] ** ((t + 1) // 2)
+        for i in range(1, s):
+            d = (r**2 * a_inv) ** (2 ** (s - i - 1))
+            r[np.where(d == p - 1)] *= c
+            c = c**2
+        roots[idxs] = r  # Assign non-zero roots to the original array
+
+    roots = field._view(np.minimum(roots, -roots))  # Return only the smaller root
+
+    return roots
+
+
+@_cacheable
+def reciprocal_gf2(field, mode):
+    """
+    Return a scalar function for the multiplicative inverse in GF(2).
+    """
+
+    def calculate(a: int) -> int:  # pragma: no cover
+        if a == 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        return 1
+
+    return calculate
+
+
+@_cacheable
+def divide_gf2(field, mode):
+    """
+    Return a scalar function for division in GF(2).
+    """
+
+    def calculate(a: int, b: int) -> int:  # pragma: no cover
+        if b == 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        return a & b
+
+    return calculate
+
+
+@_cacheable
+def power_gf2(field, mode):
+    """
+    Return a scalar function for exponentiation in GF(2).
+    """
+
+    def calculate(a: int, b: int) -> int:  # pragma: no cover
+        if a == 0 and b < 0:
+            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+        if b == 0:
+            return 1
+        return a
+
+    return calculate
+
+
+@_cacheable
+def log_gf2(field, mode):
+    """
+    Return a scalar function for the logarithm in GF(2).
+    """
+
+    def calculate(a: int, b: int) -> int:  # pragma: no cover
+        if a == 0:
+            raise ArithmeticError("Cannot compute the discrete logarithm of 0 in a Galois field.")
+        if b != 1:
+            raise ArithmeticError("In GF(2), 1 is the only multiplicative generator.")
+        return 0
+
+    return calculate
+
+
+def sqrt_gf2(field, a: Array) -> Array:
+    """
+    Every element of GF(2) is its own square root.
+    """
+    return a.copy()
