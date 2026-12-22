@@ -1,5 +1,7 @@
 """
-Select finite field arithmetic once during class construction.
+Select finite field arithmetic once during class construction. FieldArrayMeta
+calls configure_arithmetic before Array registers these operations with NumPy.
+Kernel compilation remains lazy and independent of the selected field family.
 """
 
 from __future__ import annotations
@@ -8,7 +10,7 @@ from typing import TYPE_CHECKING, Type
 
 import numpy as np
 
-from .._domains import _calculate, _lookup
+from .._domains import _calculate, _lookup, _ufunc
 from .._prime import is_prime
 
 if TYPE_CHECKING:
@@ -19,6 +21,11 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     """
     Bind arithmetic for the field family without resolving any kernels.
     """
+    field._divmod = _ufunc.divmod_ufunc(field)
+    field._remainder = _ufunc.remainder_ufunc(field)
+    field._square = _ufunc.square_ufunc(field)
+    field._matmul = _ufunc.matmul_ufunc(field)
+
     if field.order == 2:
         _configure_gf2(field)
     elif field.degree == 1:
@@ -30,6 +37,7 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
 
 
 def _configure_gf2(field: Type[FieldArray]) -> None:
+    # In GF(2), addition modulo two is XOR and multiplication is AND.
     field._add = _lookup.add_ufunc(field, override=np.bitwise_xor)
     field._negative = _lookup.negative_ufunc(field, override=np.positive)
     field._subtract = _lookup.subtract_ufunc(field, override=np.bitwise_xor)
@@ -44,6 +52,7 @@ def _configure_gf2(field: Type[FieldArray]) -> None:
 
 
 def _configure_prime(field: Type[FieldArray]) -> None:
+    # Prime fields use integer arithmetic modulo p, even in lookup mode for additive operations.
     field._add = _calculate.add_modular(field, always_calculate=True)
     field._negative = _calculate.negative_modular(field, always_calculate=True)
     field._subtract = _calculate.subtract_modular(field, always_calculate=True)
@@ -58,6 +67,7 @@ def _configure_prime(field: Type[FieldArray]) -> None:
 
 
 def _configure_binary_extension(field: Type[FieldArray]) -> None:
+    # Each bit represents one binary coefficient, so both addition and subtraction use XOR.
     field._add = _lookup.add_ufunc(field, override=np.bitwise_xor)
     field._negative = _lookup.negative_ufunc(field, override=np.positive)
     field._subtract = _lookup.subtract_ufunc(field, override=np.bitwise_xor)
@@ -77,6 +87,7 @@ def _configure_binary_extension(field: Type[FieldArray]) -> None:
 
 
 def _configure_odd_extension(field: Type[FieldArray]) -> None:
+    # Operate on vectors of base-p coefficients to avoid carries between coefficients.
     field._add = _calculate.add_vector(field)
     field._negative = _calculate.negative_vector(field)
     field._subtract = _calculate.subtract_vector(field)

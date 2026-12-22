@@ -50,7 +50,6 @@ class FieldArrayMeta(ArrayMeta):
 
         # Prime fields are their own coefficient field. Bind operations before constructing the polynomial.
         if cls.order != 0:
-            cls._assign_ufuncs()
             configure_arithmetic(cls)
             cls._register_operations()
 

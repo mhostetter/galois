@@ -30,3 +30,18 @@ def test_storage_and_modes(order, dtypes, default):
         assert field.ufunc_modes == ["jit-calculate", "python-calculate"]
     else:
         assert field.ufunc_modes == ["jit-lookup", "jit-calculate", "python-calculate"]
+
+
+def test_array_hierarchy():
+    assert galois.Array.__bases__ == (np.ndarray,)
+    assert galois.FieldArray.__bases__ == (galois.Array,)
+    for base in (galois.Array, galois.FieldArray):
+        assert "_ufuncs" not in vars(base)
+        assert "_functions" not in vars(base)
+    for order in (2, 3, 11, 257, 16, 256, 9, 3**5, 2**100):
+        field = galois.GF(order)
+        assert field.__bases__ == (galois.FieldArray,)
+        assert field.prime_subfield is galois.GF(field.characteristic)
+        element = field(1)
+        for base in (field, galois.FieldArray, galois.Array, np.ndarray):
+            assert isinstance(element, base)

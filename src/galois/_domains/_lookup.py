@@ -20,7 +20,9 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, eq=False)
 class LookupTables:
     """
-    One domain's validated tables. Treat the arrays as read-only after publication.
+    The primitive element determines the ordering of these tables. Each domain builds
+    its own set on first use of lookup mode and retains it across mode changes.
+    Treat the arrays as read-only after publication.
     """
 
     exp: np.ndarray
