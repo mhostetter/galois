@@ -38,6 +38,12 @@ def _write_product(result: Array, out, *, strict=False, core_dims=0, casting="sa
     return out
 
 
+def _lapack_result_dtype(a: Array, b: Array) -> np.dtype:
+    if np.object_ in (a.dtype, b.dtype):
+        return np.dtype(object)
+    return a.dtype if np.iinfo(a.dtype).max < np.iinfo(b.dtype).max else b.dtype
+
+
 def _lapack_linalg(field: Type[Array], a: Array, b: Array, function, n_sum=None) -> Array:
     """
     In prime fields GF(p), it's much more efficient to use LAPACK/BLAS implementations of linear algebra
@@ -45,12 +51,7 @@ def _lapack_linalg(field: Type[Array], a: Array, b: Array, function, n_sum=None)
     """
     assert field._is_prime_field
 
-    # Determine the return data-type which is the minimum of the two inputs' data-types
-    if np.object_ in [a.dtype, b.dtype]:
-        return_dtype = np.object_
-    else:
-        return_dtype = a.dtype if np.iinfo(a.dtype).max < np.iinfo(b.dtype).max else b.dtype
-
+    return_dtype = _lapack_result_dtype(a, b)
     a = a.view(np.ndarray)
     b = b.view(np.ndarray)
 
