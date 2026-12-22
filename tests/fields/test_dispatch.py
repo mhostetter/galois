@@ -15,7 +15,7 @@ import pytest
 import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
-from galois._domains import _calculate
+from galois._domains import _calculate, _lookup, _ufunc
 from galois._fields import _factory
 
 
@@ -641,3 +641,70 @@ def test_vector_arithmetic_path(monkeypatch, mode):
     assert np.array_equal(out, [0, 7, 0])
     assert np.add.reduce(a) == 2
     vector.assert_not_called()
+
+
+def test_scalar_configuration():
+    field = galois.GF(11)
+    with pytest.raises(ValueError):
+        _ufunc.Multiply(field)
+    with pytest.raises(ValueError):
+        _ufunc.Multiply(field, lookup=_lookup.multiply)
+    with pytest.raises(ValueError):
+        _ufunc.Multiply(field, native=np.multiply, calculate=_calculate.multiply_modular)
+
+
+@pytest.mark.parametrize("mode", ["python-calculate", "jit-calculate"])
+def test_factory_specialization(mode):
+    field = galois.GF(11)
+    multiply = _ufunc.Multiply(field, calculate=_calculate.multiply_modular)
+    alternate = _ufunc.Multiply(field, calculate=_calculate.add_modular)
+    first = multiply.resolve(mode)
+    second = alternate.resolve(mode)
+    assert first is field._multiply.resolve(mode)
+    assert first is not second
+    assert first(7, 8) == 1
+    assert second(7, 8) == 4
+    assert field._positive_power.resolve(mode) is not field._power.resolve(mode)
+    helper = _ufunc.Log(field, calculate=_calculate.log_brute_force)
+    assert helper.resolve(mode) is not field._log.resolve(mode)
+    assert helper.resolve(mode)(8, 2) == 3
+
+
+def test_calculation_fallback(monkeypatch):
+    field = galois.GF(13, compile="jit-calculate")
+    monkeypatch.setattr(field, "_tables", None)
+    monkeypatch.setattr(field, "_lookup_kernel_cache", {})
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    for op in (field._add, field._negative, field._subtract):
+        assert op.jit_lookup is op.jit_calculate
+    assert len(field._calculate_kernel_cache) == 3
+    assert not field._lookup_kernel_cache
+    assert field._tables is None
+
+
+def test_failed_factory_retry(monkeypatch):
+    field = galois.GF(11)
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    factory = Mock(side_effect=[RuntimeError("factory failed"), _calculate.multiply_modular(field, "python-calculate")])
+    op = _ufunc.Multiply(field, calculate=factory)
+    with pytest.raises(RuntimeError, match="factory failed"):
+        op.resolve("python-calculate")
+    assert not field._calculate_kernel_cache
+    kernel = op.python_calculate
+    assert kernel(7, 8) == 1
+    assert op.python_calculate is kernel
+    assert factory.call_count == 2
+
+
+@pytest.mark.parametrize("order", [2, 3, 11])
+def test_prime_arithmetic_tables(order):
+    field = galois.GF(order)
+    x = np.arange(order)
+    a = field(x)
+    for mode in field.ufunc_modes:
+        field.compile(mode)
+        for op in (np.add, np.subtract, np.multiply):
+            assert np.array_equal(op.outer(a, a), op.outer(x, x) % order)
+        inverses = np.array([next(i for i in range(order) if i * v % order == 1) for v in x[1:]])
+        assert np.array_equal(a[1:] ** -1, inverses)
+        assert np.array_equal(a[:, None] / a[1:], x[:, None] * inverses % order)
