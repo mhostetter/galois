@@ -472,3 +472,14 @@ def test_native_masks_and_initial(mode_field):
     with pytest.raises(ValueError):
         np.add.reduce(a[:0], initial=12, out=scalar)
     assert scalar == 1
+
+
+def test_strided_field_output(mode_field):
+    storage = mode_field.Ones(4, dtype=np.int64)
+    out = storage[::-2]
+    a = mode_field([4, 0])
+    assert np.add(a, a, out=out) is out
+    assert storage.tolist() == [1, 0, 1, 8]
+    assert np.add(a, a, out=None).tolist() == [8, 0]
+    assert np.multiply(2, a, out=out) is out
+    assert storage.tolist() == [1, 0, 1, 8]
