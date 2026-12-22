@@ -197,12 +197,21 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 "dtype": self.dtype,
                 "mode": field.ufunc_mode,
             }
+            if meta["non_field_operands"] and any(_has_foreign_ufunc(inputs[i]) for i in meta["non_field_operands"]):
+                return NotImplemented
+            if kwargs:
+                if "where" in kwargs and _has_foreign_ufunc(kwargs["where"]):
+                    return NotImplemented
+                for out in kwargs.get("out", ()):
+                    if type(out) is not field and _has_foreign_ufunc(out):
+                        return NotImplemented
+                if ufunc is not np.matmul and (len(kwargs) != 1 or "out" not in kwargs or method == "at"):
+                    dispatcher._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
             if "out" in kwargs:
                 dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
                 meta["out"] = kwargs["out"][0]
 
-            # Set all ufuncs with "casting" keyword argument to "unsafe" so we can cast unsigned integers
-            # to integers. We know this is safe because we already verified the inputs.
+            # Field storage conversions are independent of the internal loop's casting rule.
             if method not in ["reduce", "accumulate", "at", "reduceat"]:
                 kwargs["casting"] = "unsafe"
                 if "where" in kwargs and dispatcher._MASKED_FALLBACK:
@@ -237,7 +246,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
             "at",
             "reduceat",
         ]:
-            kwargs["casting"] = "unsafe"
+            kwargs.setdefault("casting", "unsafe")
 
         # Native bit operations can leave the field. Stage writes until the result is validated.
         destination = None
@@ -840,3 +849,8 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     # def __rrshift__(self, other) -> Self:
     #     return super().__rrshift__(other)
+
+
+def _has_foreign_ufunc(value):
+    override = getattr(type(value), "__array_ufunc__", None)
+    return override is not None and override is not np.ndarray.__array_ufunc__ and not isinstance(value, Array)
