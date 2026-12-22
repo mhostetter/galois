@@ -60,6 +60,12 @@ class FieldArrayMeta(ArrayMeta):
         t = (cls.characteristic, cls.degree, cls._irreducible_poly_int, int(cls._primitive_element))
         return hash(t)
 
+    def _determine_dtypes(cls) -> list[np.dtype]:
+        # Odd-characteristic arithmetic also requires products to fit the int64 calculation loop.
+        if cls._characteristic != 2 and (cls._order - 1) ** 2 > np.iinfo(np.int64).max:
+            return [np.object_]
+        return super()._determine_dtypes()
+
     def __repr__(cls) -> str:
         if cls.order == 0:
             # This is not a runtime-created subclass, so return the base class name.
