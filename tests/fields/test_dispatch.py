@@ -6,11 +6,26 @@ import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 
 import galois
+from galois._domains import _calculate
+from galois._fields import _factory
+
+
+@pytest.fixture(autouse=True)
+def restore_modes():
+    def fields():
+        return [*_factory._GF_prime._classes.values(), *_factory._GF_extension._classes.values()]
+
+    previous = {field: field.ufunc_mode for field in fields()}
+    yield
+    for field in fields():
+        field.compile(previous.get(field, field.default_ufunc_mode))
 
 
 def test_lookup_build_failure(monkeypatch):
@@ -22,51 +37,58 @@ def test_lookup_build_failure(monkeypatch):
             field.compile("jit-lookup")
         assert field.ufunc_mode == "jit-calculate"
         assert field._EXP.size == 0
-    field.compile("auto")
+    field.compile("jit-lookup")
     assert int(field(11) ** 2) == 20
 
 
-def test_concurrent_factory():
+def test_concurrent_factory(monkeypatch):
+    monkeypatch.setattr(_factory._GF_prime, "_classes", {})
+    start = Barrier(4, timeout=30)
+
+    def construct(_):
+        start.wait()
+        return galois.GF(103)
+
     with ThreadPoolExecutor(4) as pool:
-        fields = list(pool.map(galois.GF, [103] * 8))
+        fields = list(pool.map(construct, range(4)))
     assert all(field is fields[0] for field in fields)
 
 
 def test_saved_python_ufunc():
     first = galois.GF(11, compile="python-calculate")
     second = galois.GF(13, compile="python-calculate")
-    try:
-        multiply = first._multiply.ufunc
-        assert second._multiply.ufunc(7, 8) == 4
-        assert multiply(7, 8) == 1
-        assert multiply is first._multiply.ufunc
-    finally:
-        first.compile("auto")
-        second.compile("auto")
+    multiply = first._multiply.ufunc
+    assert second._multiply.ufunc(7, 8) == 4
+    assert multiply(7, 8) == 1
+    assert multiply is first._multiply.ufunc
 
 
 def test_saved_python_function():
     first = galois.GF(11, compile="python-calculate")
     second = galois.GF(13, compile="python-calculate")
-    try:
-        a = np.array([7, 8], dtype=object)
-        convolve = first._convolve.function
-        assert second._convolve.function(a, a).tolist() == [10, 8, 12]
-        assert convolve(a, a).tolist() == [5, 2, 9]
-        assert convolve is first._convolve.function
-    finally:
-        first.compile("auto")
-        second.compile("auto")
+    a = np.array([7, 8], dtype=object)
+    convolve = first._convolve.function
+    assert second._convolve.function(a, a).tolist() == [10, 8, 12]
+    assert convolve(a, a).tolist() == [5, 2, 9]
+    assert convolve is first._convolve.function
 
 
 def test_concurrent_kernel_build(monkeypatch):
     field = galois.GF(107, compile="jit-calculate")
     monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    build = Mock(wraps=field._multiply._make_kernel)
+    monkeypatch.setattr(field._multiply, "_make_kernel", build)
+    start = Barrier(4, timeout=30)
+
+    def resolve(_):
+        start.wait()
+        return field._multiply.ufunc
+
     with ThreadPoolExecutor(4) as pool:
-        kernels = list(pool.map(lambda _: field._multiply.ufunc, range(8)))
+        kernels = list(pool.map(resolve, range(4)))
+    build.assert_called_once_with("jit-calculate")
     assert all(kernel is kernels[0] for kernel in kernels)
     assert kernels[0](106, 106) == 1
-    field.compile("auto")
 
 
 def test_mode_round_trip():
@@ -90,31 +112,25 @@ def test_fft_shared_kernel():
 @pytest.mark.parametrize("order", [17, 2147483647])
 def test_prime_convolution_accumulator(order):
     field = galois.GF(order, compile="jit-calculate")
-    try:
-        a = field([order - 1] * 4)
-        c = np.convolve(a, a)
-        assert type(c) is field
-        assert c.dtype == a.dtype
-        assert c.tolist() == [1, 2, 3, 4, 3, 2, 1]
-    finally:
-        field.compile("auto")
+    a = field([order - 1] * 4)
+    c = np.convolve(a, a)
+    assert type(c) is field
+    assert c.dtype == a.dtype
+    assert c.tolist() == [1, 2, 3, 4, 3, 2, 1]
 
 
 @pytest.mark.parametrize("mode", ["jit-lookup", "jit-calculate", "python-calculate"])
 def test_ufunc_out(mode):
     field = galois.GF(9, compile=mode)
-    try:
-        a = field([1, 2, 1])
-        out = field([0, 0, 0])
-        assert np.add(a, a, out=out, where=[True, False, True]) is out
-        assert out.tolist() == [2, 0, 2]
-        assert np.negative(a, out=out) is out
-        assert out.tolist() == [2, 1, 2]
-        assert np.divide(a, field([1, 0, 1]), where=[True, False, True]).tolist() == [1, 0, 1]
-        assert np.multiply(a, a, out=a) is a
-        assert a.tolist() == [1, 1, 1]
-    finally:
-        field.compile("auto")
+    a = field([1, 2, 1])
+    out = field([0, 0, 0])
+    assert np.add(a, a, out=out, where=[True, False, True]) is out
+    assert out.tolist() == [2, 0, 2]
+    assert np.negative(a, out=out) is out
+    assert out.tolist() == [2, 1, 2]
+    assert np.divide(a, field([1, 0, 1]), where=[True, False, True]).tolist() == [1, 0, 1]
+    assert np.multiply(a, a, out=a) is a
+    assert a.tolist() == [1, 1, 1]
 
 
 def test_composite_ufunc_outputs():
@@ -314,3 +330,70 @@ def test_masked_arithmetic(mode_field):
     assert np.add.reduce(a, where=where, initial=1) == 5
     q, r = np.divmod(a, a, where=where)
     assert q.tolist() == [1, 0] and r.tolist() == [0, 0]
+
+
+def test_mode_switch_during_execution():
+    field = galois.GF(11)
+    modes = field.ufunc_modes
+    saved = [field._multiply.resolve(mode) for mode in modes if mode != "jit-lookup" or field._EXP.size]
+    a = field([7, 8])
+    barrier = Barrier(4, timeout=30)
+
+    def worker(index):
+        for i in range(18):
+            kernel = field._multiply.ufunc
+            barrier.wait()
+            if index == 0:
+                field.compile(modes[i % len(modes)])
+            else:
+                assert (a * a).tolist() == [5, 9]
+                assert np.convolve(a, a).tolist() == [5, 2, 9]
+            barrier.wait()
+            assert kernel(7, 8) == 1
+
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(worker, range(4)))
+    assert all(kernel(7, 8) == 1 for kernel in saved)
+
+
+def test_failed_nested_build(monkeypatch):
+    field = galois.GF(13, compile="jit-lookup")
+    saved = field._multiply.ufunc
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    with monkeypatch.context() as patch:
+        patch.setattr(field._multiply, "_make_kernel", Mock(side_effect=RuntimeError("build failed")))
+        with pytest.raises(RuntimeError, match="build failed"):
+            field._convolve.resolve("python-calculate")
+        assert field._convolve._cache_key("python-calculate") not in field._calculate_kernel_cache
+        assert field._multiply._cache_key("python-calculate") not in field._calculate_kernel_cache
+        assert field._multiply.ufunc is saved and saved(7, 8) == 4
+    a = np.array([7, 8], dtype=object)
+    assert field._convolve.resolve("python-calculate")(a, a).tolist() == [10, 8, 12]
+
+
+def test_object_kernels():
+    field = galois.GF(2**100)
+    x = 2**87 + 1
+    a = field([x, 0])
+    multiply = field._multiply.ufunc
+    out = field.Ones(2)
+    assert np.multiply(a, field([2, 1]), where=[True, False], out=out) is out
+    assert out.tolist() == [2 * x, 1]
+    assert np.convolve(a, field([1, 2])).tolist() == [x, 2 * x, 0]
+    assert multiply(x, 2) == 2 * x
+    vector = _calculate.int_to_vector_python(x, 2, 100)
+    assert vector.dtype == object
+    assert _calculate.vector_to_int_python(vector, 2, 100) == x
+    d, s, t = _calculate.egcd_python(x, 2)
+    assert d == s * x + t * 2 == 1
+    assert _calculate.crt_python(np.array([0, 1], object), np.array([x, 2], object)) == x
+
+
+def test_polynomial_specialization():
+    a, b = galois.GF(16), galois.GF(16, irreducible_poly=25)
+    assert a._multiply.jit_calculate is not b._multiply.jit_calculate
+    for mode in a.ufunc_modes:
+        a.compile(mode)
+        b.compile(mode)
+        assert int(a(8) * a(2)) == 3
+        assert int(b(8) * b(2)) == 9
