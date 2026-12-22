@@ -43,6 +43,64 @@ class UFunc:
     # Input/output verification
     ###############################################################################
 
+    _CALL_KWARGS = frozenset(("out", "where"))
+    _METHOD_KWARGS = {
+        "reduce": frozenset(("axis", "out", "keepdims", "initial", "where")),
+        "accumulate": frozenset(("axis", "out")),
+        "reduceat": frozenset(("axis", "out")),
+        "at": frozenset(),
+    }
+
+    def _normalize_kwargs(self, ufunc, method, inputs, kwargs, meta):
+        """
+        Validate public options before adding private loop arguments. NumPy gives
+        us a private kwargs dict, so accepted defaults can be removed in place.
+        """
+        call = method in ("__call__", "outer")
+        allowed = self._CALL_KWARGS if call else self._METHOD_KWARGS[method]
+        for key, value in kwargs.items():
+            if key in allowed:
+                continue
+            if key == "dtype" and method != "at":
+                if value is None:
+                    continue
+            elif call and key in ("signature", "sig"):
+                if value is None:
+                    continue
+            elif call and key == "order":
+                if isinstance(value, str) and value == "K":
+                    continue
+            elif call and key == "subok":
+                if value is True:
+                    continue
+            elif call and key == "casting":
+                if isinstance(value, str) and value in ("same_kind", "unsafe"):
+                    if value == "same_kind":
+                        self._check_casting(ufunc, inputs, kwargs, meta)
+                    continue
+            elif not (call and key == "extobj"):
+                name = ufunc.__name__ if method == "__call__" else f"{ufunc.__name__}.{method}"
+                raise TypeError(f"np.{name}() received an unexpected keyword argument {key!r}.")
+
+            name = ufunc.__name__ if method == "__call__" else f"{ufunc.__name__}.{method}"
+            raise NotImplementedError(f"np.{name}() does not support {key}={value!r} on finite-field arrays.")
+
+        if call:
+            for key in ("dtype", "signature", "sig", "order", "subok"):
+                kwargs.pop(key, None)
+
+    def _check_casting(self, ufunc, inputs, kwargs, meta):
+        # Apply same_kind to visible storage, independent of the int64/object loop.
+        dtype = meta["dtype"]
+        if self._INTEGER_OUTPUT and dtype != np.object_:
+            dtype = np.dtype(np.int64)
+        for x in inputs:
+            if isinstance(x, self.field) and not np.can_cast(x.dtype, dtype, casting="same_kind"):
+                raise TypeError(f"np.{ufunc.__name__}() cannot cast {x.dtype} to {dtype} with casting='same_kind'.")
+        for out in kwargs.get("out", ()):
+            if isinstance(out, np.ndarray) and not np.can_cast(dtype, out.dtype, casting="same_kind"):
+                raise TypeError(f"np.{ufunc.__name__}() cannot cast {dtype} to {out.dtype} with casting='same_kind'.")
+
     def _verify_unary_method_not_reduction(self, ufunc, method):
         if method in ["reduce", "accumulate", "reduceat", "outer"]:
             raise ValueError(

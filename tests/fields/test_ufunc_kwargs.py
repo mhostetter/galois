@@ -40,3 +40,102 @@ def test_indexed_methods():
     assert np.add.reduceat(a, [0, 2], axis=0, dtype=None).tolist() == [3, 3]
     assert np.add.at(a, [0, 0], a[1:]) is None
     assert a.tolist() == [6, 2, 3]
+
+
+@pytest.mark.parametrize("method", ["__call__", "outer"])
+def test_call_options(method):
+    a = galois.GF(7)([1, 2])
+    op = getattr(np.add, method)
+    expected = [2, 4] if method == "__call__" else [[2, 3], [3, 4]]
+    for alias in ("signature", "sig"):
+        result = op(a, a, casting="same_kind", order="K", subok=True, **{alias: None})
+        assert result.tolist() == expected
+    out = type(a).Zeros(np.shape(expected))
+    for key, value in [
+        ("dtype", np.float64),
+        ("dtype", np.int64),
+        ("casting", "no"),
+        ("casting", "safe"),
+        ("casting", "equiv"),
+        ("order", "F"),
+        ("subok", False),
+        ("signature", "ll->l"),
+        ("sig", "dd->d"),
+        ("order", np.array(["K", "K"])),
+        ("casting", np.array(["unsafe"])),
+        ("subok", np.array([True])),
+    ]:
+        with pytest.raises(NotImplementedError, match="signature|sig" if key == "sig" else key):
+            op(a, a, out=out, **{key: value})
+        assert not out.any()
+
+
+def test_casting():
+    field = galois.GF(7)
+    a = field([1, 2], dtype=np.int64)
+    out = field.Zeros(2, dtype=np.uint8)
+    with pytest.raises(TypeError, match="same_kind"):
+        np.add(a, a, out=out, casting="same_kind")
+    assert out.tolist() == [0, 0]
+    assert np.add(a, a, out=out, casting="unsafe") is out
+    assert out.tolist() == [2, 4]
+    with pytest.raises(TypeError):
+        np.bitwise_or(a, a, out=out, casting="no")
+    assert np.equal(a, a, subok=False).all()
+
+
+def test_foreign_override():
+    class Foreign:
+        def __array_ufunc__(self, ufunc, method, *args, **kwargs):
+            return kwargs["order"]
+
+    a = galois.GF2([1])
+    assert np.add(a, Foreign(), order="F") == "F"
+    assert np.add(a, a, out=Foreign(), order="F") == "F"
+
+
+@pytest.mark.parametrize("method", ["reduce", "accumulate", "reduceat", "at"])
+def test_method_rejections(method):
+    a = galois.GF(7)([1, 2, 3])
+    op = getattr(np.add, method)
+    if method == "at":
+        with pytest.raises(TypeError):
+            op(a, [0, 0], a[1:], where=True)
+    else:
+        args = (a, [0, 1, 2]) if method == "reduceat" else (a,)
+        out = a[0:1].reshape(()) if method == "reduce" else a
+        with pytest.raises(NotImplementedError, match=rf"add\.{method}.*dtype"):
+            op(*args, dtype=np.float64, out=out)
+        if method != "reduce":
+            for key in ("where", "initial", "keepdims"):
+                with pytest.raises(TypeError):
+                    op(*args, **{key: True})
+    assert a.tolist() == [1, 2, 3]
+
+
+def test_reduce():
+    field = galois.GF(7)
+    a = field([[1, 2], [3, 4]])
+    assert np.add.reduce(a, axis=0, dtype=None, keepdims=True).tolist() == [[4, 6]]
+    assert np.add.reduce(a, axis=1, initial=field(2), where=[True, False]).tolist() == [3, 5]
+    assert np.sum(a.ravel(), initial=0) == 3
+    assert np.add.reduce(a[:0], initial=0).tolist() == [0, 0]
+    assert np.add.reduce(a[0, 0]) == 1
+    with pytest.raises(ValueError):
+        np.subtract.reduce(a[:0])
+    with pytest.raises(NotImplementedError, match="dtype"):
+        a.sum(dtype=np.int64)
+
+
+def test_unexpected_options():
+    a = galois.GF2([1, 0])
+    for key in ("axis", "axes", "keepdims", "unknown"):
+        with pytest.raises(TypeError, match=key):
+            np.add(a, a, **{key: 1})
+    with pytest.raises((TypeError, NotImplementedError), match="extobj"):
+        np.add(a, a, extobj=[8192, 0, None])
+    # NumPy filters these options before dispatch on some versions.
+    with pytest.raises(TypeError, match="accumulate.*where"):
+        a.__array_ufunc__(np.add, "accumulate", a, where=True)
+    with pytest.raises(TypeError, match="at.*out"):
+        a.__array_ufunc__(np.add, "at", a, [0], a[0], out=(a,))
