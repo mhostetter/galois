@@ -683,12 +683,12 @@ class UFuncMixin(np.ndarray, metaclass=ArrayMeta):
                 if "where" in kwargs and dispatcher._MASKED_FALLBACK:
                     return dispatcher._call_masked(ufunc, method, inputs, kwargs, meta)
 
-            # Need to set the intermediate dtype for reduction operations or an error will be thrown. We
-            # use the largest valid dtype for this field.
-            if method == "reduce":
-                if kwargs.get("initial") is not None:
+            elif method != "at":
+                # Resolve the reduction loop independently of the destination dtype.
+                # JIT kernels operate on int64 and frompyfunc offers only an object loop.
+                if method == "reduce" and kwargs.get("initial") is not None:
                     kwargs["initial"] = int(field(kwargs["initial"]))
-                kwargs["dtype"] = field.dtypes[-1]
+                kwargs["dtype"] = np.object_ if meta["mode"] == "python-calculate" else np.int64
 
             return dispatcher(ufunc, method, inputs, kwargs, meta)
 
