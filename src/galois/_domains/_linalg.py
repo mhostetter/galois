@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from ._array import Array
 
 
-def _write_product(result: Array, out, *, strict=False, core_dims=0) -> Array:
+def _write_product(result: Array, out, *, strict=False, core_dims=0, casting="same_kind") -> Array:
     """Write the reduced field result only after all input reads are complete."""
     if isinstance(out, tuple):
         (out,) = out
@@ -34,7 +34,7 @@ def _write_product(result: Array, out, *, strict=False, core_dims=0) -> Array:
         raise ValueError("The dot output must have the result shape and dtype and be C-contiguous.")
     if core_dims and out.shape[-core_dims:] != result.shape[-core_dims:]:
         raise ValueError("The output matrix dimensions do not match the product.")
-    np.copyto(out.view(np.ndarray), result.view(np.ndarray), casting="same_kind")
+    np.copyto(out.view(np.ndarray), result.view(np.ndarray), casting=casting)
     return out
 
 
@@ -226,7 +226,7 @@ class matmul_jit(Function):
         - https://numpy.org/doc/stable/reference/generated/numpy.matmul.html#numpy.matmul
     """
 
-    def __call__(self, A: Array, B: Array, out=None, **kwargs) -> Array:
+    def __call__(self, A: Array, B: Array, out=None, dtype=None, casting="same_kind") -> Array:
         verify_isinstance(A, self.field)
         verify_isinstance(B, self.field)
         if not (A.ndim >= 1 and B.ndim >= 1):
@@ -234,13 +234,13 @@ class matmul_jit(Function):
                 f"Operation 'matmul' requires both arrays have dimension at least 1, not {A.ndim}-D and {B.ndim}-D."
             )
         core_dims = int(A.ndim > 1) + int(B.ndim > 1)
-        dtype = A.dtype if kwargs.get("dtype") is None else self.field._get_dtype(kwargs["dtype"])
+        result_dtype = A.dtype if dtype is None else self.field._get_dtype(dtype)
 
         if self.field._is_prime_field:
             result = _lapack_linalg(self.field, A, B, np.matmul)
-            if kwargs.get("dtype") is not None:
-                result = result.astype(dtype, copy=False)
-            return _write_product(result, out, core_dims=core_dims)
+            if dtype is not None:
+                result = result.astype(result_dtype, copy=False)
+            return _write_product(result, out, core_dims=core_dims, casting=casting)
 
         # Handle 1-D semantics like np.matmul
         A_was_vec = A.ndim == 1
@@ -289,9 +289,11 @@ class matmul_jit(Function):
         mode = self.field.ufunc_mode
         if mode != "python-calculate":
             C_flat = self.resolve(mode)(A_flat.astype(np.int64), B_flat.astype(np.int64))
-            C_flat = C_flat.astype(dtype)
+            C_flat = C_flat.astype(result_dtype)
         else:
-            C_flat = self.resolve(mode)(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(dtype, copy=False)
+            C_flat = self.resolve(mode)(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(
+                result_dtype, copy=False
+            )
         C = C_flat.reshape(batch_shape + (M, N))
         C = self.field._view(C)
 
@@ -310,7 +312,7 @@ class matmul_jit(Function):
             final_shape = batch_shape + (M, N)
         C = C.reshape(final_shape)
 
-        return _write_product(C, out, core_dims=core_dims)
+        return _write_product(C, out, core_dims=core_dims, casting=casting)
 
     _SIGNATURE = numba.types.FunctionType(int64[:, :, :](int64[:, :, :], int64[:, :, :]))
     _PARALLEL = True

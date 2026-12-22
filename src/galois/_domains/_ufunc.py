@@ -86,12 +86,16 @@ class UFunc:
             raise NotImplementedError(f"np.{name}() does not support {key}={value!r} on finite-field arrays.")
 
         if call:
-            for key in ("dtype", "signature", "sig", "order", "subok"):
+            if "dtype" not in allowed:
+                kwargs.pop("dtype", None)
+            for key in ("signature", "sig", "order", "subok"):
                 kwargs.pop(key, None)
 
     def _check_casting(self, ufunc, inputs, kwargs, meta):
         # Apply same_kind to visible storage, independent of the int64/object loop.
         dtype = meta["dtype"]
+        if "dtype" in self._CALL_KWARGS and kwargs.get("dtype") is not None:
+            dtype = self.field._get_dtype(kwargs["dtype"])
         if self._INTEGER_OUTPUT and dtype != np.object_:
             dtype = np.dtype(np.int64)
         for x in inputs:
@@ -560,6 +564,23 @@ class Matmul(UFunc):
     """
 
     _MASKED_FALLBACK = False
+
+    _CALL_KWARGS = frozenset(("out", "dtype"))
+
+    def _normalize_kwargs(self, ufunc, method, inputs, kwargs, meta):
+        if "axes" in kwargs:
+            # NumPy passes explicit trailing core dimensions for ndarray.__imatmul__.
+            axes = kwargs.pop("axes")
+            left = (-1,) if np.ndim(inputs[0]) == 1 else (-2, -1)
+            right = (-1,) if np.ndim(inputs[1]) == 1 else (-2, -1)
+            result = (-2, -1) if len(left) == len(right) == 2 else (-1,) if len(left) != len(right) else ()
+            if not (
+                isinstance(axes, list)
+                and all(isinstance(axis, tuple) and all(isinstance(i, int) for i in axis) for axis in axes)
+                and axes == [left, right, result]
+            ):
+                raise NotImplementedError(f"np.matmul() does not support axes={axes!r} on finite-field arrays.")
+        super()._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
 
     def __init__(self, field):
         super().__init__(field)
