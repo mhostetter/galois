@@ -225,3 +225,55 @@ def test_plain_output():
         with pytest.raises(TypeError):
             np.add(b, b, out=out, casting="unsafe")
         assert out.tolist() == [1, 1]
+
+
+@pytest.fixture(params=["jit-lookup", "jit-calculate", "python-calculate"])
+def mode_field(request):
+    field = galois.GF(11)
+    previous = field.ufunc_mode
+    try:
+        field.compile(request.param)
+        yield field
+    finally:
+        field.compile(previous)
+
+
+def test_divmod_broadcast(mode_field):
+    field = mode_field
+    a, b = field([4, 0]), field.Ones(2)
+    for provide_q, provide_r in [(False, False), (True, False), (False, True), (True, True)]:
+        q = field.Ones((2, 4))[:, ::2] if provide_q else None
+        r = field.Ones((2, 2)) if provide_r else None
+        x, y = np.divmod(a, b, out=(q, r), where=[[True], [False]])
+        assert q is None or x is q
+        assert r is None or y is r
+        assert x.tolist() == [[4, 0], [int(provide_q)] * 2]
+        assert y.tolist() == [[0, 0], [int(provide_r)] * 2]
+    assert np.divmod(a, b, out=(None, r))[0].shape == (2, 2)
+    q = field.Ones(2)
+    for bad in (field.Ones(3), field.Ones((2, 2))):
+        with pytest.raises(ValueError):
+            np.divmod(a, b, out=(q, bad))
+        assert q.tolist() == [1, 1]
+    b.flags.writeable = False
+    with pytest.raises(ValueError):
+        np.divmod(a, b, out=(q, b))
+    assert q.tolist() == [1, 1]
+    x, y = np.divmod(a, b, out=(q, a))
+    assert x.tolist() == [4, 0] and y.tolist() == [0, 0]
+    np.divmod(q, b, out=(q, q))
+    assert q.tolist() == [0, 0]
+    with pytest.raises(ZeroDivisionError):
+        np.divmod(b, a)
+
+
+def test_remainder_methods(mode_field):
+    a = mode_field([4, 2, 3])
+    assert np.remainder.reduce(a[:1]) == 4
+    assert np.remainder.reduce(a) == 0
+    assert np.remainder.reduceat(a, [0, 2]).tolist() == [0, 3]
+    assert np.remainder.accumulate(a).tolist() == [4, 0, 0]
+    assert np.remainder.outer(a, a[:1]).tolist() == [[0], [0], [0]]
+    assert np.remainder(a[0], mode_field(0)) == 0
+    np.remainder.at(a, [1], a[:1])
+    assert a.tolist() == [4, 0, 3]

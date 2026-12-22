@@ -198,6 +198,18 @@ class UFunc(Dispatcher):
     # Input/output conversion
     ###############################################################################
 
+    @staticmethod
+    def _broadcast_shape(method, inputs, where, outputs=()):
+        shapes = [np.shape(x) for x in inputs]
+        if method == "outer":
+            shapes = [shapes[0] + shapes[1]]
+        shapes.extend(out.shape for out in outputs if out is not None)
+        shape = np.broadcast_shapes(*shapes, np.shape(where))
+        for out in outputs:
+            if out is not None and out.shape != shape:
+                raise ValueError(f"Output shape {out.shape} does not match the broadcast shape {shape}.")
+        return shape
+
     def _validate_outputs(self, ufunc, outputs, meta):
         if len(meta["non_field_operands"]) == len(meta["operands"]):
             raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.field!r} input.")
@@ -360,9 +372,20 @@ class divmod_ufunc(UFunc):
     type = "binary"
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        quotient, remainder = kwargs.pop("out", (None, None))
-        q = getattr(np.divide, method)(*inputs, out=quotient, **kwargs)
-        r = self.field._remainder.zeros(q.shape, meta["dtype"], remainder, kwargs.get("where", True))
+        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        outputs = kwargs.pop("out", (None, None))
+        quotient, remainder = outputs
+        where = kwargs.get("where", True)
+        shape = self._broadcast_shape(method, inputs, where, outputs)
+        if quotient is None:
+            quotient = self.field.Zeros(shape, dtype=meta["dtype"])
+        kwargs["out"] = (quotient,)
+        meta["out"] = quotient
+        if "where" in kwargs:
+            meta["mode"] = "python-calculate"
+        # Read both operands before clearing the remainder, which may alias either one.
+        q = self.field._divide(np.divide, method, inputs, kwargs, meta)
+        r = self.field._remainder.zeros(shape, meta["dtype"], remainder, where)
         return q, r
 
 
@@ -376,20 +399,15 @@ class remainder_ufunc(UFunc):
     def zeros(self, shape, dtype, out, where):
         if out is None:
             return self.field.Zeros(shape, dtype=dtype)
-        if np.broadcast_shapes(shape, out.shape) != out.shape:
-            raise ValueError(f"Cannot broadcast remainder of shape {shape} into output of shape {out.shape}.")
         np.copyto(out.view(np.ndarray), 0, where=where, casting="unsafe")
         return out
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_operands_in_same_field(ufunc, inputs, meta)
         if method in ("__call__", "outer"):
-            a, b = inputs
             where = kwargs.get("where", True)
-            shape = a.shape + b.shape if method == "outer" else np.broadcast_shapes(a.shape, b.shape)
-            return self.zeros(np.broadcast_shapes(shape, np.shape(where)), meta["dtype"], meta.get("out"), where)
-
-        # NumPy handles indexing, repeated indices and reduction axes.
+            shape = self._broadcast_shape(method, inputs, where, kwargs.get("out", ()))
+            return self.zeros(shape, meta["dtype"], meta.get("out"), where)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self._zero, method)(*inputs, **kwargs)
         return self._view_output_as_field(output, meta)
