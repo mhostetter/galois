@@ -60,6 +60,8 @@ import galois
 
 assert galois.GF(2) is galois.GF2
 assert galois.GF2._tables is None
+assert not galois.GF2._calculate_kernel_cache
+assert not galois.GF2._lookup_kernel_cache
 assert int(galois.GF2(1) + galois.GF2(1)) == 0
 field = galois.GF(11, compile="jit-calculate")
 assert field._tables is None

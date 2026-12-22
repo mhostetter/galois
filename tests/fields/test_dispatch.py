@@ -16,6 +16,7 @@ import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
 from galois._domains import _calculate, _lookup, _ufunc
+from galois._domains._dispatch import Dispatcher
 from galois._domains._kernel import ScalarKernel
 from galois._fields import _factory
 
@@ -727,3 +728,77 @@ def test_saved_division_dependencies(monkeypatch):
     assert divide(7, 8) == 5
     with pytest.raises(ZeroDivisionError):
         divide(1, 0)
+
+
+def test_operation_kernel_ownership():
+    field = galois.GF(11)
+    assert issubclass(ScalarKernel, Dispatcher)
+    assert not issubclass(_ufunc.UFunc, Dispatcher)
+    for op in (field._add, field._negative, field._multiply, field._power, field._log):
+        assert isinstance(op, _ufunc.ScalarUFunc)
+        assert isinstance(op.kernel, ScalarKernel)
+    assert isinstance(field._positive_power, ScalarKernel)
+    for op in (field._square, field._sqrt, field._divmod, field._remainder, field._matmul):
+        assert isinstance(op, _ufunc.UFunc)
+        for attr in ("kernel", "resolve", "call_only", "ufunc"):
+            assert not hasattr(op, attr)
+
+
+def test_kernel_configuration():
+    field = galois.GF(11)
+    for arity in (0, 3, True, 1.0):
+        with pytest.raises(ValueError, match="arity"):
+            ScalarKernel(field, arity=arity, calculate=_calculate.multiply_modular)
+    with pytest.raises(ValueError):
+        ScalarKernel(field, arity=2, native=np.multiply, lookup=_lookup.multiply)
+    with pytest.raises(ValueError):
+        ScalarKernel(field, arity=1, native=np.multiply)
+    with pytest.raises(TypeError):
+        ScalarKernel(field, arity=2, calculate=42)
+
+    kernel = field._multiply.kernel
+    saved = kernel.resolve("python-calculate")
+    for attr in ("arity", "native", "calculate", "lookup"):
+        with pytest.raises(AttributeError):
+            setattr(kernel, attr, None)
+    assert kernel.calculate is _calculate.multiply_modular
+    assert kernel.lookup is _lookup.multiply
+    assert kernel.resolve("python-calculate") is saved
+    assert saved(7, 8) == 1
+
+
+def test_native_kernel_bypasses_caches(monkeypatch):
+    field = galois.GF(16, compile="jit-calculate")
+    monkeypatch.setattr(field, "_tables", None)
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    monkeypatch.setattr(field, "_lookup_kernel_cache", {})
+    for mode in field.ufunc_modes:
+        assert field._add.kernel.resolve(mode) is np.bitwise_xor
+    assert type(field._add.kernel.call_only("python-calculate")(1, 2)) is int
+    assert field._tables is None
+    assert not field._calculate_kernel_cache
+    assert not field._lookup_kernel_cache
+
+
+def test_scalar_factory_identity_and_arity():
+    class Factory:
+        __hash__ = None
+
+        def __eq__(self, other):
+            return isinstance(other, Factory)
+
+        def __call__(self, field, mode):
+            return lambda a, b=0: (a + b) % field.order
+
+    field = galois.GF(11)
+    factory = Factory()
+
+    def resolve(arity, calculate):
+        return ScalarKernel(field, arity=arity, calculate=calculate).resolve("python-calculate")
+
+    unary = resolve(1, factory)
+    binary = resolve(2, factory)
+    assert unary(7) == 7
+    assert binary(7, 8) == 4
+    assert resolve(2, factory) is binary
+    assert resolve(2, Factory()) is not binary
