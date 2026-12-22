@@ -2,6 +2,8 @@
 A pytest module to test the class factory function :func:`galois.GF`.
 """
 
+import pickle
+
 import numpy as np
 import pytest
 
@@ -187,3 +189,36 @@ def test_reuse_default_generators(monkeypatch):
     assert galois.GF(65521, 1) is prime
     assert galois.GF(2, 8, irreducible_poly=extension.irreducible_poly) is extension
     assert galois.GF(256, irreducible_poly=283, primitive_element=3) is extension
+
+
+@pytest.mark.parametrize("order, factory", [(101, _factory._GF_prime), (16, _factory._GF_extension)])
+@pytest.mark.parametrize("existing_binding", [False, True])
+def test_failed_publication(monkeypatch, order, factory, existing_binding):
+    original = galois.GF(order)
+    name = original.__name__
+    # Force a cache miss while retaining or removing the prior module binding.
+    monkeypatch.setattr(factory, "_classes", {})
+    if existing_binding:
+        monkeypatch.setattr(_factory, name, original)
+    else:
+        monkeypatch.delattr(_factory, name)
+
+    def fail_lookup(field):
+        raise RuntimeError("injected lookup failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr("galois._domains._array.build_lookup_tables", fail_lookup)
+        with pytest.raises(RuntimeError, match="injected lookup failure"):
+            galois.GF(order, compile="jit-lookup")
+
+    assert not factory._classes
+    if existing_binding:
+        assert getattr(_factory, name) is original
+    else:
+        assert name not in vars(_factory)
+
+    field = galois.GF(order, compile="jit-lookup")
+    assert getattr(_factory, name) is field
+    assert galois.GF(order) is field
+    assert pickle.loads(pickle.dumps(field)) is field
+    assert int(field(2) * field(3)) == 6

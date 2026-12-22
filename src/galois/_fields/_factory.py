@@ -366,9 +366,7 @@ def _GF_prime(
             },
         )
 
-    # Add the class to this module's namespace
     field.__module__ = __name__
-    setattr(sys.modules[__name__], name, field)
 
     # Since this is a new class, compile the ufuncs and set the element representation
     field.compile("auto" if compile is None else compile)
@@ -376,7 +374,8 @@ def _GF_prime(
 
     field._is_primitive_poly = field._irreducible_poly(field._primitive_element, field=field) == 0
 
-    # Add class to dictionary of flyweights
+    # Publish only after all initialization has succeeded.
+    setattr(sys.modules[__name__], name, field)
     _GF_prime._classes[key] = field
 
     return field
@@ -468,9 +467,7 @@ def _GF_extension(
         },
     )
 
-    # Add the class to this module's namespace
     field.__module__ = __name__
-    setattr(sys.modules[__name__], name, field)
 
     # Since this is a new class, compile the ufuncs and set the element representation
     field.compile("auto" if compile is None else compile)
@@ -481,7 +478,8 @@ def _GF_extension(
     else:
         field._is_primitive_poly = bool(field._irreducible_poly(field._primitive_element, field=field) == 0)
 
-    # Add class to dictionary of flyweights
+    # Publish only after all initialization has succeeded.
+    setattr(sys.modules[__name__], name, field)
     _GF_extension._classes[key] = field
 
     return field
