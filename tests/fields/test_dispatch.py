@@ -483,3 +483,29 @@ def test_strided_field_output(mode_field):
     assert np.add(a, a, out=None).tolist() == [8, 0]
     assert np.multiply(2, a, out=out) is out
     assert storage.tolist() == [1, 0, 1, 8]
+
+
+def test_masked_outer_buffers(mode_field):
+    field = mode_field
+    a = field([[4], [0]])
+    b = field([2, 0])
+    for op, expected in [
+        (np.add, [6, 2]),
+        (np.subtract, [2, 9]),
+        (np.multiply, [8, 0]),
+        (np.divide, [2, 0]),
+        (np.floor_divide, [2, 0]),
+    ]:
+        storage = field.Ones((2, 1, 4))
+        out = storage[..., ::2]
+        assert op.outer(a, b, where=[True, False], out=out) is out
+        assert storage.tolist() == [[[x, 1, 1, 1]] for x in expected]
+    mask = [True, False]
+    q, r = np.divmod.outer(a, b, where=mask, out=(out, field.Ones(out.shape)))
+    assert q is out and q.tolist() == [[[2, 1]], [[0, 1]]]
+    assert r.tolist() == [[[0, 1]], [[0, 1]]]
+    assert np.remainder.outer(a, b, where=mask).tolist() == [[[0, 0]], [[0, 0]]]
+    assert np.divide.outer(field(4), b, where=mask).tolist() == [2, 0]
+    assert np.power.outer(a, np.array(-1), where=[[True], [False]]).tolist() == [[3], [0]]
+    assert np.add(a, b, where=mask).tolist() == [[6, 0], [2, 0]]
+    assert np.log(a, where=[[True], [False]]).tolist() == [[2], [0]]
