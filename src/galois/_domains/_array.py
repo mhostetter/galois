@@ -127,11 +127,11 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
         """
         Bind operations once during class construction, before the factory publishes the domain.
         """
-        cls._assign_ufuncs()
-        if not hasattr(cls, "_add"):
-            # Abstract arrays have no field-specific arithmetic.
+        if cls.order == 0:
+            # ArrayMeta reserves order zero for abstract classes.
             return
 
+        cls._assign_ufuncs()
         cls._native = UFunc(cls)
         cls._ufuncs = {
             np.add: cls._add,
