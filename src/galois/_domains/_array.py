@@ -20,6 +20,7 @@ from . import _function, _linalg
 from ._dispatch import synchronized_build
 from ._lookup import UFuncMixin
 from ._meta import ArrayMeta
+from ._ufunc import UFunc
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
@@ -35,9 +36,65 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
         :class:`~galois.Array` is an abstract base class for :class:`~galois.FieldArray` and cannot be
         instantiated directly.
 
+    Both NumPy protocols dispatch through operations registered by each concrete domain.
+    Operations resolve cached kernels for the selected arithmetic mode. Unregistered operations
+    follow NumPy's native dispatch unless explicitly unsupported.
+
     Group:
         arrays
     """
+
+    _UNSUPPORTED_UFUNCS = frozenset(
+        {
+            # Unary
+            np.invert,
+            np.log2,
+            np.log10,
+            np.exp,
+            np.expm1,
+            np.exp2,
+            np.sin,
+            np.cos,
+            np.tan,
+            np.sinh,
+            np.cosh,
+            np.tanh,
+            np.arcsin,
+            np.arccos,
+            np.arctan,
+            np.arcsinh,
+            np.arccosh,
+            np.arctanh,
+            np.degrees,
+            np.radians,
+            np.deg2rad,
+            np.rad2deg,
+            np.floor,
+            np.ceil,
+            np.trunc,
+            np.rint,
+            # Binary
+            np.hypot,
+            np.arctan2,
+            np.logaddexp,
+            np.logaddexp2,
+            np.fmod,
+            np.modf,
+            np.fmin,
+            np.fmax,
+        }
+    )
+
+    _UFUNCS_REQUIRING_VIEW = frozenset(
+        {
+            np.bitwise_and,
+            np.bitwise_or,
+            np.bitwise_xor,
+            np.left_shift,
+            np.right_shift,
+            np.positive,
+        }
+    )
 
     _UNSUPPORTED_FUNCTIONS = frozenset(
         {
@@ -67,7 +124,32 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
 
     @classmethod
     def _assign_operations(cls):
+        """
+        Bind operations once during class construction, before the factory publishes the domain.
+        """
         cls._assign_ufuncs()
+        if not hasattr(cls, "_add"):
+            # Abstract arrays have no field-specific arithmetic.
+            return
+
+        cls._native = UFunc(cls)
+        cls._ufuncs = {
+            np.add: cls._add,
+            np.negative: cls._negative,
+            np.subtract: cls._subtract,
+            np.multiply: cls._multiply,
+            np.reciprocal: cls._reciprocal,
+            np.floor_divide: cls._divide,
+            np.true_divide: cls._divide,
+            np.divmod: cls._divmod,
+            np.remainder: cls._remainder,
+            np.power: cls._power,
+            np.square: cls._square,
+            np.log: cls._log,
+            np.sqrt: cls._sqrt,
+            np.matmul: cls._matmul,
+        }
+
         cls._convolve = _function.convolve_jit(cls)
         cls._fft = _function.fft_jit(cls)
         cls._ifft = _function.ifft_jit(cls)
@@ -85,6 +167,99 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
             np.linalg.solve: _linalg.solve_jit(cls),
             np.linalg.inv: _linalg.inv_jit(cls),
         }
+
+    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
+        """
+        Override the standard NumPy ufunc calls with the new finite field ufuncs.
+        """
+        field = type(self)
+
+        dispatcher = field._ufuncs.get(ufunc)
+        if dispatcher is not None:
+            # The second input to at/reduceat contains indices, not operands.
+            operands = range(len(inputs))
+            if method in ("at", "reduceat"):
+                operands = (0, 2) if len(inputs) == 3 else (0,)
+            meta = {
+                "operands": operands,
+                "non_field_operands": [i for i in operands if not isinstance(inputs[i], field)],
+                "dtype": self.dtype,
+                "mode": field.ufunc_mode,
+            }
+            if "out" in kwargs:
+                dispatcher._validate_outputs(ufunc, kwargs["out"], inputs, meta)
+                meta["out"] = kwargs["out"][0]
+
+            # Set all ufuncs with "casting" keyword argument to "unsafe" so we can cast unsigned integers
+            # to integers. We know this is safe because we already verified the inputs.
+            if method not in ["reduce", "accumulate", "at", "reduceat"]:
+                kwargs["casting"] = "unsafe"
+                if "where" in kwargs and dispatcher._MASKED_FALLBACK:
+                    return dispatcher._call_masked(ufunc, method, inputs, kwargs, meta)
+
+            elif method != "at":
+                # Resolve the reduction loop independently of the destination dtype.
+                # JIT kernels operate on int64 and frompyfunc offers only an object loop.
+                if method == "reduce" and kwargs.get("initial") is not None:
+                    kwargs["initial"] = int(field(kwargs["initial"]))
+                kwargs["dtype"] = np.object_ if meta["mode"] == "python-calculate" else np.int64
+
+            return dispatcher(ufunc, method, inputs, kwargs, meta)
+
+        if ufunc in field._UNSUPPORTED_UFUNCS:
+            raise NotImplementedError(
+                f"The NumPy ufunc {ufunc.__name__!r} is not supported on {field.name} arrays. "
+                "If you believe this ufunc should be supported, "
+                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues."
+            )
+
+        return self._native_ufunc(ufunc, method, inputs, kwargs)
+
+    def _native_ufunc(self, ufunc, method, inputs, kwargs):
+        """
+        Delegate to NumPy on ndarray views and validate writes that could leave the domain.
+        """
+        field = type(self)
+        if ufunc in [np.bitwise_and, np.bitwise_or, np.bitwise_xor] and method not in [
+            "reduce",
+            "accumulate",
+            "at",
+            "reduceat",
+        ]:
+            kwargs["casting"] = "unsafe"
+
+        # Native bit operations can leave the field. Stage writes until the result is validated.
+        destination = None
+        as_field = ufunc in field._UFUNCS_REQUIRING_VIEW
+        if "out" in kwargs:
+            if as_field:
+                field._native._validate_outputs(ufunc, kwargs["out"], inputs)
+                out = kwargs["out"][0]
+                if isinstance(out, field):
+                    destination = out
+                    kwargs["out"] = (np.asarray(out).copy(),)
+                else:
+                    as_field = False
+            elif any(isinstance(out, Array) for out in kwargs["out"]):
+                raise TypeError(f"Cannot write {ufunc.__name__!r} into a field array.")
+        elif as_field and "where" in kwargs and method in ("__call__", "outer"):
+            shape = UFunc._broadcast_shape(method, inputs, kwargs["where"])
+            kwargs["out"] = (np.zeros(shape, dtype=self.dtype),)
+        if method == "at" and isinstance(inputs[0], field):
+            destination = inputs[0]
+            inputs = (np.asarray(destination).copy(), *inputs[1:])
+        inputs, kwargs = field._native._view_inputs_as_ndarray(inputs, kwargs)
+        output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
+
+        if output is NotImplemented:
+            return NotImplemented
+        if destination is not None:
+            destination[...] = inputs[0] if method == "at" else output
+            return None if method == "at" else destination
+        if as_field and output is not None:
+            output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
+
+        return output
 
     def __array_function__(self, func, types, args, kwargs):
         """
@@ -112,7 +287,7 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
 
         output = super().__array_function__(func, types, args, kwargs)
 
-        if func in field._FUNCTIONS_REQUIRING_VIEW:
+        if output is not NotImplemented and func in field._FUNCTIONS_REQUIRING_VIEW:
             output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
 
         return output
@@ -620,7 +795,8 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
         return super().__rmod__(other)
 
     def __pow__(self, other: int | npt.NDArray) -> Self:
-        return super().__pow__(other)
+        # ndarray may substitute square for a field-valued exponent of 2, bypassing integer validation.
+        return np.power(self, other)
 
     def __ipow__(self, other: int | npt.NDArray) -> Self:
         return super().__ipow__(other)

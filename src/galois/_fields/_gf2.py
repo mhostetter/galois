@@ -96,8 +96,9 @@ class UFuncMixin_2_1(UFuncMixin):
     A mixin class that provides explicit calculation arithmetic for GF(2).
     """
 
-    def __init_subclass__(cls) -> None:
-        super().__init_subclass__()
+    @classmethod
+    def _assign_ufuncs(cls):
+        super()._assign_ufuncs()
         cls._add = add_ufunc(cls, override=np.bitwise_xor)
         cls._negative = negative_ufunc(cls, override=np.positive)
         cls._subtract = subtract_ufunc(cls, override=np.bitwise_xor)
