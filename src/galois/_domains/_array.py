@@ -16,9 +16,8 @@ from typing_extensions import Literal, Self
 
 from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
+from . import _function, _linalg
 from ._dispatch import synchronized_build
-from ._function import FunctionMixin
-from ._linalg import LinalgFunctionMixin
 from ._lookup import UFuncMixin
 from ._meta import ArrayMeta
 
@@ -27,7 +26,7 @@ _trusted_view = ContextVar("_trusted_view", default=None)
 
 
 @export
-class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclass=ArrayMeta):
+class Array(UFuncMixin, metaclass=ArrayMeta):
     r"""
     An abstract :class:`~numpy.ndarray` subclass over a Galois field or Galois ring.
 
@@ -39,6 +38,90 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     Group:
         arrays
     """
+
+    _UNSUPPORTED_FUNCTIONS = frozenset(
+        {
+            # Unary
+            np.packbits,
+            np.unpackbits,
+            np.unwrap,
+            np.around,
+            np.round,
+            np.fix,
+            np.gradient,
+            np.i0,
+            np.sinc,
+            np.angle,
+            np.real,
+            np.imag,
+            np.conj,
+            np.conjugate,
+            # Binary
+            np.lib.scimath.logn,
+            np.cross,
+            np.trapz if np.lib.NumpyVersion(np.__version__) < "2.4.0" else np.trapezoid,
+        }
+    )
+
+    _FUNCTIONS_REQUIRING_VIEW = frozenset({np.concatenate, np.broadcast_to, np.trace})
+
+    @classmethod
+    def _assign_operations(cls):
+        cls._assign_ufuncs()
+        cls._convolve = _function.convolve_jit(cls)
+        cls._fft = _function.fft_jit(cls)
+        cls._ifft = _function.ifft_jit(cls)
+        cls._functions = {
+            np.convolve: cls._convolve,
+            np.fft.fft: cls._fft,
+            np.fft.ifft: cls._ifft,
+            np.dot: _linalg.dot_jit(cls),
+            np.vdot: _linalg.vdot_jit(cls),
+            np.inner: _linalg.inner_jit(cls),
+            np.outer: _linalg.outer_jit(cls),
+            np.kron: _linalg.kron_jit(cls),
+            np.linalg.det: _linalg.det_jit(cls),
+            np.linalg.matrix_rank: _linalg.matrix_rank_jit(cls),
+            np.linalg.solve: _linalg.solve_jit(cls),
+            np.linalg.inv: _linalg.inv_jit(cls),
+        }
+
+    def __array_function__(self, func, types, args, kwargs):
+        """
+        Override the standard NumPy function calls with the new finite field functions.
+        """
+        field = type(self)
+
+        operation = field._functions.get(func)
+        if operation is not None:
+            return operation(*args, **kwargs)
+
+        if func in field._UNSUPPORTED_FUNCTIONS:
+            raise NotImplementedError(
+                f"The NumPy function {func.__name__!r} is not supported on FieldArray. "
+                "If you believe this function should be supported, "
+                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
+                "If you'd like to perform this operation on the data, you should first call "
+                "`array = array.view(np.ndarray)` and then call the function."
+            )
+
+        if func is np.insert:
+            args = list(args)
+            args[2] = self._convert_array_like(args[2])
+            args = tuple(args)
+
+        output = super().__array_function__(func, types, args, kwargs)
+
+        if func in field._FUNCTIONS_REQUIRING_VIEW:
+            output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
+
+        return output
+
+    def dot(self, b, out=None):
+        """
+        Compute the dot product over this domain, equivalent to np.dot(self, b, out=out).
+        """
+        return np.dot(self, b, out=out)
 
     def __new__(
         cls,

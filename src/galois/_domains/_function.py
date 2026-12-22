@@ -1,6 +1,5 @@
 """
-A module that contains a NumPy function dispatcher and an Array mixin class that override NumPy functions. The function
-dispatcher classes have snake_case naming because they act like functions.
+Dispatchers for convolution and Fourier transforms on algebraic arrays.
 """
 
 from __future__ import annotations
@@ -16,7 +15,6 @@ from numba import int64
 from .._helper import verify_isinstance
 from .._prime import factors as _factors
 from ._dispatch import Dispatcher, ExecutionMode
-from ._meta import ArrayMeta
 
 if TYPE_CHECKING:
     from ._array import Array
@@ -354,98 +352,3 @@ class ifft_jit(fft_jit):
     def _cache_key(self, mode):
         # Direction only changes the root supplied by the Python wrapper.
         return fft_jit, mode
-
-
-###############################################################################
-# Array mixin class
-###############################################################################
-
-
-class FunctionMixin(np.ndarray, metaclass=ArrayMeta):
-    """
-    An Array mixin class that overrides the invocation of NumPy functions on Array objects.
-    """
-
-    _UNSUPPORTED_FUNCTIONS = [
-        # Unary
-        np.packbits,
-        np.unpackbits,
-        np.unwrap,
-        np.around,
-        np.round,
-        np.fix,
-        np.gradient,
-        np.i0,
-        np.sinc,
-        np.angle,
-        np.real,
-        np.imag,
-        np.conj,
-        np.conjugate,
-        # Binary
-        np.lib.scimath.logn,
-        np.cross,
-    ]
-
-    if np.lib.NumpyVersion(np.__version__) < "2.4.0":
-        _UNSUPPORTED_FUNCTIONS.append(np.trapz)
-    else:
-        _UNSUPPORTED_FUNCTIONS.append(np.trapezoid)
-
-    _FUNCTIONS_REQUIRING_VIEW = [
-        np.concatenate,
-        np.broadcast_to,
-        np.trace,
-    ]
-
-    _OVERRIDDEN_FUNCTIONS = {
-        np.convolve: "_convolve",
-        np.fft.fft: "_fft",
-        np.fft.ifft: "_ifft",
-    }
-
-    _convolve: Function
-    _fft: Function
-    _ifft: Function
-
-    def __init_subclass__(cls) -> None:
-        super().__init_subclass__()
-        cls._convolve = convolve_jit(cls)
-        cls._fft = fft_jit(cls)
-        cls._ifft = ifft_jit(cls)
-
-    def __array_function__(self, func, types, args, kwargs):
-        """
-        Override the standard NumPy function calls with the new finite field functions.
-        """
-        field = type(self)
-
-        if func in field._OVERRIDDEN_FUNCTIONS:
-            output = getattr(field, field._OVERRIDDEN_FUNCTIONS[func])(*args, **kwargs)
-
-        elif func in field._UNSUPPORTED_FUNCTIONS:
-            raise NotImplementedError(
-                f"The NumPy function {func.__name__!r} is not supported on FieldArray. "
-                "If you believe this function should be supported, "
-                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
-                "If you'd like to perform this operation on the data, you should first call "
-                "`array = array.view(np.ndarray)` and then call the function."
-            )
-
-        else:
-            if func is np.insert:
-                args = list(args)
-                args[2] = self._convert_array_like(args[2])
-                args = tuple(args)
-
-            output = super().__array_function__(func, types, args, kwargs)
-
-            if func in field._FUNCTIONS_REQUIRING_VIEW:
-                output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
-
-        return output
-
-    def dot(self, b, out=None):
-        # The `np.dot(a, b)` ufunc is also available as `a.dot(b)`. Need to override this method for
-        # consistent results.
-        return np.dot(self, b, out=out)
