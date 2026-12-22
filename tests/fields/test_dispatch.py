@@ -170,10 +170,18 @@ import sys
 import galois
 
 for p in map(int, sys.argv[1:]):
-    field = galois.GF(p, compile="jit-calculate")
-    assert int(field(7) * field(8)) == 56 % p
+    if p in (19, 25, 37):
+        degree = p.bit_length() - 1
+        field = galois.GF(2**degree, irreducible_poly=p, compile="jit-calculate")
+        assert int(field(2**(degree-1)) * field(2)) == p - field.order
+    else:
+        field = galois.GF(p, compile="jit-calculate")
+        assert int(field(7) * field(8)) == 56 % p
+        assert int(field(7) + field(8)) == 15 % p
+        assert int(-field(3)) == p - 3
 """
-    for orders in [("11", "13"), ("13", "11")]:
+    specializations = ("11", "13", "19", "25", "37")
+    for orders in (specializations, specializations[::-1]):
         subprocess.run([sys.executable, "-c", code, *orders], env=env, check=True)
 
 
