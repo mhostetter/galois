@@ -18,9 +18,9 @@ from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
 from . import _function, _linalg
 from ._dispatch import synchronized_build
-from ._lookup import UFuncMixin
+from ._lookup import build_lookup_tables
 from ._meta import ArrayMeta
-from ._ufunc import UFunc
+from ._ufunc import UFunc, UFuncMixin
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
@@ -634,8 +634,9 @@ class Array(UFuncMixin, metaclass=ArrayMeta):
             # Don't need to rebuild these ufuncs
             return
 
-        if mode == "jit-lookup" and cls._EXP.size == 0:
-            cls._build_lookup_tables()
+        if mode == "jit-lookup" and cls._tables is None:
+            # Publish only a complete, validated set before making lookup mode visible.
+            cls._tables = build_lookup_tables(cls)
 
         cls._ufunc_mode = mode
 

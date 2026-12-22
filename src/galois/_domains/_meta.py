@@ -15,6 +15,7 @@ from typing_extensions import Literal
 if TYPE_CHECKING:
     from .._polys import Poly
     from ._array import Array
+    from ._lookup import LookupTables
 
 DTYPES = [np.uint8, np.uint16, np.uint32, np.int8, np.int16, np.int32, np.int64]
 
@@ -55,10 +56,7 @@ class ArrayMeta(abc.ABCMeta):
         cls._lookup_kernel_cache = {}
         cls._calculate_kernel_cache = {}
 
-        cls._EXP = np.array([], dtype=cls._dtypes[-1])
-        cls._LOG = np.array([], dtype=cls._dtypes[-1])
-        cls._ZECH_LOG = np.array([], dtype=cls._dtypes[-1])
-        cls._ZECH_E = 0
+        cls._tables: LookupTables | None = None
 
         # Class variables needed when displaying elements with fixed width
         cls._element_repr = kwargs.get("repr", "int")  # TODO: Do this here?

@@ -6,7 +6,8 @@ the complex finite field arithmetic to a few table lookups and an integer additi
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Type
 
 import numpy as np
 
@@ -16,16 +17,85 @@ if TYPE_CHECKING:
     from ._array import Array
 
 
+@dataclass(frozen=True, eq=False)
+class LookupTables:
+    """
+    One domain's validated tables. Treat the arrays as read-only after publication.
+    """
+
+    exp: np.ndarray
+    log: np.ndarray
+    zech_log: np.ndarray
+    zech_e: int
+
+
+def build_lookup_tables(field: Type[Array]) -> LookupTables:
+    """
+    Construct EXP, LOG, and ZECH_LOG lookup tables to be used in the "lookup" arithmetic functions
+    """
+    # TODO: Make this faster by using JIT-compiled ufuncs and vector arithmetic, when possible
+    primitive_element = int(field._primitive_element)
+    add = field._add.python_calculate
+    multiply = field._multiply.python_calculate
+
+    exp = np.zeros(2 * field.order, dtype=np.int64)
+    log = np.zeros(field.order, dtype=np.int64)
+    zech_log = np.zeros(field.order, dtype=np.int64)
+    if field.characteristic == 2:
+        zech_e = 0
+    else:
+        zech_e = (field.order - 1) // 2
+
+    element = 1
+    exp[0] = element
+    log[0] = 0  # Technically -Inf
+    for i in range(1, field.order):
+        # Increment by multiplying by the primitive element, which is a multiplicative generator of the field
+        element = multiply(element, primitive_element)
+        exp[i] = element
+
+        # Assign to the log lookup table but skip indices greater than or equal to `order - 1`
+        # because `EXP[0] == EXP[order - 1]`
+        if i < field.order - 1:
+            log[exp[i]] = i
+
+    # Compute Zech log lookup table
+    for i in range(0, field.order):
+        one_plus_element = add(1, exp[i])
+        zech_log[i] = log[one_plus_element]
+
+    if not exp[field.order - 1] == 1:
+        raise RuntimeError(
+            f"The anti-log lookup table for {field.name} is not cyclic with size {field.order - 1}, which means "
+            f"the primitive element {field._primitive_element} does not have multiplicative order {field.order - 1} "
+            f"and therefore isn't a multiplicative generator for {field.name}."
+        )
+    if not len(set(exp[0 : field.order - 1])) == field.order - 1:
+        raise RuntimeError(
+            f"The anti-log lookup table for {field.name} is not unique, "
+            f"which means the primitive element {field._primitive_element} has order less than {field.order - 1} "
+            f"and is not a multiplicative generator of {field.name}."
+        )
+    if not len(set(log[1 : field.order])) == field.order - 1:
+        raise RuntimeError(f"The log lookup table for {field.name} is not unique.")
+
+    # Double the EXP table to prevent computing a `% (order - 1)` on every multiplication lookup
+    exp[field.order : 2 * field.order] = exp[1 : 1 + field.order]
+
+    return LookupTables(exp, log, zech_log, zech_e)
+
+
 class add_ufunc(_ufunc.add_ufunc):
     """
     Addition ufunc dispatcher with lookup table arithmetic added.
     """
 
     def _make_lookup(self):
-        EXP = self.field._EXP
-        LOG = self.field._LOG
-        ZECH_LOG = self.field._ZECH_LOG
-        ZECH_E = self.field._ZECH_E
+        tables = self.field._tables
+        EXP = tables.exp
+        LOG = tables.log
+        ZECH_LOG = tables.zech_log
+        ZECH_E = tables.zech_e
 
         def lookup(a: int, b: int) -> int:  # pragma: no cover
             """
@@ -66,9 +136,10 @@ class negative_ufunc(_ufunc.negative_ufunc):
     """
 
     def _make_lookup(self):
-        EXP = self.field._EXP
-        LOG = self.field._LOG
-        ZECH_E = self.field._ZECH_E
+        tables = self.field._tables
+        EXP = tables.exp
+        LOG = tables.log
+        ZECH_E = tables.zech_e
 
         def lookup(a: int) -> int:  # pragma: no cover
             """
@@ -95,11 +166,12 @@ class subtract_ufunc(_ufunc.subtract_ufunc):
     """
 
     def _make_lookup(self):
+        tables = self.field._tables
         ORDER = self.field.order
-        EXP = self.field._EXP
-        LOG = self.field._LOG
-        ZECH_LOG = self.field._ZECH_LOG
-        ZECH_E = self.field._ZECH_E
+        EXP = tables.exp
+        LOG = tables.log
+        ZECH_LOG = tables.zech_log
+        ZECH_E = tables.zech_e
 
         def lookup(a: int, b: int) -> int:  # pragma: no cover
             """
@@ -146,8 +218,9 @@ class multiply_ufunc(_ufunc.multiply_ufunc):
     """
 
     def _make_lookup(self):
-        EXP = self.field._EXP
-        LOG = self.field._LOG
+        tables = self.field._tables
+        EXP = tables.exp
+        LOG = tables.log
 
         def lookup(a: int, b: int) -> int:  # pragma: no cover
             """
@@ -174,9 +247,10 @@ class reciprocal_ufunc(_ufunc.reciprocal_ufunc):
     """
 
     def _make_lookup(self):
+        tables = self.field._tables
         ORDER = self.field.order
-        EXP = self.field._EXP
-        LOG = self.field._LOG
+        EXP = tables.exp
+        LOG = tables.log
 
         def lookup(a: int) -> int:  # pragma: no cover
             """
@@ -204,9 +278,10 @@ class divide_ufunc(_ufunc.divide_ufunc):
     """
 
     def _make_lookup(self):
+        tables = self.field._tables
         ORDER = self.field.order
-        EXP = self.field._EXP
-        LOG = self.field._LOG
+        EXP = tables.exp
+        LOG = tables.log
 
         def lookup(a: int, b: int) -> int:  # pragma: no cover
             """
@@ -239,9 +314,10 @@ class power_ufunc(_ufunc.power_ufunc):
     """
 
     def _make_lookup(self):
+        tables = self.field._tables
         ORDER = self.field.order
-        EXP = self.field._EXP
-        LOG = self.field._LOG
+        EXP = tables.exp
+        LOG = tables.log
 
         def lookup(a: int, b: int) -> int:  # pragma: no cover
             """
@@ -276,7 +352,8 @@ class log_ufunc(_ufunc.log_ufunc):
     """
 
     def _make_lookup(self):
-        LOG = self.field._LOG
+        tables = self.field._tables
+        LOG = tables.log
 
         def lookup(a: int, b: int) -> int:  # pragma: no cover
             """
@@ -304,71 +381,3 @@ class sqrt_ufunc(_ufunc.sqrt_ufunc):
         Computes the square root of an element in a Galois field or Galois ring.
         """
         raise NotImplementedError
-
-
-###############################################################################
-# Array mixin class
-###############################################################################
-
-
-class UFuncMixin(_ufunc.UFuncMixin):
-    """
-    The UFuncMixin class with lookup table construction added.
-    """
-
-    @classmethod
-    def _build_lookup_tables(cls):
-        """
-        Construct EXP, LOG, and ZECH_LOG lookup tables to be used in the "lookup" arithmetic functions
-        """
-        # TODO: Make this faster by using JIT-compiled ufuncs and vector arithmetic, when possible
-        primitive_element = int(cls._primitive_element)
-        add = cls._add.python_calculate
-        multiply = cls._multiply.python_calculate
-
-        exp = np.zeros(2 * cls.order, dtype=np.int64)
-        log = np.zeros(cls.order, dtype=np.int64)
-        zech_log = np.zeros(cls.order, dtype=np.int64)
-        if cls.characteristic == 2:
-            zech_e = 0
-        else:
-            zech_e = (cls.order - 1) // 2
-
-        element = 1
-        exp[0] = element
-        log[0] = 0  # Technically -Inf
-        for i in range(1, cls.order):
-            # Increment by multiplying by the primitive element, which is a multiplicative generator of the field
-            element = multiply(element, primitive_element)
-            exp[i] = element
-
-            # Assign to the log lookup table but skip indices greater than or equal to `order - 1`
-            # because `EXP[0] == EXP[order - 1]`
-            if i < cls.order - 1:
-                log[exp[i]] = i
-
-        # Compute Zech log lookup table
-        for i in range(0, cls.order):
-            one_plus_element = add(1, exp[i])
-            zech_log[i] = log[one_plus_element]
-
-        if not exp[cls.order - 1] == 1:
-            raise RuntimeError(
-                f"The anti-log lookup table for {cls.name} is not cyclic with size {cls.order - 1}, which means "
-                f"the primitive element {cls._primitive_element} does not have multiplicative order {cls.order - 1} "
-                f"and therefore isn't a multiplicative generator for {cls.name}."
-            )
-        if not len(set(exp[0 : cls.order - 1])) == cls.order - 1:
-            raise RuntimeError(
-                f"The anti-log lookup table for {cls.name} is not unique, "
-                f"which means the primitive element {cls._primitive_element} has order less than {cls.order - 1} "
-                f"and is not a multiplicative generator of {cls.name}."
-            )
-        if not len(set(log[1 : cls.order])) == cls.order - 1:
-            raise RuntimeError(f"The log lookup table for {cls.name} is not unique.")
-
-        # Double the EXP table to prevent computing a `% (order - 1)` on every multiplication lookup
-        exp[cls.order : 2 * cls.order] = exp[1 : 1 + cls.order]
-
-        # Publish only validated tables. A failed build must remain retryable.
-        cls._EXP, cls._LOG, cls._ZECH_LOG, cls._ZECH_E = exp, log, zech_log, zech_e
