@@ -20,7 +20,7 @@ from . import _function, _linalg
 from ._dispatch import synchronized_build
 from ._lookup import build_lookup_tables
 from ._meta import ArrayMeta
-from ._ufunc import UFunc
+from ._ufunc import ScalarUFunc, UFunc
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
@@ -45,14 +45,14 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     """
 
     # Domain-bound operations used by NumPy and composite kernels.
-    _add: UFunc
-    _negative: UFunc
-    _subtract: UFunc
-    _multiply: UFunc
-    _reciprocal: UFunc
-    _divide: UFunc
-    _power: UFunc
-    _log: UFunc
+    _add: ScalarUFunc
+    _negative: ScalarUFunc
+    _subtract: ScalarUFunc
+    _multiply: ScalarUFunc
+    _reciprocal: ScalarUFunc
+    _divide: ScalarUFunc
+    _power: ScalarUFunc
+    _log: ScalarUFunc
     _sqrt: UFunc
 
     _divmod: UFunc

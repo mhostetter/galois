@@ -71,7 +71,7 @@ if __name__ == "__main__":
     constructed = perf_counter()
     operand = domain(1)
     before = perf_counter()
-    kernel = domain._multiply.ufunc
+    kernel = domain._multiply.kernel.resolve(domain.ufunc_mode)
     resolved = perf_counter()
     product = operand * operand
     executed = perf_counter()

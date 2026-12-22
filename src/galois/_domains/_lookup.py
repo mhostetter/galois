@@ -36,8 +36,8 @@ def build_lookup_tables(field: Type[Array]) -> LookupTables:
     """
     # TODO: Make this faster by using JIT-compiled ufuncs and vector arithmetic, when possible
     primitive_element = int(field._primitive_element)
-    add = field._add.python_calculate
-    multiply = field._multiply.python_calculate
+    add = field._add.kernel.resolve("python-calculate")
+    multiply = field._multiply.kernel.resolve("python-calculate")
 
     exp = np.zeros(2 * field.order, dtype=np.int64)
     log = np.zeros(field.order, dtype=np.int64)

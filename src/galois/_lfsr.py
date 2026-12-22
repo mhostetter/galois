@@ -750,8 +750,8 @@ class fibonacci_lfsr_step_forward_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -813,9 +813,9 @@ class fibonacci_lfsr_step_backward_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1380,8 +1380,8 @@ class galois_lfsr_step_forward_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1445,9 +1445,9 @@ class galois_lfsr_step_backward_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1637,10 +1637,10 @@ class berlekamp_massey_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:]))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
 
         def implementation(sequence):  # pragma: no cover
             S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...

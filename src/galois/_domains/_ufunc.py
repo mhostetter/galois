@@ -6,13 +6,12 @@ calls factories, binding nested arithmetic to the same execution mode.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Type
+from typing import TYPE_CHECKING, Type
 
-import numba
 import numpy as np
 from typing_extensions import Literal
 
-from ._dispatch import Dispatcher, ExecutionMode
+from ._kernel import ScalarKernel
 from ._linalg import matmul_jit
 from ._meta import ArrayMeta
 
@@ -22,107 +21,22 @@ if TYPE_CHECKING:
     from ._array import Array
 
 
-class UFunc(Dispatcher):
+class UFunc:
     """
-    Bind a NumPy operation to native arithmetic or scalar factories at field creation.
-    Calculation is the fallback for missing lookup arithmetic. Composite operations
-    can delegate directly without declaring a scalar arity or building a kernel.
+    Validate NumPy calls and handle array conversion, masks and output buffers.
     """
 
-    # Only scalar operations declare a kernel arity.
-    arity: Literal[1, 2] | None = None
     _INTEGER_OUTPUT = False
     _MASKED_FALLBACK = True
 
-    def __init__(self, field: Type[Array], *, native=None, calculate=None, lookup=None, array_call=None):
-        super().__init__(field)
-        if native is not None and (calculate is not None or lookup is not None):
-            raise ValueError("Native arithmetic cannot be combined with scalar factories.")
-        if calculate is None and (lookup is not None or (self.arity and native is None)):
-            raise ValueError("Scalar arithmetic requires a calculation factory or a native ufunc.")
-        self.native = native
-        self.calculate = calculate
-        self.lookup = lookup
-        self.array_call = array_call
-        if calculate is not None:
-            # Reuse immutable keys on the unlocked warm path.
-            self._keys = {
-                "python-calculate": (type(self), calculate, "python-calculate"),
-                "jit-calculate": (type(self), calculate, "jit-calculate"),
-                "jit-lookup": (type(self), lookup, "jit-lookup"),
-            }
+    def __init__(self, field: Type[Array]):
+        self.field = field
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         """
         Invokes the ufunc, either JIT-compiled or pure-Python, performing necessary verification and conversions.
         """
         raise NotImplementedError
-
-    def _call_additive(self, ufunc, method, inputs, kwargs, meta):
-        # Coefficient-vector conversion copies out and adds an axis to mask shapes.
-        if (
-            self.array_call is not None
-            and meta["mode"] != "jit-lookup"
-            and method == "__call__"
-            and "out" not in kwargs
-            and "where" not in kwargs
-        ):
-            return self.array_call(self.field, ufunc, inputs, kwargs, meta["dtype"])
-        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        return self._view_output_as_field(output, meta)
-
-    @property
-    def ufunc(self):
-        return self.resolve(self.field.ufunc_mode)
-
-    def resolve(self, mode: ExecutionMode) -> Callable:
-        # Native ufuncs serve all modes. Normalize missing lookup implementations
-        # before Dispatcher selects the owning cache and specialization key.
-        if self.native is not None:
-            return self.native
-        if mode == "jit-lookup" and self.lookup is None:
-            mode = "jit-calculate"
-        return super().resolve(mode)
-
-    def _cache_key(self, mode: ExecutionMode) -> tuple:
-        # A single operation may have multiple algorithms, including private helpers.
-        # The domain fixes their nested dependencies, independent of the generator.
-        return self._keys[mode]
-
-    def _make_kernel(self, mode: ExecutionMode) -> Callable:
-        _, factory, _ = self._cache_key(mode)
-        scalar = factory(self.field, mode)
-        if mode == "python-calculate":
-            return np.frompyfunc(scalar, self.arity, 1)
-
-        signature = "int64(int64)" if self.arity == 1 else "int64(int64, int64)"
-        cache = mode == "jit-calculate" and getattr(factory, "_cache_on_disk", False)
-        return numba.vectorize([signature], nopython=True, cache=cache)(scalar)
-
-    @property
-    def jit_calculate(self):
-        return self.resolve("jit-calculate")
-
-    @property
-    def jit_lookup(self):
-        return self.resolve("jit-lookup")
-
-    @property
-    def python_calculate(self):
-        return self.resolve("python-calculate")
-
-    @property
-    def ufunc_call_only(self):
-        """
-        Force Python integers for NumPy overrides in Python kernels (issue #358).
-        """
-        return self.call_only(self.field.ufunc_mode)
-
-    def call_only(self, mode: ExecutionMode) -> Callable:
-        if self.native is not None and mode == "python-calculate":
-            return lambda *args, **kwargs: self.native(*args, **kwargs, dtype=np.object_)
-        return self.resolve(mode)
 
     ###############################################################################
     # Input/output verification
@@ -283,7 +197,7 @@ class UFunc(Dispatcher):
         # Strip domain types to prevent recursive NumPy dispatch.
         inputs = [x.view(np.ndarray) if isinstance(x, self.field) else x for x in inputs]
         if "out" in kwargs:
-            # Composite dispatchers split multiple outputs before invoking scalar kernels.
+            # Composite operations split multiple outputs before invoking scalar kernels.
             out = kwargs["out"][0]
             if isinstance(out, self.field):
                 kwargs["out"] = (out.view(np.ndarray),)
@@ -304,9 +218,45 @@ class UFunc(Dispatcher):
 ###############################################################################
 
 
-class Add(UFunc):
+class ScalarUFunc(UFunc):
     """
-    Default addition ufunc dispatcher.
+    Bind a NumPy operation to a lazy scalar kernel of the required arity.
+    """
+
+    arity: Literal[1, 2]
+
+    def __init__(self, field: Type[Array], *, native=None, calculate=None, lookup=None):
+        super().__init__(field)
+        self.kernel = ScalarKernel(field, arity=self.arity, native=native, calculate=calculate, lookup=lookup)
+
+
+class _AdditiveUFunc(ScalarUFunc):
+    """
+    Coefficient-vector arithmetic needs the original array shapes and storage dtype.
+    """
+
+    def __init__(self, field: Type[Array], *, array_call=None, **kwargs):
+        super().__init__(field, **kwargs)
+        self.array_call = array_call
+
+    def _call_additive(self, ufunc, method, inputs, kwargs, meta):
+        # Coefficient-vector conversion copies out and adds an axis to mask shapes.
+        if (
+            self.array_call is not None
+            and meta["mode"] != "jit-lookup"
+            and method == "__call__"
+            and "out" not in kwargs
+            and "where" not in kwargs
+        ):
+            return self.array_call(self.field, ufunc, inputs, kwargs, meta["dtype"])
+        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        return self._view_output_as_field(output, meta)
+
+
+class Add(_AdditiveUFunc):
+    """
+    Default addition ufunc.
     """
 
     arity = 2
@@ -316,9 +266,9 @@ class Add(UFunc):
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
 
-class Negative(UFunc):
+class Negative(_AdditiveUFunc):
     """
-    Default additive inverse ufunc dispatcher.
+    Default additive inverse ufunc.
     """
 
     arity = 1
@@ -328,9 +278,9 @@ class Negative(UFunc):
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
 
-class Subtract(UFunc):
+class Subtract(_AdditiveUFunc):
     """
-    Default subtraction ufunc dispatcher.
+    Default subtraction ufunc.
     """
 
     arity = 2
@@ -340,9 +290,9 @@ class Subtract(UFunc):
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
 
-class Multiply(UFunc):
+class Multiply(ScalarUFunc):
     """
-    Default multiplication ufunc dispatcher.
+    Default multiplication ufunc.
     """
 
     arity = 2
@@ -359,14 +309,14 @@ class Multiply(UFunc):
                 inputs[i] = np.mod(inputs[i], self.field.characteristic, dtype=np.object_)
             else:
                 inputs[i] = np.mod(inputs[i], self.field.characteristic)
-        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_field(output, meta)
         return output
 
 
-class Reciprocal(UFunc):
+class Reciprocal(ScalarUFunc):
     """
-    Default multiplicative inverse ufunc dispatcher.
+    Default multiplicative inverse ufunc.
     """
 
     arity = 1
@@ -374,14 +324,14 @@ class Reciprocal(UFunc):
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_field(output, meta)
         return output
 
 
-class Divide(UFunc):
+class Divide(ScalarUFunc):
     """
-    Default division ufunc dispatcher.
+    Default division ufunc.
     """
 
     arity = 2
@@ -392,17 +342,17 @@ class Divide(UFunc):
         if method == "__call__" and "where" not in kwargs:
             # When dividing two arrays, instead multiply by the reciprocal. This is vastly
             # more efficient when the denominator is a scalar or smaller (broadcasted) array.
-            inputs[1] = self.field._reciprocal.resolve(meta["mode"])(inputs[1])
-            output = getattr(self.field._multiply.resolve(meta["mode"]), method)(*inputs, **kwargs)
+            inputs[1] = self.field._reciprocal.kernel.resolve(meta["mode"])(inputs[1])
+            output = getattr(self.field._multiply.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         else:
-            output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+            output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_field(output, meta)
         return output
 
 
 class Divmod(UFunc):
     """
-    Default division with remainder ufunc dispatcher.
+    Default division with remainder ufunc.
 
     NOTE: This does not need its own implementation. Instead, it invokes other ufuncs.
     """
@@ -458,9 +408,9 @@ class Remainder(UFunc):
     _zero = np.frompyfunc(lambda a, b: 0, 2, 1)
 
 
-class Power(UFunc):
+class Power(ScalarUFunc):
     """
-    Default exponentiation ufunc dispatcher.
+    Default exponentiation ufunc.
     """
 
     arity = 2
@@ -469,14 +419,14 @@ class Power(UFunc):
         self._verify_binary_method_not_reduction(ufunc, method)
         self._verify_operands_first_field_second_int(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_field(output, meta)
         return output
 
 
 class Square(UFunc):
     """
-    Default squaring ufunc dispatcher.
+    Default squaring ufunc.
 
     NOTE: This does not need its own implementation. Instead, it invokes other ufuncs.
     """
@@ -485,14 +435,14 @@ class Square(UFunc):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs = list(inputs) + [2]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.field._power.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = getattr(self.field._power.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_field(output, meta)
         return output
 
 
-class Log(UFunc):
+class Log(ScalarUFunc):
     """
-    Default logarithm ufunc dispatcher.
+    Default logarithm ufunc.
     """
 
     arity = 2
@@ -502,7 +452,7 @@ class Log(UFunc):
         self._verify_method_only_call(ufunc, method)
         inputs = list(inputs) + [int(self.field.primitive_element)]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
         # JIT-compiled ufuncs are returned unchanged.
         if "out" in meta:
@@ -514,7 +464,7 @@ class Log(UFunc):
 
 class Sqrt(UFunc):
     """
-    Default square root ufunc dispatcher.
+    Default square root ufunc.
     """
 
     _MASKED_FALLBACK = False
@@ -543,7 +493,7 @@ class Sqrt(UFunc):
 
 class Matmul(UFunc):
     """
-    Default matrix multiplication ufunc dispatcher.
+    Default matrix multiplication ufunc.
     """
 
     _MASKED_FALLBACK = False

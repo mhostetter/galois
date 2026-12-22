@@ -12,7 +12,7 @@ import numpy as np
 from typing_extensions import Literal, Self
 
 from .._domains import Array, _linalg
-from .._domains._ufunc import UFunc
+from .._domains._kernel import ScalarKernel
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
 from .._math import egcd
 from .._polys import Poly
@@ -71,7 +71,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         galois-fields
     """
 
-    _positive_power: UFunc  # Helper for square-and-multiply exponentiation outside GF(2).
+    _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
         cls,
@@ -1383,7 +1383,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             # Start with the group order and remove each prime factor as often as possible.
             # This avoids constructing a potentially huge array of powers for every divisor.
             primes, multiplicities = factors(field.order - 1)
-            power = field._positive_power.ufunc_call_only
+            power = field._positive_power.call_only(field.ufunc_mode)
             order = np.empty(x.shape, dtype=object)
             for i, a in enumerate(x.view(np.ndarray).flat):
                 n = field.order - 1
@@ -2294,7 +2294,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         kwargs = {}
         inputs = [x, cls.primitive_element]
         inputs, kwargs = cls._log._view_inputs_as_ndarray(inputs, kwargs)
-        output = cls._log.ufunc(*inputs, **kwargs)
+        output = cls._log.kernel.resolve(cls.ufunc_mode)(*inputs, **kwargs)
 
         if np.isscalar(output):
             output = int(output)
@@ -2447,7 +2447,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         elif element == cls.primitive_element:
             s = "α"
         else:
-            power = cls._log.ufunc(element, cls._primitive_element)
+            power = cls._log.kernel.resolve(cls.ufunc_mode)(element, cls._primitive_element)
             s = f"α^{power}"
 
         if cls._element_fixed_width:
@@ -2571,7 +2571,7 @@ def _minimal_poly_binary(a: FieldArray) -> Poly:
     pivots = {}
     power = 1
     element = int(a)
-    multiply = type(a)._multiply.ufunc_call_only
+    multiply = type(a)._multiply.kernel.call_only(type(a).ufunc_mode)
     for degree in range(type(a).degree + 1):
         value = power
         polynomial = 1 << degree

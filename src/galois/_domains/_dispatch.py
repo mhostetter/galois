@@ -32,7 +32,7 @@ def synchronized_build(func):
 
 class Dispatcher:
     """
-    Cache kernels by dispatcher type and execution mode within the owning domain.
+    Synchronize kernel construction and publication within the owning domain.
     Every captured value affecting arithmetic must be determined by the cache owner,
     the key, or explicit runtime arguments. Override _cache_key for additional dependencies,
     such as the extension field of a BCH decoder. Lookup tables belong to one domain.
@@ -48,7 +48,7 @@ class Dispatcher:
     def __init__(self, field):
         self.field = field
 
-    def _cache_key(self, mode: ExecutionMode) -> tuple:
+    def _cache_key(self, mode: ExecutionMode) -> object:
         return type(self), mode
 
     def resolve(self, mode: ExecutionMode) -> Callable:

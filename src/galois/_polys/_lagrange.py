@@ -107,10 +107,10 @@ class lagrange_poly_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        NEGATIVE = self.field._negative.call_only(mode)
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        NEGATIVE = self.field._negative.kernel.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
         POLY_ADD = add_jit(self.field).resolve(mode)
         POLY_MULTIPLY = self.field._convolve.resolve(mode)
 

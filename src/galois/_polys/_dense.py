@@ -40,7 +40,7 @@ class add_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype
@@ -101,7 +101,7 @@ class subtract_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype
@@ -177,9 +177,9 @@ class divmod_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:, :](int64[:, :], int64[:]))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
 
         def implementation(a, b):
             assert a.ndim == 2 and b.ndim == 1
@@ -229,9 +229,9 @@ class floordiv_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
 
         def implementation(a, b):
             if b.size == 1 and b[0] == 0:
@@ -285,9 +285,9 @@ class mod_jit(Function):
 
     def _make_implementation(self, mode):
         PYTHON_CALCULATE = mode == "python-calculate"
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
 
         def implementation(a, b):
             if b.size == 1 and b[0] == 0:
@@ -452,8 +452,8 @@ class evaluate_elementwise_jit(Function):
     _PARALLEL = True
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
 
         def implementation(coeffs, values):
             y = np.zeros(values.size, dtype=values.dtype)
@@ -496,9 +496,9 @@ class roots_jit(Function):
 
     def _make_implementation(self, mode):
         ORDER = self.field.order
-        ADD = self.field._add.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        POWER = self.field._power.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        POWER = self.field._power.kernel.call_only(mode)
 
         def implementation(nonzero_degrees, nonzero_coeffs, primitive_element):  # pragma: no cover
             N = nonzero_degrees.size
