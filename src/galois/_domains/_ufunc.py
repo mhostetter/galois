@@ -28,6 +28,7 @@ class UFunc:
 
     _INTEGER_OUTPUT = False
     _MASKED_FALLBACK = True
+    _native_mask = False
 
     def __init__(self, field: Type[Array]):
         self.field = field
@@ -148,7 +149,7 @@ class UFunc:
 
     def _call_masked(self, ufunc, method, inputs, kwargs, meta):
         # Numba vectorize rejects NumPy's masked iterator. Native overrides already support it.
-        if self.native is None:
+        if not self._native_mask:
             meta["mode"] = "python-calculate"
         if "out" not in kwargs:
             shape = self._broadcast_shape(method, inputs, kwargs["where"])
@@ -162,7 +163,7 @@ class UFunc:
         meta["out"] = out
         # NumPy 1.21.0 can segfault casting masked frompyfunc results into numeric
         # buffers, even for ordinary broadcast calls with explicitly reshaped inputs.
-        if _NUMPY_121 and self.native is None and out.dtype != np.object_:
+        if _NUMPY_121 and not self._native_mask and out.dtype != np.object_:
             buffer = np.zeros(out.shape, dtype=object)
             kwargs["out"] = (buffer,)
             self(ufunc, method, inputs, kwargs, meta)
@@ -228,6 +229,10 @@ class ScalarUFunc(UFunc):
     def __init__(self, field: Type[Array], *, native=None, calculate=None, lookup=None):
         super().__init__(field)
         self.kernel = ScalarKernel(field, arity=self.arity, native=native, calculate=calculate, lookup=lookup)
+
+    @property
+    def _native_mask(self):
+        return self.kernel.native is not None
 
 
 class _AdditiveUFunc(ScalarUFunc):

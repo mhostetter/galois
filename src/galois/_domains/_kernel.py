@@ -63,6 +63,10 @@ class ScalarKernel(Dispatcher):
                 self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup")
 
     @property
+    def native(self):
+        return self._native
+
+    @property
     def calculate(self):
         if self._native is None:
             return self._keys["jit-calculate"].factory
