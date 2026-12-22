@@ -316,8 +316,8 @@ class matmul_jit(Function):
     _PARALLEL = True
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
 
         def implementation(A, B):
             # A: (BATCH, M, K)
@@ -383,9 +383,9 @@ class row_reduce_jit(Function):
     _PARALLEL = True
 
     def _make_implementation(self, mode):
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
-        SUBTRACT = self.field._subtract.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
 
         def implementation(A, ncols, ranks, reduced):
             batch, m, n = A.shape
@@ -442,9 +442,9 @@ class lu_factor_jit(Function):
     _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64[:, ::1], int64[::1], numba.boolean))
 
     def _make_implementation(self, mode):
-        MULTIPLY = self.field._multiply.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.call_only(mode)
-        SUBTRACT = self.field._subtract.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
 
         def implementation(A, indices, swaps, pivot):
             batch, m, n = A.shape

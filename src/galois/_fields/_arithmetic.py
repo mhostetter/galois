@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 
 from .._domains import _calculate, _lookup, _ufunc
+from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
 
 if TYPE_CHECKING:
@@ -65,7 +66,7 @@ def _configure_prime(field: Type[FieldArray]) -> None:
     field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt)
 
-    field._positive_power = _ufunc.Power(field, calculate=_calculate.positive_power_square_and_multiply)
+    field._positive_power = ScalarKernel(field, arity=2, calculate=_calculate.positive_power_square_and_multiply)
 
 
 def _configure_binary_extension(field: Type[FieldArray]) -> None:
@@ -85,7 +86,7 @@ def _configure_binary_extension(field: Type[FieldArray]) -> None:
         field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt_binary)
 
-    field._positive_power = _ufunc.Power(field, calculate=_calculate.positive_power_square_and_multiply)
+    field._positive_power = ScalarKernel(field, arity=2, calculate=_calculate.positive_power_square_and_multiply)
 
 
 def _configure_odd_extension(field: Type[FieldArray]) -> None:
@@ -106,4 +107,4 @@ def _configure_odd_extension(field: Type[FieldArray]) -> None:
     field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt)
 
-    field._positive_power = _ufunc.Power(field, calculate=_calculate.positive_power_square_and_multiply)
+    field._positive_power = ScalarKernel(field, arity=2, calculate=_calculate.positive_power_square_and_multiply)

@@ -16,6 +16,7 @@ import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
 from galois._domains import _calculate, _lookup, _ufunc
+from galois._domains._kernel import ScalarKernel
 from galois._fields import _factory
 
 
@@ -63,10 +64,10 @@ def test_concurrent_factory(monkeypatch):
 def test_saved_python_ufunc():
     first = galois.GF(11, compile="python-calculate")
     second = galois.GF(13, compile="python-calculate")
-    multiply = first._multiply.ufunc
-    assert second._multiply.ufunc(7, 8) == 4
+    multiply = first._multiply.kernel.resolve(first.ufunc_mode)
+    assert second._multiply.kernel.resolve(second.ufunc_mode)(7, 8) == 4
     assert multiply(7, 8) == 1
-    assert multiply is first._multiply.ufunc
+    assert multiply is first._multiply.kernel.resolve(first.ufunc_mode)
 
 
 def test_saved_python_function():
@@ -82,13 +83,13 @@ def test_saved_python_function():
 def test_concurrent_kernel_build(monkeypatch):
     field = galois.GF(107, compile="jit-calculate")
     monkeypatch.setattr(field, "_calculate_kernel_cache", {})
-    build = Mock(wraps=field._multiply._make_kernel)
-    monkeypatch.setattr(field._multiply, "_make_kernel", build)
+    build = Mock(wraps=field._multiply.kernel._make_kernel)
+    monkeypatch.setattr(field._multiply.kernel, "_make_kernel", build)
     start = Barrier(4, timeout=30)
 
     def resolve(_):
         start.wait()
-        return field._multiply.ufunc
+        return field._multiply.kernel.resolve(field.ufunc_mode)
 
     with ThreadPoolExecutor(4) as pool:
         kernels = list(pool.map(resolve, range(4)))
@@ -99,13 +100,13 @@ def test_concurrent_kernel_build(monkeypatch):
 
 def test_mode_round_trip():
     field = galois.GF(109, compile="jit-lookup")
-    lookup = field._multiply.ufunc
+    lookup = field._multiply.kernel.resolve(field.ufunc_mode)
     field.compile("jit-calculate")
-    calculate = field._multiply.ufunc
+    calculate = field._multiply.kernel.resolve(field.ufunc_mode)
     field.compile("python-calculate")
-    python = field._multiply.ufunc
+    python = field._multiply.kernel.resolve(field.ufunc_mode)
     field.compile("jit-lookup")
-    assert field._multiply.ufunc is lookup
+    assert field._multiply.kernel.resolve(field.ufunc_mode) is lookup
     assert lookup is not calculate and calculate is not python
     assert lookup(108, 108) == calculate(108, 108) == python(108, 108) == 1
 
@@ -161,8 +162,8 @@ def test_generator_cache_sharing():
     second = galois.GF(16, primitive_element=int(first.primitive_element**2), compile="jit-lookup")
     assert first is not second
     assert first._tables is not second._tables
-    assert first._multiply.jit_calculate is second._multiply.jit_calculate
-    assert first._multiply.jit_lookup is not second._multiply.jit_lookup
+    assert first._multiply.kernel.resolve("jit-calculate") is second._multiply.kernel.resolve("jit-calculate")
+    assert first._multiply.kernel.resolve("jit-lookup") is not second._multiply.kernel.resolve("jit-lookup")
     assert np.log(first.primitive_element) == 1
     assert np.log(second.primitive_element) == 1
 
@@ -350,13 +351,15 @@ def test_masked_arithmetic(mode_field):
 def test_mode_switch_during_execution():
     field = galois.GF(11)
     modes = field.ufunc_modes
-    saved = [field._multiply.resolve(mode) for mode in modes if mode != "jit-lookup" or field._tables is not None]
+    saved = [
+        field._multiply.kernel.resolve(mode) for mode in modes if mode != "jit-lookup" or field._tables is not None
+    ]
     a = field([7, 8])
     barrier = Barrier(4, timeout=30)
 
     def worker(index):
         for i in range(18):
-            kernel = field._multiply.ufunc
+            kernel = field._multiply.kernel.resolve(field.ufunc_mode)
             barrier.wait()
             if index == 0:
                 field.compile(modes[i % len(modes)])
@@ -373,15 +376,15 @@ def test_mode_switch_during_execution():
 
 def test_failed_nested_build(monkeypatch):
     field = galois.GF(13, compile="jit-lookup")
-    saved = field._multiply.ufunc
+    saved = field._multiply.kernel.resolve(field.ufunc_mode)
     monkeypatch.setattr(field, "_calculate_kernel_cache", {})
     with monkeypatch.context() as patch:
-        patch.setattr(field._multiply, "_make_kernel", Mock(side_effect=RuntimeError("build failed")))
+        patch.setattr(field._multiply.kernel, "_make_kernel", Mock(side_effect=RuntimeError("build failed")))
         with pytest.raises(RuntimeError, match="build failed"):
             field._convolve.resolve("python-calculate")
         assert field._convolve._cache_key("python-calculate") not in field._calculate_kernel_cache
-        assert field._multiply._cache_key("python-calculate") not in field._calculate_kernel_cache
-        assert field._multiply.ufunc is saved and saved(7, 8) == 4
+        assert field._multiply.kernel._cache_key("python-calculate") not in field._calculate_kernel_cache
+        assert field._multiply.kernel.resolve(field.ufunc_mode) is saved and saved(7, 8) == 4
     a = np.array([7, 8], dtype=object)
     assert field._convolve.resolve("python-calculate")(a, a).tolist() == [10, 8, 12]
 
@@ -390,7 +393,7 @@ def test_object_kernels():
     field = galois.GF(2**100)
     x = 2**87 + 1
     a = field([x, 0])
-    multiply = field._multiply.ufunc
+    multiply = field._multiply.kernel.resolve(field.ufunc_mode)
     out = field.Ones(2)
     assert np.multiply(a, field([2, 1]), where=[True, False], out=out) is out
     assert out.tolist() == [2 * x, 1]
@@ -406,7 +409,7 @@ def test_object_kernels():
 
 def test_polynomial_specialization():
     a, b = galois.GF(16), galois.GF(16, irreducible_poly=25)
-    assert a._multiply.jit_calculate is not b._multiply.jit_calculate
+    assert a._multiply.kernel.resolve("jit-calculate") is not b._multiply.kernel.resolve("jit-calculate")
     for mode in a.ufunc_modes:
         a.compile(mode)
         b.compile(mode)
@@ -605,15 +608,17 @@ def test_arithmetic_selection(order):
     for mode in field.ufunc_modes:
         field.compile(mode)
         if field.characteristic == 2:
-            assert field._add.ufunc is np.bitwise_xor
+            assert field._add.kernel.resolve(field.ufunc_mode) is np.bitwise_xor
         if order == 2:
-            assert field._multiply.ufunc is np.bitwise_and
+            assert field._multiply.kernel.resolve(field.ufunc_mode) is np.bitwise_and
         if mode == "jit-lookup":
             if order == 11:
-                assert field._add.ufunc is field._add.jit_calculate
+                assert field._add.kernel.resolve(field.ufunc_mode) is field._add.kernel.resolve("jit-calculate")
             elif order == 9:
-                assert field._add.ufunc is not field._add.jit_calculate
-            assert field._multiply.ufunc is not field._multiply.jit_calculate
+                assert field._add.kernel.resolve(field.ufunc_mode) is not field._add.kernel.resolve("jit-calculate")
+            assert field._multiply.kernel.resolve(field.ufunc_mode) is not field._multiply.kernel.resolve(
+                "jit-calculate"
+            )
         a = field([0, 1, order - 1])
         assert np.array_equal(np.square(a), a * a)
         assert np.array_equal(a + (-a), field.Zeros(3))
@@ -658,15 +663,15 @@ def test_factory_specialization(mode):
     field = galois.GF(11)
     multiply = _ufunc.Multiply(field, calculate=_calculate.multiply_modular)
     alternate = _ufunc.Multiply(field, calculate=_calculate.add_modular)
-    first = multiply.resolve(mode)
-    second = alternate.resolve(mode)
-    assert first is field._multiply.resolve(mode)
+    first = multiply.kernel.resolve(mode)
+    second = alternate.kernel.resolve(mode)
+    assert first is field._multiply.kernel.resolve(mode)
     assert first is not second
     assert first(7, 8) == 1
     assert second(7, 8) == 4
-    assert field._positive_power.resolve(mode) is not field._power.resolve(mode)
-    helper = _ufunc.Log(field, calculate=_calculate.log_brute_force)
-    assert helper.resolve(mode) is not field._log.resolve(mode)
+    assert field._positive_power.resolve(mode) is not field._power.kernel.resolve(mode)
+    helper = ScalarKernel(field, arity=2, calculate=_calculate.log_brute_force)
+    assert helper.resolve(mode) is not field._log.kernel.resolve(mode)
     assert helper.resolve(mode)(8, 2) == 3
 
 
@@ -676,7 +681,7 @@ def test_calculation_fallback(monkeypatch):
     monkeypatch.setattr(field, "_lookup_kernel_cache", {})
     monkeypatch.setattr(field, "_calculate_kernel_cache", {})
     for op in (field._add, field._negative, field._subtract):
-        assert op.jit_lookup is op.jit_calculate
+        assert op.kernel.resolve("jit-lookup") is op.kernel.resolve("jit-calculate")
     assert len(field._calculate_kernel_cache) == 3
     assert not field._lookup_kernel_cache
     assert field._tables is None
@@ -688,11 +693,11 @@ def test_failed_factory_retry(monkeypatch):
     factory = Mock(side_effect=[RuntimeError("factory failed"), _calculate.multiply_modular(field, "python-calculate")])
     op = _ufunc.Multiply(field, calculate=factory)
     with pytest.raises(RuntimeError, match="factory failed"):
-        op.resolve("python-calculate")
+        op.kernel.resolve("python-calculate")
     assert not field._calculate_kernel_cache
-    kernel = op.python_calculate
+    kernel = op.kernel.resolve("python-calculate")
     assert kernel(7, 8) == 1
-    assert op.python_calculate is kernel
+    assert op.kernel.resolve("python-calculate") is kernel
     assert factory.call_count == 2
 
 
@@ -714,9 +719,9 @@ def test_saved_division_dependencies(monkeypatch):
     field = galois.GF(11, compile="jit-lookup")
     monkeypatch.setattr(field, "_calculate_kernel_cache", {})
     # Request a mode different from the active one, including for nested builds.
-    multiply = Mock(wraps=field._multiply.resolve)
-    monkeypatch.setattr(field._multiply, "resolve", multiply)
-    divide = field._divide.resolve("python-calculate")
+    multiply = Mock(wraps=field._multiply.kernel.resolve)
+    monkeypatch.setattr(field._multiply.kernel, "resolve", multiply)
+    divide = field._divide.kernel.resolve("python-calculate")
     multiply.assert_called_with("python-calculate")
     field.compile("jit-calculate")
     assert divide(7, 8) == 5

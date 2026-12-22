@@ -79,12 +79,12 @@ assert len(tables.exp) == 22
 assert len(tables.log) == len(tables.zech_log) == 11
 assert tables.zech_e == 5
 assert int(field(7) * field(8)) == 1
-kernel = field._multiply.ufunc
+kernel = field._multiply.kernel.resolve(field.ufunc_mode)
 field.compile("python-calculate")
 assert field._tables is tables
 assert kernel(7, 8) == 1
 field.compile("jit-lookup")
-assert field._tables is tables and field._multiply.ufunc is kernel
+assert field._tables is tables and field._multiply.kernel.resolve(field.ufunc_mode) is kernel
 
 for order in (256, 27, 2**100):
     extension = galois.GF(order)

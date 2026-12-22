@@ -1238,14 +1238,14 @@ class bch_decode_jit(Function):
     def _make_implementation(self, mode):
         # Base field operations
         base_mode = "python-calculate" if mode == "python-calculate" else "jit-calculate"
-        SUBTRACT_BASE = self.field._subtract.call_only(base_mode)
+        SUBTRACT_BASE = self.field._subtract.kernel.call_only(base_mode)
 
         # Extension field operations
         CHARACTERISTIC = self.extension_field.characteristic
-        SUBTRACT = self.extension_field._subtract.call_only(mode)
-        MULTIPLY = self.extension_field._multiply.call_only(mode)
-        RECIPROCAL = self.extension_field._reciprocal.call_only(mode)
-        POWER = self.extension_field._power.call_only(mode)
+        SUBTRACT = self.extension_field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.extension_field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.extension_field._reciprocal.kernel.call_only(mode)
+        POWER = self.extension_field._power.kernel.call_only(mode)
         CONVOLVE = self.extension_field._convolve.resolve(mode)
         POLY_EVALUATE = evaluate_elementwise_jit(self.extension_field).resolve(mode)
         BERLEKAMP_MASSEY = berlekamp_massey_jit(self.extension_field).resolve(mode)

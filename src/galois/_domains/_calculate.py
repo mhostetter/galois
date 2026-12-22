@@ -9,7 +9,7 @@ import numpy as np
 
 from .._prime import factors
 from ._array import Array
-from ._ufunc import Log
+from ._kernel import ScalarKernel
 
 ###############################################################################
 # Helper JIT functions
@@ -404,9 +404,9 @@ def reciprocal_itoh_tsujii(field, mode):
     """
     CHARACTERISTIC = field.characteristic
     ORDER = field.order
-    MULTIPLY = field._multiply.resolve(mode)
+    MULTIPLY = field._multiply.kernel.resolve(mode)
     POSITIVE_POWER = field._positive_power.resolve(mode)
-    SUBFIELD_RECIPROCAL = field.prime_subfield._reciprocal.resolve(mode)
+    SUBFIELD_RECIPROCAL = field.prime_subfield._reciprocal.kernel.resolve(mode)
 
     def calculate(a: int) -> int:
         if a == 0:
@@ -436,8 +436,8 @@ def divide(field, mode):
     """
     Return a scalar function for division.
     """
-    MULTIPLY = field._multiply.resolve(mode)
-    RECIPROCAL = field._reciprocal.resolve(mode)
+    MULTIPLY = field._multiply.kernel.resolve(mode)
+    RECIPROCAL = field._reciprocal.kernel.resolve(mode)
 
     def calculate(a: int, b: int) -> int:
         if b == 0:
@@ -467,7 +467,7 @@ def positive_power_square_and_multiply(field, mode):
              = (a * a^4) * (a^8)
            c = c_m * c_s
     """
-    MULTIPLY = field._multiply.resolve(mode)
+    MULTIPLY = field._multiply.kernel.resolve(mode)
 
     def calculate(a: int, b: int) -> int:
         if a == 0 and b < 0:
@@ -509,7 +509,7 @@ def power_square_and_multiply(field, mode):
              = (a * a^4) * (a^8)
              = result_m * result_s
     """
-    RECIPROCAL = field._reciprocal.resolve(mode)
+    RECIPROCAL = field._reciprocal.kernel.resolve(mode)
     POSITIVE_POWER = field._positive_power.resolve(mode)
 
     def calculate(a: int, b: int) -> int:
@@ -534,7 +534,7 @@ def log_brute_force(field, mode):
     Return a scalar function for logarithm calculation using a brute-force search.
     """
     ORDER = field.order
-    MULTIPLY = field._multiply.resolve(mode)
+    MULTIPLY = field._multiply.kernel.resolve(mode)
 
     def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
         """
@@ -564,7 +564,7 @@ def log_pollard_rho(field, mode):
     """
     python = mode == "python-calculate"
     ORDER = field.order
-    MULTIPLY = field._multiply.resolve(mode)
+    MULTIPLY = field._multiply.kernel.resolve(mode)
     EGCD = egcd_python if python else egcd
 
     def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
@@ -637,10 +637,10 @@ def log_pohlig_hellman(field, mode):
     """
     python = mode == "python-calculate"
     ORDER = field.order
-    MULTIPLY = field._multiply.resolve(mode)
-    RECIPROCAL = field._reciprocal.resolve(mode)
-    POWER = field._power.resolve(mode)
-    BRUTE_FORCE_LOG = Log(field, calculate=log_brute_force).resolve(mode)
+    MULTIPLY = field._multiply.kernel.resolve(mode)
+    RECIPROCAL = field._reciprocal.kernel.resolve(mode)
+    POWER = field._power.kernel.resolve(mode)
+    BRUTE_FORCE_LOG = ScalarKernel(field, arity=2, calculate=log_brute_force).resolve(mode)
     FACTORS, MULTIPLICITIES = factors(field.order - 1)
     DTYPE = np.object_ if python else np.int64
     CRT = crt_python if python else crt

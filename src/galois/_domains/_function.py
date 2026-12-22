@@ -22,8 +22,8 @@ if TYPE_CHECKING:
 
 class Function(Dispatcher):
     """
-    A function dispatcher for Array objects. The dispatcher will invoke a JIT-compiled or pure-Python function
-    depending on the size of the Galois field or Galois ring.
+    Bind and compile general numerical functions with explicit mode-specific
+    dependencies. Subclasses handle array conversion and invocation.
     """
 
     _SIGNATURE: numba.types.FunctionType
@@ -91,8 +91,8 @@ class convolve_jit(Function):
     def _make_implementation(self, mode):
         IS_PRIME_FIELD = self.field._is_prime_field
         CHARACTERISTIC = self.field.characteristic
-        ADD = self.field._add.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype
@@ -195,10 +195,10 @@ class fft_jit(Function):
     )
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.call_only(mode)
-        SUBTRACT = self.field._subtract.call_only(mode)
-        MULTIPLY = self.field._multiply.call_only(mode)
-        POWER = self.field._power.call_only(mode)
+        ADD = self.field._add.kernel.call_only(mode)
+        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        POWER = self.field._power.kernel.call_only(mode)
 
         def implementation(array, omega, factors):
             """
