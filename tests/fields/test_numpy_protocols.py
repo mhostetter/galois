@@ -6,6 +6,8 @@ import numpy as np
 import pytest
 
 import galois
+from galois._domains import _ufunc as _domain_ufunc
+from galois._fields import _ufunc as _field_ufunc
 
 
 def test_field_operations():
@@ -138,21 +140,21 @@ def test_domain_registration():
     assert len({id(field._functions) for field in fields}) == len(fields)
     assert len({id(field._ufuncs) for field in fields}) == len(fields)
     for field in fields:
-        assert field._ufuncs.keys() == {
-            np.add,
-            np.negative,
-            np.subtract,
-            np.multiply,
-            np.reciprocal,
-            np.floor_divide,
-            np.true_divide,
-            np.divmod,
-            np.remainder,
-            np.power,
-            np.square,
-            np.log,
-            np.sqrt,
-            np.matmul,
+        assert {ufunc: type(op) for ufunc, op in field._ufuncs.items()} == {
+            np.add: _domain_ufunc.Add,
+            np.negative: _domain_ufunc.Negative,
+            np.subtract: _domain_ufunc.Subtract,
+            np.multiply: _domain_ufunc.Multiply,
+            np.reciprocal: _domain_ufunc.Reciprocal,
+            np.floor_divide: _domain_ufunc.Divide,
+            np.true_divide: _domain_ufunc.Divide,
+            np.divmod: _field_ufunc.Divmod,
+            np.remainder: _field_ufunc.Remainder,
+            np.power: _domain_ufunc.Power,
+            np.square: _domain_ufunc.Square,
+            np.log: _field_ufunc.Log,
+            np.sqrt: _field_ufunc.Sqrt,
+            np.matmul: _field_ufunc.Matmul,
         }
         assert field._functions.keys() == {
             np.convolve,
