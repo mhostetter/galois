@@ -178,9 +178,12 @@ class Array(np.ndarray, metaclass=ArrayMeta):
             return operation(*args, **kwargs)
 
         if func in _operations.DOMAIN_FUNCTIONS:
-            # Only an independent override can supply semantics for an omitted operation.
-            if any(
-                not issubclass(t, Array) and t.__array_function__ is not np.ndarray.__array_function__ for t in types
+            # If foreign overrides decline, ndarray can still compute on the integer
+            # representatives. Its default implementation declines non-ndarray types.
+            foreign = [t for t in types if not issubclass(t, Array)]
+            if foreign and (
+                any(not issubclass(t, np.ndarray) for t in foreign)
+                or all(t.__array_function__ is not np.ndarray.__array_function__ for t in foreign)
             ):
                 return NotImplemented
             raise NotImplementedError(f"The NumPy function {func.__name__!r} is not supported on {field.name} arrays.")

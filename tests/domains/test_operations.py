@@ -41,17 +41,50 @@ def test_restricted_dispatch(restricted):
     assert comparison.tolist() == [True, False]
 
 
-@pytest.mark.parametrize("operation", [np.sqrt, np.log, np.fft.fft, np.fft.ifft, np.linalg.inv, np.linalg.matrix_rank])
+@pytest.mark.parametrize(
+    "operation", [np.sqrt, np.log, np.fft.fft, np.fft.ifft, np.linalg.inv, np.linalg.matrix_rank, np.linalg.det]
+)
 def test_unavailable_unary(restricted, operation):
     with pytest.raises(NotImplementedError, match=operation.__name__):
         operation(restricted.Identity(2))
 
 
-@pytest.mark.parametrize("operation", [np.add, np.divide, np.mod, np.matmul, np.dot, galois.Array.dot, np.linalg.solve])
+@pytest.mark.parametrize(
+    "operation",
+    [
+        np.add,
+        np.divide,
+        np.mod,
+        np.matmul,
+        np.dot,
+        galois.Array.dot,
+        np.linalg.solve,
+        np.vdot,
+        np.inner,
+        np.outer,
+        np.kron,
+    ],
+)
 def test_unavailable_binary(restricted, operation):
     a = restricted.Identity(2)
     with pytest.raises(NotImplementedError, match=operation.__name__):
         operation(a, a)
+
+
+def test_unavailable_convolve(restricted):
+    a = restricted([1, 2])
+    with pytest.raises(NotImplementedError, match="convolve"):
+        np.convolve(a, a)
+
+
+def test_unavailable_methods(restricted):
+    a = restricted([1, 2])
+    with pytest.raises(NotImplementedError, match="add"):
+        np.add.accumulate(a)
+    with pytest.raises(NotImplementedError, match="add"):
+        np.add.reduceat(a, [0])
+    with pytest.raises(NotImplementedError, match="add"):
+        np.add.outer(a, a)
 
 
 def test_unavailable_writes(restricted):
@@ -81,6 +114,42 @@ def test_unavailable_operands(restricted):
             np.convolve(a, other)
 
 
+class _Declines(np.ndarray):
+    def __array_function__(self, func, types, args, kwargs):
+        return NotImplemented
+
+    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
+        return NotImplemented
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("field_out", [False, True])
+@pytest.mark.parametrize("operation", [np.dot, np.add])
+def test_declining_override_preserves_output(restricted, operation, field_out, reverse):
+    a = restricted([4, 4])
+    b = np.asarray(a).view(_Declines)
+    out = np.ones(() if operation is np.dot else 2, dtype=a.dtype)
+    if field_out:
+        a, out = np.asarray(a), restricted(out)
+    if reverse:
+        a, b = b, a
+
+    with pytest.raises((NotImplementedError, TypeError)):
+        operation(a, b, out=out)
+    assert np.all(np.asarray(out) == 1)
+
+
+def test_inherited_ndarray_fallback(restricted):
+    class Plain(np.ndarray):
+        pass
+
+    a = restricted([4, 4])
+    out = np.array(1, dtype=a.dtype).view(Plain)
+    with pytest.raises(NotImplementedError, match="dot"):
+        np.dot(a, np.asarray(a).view(_Declines), out=out)
+    assert out.item() == 1
+
+
 def test_foreign_dispatch(restricted):
     class Foreign:
         def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
@@ -94,6 +163,13 @@ def test_foreign_dispatch(restricted):
     assert np.add(a, other) is np.add
     assert np.add(a, a, out=other) is np.add
     assert np.convolve(a, other) is np.convolve
+    assert np.dot(a, other, out=np.empty((), dtype=a.dtype)) is np.dot
+
+    class Handles(np.ndarray):
+        def __array_function__(self, func, types, args, kwargs):
+            return func
+
+    assert np.dot(a, np.asarray(a).view(Handles)) is np.dot
     # Older NumPy versions do not dispatch on where.
     if np.add(np.ones(1), 1, where=other) is np.add:
         assert np.add(a, a, where=other) is np.add
