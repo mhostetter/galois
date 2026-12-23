@@ -31,6 +31,7 @@ class ArrayMeta(abc.ABCMeta):
     """
 
     def __new__(mcs, name, bases, namespace, **kwargs):
+        # Consume domain metadata here so it never reaches ndarray.__init_subclass__.
         return super().__new__(mcs, name, bases, namespace)
 
     def __init__(cls, name, bases, namespace, **kwargs):
@@ -44,7 +45,8 @@ class ArrayMeta(abc.ABCMeta):
         cls._default_ufunc_mode = None
         cls._ufunc_mode = None
 
-        cls._name = "Undefined"  # Needs overridden
+        cls._name = "Undefined"
+        cls._long_name = None
 
         # Lookup kernels capture this domain's tables. Explicit calculations may
         # be shared by subclasses with identical arithmetic.
@@ -52,20 +54,13 @@ class ArrayMeta(abc.ABCMeta):
         cls._calculate_kernel_cache = {}
 
         # Class variables needed when displaying elements with fixed width
-        cls._element_repr = kwargs.get("repr", "int")  # TODO: Do this here?
+        cls._element_repr = kwargs.get("repr", "int")
         cls._element_fixed_width = None
         cls._element_fixed_width_counter = 0
 
     def __repr__(cls) -> str:
-        if cls.order == 0:
-            # This is not a runtime-created subclass, so return the base class name.
-            return f"<class 'galois.{cls.__name__}'>"
-
-        # When FieldArray instances are created they are added to the `galois._fields._factory` module with a name
-        # like `FieldArray_<p>_<primitive_element>` or `FieldArray_<p>_<m>_<primitive_element>_<irreducible_poly>`.
-        # This is visually unappealing. So here we override the repr() to be more succinct and indicate how the class
-        # was created. So galois._fields._factory.FieldArray_31_3 is converted to galois.GF(31).
-        return f"<class 'galois.{cls.name}'>"
+        name = cls.__name__ if cls._order == 0 else cls._long_name or cls.name
+        return f"<class 'galois.{name}'>"
 
     def __dir__(cls) -> list[str]:
         """
