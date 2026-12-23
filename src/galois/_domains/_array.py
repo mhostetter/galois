@@ -31,12 +31,14 @@ _trusted_view = ContextVar("_trusted_view", default=None)
 @export
 class Array(np.ndarray, metaclass=ArrayMeta):
     r"""
-    An abstract :class:`~numpy.ndarray` subclass over a Galois field or Galois ring.
+    An abstract :class:`~numpy.ndarray` subclass over a mathematical domain.
 
     .. abstract::
 
         :class:`~galois.Array` is an abstract base class for :class:`~galois.FieldArray` and cannot be
-        instantiated directly.
+        instantiated directly. For field-specific properties, see :attr:`~galois.FieldArray.degree`,
+        :attr:`~galois.FieldArray.irreducible_poly`, :attr:`~galois.FieldArray.primitive_element`, and
+        :attr:`~galois.FieldArray.units`.
 
     Both NumPy protocols dispatch through operations registered by each concrete domain.
     Operations resolve cached kernels for the selected arithmetic mode. Unregistered operations
@@ -518,21 +520,9 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         This function updates :attr:`ufunc_mode`.
 
         Arguments:
-            mode: The ufunc calculation mode.
-
-                - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
-                  for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :attr:`numpy.int64`.
-                - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
-                  efficient computation. In the few cases where explicit calculation is faster than table lookup,
-                  explicit calculation is used.
-                - `"jit-calculate"`: JIT compiles arithmetic ufuncs to use explicit calculation. The `"jit-calculate"`
-                  mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally,
-                  the `"jit-calculate"` mode is slower than `"jit-lookup"`.
-                - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-                  whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
-                  with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
-                  field, enabling the code to run without Numba JIT compilation.
+            mode: One of :attr:`~galois.Array.ufunc_modes` or `"auto"` to select
+                :attr:`~galois.Array.default_ufunc_mode`. See :meth:`~galois.FieldArray.compile`
+                for the modes available to finite fields.
 
         Notes:
             The mode is shared by all arrays of this class, including those in other threads.
@@ -572,10 +562,10 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
         r"""
-        Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
+        Sets the element representation for all arrays of this class.
 
         Arguments:
-            element_repr: The field element representation.
+            element_repr: The element representation. For finite fields, the choices are
 
                 - `"int"` (default): Sets the representation to the :ref:`integer representation <int-repr>`.
                 - `"poly"`: Sets the representation to the :ref:`polynomial representation <poly-repr>`.
@@ -593,7 +583,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
             disregard the return value.
 
         Notes:
-            This function updates :attr:`~galois.FieldArray.element_repr`.
+            This function updates :attr:`~galois.Array.element_repr`.
         """
         verify_literal(element_repr, ["int", "poly", "power"])
 
@@ -616,8 +606,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     def __getitem__(self, key):
         """
-        Ensure that slices that return a single value return a 0-D Galois field array and not a single integer. This
-        ensures subsequent arithmetic with the finite field scalar works properly.
+        Return scalar elements as 0-D arrays to preserve the domain's arithmetic.
         """
         item = super().__getitem__(key)
         if np.isscalar(item):
@@ -626,16 +615,14 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     def __setitem__(self, key, value):
         """
-        Before assigning new values to a Galois field array, ensure the values are valid finite field elements.
-        That is, they are within [0, p^m).
+        Validate and convert new elements before assignment.
         """
         value = self._convert_array_like(value)
         super().__setitem__(key, value)
 
     def __array_finalize__(self, obj):
         """
-        A NumPy dunder method that is called after "new", "view", or "new from template". It is used here to ensure
-        that view casting to a Galois field array has the appropriate dtype and that the values are in the field.
+        Check the storage dtype and element range when viewing an array as a domain array.
         """
         if obj is not None and not isinstance(obj, Array):
             # Only invoked on view casting

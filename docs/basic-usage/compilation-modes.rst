@@ -27,8 +27,8 @@ Lookup tables
 -------------
 
 The lookup table compilation mode `"jit-lookup"` uses exponential, logarithm, and Zech logarithm lookup tables
-to speed up arithmetic computations. These tables are built once at :class:`~galois.FieldArray` subclass-creation time
-during the call to :func:`~galois.GF`.
+to speed up arithmetic computations. Each field builds its tables the first time it enters lookup mode,
+either during construction or through :meth:`~galois.FieldArray.compile`. Switching back to lookup mode reuses them.
 
 The exponential and logarithm lookup tables map nonzero finite field elements to powers of the primitive element
 $\alpha$. The exponents are taken modulo $q - 1$, where $q$ is the field order.
@@ -64,8 +64,8 @@ x + y
 &= \alpha^{m + Z(n - m)}
 $$
 
-Finite fields with order less than $2^{20}$ use lookup tables by default. In the limited cases where explicit calculation
-is faster than table lookup, the explicit calculation is used.
+Finite fields of order 3 through $2^{20}$ inclusive use lookup tables by default. Individual operations may use
+explicit calculation when it is faster. :class:`~galois.GF2` uses explicit calculation and has no lookup mode.
 
 .. ipython:: python
 

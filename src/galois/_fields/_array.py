@@ -847,9 +847,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         Arguments:
             mode: The ufunc calculation mode.
 
-                - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
-                  for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :attr:`numpy.int64`.
+                - `"auto"`: Uses `"python-calculate"` for object storage and `"jit-calculate"` for
+                  :class:`~galois.GF2`. Other fields use `"jit-lookup"` for orders up to and including $2^{20}$
+                  and `"jit-calculate"` for larger orders.
                 - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
                   efficient computation. In the few cases where explicit calculation is faster than table lookup,
                   explicit calculation is used.

@@ -634,7 +634,7 @@ class FieldArrayMeta(ArrayMeta):
             Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
+            Fields of order 3 through $2^{20}$ inclusive use lookup tables by default.
 
             .. ipython:: python
 
@@ -674,8 +674,8 @@ class FieldArrayMeta(ArrayMeta):
             Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields whose elements and arithmetic can fit within :attr:`numpy.int64` can be JIT compiled
-            to use either lookup tables or explicit calculation.
+            Except for :class:`~galois.GF2`, fields whose elements and arithmetic fit within :attr:`numpy.int64`
+            support both lookup tables and explicit calculation. :class:`~galois.GF2` uses explicit calculation.
 
             .. ipython:: python
 
@@ -707,7 +707,7 @@ class FieldArrayMeta(ArrayMeta):
             Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
+            Fields of order 3 through $2^{20}$ inclusive use lookup tables by default.
 
             .. ipython:: python
 
