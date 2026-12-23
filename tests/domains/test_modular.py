@@ -37,7 +37,9 @@ def test_residues(n, mode):
             assert 0 <= inverse < n
             assert a * inverse % n == 1
         else:
-            with pytest.raises(ZeroDivisionError, match=f"not invertible modulo {n}" if a else "inverse of 0"):
+            with pytest.raises(
+                ZeroDivisionError, match=f"not invertible modulo {n}" if a else f"inverse of 0 modulo {n}"
+            ):
                 reciprocal(a)
 
 

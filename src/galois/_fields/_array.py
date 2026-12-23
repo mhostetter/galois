@@ -72,6 +72,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         galois-fields
     """
 
+    _zero_inverse_error = "Cannot compute the multiplicative inverse of 0 in a Galois field."
     _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
