@@ -15,10 +15,10 @@ import pytest
 import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
-from galois._domains import _lookup, _modular, _ufunc
+from galois._domains import _modular, _ufunc
 from galois._domains._dispatch import Dispatcher
 from galois._domains._kernel import ScalarKernel
-from galois._fields import _calculate, _factory
+from galois._fields import _calculate, _factory, _lookup
 
 
 @pytest.fixture(autouse=True)
@@ -186,6 +186,7 @@ for p in map(int, sys.argv[1:]):
         assert int(field(7) * field(8)) == 56 % p
         assert int(field(7) + field(8)) == 15 % p
         assert int(-field(3)) == p - 3
+        assert int(field(3) ** -1) * 3 % p == 1
 """
     specializations = ("11", "13", "19", "25", "37")
     for orders in (specializations, specializations[::-1]):

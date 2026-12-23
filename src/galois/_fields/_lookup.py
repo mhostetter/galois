@@ -13,13 +13,13 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 
 if TYPE_CHECKING:
-    from ._array import Array
+    from ._array import FieldArray
 
 
 @dataclass(frozen=True, eq=False)
 class LookupTables:
     """
-    The primitive element determines the ordering of these tables. Each domain builds
+    The primitive element determines the ordering of these tables. Each field builds
     its own set on first use of lookup mode and retains it across mode changes.
     Treat the arrays as read-only after publication.
     """
@@ -30,7 +30,7 @@ class LookupTables:
     zech_e: int
 
 
-def build_lookup_tables(field: Type[Array]) -> LookupTables:
+def build_lookup_tables(field: Type[FieldArray]) -> LookupTables:
     """
     Construct EXP, LOG, and ZECH_LOG lookup tables to be used in the "lookup" arithmetic functions
     """

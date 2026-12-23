@@ -18,7 +18,6 @@ from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
 from . import _function, _linalg
 from ._dispatch import synchronized_build
-from ._lookup import build_lookup_tables
 from ._meta import ArrayMeta
 from ._ufunc import ScalarUFunc, UFunc
 
@@ -667,11 +666,14 @@ class Array(np.ndarray, metaclass=ArrayMeta):
             # Don't need to rebuild these ufuncs
             return
 
-        if mode == "jit-lookup" and cls._tables is None:
-            # Publish only a complete, validated set before making lookup mode visible.
-            cls._tables = build_lookup_tables(cls)
-
+        cls._prepare_ufunc_mode(mode)
         cls._ufunc_mode = mode
+
+    @classmethod
+    def _prepare_ufunc_mode(cls, mode):
+        """
+        Prepare domain-specific resources under the build lock before publishing the mode.
+        """
 
     ###############################################################################
     # Element display methods
