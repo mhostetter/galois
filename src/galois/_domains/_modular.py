@@ -79,6 +79,9 @@ def reciprocal(domain, mode):
     Return a scalar function for the multiplicative inverse modulo n.
     """
     MODULUS = domain.characteristic
+    ZERO_ERROR = getattr(
+        domain, "_zero_inverse_error", f"Cannot compute the multiplicative inverse of 0 modulo {MODULUS}."
+    )
     NONUNIT_ERROR = f"The element is not invertible modulo {MODULUS}."
 
     def calculate(a: int) -> int:
@@ -87,7 +90,7 @@ def reciprocal(domain, mode):
         Only units (r2 = 1) have a multiplicative inverse.
         """
         if a == 0:
-            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
+            raise ZeroDivisionError(ZERO_ERROR)
 
         r2, r1 = MODULUS, a
         t2, t1 = 0, 1

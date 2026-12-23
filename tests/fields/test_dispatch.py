@@ -186,6 +186,7 @@ for p in map(int, sys.argv[1:]):
         assert int(field(7) * field(8)) == 56 % p
         assert int(field(7) + field(8)) == 15 % p
         assert int(-field(3)) == p - 3
+        assert int(field._reciprocal.kernel.resolve("jit-calculate")(3)) * 3 % p == 1
         assert int(field(3) ** -1) * 3 % p == 1
 """
     specializations = ("11", "13", "19", "25", "37")
