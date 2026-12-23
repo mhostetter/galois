@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev61</span>
+  <span class="galois-version-fallback">v0.5.2.dev62</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev61</span>
+  <span class="galois-version-fallback">v0.5.2.dev62</span>
 
     </a>
     galois
@@ -13413,13 +13413,13 @@ exception of one prime factor <span class="math notranslate nohighlight">\(B &lt
 <span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
 <span class="ne">----&gt; </span><span class="mi">1</span> <span class="nn">galois</span><span class="o">.</span><span class="nf">pollard_p1</span><span class="p">(</span><span class="n">p</span><span class="o">*</span><span class="n">q</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
 
-<span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_prime.py:1199,</span> in <span class="ni">pollard_p1</span><span class="nt">(n, B, B2)</span>
-<span class="g g-Whitespace">   </span><span class="mi">1196</span>     <span class="k">if</span> <span class="n">d</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">]:</span>
-<span class="g g-Whitespace">   </span><span class="mi">1197</span>         <span class="k">return</span> <span class="n">d</span>
-<span class="ne">-&gt; </span><span class="mi">1199</span> <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-<span class="g g-Whitespace">   </span><span class="mi">1200</span>     <span class="sa">f</span><span class="s2">"A non-trivial factor of </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> could not be found using the Pollard p-1 algorithm "</span>
-<span class="g g-Whitespace">   </span><span class="mi">1201</span>     <span class="sa">f</span><span class="s2">"with smoothness bound </span><span class="si">{</span><span class="n">B</span><span class="si">}</span><span class="s2"> and secondary bound </span><span class="si">{</span><span class="n">B2</span><span class="si">}</span><span class="s2">."</span>
-<span class="g g-Whitespace">   </span><span class="mi">1202</span> <span class="p">)</span>
+<span class="nn">File /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/galois/_prime.py:1200,</span> in <span class="ni">pollard_p1</span><span class="nt">(n, B, B2)</span>
+<span class="g g-Whitespace">   </span><span class="mi">1197</span>     <span class="k">if</span> <span class="n">d</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">]:</span>
+<span class="g g-Whitespace">   </span><span class="mi">1198</span>         <span class="k">return</span> <span class="n">d</span>
+<span class="ne">-&gt; </span><span class="mi">1200</span> <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+<span class="g g-Whitespace">   </span><span class="mi">1201</span>     <span class="sa">f</span><span class="s2">"A non-trivial factor of </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> could not be found using the Pollard p-1 algorithm "</span>
+<span class="g g-Whitespace">   </span><span class="mi">1202</span>     <span class="sa">f</span><span class="s2">"with smoothness bound </span><span class="si">{</span><span class="n">B</span><span class="si">}</span><span class="s2"> and secondary bound </span><span class="si">{</span><span class="n">B2</span><span class="si">}</span><span class="s2">."</span>
+<span class="g g-Whitespace">   </span><span class="mi">1203</span> <span class="p">)</span>
 
 <span class="ne">RuntimeError</span>: A non-trivial factor of 1934313240757 could not be found using the Pollard p-1 algorithm with smoothness bound 15 and secondary bound None.
 </code></pre></div>

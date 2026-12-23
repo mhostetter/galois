@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev61</span>
+  <span class="galois-version-fallback">v0.5.2.dev62</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev61</span>
+  <span class="galois-version-fallback">v0.5.2.dev62</span>
 
     </a>
     galois
@@ -13173,6 +13173,7 @@ You're not viewing the latest version.
 <li><p>Overridden NumPy ufuncs now reject unsupported keyword arguments before writing to output arrays. This includes explicit dtypes on elementwise operations and reductions that previously could be ignored or replaced by an internal loop dtype. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/34">#34</a>)</p></li>
 <li><p>Prevented bitwise operations from producing invalid field elements, including during in-place updates. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/509">#509</a>)</p></li>
 <li><p>Fixed <code class="code highlight docutils literal highlight-ipython"><span class="nf">miller_rabin_primality_test</span><span class="p">()</span></code> returning <code class="code highlight docutils literal highlight-ipython"><span class="kc">False</span></code> for small primes when <code class="code highlight docutils literal highlight-ipython"><span class="n">rounds</span></code> was large enough to use <code class="code highlight docutils literal highlight-ipython"><span class="n">n</span></code> itself as a base. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/721">#721</a>)</p></li>
+<li><p>Added the 52nd known Mersenne prime exponent, 136279841, to <code class="code highlight docutils literal highlight-ipython"><span class="nf">mersenne_exponents</span><span class="p">()</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="nf">mersenne_primes</span><span class="p">()</span></code>. (<a class="reference external" href="https://github.com/mhostetter/galois/issues/723">#723</a>)</p></li>
 <li><p>Fixed NumPy <code class="code highlight docutils literal highlight-ipython"><span class="n">out</span></code> and <code class="code highlight docutils literal highlight-ipython"><span class="n">where</span></code> handling for finite-field arithmetic, including masked outer products, reductions, and <code class="code highlight docutils literal highlight-ipython"><span class="nb">divmod</span></code>. Incompatible destinations are rejected before writing.</p></li>
 <li><p>Fixed an <code class="code highlight docutils literal highlight-ipython"><span class="ne">IndexError</span></code> when passing <code class="code highlight docutils literal highlight-ipython"><span class="n">values</span></code> by keyword to <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="nf">insert</span><span class="p">()</span></code> on finite-field arrays.</p></li>
 <li><p>Isolated arithmetic kernels between fields so previously resolved operations remain correct when other fields are used or execution modes change.</p></li>
