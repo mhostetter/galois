@@ -8,7 +8,7 @@ import abc
 import contextlib
 import random
 from contextvars import ContextVar
-from typing import Generator
+from typing import TYPE_CHECKING, Callable, Generator
 
 import numpy as np
 import numpy.typing as npt
@@ -16,10 +16,13 @@ from typing_extensions import Literal, Self
 
 from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
-from . import _function, _linalg, _operations
+from . import _operations
 from ._dispatch import synchronized_build
 from ._meta import ArrayMeta
-from ._ufunc import ScalarUFunc, UFunc
+from ._ufunc import UFunc
+
+if TYPE_CHECKING:
+    from ._function import Function
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
@@ -43,62 +46,9 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         arrays
     """
 
-    # Domain-bound operations used by NumPy and composite kernels.
-    _add: ScalarUFunc
-    _negative: ScalarUFunc
-    _subtract: ScalarUFunc
-    _multiply: ScalarUFunc
-    _reciprocal: ScalarUFunc
-    _divide: ScalarUFunc
-    _power: ScalarUFunc
-    _log: ScalarUFunc
-    _sqrt: UFunc
-
-    _divmod: UFunc
-    _remainder: UFunc
-    _square: UFunc
-    _matmul: UFunc
-
-    @classmethod
-    def _register_operations(cls):
-        """
-        Bind operations once during class construction, before the factory publishes the domain.
-        """
-        cls._native = UFunc(cls)
-        cls._ufuncs = {
-            np.add: cls._add,
-            np.negative: cls._negative,
-            np.subtract: cls._subtract,
-            np.multiply: cls._multiply,
-            np.reciprocal: cls._reciprocal,
-            np.floor_divide: cls._divide,
-            np.true_divide: cls._divide,
-            np.divmod: cls._divmod,
-            np.remainder: cls._remainder,
-            np.power: cls._power,
-            np.square: cls._square,
-            np.log: cls._log,
-            np.sqrt: cls._sqrt,
-            np.matmul: cls._matmul,
-        }
-
-        cls._convolve = _function.convolve_jit(cls)
-        cls._fft = _function.fft_jit(cls)
-        cls._ifft = _function.ifft_jit(cls)
-        cls._functions = {
-            np.convolve: cls._convolve,
-            np.fft.fft: cls._fft,
-            np.fft.ifft: cls._ifft,
-            np.dot: _linalg.dot_jit(cls),
-            np.vdot: _linalg.vdot_jit(cls),
-            np.inner: _linalg.inner_jit(cls),
-            np.outer: _linalg.outer_jit(cls),
-            np.kron: _linalg.kron_jit(cls),
-            np.linalg.det: _linalg.det_jit(cls),
-            np.linalg.matrix_rank: _linalg.matrix_rank_jit(cls),
-            np.linalg.solve: _linalg.solve_jit(cls),
-            np.linalg.inv: _linalg.inv_jit(cls),
-        }
+    _native: UFunc
+    _ufuncs: dict[np.ufunc, UFunc]
+    _functions: dict[Callable, Function]
 
     def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
         """

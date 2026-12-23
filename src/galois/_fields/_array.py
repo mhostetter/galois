@@ -11,8 +11,9 @@ from typing import Generator
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _linalg
+from .._domains import Array, _function, _linalg
 from .._domains._kernel import ScalarKernel
+from .._domains._ufunc import ScalarUFunc, UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
 from .._math import egcd
 from .._polys import Poly
@@ -73,6 +74,24 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     """
 
     _zero_inverse_error = "Cannot compute the multiplicative inverse of 0 in a Galois field."
+    # Domain-bound operations used by NumPy and composite kernels.
+    _add: ScalarUFunc
+    _negative: ScalarUFunc
+    _subtract: ScalarUFunc
+    _multiply: ScalarUFunc
+    _reciprocal: ScalarUFunc
+    _divide: ScalarUFunc
+    _power: ScalarUFunc
+    _log: ScalarUFunc
+    _sqrt: UFunc
+
+    _divmod: UFunc
+    _remainder: UFunc
+    _square: UFunc
+    _matmul: UFunc
+    _convolve: _function.convolve_jit
+    _fft: _function.fft_jit
+    _ifft: _function.ifft_jit
     _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
