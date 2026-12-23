@@ -15,7 +15,7 @@ import pytest
 import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
-from galois._domains import _calculate, _lookup, _ufunc
+from galois._domains import _calculate, _lookup, _modular, _ufunc
 from galois._domains._dispatch import Dispatcher
 from galois._domains._kernel import ScalarKernel
 from galois._fields import _factory
@@ -656,14 +656,14 @@ def test_scalar_configuration():
     with pytest.raises(ValueError):
         _ufunc.Multiply(field, lookup=_lookup.multiply)
     with pytest.raises(ValueError):
-        _ufunc.Multiply(field, native=np.multiply, calculate=_calculate.multiply_modular)
+        _ufunc.Multiply(field, native=np.multiply, calculate=_modular.multiply)
 
 
 @pytest.mark.parametrize("mode", ["python-calculate", "jit-calculate"])
 def test_factory_specialization(mode):
     field = galois.GF(11)
-    multiply = _ufunc.Multiply(field, calculate=_calculate.multiply_modular)
-    alternate = _ufunc.Multiply(field, calculate=_calculate.add_modular)
+    multiply = _ufunc.Multiply(field, calculate=_modular.multiply)
+    alternate = _ufunc.Multiply(field, calculate=_modular.add)
     first = multiply.kernel.resolve(mode)
     second = alternate.kernel.resolve(mode)
     assert first is field._multiply.kernel.resolve(mode)
@@ -691,7 +691,7 @@ def test_calculation_fallback(monkeypatch):
 def test_failed_factory_retry(monkeypatch):
     field = galois.GF(11)
     monkeypatch.setattr(field, "_calculate_kernel_cache", {})
-    factory = Mock(side_effect=[RuntimeError("factory failed"), _calculate.multiply_modular(field, "python-calculate")])
+    factory = Mock(side_effect=[RuntimeError("factory failed"), _modular.multiply(field, "python-calculate")])
     op = _ufunc.Multiply(field, calculate=factory)
     with pytest.raises(RuntimeError, match="factory failed"):
         op.kernel.resolve("python-calculate")
@@ -748,7 +748,7 @@ def test_kernel_configuration():
     field = galois.GF(11)
     for arity in (0, 3, True, 1.0):
         with pytest.raises(ValueError, match="arity"):
-            ScalarKernel(field, arity=arity, calculate=_calculate.multiply_modular)
+            ScalarKernel(field, arity=arity, calculate=_modular.multiply)
     with pytest.raises(ValueError):
         ScalarKernel(field, arity=2, native=np.multiply, lookup=_lookup.multiply)
     with pytest.raises(ValueError):
@@ -761,7 +761,7 @@ def test_kernel_configuration():
     for attr in ("arity", "native", "calculate", "lookup"):
         with pytest.raises(AttributeError):
             setattr(kernel, attr, None)
-    assert kernel.calculate is _calculate.multiply_modular
+    assert kernel.calculate is _modular.multiply
     assert kernel.lookup is _lookup.multiply
     assert kernel.resolve("python-calculate") is saved
     assert saved(7, 8) == 1

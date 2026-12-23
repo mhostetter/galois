@@ -14,6 +14,15 @@ from typing_extensions import Literal
 from ._dispatch import Dispatcher, ExecutionMode
 
 
+def _cacheable(factory):
+    """
+    Mark self-contained scalar factories without wrapping them. Numba hashes
+    closure values but cannot track all transitive dependencies.
+    """
+    factory._cache_on_disk = True
+    return factory
+
+
 @dataclass(frozen=True, eq=False)
 class _Specialization:
     """

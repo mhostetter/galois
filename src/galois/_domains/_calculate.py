@@ -9,7 +9,7 @@ import numpy as np
 
 from .._prime import factors
 from ._array import Array
-from ._kernel import ScalarKernel
+from ._kernel import ScalarKernel, _cacheable
 
 ###############################################################################
 # Helper JIT functions
@@ -129,37 +129,12 @@ crt = numba.njit(cache=True)(_make_crt(egcd))
 ###############################################################################
 
 
-def _cacheable(factory):
-    """
-    Mark self-contained scalar factories without wrapping them. Numba hashes
-    closure values but cannot track all transitive dependencies.
-    """
-    factory._cache_on_disk = True
-    return factory
-
-
 def vector_arithmetic(field, ufunc, inputs, kwargs, dtype):
     """
     Apply an additive operation to coefficient vectors over the prime subfield.
     """
     vectors = [x.vector() for x in inputs]
     return field.Vector(ufunc(*vectors, **kwargs), dtype=dtype)
-
-
-@_cacheable
-def add_modular(field, mode):
-    """
-    Return a scalar function for addition modulo the characteristic.
-    """
-    CHARACTERISTIC = field.characteristic
-
-    def calculate(a: int, b: int) -> int:
-        c = a + b
-        if c >= CHARACTERISTIC:
-            c -= CHARACTERISTIC
-        return c
-
-    return calculate
 
 
 def add_vector(field, mode):
@@ -183,23 +158,6 @@ def add_vector(field, mode):
     return calculate
 
 
-@_cacheable
-def negative_modular(field, mode):
-    """
-    Return a scalar function for additive inverse modulo the characteristic.
-    """
-    CHARACTERISTIC = field.characteristic
-
-    def calculate(a: int) -> int:
-        if a == 0:
-            c = 0
-        else:
-            c = CHARACTERISTIC - a
-        return c
-
-    return calculate
-
-
 def negative_vector(field, mode):
     """
     Return a scalar function for additive inverse for extensions.
@@ -214,24 +172,6 @@ def negative_vector(field, mode):
         a_vec = INT_TO_VECTOR(a, CHARACTERISTIC, DEGREE)
         c_vec = (-a_vec) % CHARACTERISTIC
         c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
-
-        return c
-
-    return calculate
-
-
-@_cacheable
-def subtract_modular(field, mode):
-    """
-    Return a scalar function for subtraction modulo the characteristic.
-    """
-    CHARACTERISTIC = field.characteristic
-
-    def calculate(a: int, b: int) -> int:
-        if a >= b:
-            c = a - b
-        else:
-            c = CHARACTERISTIC + a - b
 
         return c
 
@@ -297,21 +237,6 @@ def multiply_binary(field, mode):
     return calculate
 
 
-@_cacheable
-def multiply_modular(field, mode):
-    """
-    Return a scalar function for multiplication modulo the characteristic.
-    """
-    CHARACTERISTIC = field.characteristic
-
-    def calculate(a: int, b: int) -> int:
-        c = (a * b) % CHARACTERISTIC
-
-        return c
-
-    return calculate
-
-
 def multiply_vector(field, mode):
     """
     Return a scalar function for multiplication for extensions.
@@ -352,39 +277,6 @@ def multiply_vector(field, mode):
         c = VECTOR_TO_INT(c_vec, CHARACTERISTIC, DEGREE)
 
         return c
-
-    return calculate
-
-
-@_cacheable
-def reciprocal_modular_egcd(field, mode):
-    """
-    Return a scalar function for the multiplicative inverse modulo the characteristic.
-    """
-    CHARACTERISTIC = field.characteristic
-
-    def calculate(a: int) -> int:
-        """
-        s*x + t*y = gcd(x, y) = 1
-        x = p
-        y = a in GF(p)
-        t = a**-1 in GF(p)
-        """
-        if a == 0:
-            raise ZeroDivisionError("Cannot compute the multiplicative inverse of 0 in a Galois field.")
-
-        r2, r1 = CHARACTERISTIC, a
-        t2, t1 = 0, 1
-
-        while r1 != 0:
-            q = r2 // r1
-            r2, r1 = r1, r2 - q * r1
-            t2, t1 = t1, t2 - q * t1
-
-        if t2 < 0:
-            t2 += CHARACTERISTIC
-
-        return t2
 
     return calculate
 
