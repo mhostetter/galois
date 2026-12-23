@@ -76,6 +76,10 @@ class Log(ScalarUFunc):
     arity = 2
     _INTEGER_OUTPUT = True
 
+    def _output_maximum(self) -> int:
+        # The multiplicative group has order q - 1, so exponents range from 0 to q - 2.
+        return self.field.order - 2
+
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
         inputs = list(inputs) + [int(self.field.primitive_element)]

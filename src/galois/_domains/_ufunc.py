@@ -240,6 +240,12 @@ class UFunc:
             return out
         return self(ufunc, method, inputs, kwargs, meta)
 
+    def _output_maximum(self) -> int:
+        """
+        Return the largest value an integer output buffer must represent.
+        """
+        return self.field.order - 1
+
     def _validate_outputs(self, ufunc, outputs, inputs, meta=None):
         if not isinstance(inputs[0], self.field) and not any(isinstance(x, self.field) for x in inputs[1:]):
             raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.field!r} input.")
@@ -254,7 +260,7 @@ class UFunc:
                 expected = "an ordinary integer array" if self._INTEGER_OUTPUT else repr(self.field)
                 raise TypeError(f"Operation {ufunc.__name__!r} requires output of type {expected}, not {type(out)!r}.")
             elif out.dtype.kind != "O":
-                maximum = self.field.order - (2 if self._INTEGER_OUTPUT else 1)
+                maximum = self._output_maximum()
                 if out.dtype.kind not in "iu" or np.iinfo(out.dtype).max < maximum:
                     raise TypeError(f"Output dtype {out.dtype} must represent integers from 0 to {maximum}.")
             # Numba can ignore output strides when buffering narrower inputs for an int64 loop.
