@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 import galois
-from galois._domains import _operations
+from galois._domains import _modular, _operations, _ufunc
 
 
 @pytest.fixture
@@ -24,6 +24,26 @@ def test_native_setup():
     _operations.initialize_operations(Domain, {}, {})
     assert Domain._native.domain is Domain
     assert not Domain._ufuncs and not Domain._functions
+
+
+def test_ufunc_without_field_metadata():
+    class Domain(galois.Array, characteristic=12, order=12):
+        pass
+
+    Domain._ufunc_modes = ["python-calculate"]
+    Domain.compile("python-calculate")
+    multiply = _ufunc.Multiply(Domain, calculate=_modular.multiply)
+    _operations.initialize_operations(Domain, {np.multiply: multiply}, {})
+
+    a = Domain._view(np.array([5, 8], dtype=np.uint8))
+    result = np.multiply(a, a)
+    assert type(result) is Domain
+    assert result.dtype == a.dtype
+    assert result.tolist() == [1, 4]
+
+    out = np.array([9, 9], dtype=np.uint8)
+    assert np.multiply(a, 15, where=[True, False], out=out) is out
+    assert out.tolist() == [3, 9]
 
 
 def test_policy_covers_fields():
