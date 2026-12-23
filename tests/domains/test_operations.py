@@ -22,7 +22,7 @@ def test_native_setup():
         pass
 
     _operations.initialize_operations(Domain, {}, {})
-    assert Domain._native.field is Domain
+    assert Domain._native.domain is Domain
     assert not Domain._ufuncs and not Domain._functions
 
 

@@ -20,22 +20,22 @@ class Divmod(UFunc):
     _MASKED_FALLBACK = False
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
         outputs = kwargs.pop("out", (None, None))
         quotient, remainder = outputs
         where = kwargs.get("where", True)
         shape = self._broadcast_shape(method, inputs, where, outputs)
         if quotient is None:
-            quotient = self.field.Zeros(shape, dtype=meta["dtype"])
+            quotient = self.domain.Zeros(shape, dtype=meta["dtype"])
         kwargs["out"] = (quotient,)
         meta["out"] = quotient
         # Read both operands before clearing the remainder, which may alias either one.
-        divide = self.field._divide
+        divide = self.domain._divide
         if "where" in kwargs:
             q = divide._call_masked(np.divide, method, inputs, kwargs, meta)
         else:
             q = divide(np.divide, method, inputs, kwargs, meta)
-        r = self.field._remainder.zeros(shape, meta["dtype"], remainder, where)
+        r = self.domain._remainder.zeros(shape, meta["dtype"], remainder, where)
         return q, r
 
 
@@ -48,12 +48,12 @@ class Remainder(UFunc):
 
     def zeros(self, shape, dtype, out, where):
         if out is None:
-            return self.field.Zeros(shape, dtype=dtype)
+            return self.domain.Zeros(shape, dtype=dtype)
         np.copyto(out.view(np.ndarray), 0, where=where, casting="unsafe")
         return out
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
         if method in ("__call__", "outer"):
             where = kwargs.get("where", True)
             shape = self._broadcast_shape(method, inputs, where, kwargs.get("out", ()))
@@ -63,7 +63,7 @@ class Remainder(UFunc):
         if method != "at":
             kwargs["dtype"] = np.object_
         output = getattr(self._zero, method)(*inputs, **kwargs)
-        return self._view_output_as_field(output, meta)
+        return self._view_output_as_domain(output, meta)
 
     _zero = np.frompyfunc(lambda a, b: 0, 2, 1)
 
@@ -78,11 +78,11 @@ class Log(ScalarUFunc):
 
     def _output_maximum(self) -> int:
         # The multiplicative group has order q - 1, so exponents range from 0 to q - 2.
-        return self.field.order - 2
+        return self.domain.order - 2
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
-        inputs = list(inputs) + [int(self.field.primitive_element)]
+        inputs = list(inputs) + [int(self.domain.primitive_element)]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
@@ -103,8 +103,8 @@ class Sqrt(UFunc):
 
     def _result_dtype(self, inputs, kwargs, meta):
         # Odd fields with q = 1 mod 4 collect roots in a default-dtype field.Zeros array.
-        if self.field.order % 4 == 1:
-            return np.dtype(self.field.dtypes[0])
+        if self.domain.order % 4 == 1:
+            return np.dtype(self.domain.dtypes[0])
         return meta["dtype"]
 
     def __init__(self, field, *, implementation):
@@ -116,12 +116,12 @@ class Sqrt(UFunc):
         a = inputs[0]
         if "where" in kwargs:
             # Masked non-squares must not trigger an arithmetic error.
-            a = self.field._view(np.where(kwargs["where"], a.view(np.ndarray), 0))
+            a = self.domain._view(np.where(kwargs["where"], a.view(np.ndarray), 0))
         if a.ndim == 0:
             # The implementations use fancy indexing, which 0-D arrays do not support
-            roots = self.implementation(self.field, a.reshape(1))[0]
+            roots = self.implementation(self.domain, a.reshape(1))[0]
         else:
-            roots = self.implementation(self.field, a)
+            roots = self.implementation(self.domain, a)
         out = meta.get("out")
         if out is None:
             return roots
@@ -140,8 +140,8 @@ class Matmul(UFunc):
 
     def _result_dtype(self, inputs, kwargs, meta):
         if kwargs.get("dtype") is not None:
-            return self.field._get_dtype(kwargs["dtype"])
-        if self.field._is_prime_field and all(isinstance(x, self.field) for x in inputs):
+            return self.domain._get_dtype(kwargs["dtype"])
+        if self.domain._is_prime_field and all(isinstance(x, self.domain) for x in inputs):
             return _lapack_result_dtype(*inputs)
         return meta["dtype"]
 
