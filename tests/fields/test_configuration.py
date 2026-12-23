@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 import galois
+from galois._fields import _factory, _meta
 
 
 @pytest.mark.parametrize(
@@ -154,3 +155,31 @@ for order in (256, 27, 2**100):
 """
     # Allow cold Numba compilation on slow CI workers while bounding initialization deadlocks.
     subprocess.run([sys.executable, "-c", code], check=True, timeout=300)
+
+
+def test_registration_failure_and_retry(monkeypatch):
+    # Isolate the factory cache and module binding even if another test used this field.
+    name = "FieldArray_7_5"
+    monkeypatch.setattr(_factory._GF_prime, "_classes", {})
+    monkeypatch.setattr(_factory, name, None, raising=False)
+
+    def fail_registration(field):
+        assert field._multiply.field is field
+        assert field.ufunc_mode is None
+        raise RuntimeError("injected registration failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_meta, "register_operations", fail_registration)
+        with pytest.raises(RuntimeError, match="injected registration failure"):
+            galois.GF(7, primitive_element=5)
+
+    assert not _factory._GF_prime._classes
+    assert getattr(_factory, name) is None
+    field = galois.GF(7, primitive_element=5, compile="python-calculate", repr="poly")
+    assert getattr(_factory, name) is field
+    multiply = field._multiply
+    assert galois.GF(7, 1, primitive_element=5, compile="auto") is field
+    assert field.element_repr == "poly"
+    assert field.ufunc_mode == "jit-lookup"
+    assert field._ufuncs[np.multiply] is multiply
+    assert int(field(3) * field(5)) == 1
