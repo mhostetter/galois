@@ -24,6 +24,7 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     """
     Bind arithmetic for the field family without resolving any kernels.
     """
+    _configure_modes(field)
     field._divmod = _ufunc.Divmod(field)
     field._remainder = _ufunc.Remainder(field)
     field._square = _ufunc.Square(field)
@@ -39,6 +40,21 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
         _configure_odd_extension(field)
 
 
+def _configure_modes(field: Type[FieldArray]) -> None:
+    """
+    Select available modes without building tables or compiling kernels.
+    """
+    if field.order == 2:
+        field._ufunc_modes = ["jit-calculate", "python-calculate"]
+        field._default_ufunc_mode = "jit-calculate"
+    elif field.dtypes == [np.object_]:
+        field._ufunc_modes = ["python-calculate"]
+        field._default_ufunc_mode = "python-calculate"
+    else:
+        field._ufunc_modes = ["jit-lookup", "jit-calculate", "python-calculate"]
+        field._default_ufunc_mode = "jit-lookup" if field.order <= 2**20 else "jit-calculate"
+
+
 def _configure_gf2(field: Type[FieldArray]) -> None:
     # In GF(2), addition modulo two is XOR and multiplication is AND.
     field._add = _ufunc.Add(field, native=np.bitwise_xor)
@@ -50,8 +66,6 @@ def _configure_gf2(field: Type[FieldArray]) -> None:
     field._power = _ufunc.Power(field, calculate=_calculate.power_gf2)
     field._log = _ufunc.Log(field, calculate=_calculate.log_gf2)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt_gf2)
-    field._default_ufunc_mode = "jit-calculate"
-    field._ufunc_modes = ["jit-calculate", "python-calculate"]
 
 
 def _configure_prime(field: Type[FieldArray]) -> None:
