@@ -32,16 +32,10 @@ class ArrayMeta(abc.ABCMeta):
         cls._order: int = kwargs.get("order", 0)
         cls._dtypes = cls._determine_dtypes()
 
-        if cls._dtypes == [np.object_]:
-            cls._default_ufunc_mode = "python-calculate"
-            cls._ufunc_modes = ["python-calculate"]
-        elif cls._order <= 2**20:
-            cls._default_ufunc_mode = "jit-lookup"
-            cls._ufunc_modes = ["jit-lookup", "jit-calculate", "python-calculate"]
-        else:
-            cls._default_ufunc_mode = "jit-calculate"
-            cls._ufunc_modes = ["jit-lookup", "jit-calculate", "python-calculate"]
-        cls._ufunc_mode = None  # This is set in the first call to compile
+        # Concrete domains select supported modes. Only compile() activates one.
+        cls._ufunc_modes: list[str] = []
+        cls._default_ufunc_mode = None
+        cls._ufunc_mode = None
 
         cls._name = "Undefined"  # Needs overridden
 
