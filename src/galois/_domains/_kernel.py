@@ -50,6 +50,33 @@ class _Specialization:
             and self.mode == other.mode
         )
 
+    @property
+    def signature(self):
+        return "int64(int64)" if self.arity == 1 else "int64(int64, int64)"
+
+
+class _ScalarCallable(Dispatcher):
+    """
+    Build scalar dependencies independently of vectorized ufuncs. Numba can
+    discard exceptions raised inside a nested ufunc, but direct calls to an
+    njit function propagate them to the enclosing kernel.
+    """
+
+    def __init__(self, field, keys):
+        super().__init__(field)
+        self._keys = keys
+
+    def _cache_key(self, mode):
+        return type(self), self._keys[mode]
+
+    def _make_kernel(self, mode):
+        spec = self._keys[mode]
+        scalar = spec.factory(self.field, mode)
+        if mode == "python-calculate":
+            return scalar
+        # Compile before publication. Only the vectorized form uses the disk cache.
+        return numba.njit(spec.signature)(scalar)
+
 
 class ScalarKernel(Dispatcher):
     """
@@ -83,6 +110,7 @@ class ScalarKernel(Dispatcher):
                 self._keys[mode] = _Specialization(calculate, arity, mode)
             if lookup is not None:
                 self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup")
+            self._scalar = _ScalarCallable(field, self._keys)
 
     @property
     def arity(self):
@@ -119,6 +147,19 @@ class ScalarKernel(Dispatcher):
         # Avoid super() binding overhead on every warm scalar kernel lookup.
         return Dispatcher.resolve(self, mode)
 
+    def resolve_scalar(self, mode: ExecutionMode) -> Callable:
+        """
+        Resolve a scalar dependency for direct calls inside another kernel.
+        Return the Python function or a compiled scalar with the same mode
+        fallback and lookup preparation requirements as resolve(). Native
+        operations retain their scalar calling convention.
+        """
+        if self._native is not None:
+            return self.call_only(mode)
+        if mode == "jit-lookup" and mode not in self._keys:
+            mode = "jit-calculate"
+        return self._scalar.resolve(mode)
+
     def call_only(self, mode: ExecutionMode) -> Callable:
         # Force Python integers for native ufunc calls in Python kernels (issue #358).
         if self._native is not None and mode == "python-calculate":
@@ -134,6 +175,5 @@ class ScalarKernel(Dispatcher):
         if mode == "python-calculate":
             return np.frompyfunc(scalar, spec.arity, 1)
 
-        signature = "int64(int64)" if spec.arity == 1 else "int64(int64, int64)"
         cache = mode == "jit-calculate" and getattr(spec.factory, "_cache_on_disk", False)
-        return numba.vectorize([signature], nopython=True, cache=cache)(scalar)
+        return numba.vectorize([spec.signature], nopython=True, cache=cache)(scalar)

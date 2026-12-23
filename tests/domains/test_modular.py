@@ -5,6 +5,7 @@ Exercise integer residue kernels without field configuration or lookup tables.
 import math
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from galois._domains import _calculate, _modular
@@ -76,3 +77,14 @@ def test_composition(mode):
             divide(1, a)
         with pytest.raises(ZeroDivisionError):
             power(a, -1)
+
+    units = np.array([5, 11, 7])
+    nonunits = np.array([5, 6, 7])
+    exponents = np.array([-1, -1, -1])
+    for numerator in (np.array([1, 1, 1]), np.array([0, 0, 0])):
+        np.testing.assert_array_equal(divide(numerator, units), numerator * units)
+        with pytest.raises(ZeroDivisionError):
+            divide(numerator, nonunits)
+    np.testing.assert_array_equal(power(units, exponents), units)
+    with pytest.raises(ZeroDivisionError):
+        power(nonunits, exponents)
