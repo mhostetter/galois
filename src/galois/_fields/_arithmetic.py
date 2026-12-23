@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Type
 
 import numpy as np
 
-from .._domains import _calculate, _lookup, _ufunc
+from .._domains import _calculate, _lookup, _modular, _ufunc
 from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
 
@@ -54,13 +54,11 @@ def _configure_gf2(field: Type[FieldArray]) -> None:
 
 def _configure_prime(field: Type[FieldArray]) -> None:
     # Prime fields use integer arithmetic modulo p, even in lookup mode for additive operations.
-    field._add = _ufunc.Add(field, calculate=_calculate.add_modular)
-    field._negative = _ufunc.Negative(field, calculate=_calculate.negative_modular)
-    field._subtract = _ufunc.Subtract(field, calculate=_calculate.subtract_modular)
-    field._multiply = _ufunc.Multiply(field, calculate=_calculate.multiply_modular, lookup=_lookup.multiply)
-    field._reciprocal = _ufunc.Reciprocal(
-        field, calculate=_calculate.reciprocal_modular_egcd, lookup=_lookup.reciprocal
-    )
+    field._add = _ufunc.Add(field, calculate=_modular.add)
+    field._negative = _ufunc.Negative(field, calculate=_modular.negative)
+    field._subtract = _ufunc.Subtract(field, calculate=_modular.subtract)
+    field._multiply = _ufunc.Multiply(field, calculate=_modular.multiply, lookup=_lookup.multiply)
+    field._reciprocal = _ufunc.Reciprocal(field, calculate=_modular.reciprocal, lookup=_lookup.reciprocal)
     field._divide = _ufunc.Divide(field, calculate=_calculate.divide, lookup=_lookup.divide)
     field._power = _ufunc.Power(field, calculate=_calculate.power_square_and_multiply, lookup=_lookup.power)
     field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
