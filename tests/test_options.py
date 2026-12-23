@@ -8,7 +8,7 @@ import galois
 
 
 def test_default_options():
-    assert galois.get_printoptions() == {"coeffs": "desc"}
+    assert galois.get_printoptions() == {"coeffs": "desc", "latex": False}
 
 
 def test_cant_modify_return_value():
@@ -20,6 +20,8 @@ def test_cant_modify_return_value():
 def test_set_exceptions():
     with pytest.raises(ValueError):
         galois.set_printoptions(coeffs="invalid")
+    with pytest.raises(TypeError):
+        galois.set_printoptions(latex="yes")
 
 
 def test_set_coeffs():
