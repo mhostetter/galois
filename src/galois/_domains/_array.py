@@ -40,7 +40,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     Both NumPy protocols dispatch through operations registered by each concrete domain.
     Operations resolve cached kernels for the selected arithmetic mode. Unregistered operations
-    follow NumPy's native dispatch unless explicitly unsupported.
+    delegate to NumPy only when permitted by the shared operation policy.
 
     Group:
         arrays
@@ -52,7 +52,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
         """
-        Override the standard NumPy ufunc calls with the new finite field ufuncs.
+        Dispatch registered domain ufuncs and delegate native operations to NumPy.
         """
         field = type(self)
 
@@ -104,6 +104,13 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 kwargs["dtype"] = np.object_ if meta["mode"] == "python-calculate" else np.int64
 
             return dispatcher(ufunc, method, inputs, kwargs, meta)
+
+        if ufunc in _operations.DOMAIN_UFUNCS:
+            if any(_has_foreign_ufunc(x) for x in inputs) or any(_has_foreign_ufunc(x) for x in kwargs.get("out", ())):
+                return NotImplemented
+            if _has_foreign_ufunc(kwargs.get("where")):
+                return NotImplemented
+            raise NotImplementedError(f"The NumPy ufunc {ufunc.__name__!r} is not supported on {field.name} arrays.")
 
         if ufunc in _operations.UNSUPPORTED_UFUNCS:
             raise NotImplementedError(
@@ -162,13 +169,21 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     def __array_function__(self, func, types, args, kwargs):
         """
-        Override the standard NumPy function calls with the new finite field functions.
+        Dispatch registered domain functions and delegate native operations to NumPy.
         """
         field = type(self)
 
         operation = field._functions.get(func)
         if operation is not None:
             return operation(*args, **kwargs)
+
+        if func in _operations.DOMAIN_FUNCTIONS:
+            # Only an independent override can supply semantics for an omitted operation.
+            if any(
+                not issubclass(t, Array) and t.__array_function__ is not np.ndarray.__array_function__ for t in types
+            ):
+                return NotImplemented
+            raise NotImplementedError(f"The NumPy function {func.__name__!r} is not supported on {field.name} arrays.")
 
         if func in _operations.UNSUPPORTED_FUNCTIONS:
             raise NotImplementedError(
