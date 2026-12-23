@@ -3,7 +3,18 @@ Shared NumPy dispatch policy. Native operations may need domain views restored,
 while explicitly unsupported operations must never run on integer representatives.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Callable, Type
+
 import numpy as np
+
+from ._ufunc import UFunc
+
+if TYPE_CHECKING:
+    from ._array import Array
+    from ._function import Function
+
 
 UNSUPPORTED_UFUNCS = frozenset(
     {
@@ -82,3 +93,14 @@ UNSUPPORTED_FUNCTIONS = frozenset(
 )
 
 FUNCTIONS_REQUIRING_VIEW = frozenset({np.concatenate, np.broadcast_to, np.trace})
+
+
+def initialize_operations(
+    domain: Type[Array], ufuncs: dict[np.ufunc, UFunc], functions: dict[Callable, Function]
+) -> None:
+    """
+    Install the domain's own operation maps and a helper for native NumPy calls.
+    """
+    domain._native = UFunc(domain)
+    domain._ufuncs = ufuncs
+    domain._functions = functions

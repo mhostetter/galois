@@ -1,6 +1,6 @@
 """
 Select finite field arithmetic once during class construction. FieldArrayMeta
-calls configure_arithmetic before Array registers these operations with NumPy.
+calls configure_arithmetic before register_operations binds the NumPy entry points.
 Kernel compilation remains lazy and independent of the selected field family.
 """
 
