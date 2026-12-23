@@ -16,7 +16,7 @@ from typing_extensions import Literal, Self
 
 from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
-from . import _function, _linalg
+from . import _function, _linalg, _operations
 from ._dispatch import synchronized_build
 from ._meta import ArrayMeta
 from ._ufunc import ScalarUFunc, UFunc
@@ -58,84 +58,6 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     _remainder: UFunc
     _square: UFunc
     _matmul: UFunc
-
-    _UNSUPPORTED_UFUNCS = frozenset(
-        {
-            # Unary
-            np.invert,
-            np.log2,
-            np.log10,
-            np.exp,
-            np.expm1,
-            np.exp2,
-            np.sin,
-            np.cos,
-            np.tan,
-            np.sinh,
-            np.cosh,
-            np.tanh,
-            np.arcsin,
-            np.arccos,
-            np.arctan,
-            np.arcsinh,
-            np.arccosh,
-            np.arctanh,
-            np.degrees,
-            np.radians,
-            np.deg2rad,
-            np.rad2deg,
-            np.floor,
-            np.ceil,
-            np.trunc,
-            np.rint,
-            # Binary
-            np.hypot,
-            np.arctan2,
-            np.logaddexp,
-            np.logaddexp2,
-            np.fmod,
-            np.modf,
-            np.fmin,
-            np.fmax,
-        }
-    )
-
-    _UFUNCS_REQUIRING_VIEW = frozenset(
-        {
-            np.bitwise_and,
-            np.bitwise_or,
-            np.bitwise_xor,
-            np.left_shift,
-            np.right_shift,
-            np.positive,
-        }
-    )
-
-    _UNSUPPORTED_FUNCTIONS = frozenset(
-        {
-            # Unary
-            np.packbits,
-            np.unpackbits,
-            np.unwrap,
-            np.around,
-            np.round,
-            np.fix,
-            np.gradient,
-            np.i0,
-            np.sinc,
-            np.angle,
-            np.real,
-            np.imag,
-            np.conj,
-            np.conjugate,
-            # Binary
-            np.lib.scimath.logn,
-            np.cross,
-            np.trapz if np.lib.NumpyVersion(np.__version__) < "2.4.0" else np.trapezoid,
-        }
-    )
-
-    _FUNCTIONS_REQUIRING_VIEW = frozenset({np.concatenate, np.broadcast_to, np.trace})
 
     @classmethod
     def _register_operations(cls):
@@ -233,7 +155,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
             return dispatcher(ufunc, method, inputs, kwargs, meta)
 
-        if ufunc in field._UNSUPPORTED_UFUNCS:
+        if ufunc in _operations.UNSUPPORTED_UFUNCS:
             raise NotImplementedError(
                 f"The NumPy ufunc {ufunc.__name__!r} is not supported on {field.name} arrays. "
                 "If you believe this ufunc should be supported, "
@@ -257,7 +179,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
         # Native bit operations can leave the field. Stage writes until the result is validated.
         destination = None
-        as_field = ufunc in field._UFUNCS_REQUIRING_VIEW
+        as_field = ufunc in _operations.UFUNCS_REQUIRING_VIEW
         if "out" in kwargs:
             if as_field:
                 field._native._validate_outputs(ufunc, kwargs["out"], inputs)
@@ -298,7 +220,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         if operation is not None:
             return operation(*args, **kwargs)
 
-        if func in field._UNSUPPORTED_FUNCTIONS:
+        if func in _operations.UNSUPPORTED_FUNCTIONS:
             raise NotImplementedError(
                 f"The NumPy function {func.__name__!r} is not supported on FieldArray. "
                 "If you believe this function should be supported, "
@@ -315,7 +237,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
         output = super().__array_function__(func, types, args, kwargs)
 
-        if output is not NotImplemented and func in field._FUNCTIONS_REQUIRING_VIEW:
+        if output is not NotImplemented and func in _operations.FUNCTIONS_REQUIRING_VIEW:
             output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
 
         return output
