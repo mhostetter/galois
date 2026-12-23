@@ -55,8 +55,10 @@ def test_fresh_import_and_lookup_lifecycle():
     code = """
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from unittest.mock import patch
 
 import galois
+from galois._fields import _factory, _meta
 
 assert len(galois.GF2._ufuncs) == 14 and len(galois.GF2._functions) == 12
 assert not galois.GF2._calculate_kernel_cache
@@ -65,7 +67,21 @@ assert galois.GF2._tables is None
 assert galois.GF(2) is galois.GF2
 assert galois.GF2._tables is None
 assert int(galois.GF2(1) + galois.GF2(1)) == 0
-field = galois.GF(11, compile="jit-calculate")
+
+# The factory later evaluates a polynomial, so inspect the caches at registration time.
+register = _meta.register_operations
+
+def check_registration(field):
+    register(field)
+    assert not field._calculate_kernel_cache and not field._lookup_kernel_cache
+    assert field._tables is None
+    assert field not in _factory._GF_prime._classes.values()
+    assert not hasattr(_factory, field.__name__)
+
+with patch.object(_meta, "register_operations", side_effect=check_registration) as registration:
+    field = galois.GF(11, compile="jit-calculate")
+    registration.assert_called_once_with(field)
+assert getattr(_factory, field.__name__) is field
 assert "_tables" in vars(field) and field._tables is None
 assert int(field(7) * field(8)) == 1
 assert field._tables is None and not field._lookup_kernel_cache
