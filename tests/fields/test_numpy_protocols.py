@@ -127,15 +127,52 @@ def test_foreign_array_ufunc():
 
 
 def test_domain_registration():
-    fields = [galois.GF(order) for order in (2, 11, 13, 16, 256, 9, 3**5, 2**100)]
+    fields = [galois.GF(order) for order in (2, 3, 7, 11, 13, 16, 256, 9, 3**5, 2**100)]
     assert fields[0] is galois.GF2
     for field in fields:
+        ufuncs, functions = field._ufuncs, field._functions
         assert galois.GF(field.order) is field
+        assert field._ufuncs is ufuncs and field._functions is functions
     fields.extend([galois.GF(16, primitive_element=4), galois.GF(16, irreducible_poly=25)])
 
     assert len({id(field._functions) for field in fields}) == len(fields)
     assert len({id(field._ufuncs) for field in fields}) == len(fields)
     for field in fields:
+        assert field._ufuncs.keys() == {
+            np.add,
+            np.negative,
+            np.subtract,
+            np.multiply,
+            np.reciprocal,
+            np.floor_divide,
+            np.true_divide,
+            np.divmod,
+            np.remainder,
+            np.power,
+            np.square,
+            np.log,
+            np.sqrt,
+            np.matmul,
+        }
+        assert field._functions.keys() == {
+            np.convolve,
+            np.fft.fft,
+            np.fft.ifft,
+            np.dot,
+            np.vdot,
+            np.inner,
+            np.outer,
+            np.kron,
+            np.linalg.det,
+            np.linalg.matrix_rank,
+            np.linalg.solve,
+            np.linalg.inv,
+        }
+        assert field._native.field is field
+        assert field._ufuncs[np.divide] is field._divide
+        assert field._ufuncs[np.mod] is field._remainder
+        assert field._functions[np.fft.fft] is field._fft
+        assert field._functions[np.fft.ifft] is field._ifft
         for operation in (*field._functions.values(), *field._ufuncs.values()):
             assert operation.field is field
         assert field._ufuncs[np.multiply] is field._multiply
