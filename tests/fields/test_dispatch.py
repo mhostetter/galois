@@ -262,6 +262,19 @@ def test_plain_output():
         assert out.tolist() == [1, 1]
 
 
+def test_log_output_capacity():
+    field = galois.GF(257)
+    # The inverse of the primitive element has the largest possible logarithm.
+    a = field([1, int(field.primitive_element**-1)])
+    out = np.empty(2, dtype=np.uint8)
+    assert np.log(a, out=out) is out
+    assert out.tolist() == [0, 255]
+
+    with pytest.raises(TypeError, match="from 0 to 256"):
+        np.negative(field.Ones(2), out=out)
+    assert out.tolist() == [0, 255]
+
+
 @pytest.fixture(params=["jit-lookup", "jit-calculate", "python-calculate"])
 def mode_field(request):
     field = galois.GF(11)
