@@ -356,8 +356,6 @@ def _GF_prime(
             name,
             bases=(FieldArray,),
             kwds={
-                "p": p,
-                "m": 1,
                 "characteristic": p,
                 "degree": 1,
                 "order": p,
@@ -456,8 +454,6 @@ def _GF_extension(
         name,
         bases=(FieldArray,),
         kwds={
-            "p": p,
-            "m": m,
             "characteristic": p,
             "degree": m,
             "order": p**m,
@@ -527,5 +523,4 @@ def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
 
 
 # Register pickling for the metaclass used by field classes.
-# FieldArrayMeta is your metaclass (import it appropriately here).
 copyreg.pickle(FieldArrayMeta, _reduce_field_class)
