@@ -10,9 +10,11 @@ from typing import TYPE_CHECKING, Type
 
 import numpy as np
 
-from .._domains import _calculate, _lookup, _modular, _ufunc
+from .._domains import _calculate as _generic
+from .._domains import _lookup, _modular, _ufunc
 from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
+from . import _calculate
 
 if TYPE_CHECKING:
     from ._array import FieldArray
@@ -59,12 +61,12 @@ def _configure_prime(field: Type[FieldArray]) -> None:
     field._subtract = _ufunc.Subtract(field, calculate=_modular.subtract)
     field._multiply = _ufunc.Multiply(field, calculate=_modular.multiply, lookup=_lookup.multiply)
     field._reciprocal = _ufunc.Reciprocal(field, calculate=_modular.reciprocal, lookup=_lookup.reciprocal)
-    field._divide = _ufunc.Divide(field, calculate=_calculate.divide, lookup=_lookup.divide)
-    field._power = _ufunc.Power(field, calculate=_calculate.power_square_and_multiply, lookup=_lookup.power)
+    field._divide = _ufunc.Divide(field, calculate=_generic.divide, lookup=_lookup.divide)
+    field._power = _ufunc.Power(field, calculate=_generic.power_square_and_multiply, lookup=_lookup.power)
     field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt)
 
-    field._positive_power = ScalarKernel(field, arity=2, calculate=_calculate.positive_power_square_and_multiply)
+    field._positive_power = ScalarKernel(field, arity=2, calculate=_generic.positive_power_square_and_multiply)
 
 
 def _configure_binary_extension(field: Type[FieldArray]) -> None:
@@ -74,8 +76,8 @@ def _configure_binary_extension(field: Type[FieldArray]) -> None:
     field._subtract = _ufunc.Subtract(field, native=np.bitwise_xor)
     field._multiply = _ufunc.Multiply(field, calculate=_calculate.multiply_binary, lookup=_lookup.multiply)
     field._reciprocal = _ufunc.Reciprocal(field, calculate=_calculate.reciprocal_itoh_tsujii, lookup=_lookup.reciprocal)
-    field._divide = _ufunc.Divide(field, calculate=_calculate.divide, lookup=_lookup.divide)
-    field._power = _ufunc.Power(field, calculate=_calculate.power_square_and_multiply, lookup=_lookup.power)
+    field._divide = _ufunc.Divide(field, calculate=_generic.divide, lookup=_lookup.divide)
+    field._power = _ufunc.Power(field, calculate=_generic.power_square_and_multiply, lookup=_lookup.power)
     if is_prime(field.order - 1):
         # When the order of the multiplicative group GF(p^m)* is prime, then the Pollard-rho discrete logarithm
         # algorithm is most efficient.
@@ -84,7 +86,7 @@ def _configure_binary_extension(field: Type[FieldArray]) -> None:
         field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt_binary)
 
-    field._positive_power = ScalarKernel(field, arity=2, calculate=_calculate.positive_power_square_and_multiply)
+    field._positive_power = ScalarKernel(field, arity=2, calculate=_generic.positive_power_square_and_multiply)
 
 
 def _configure_odd_extension(field: Type[FieldArray]) -> None:
@@ -100,9 +102,9 @@ def _configure_odd_extension(field: Type[FieldArray]) -> None:
     )
     field._multiply = _ufunc.Multiply(field, calculate=_calculate.multiply_vector, lookup=_lookup.multiply)
     field._reciprocal = _ufunc.Reciprocal(field, calculate=_calculate.reciprocal_itoh_tsujii, lookup=_lookup.reciprocal)
-    field._divide = _ufunc.Divide(field, calculate=_calculate.divide, lookup=_lookup.divide)
-    field._power = _ufunc.Power(field, calculate=_calculate.power_square_and_multiply, lookup=_lookup.power)
+    field._divide = _ufunc.Divide(field, calculate=_generic.divide, lookup=_lookup.divide)
+    field._power = _ufunc.Power(field, calculate=_generic.power_square_and_multiply, lookup=_lookup.power)
     field._log = _ufunc.Log(field, calculate=_calculate.log_pohlig_hellman, lookup=_lookup.log)
     field._sqrt = _ufunc.Sqrt(field, implementation=_calculate.sqrt)
 
-    field._positive_power = ScalarKernel(field, arity=2, calculate=_calculate.positive_power_square_and_multiply)
+    field._positive_power = ScalarKernel(field, arity=2, calculate=_generic.positive_power_square_and_multiply)

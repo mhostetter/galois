@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from galois._domains import _modular
+from galois._domains import _calculate, _modular
 from galois._domains._kernel import ScalarKernel
 
 
@@ -50,3 +50,27 @@ def test_large_residues():
     assert (n - 3) * reciprocal(n - 3) % n == 1
     with pytest.raises(ZeroDivisionError):
         reciprocal(n - 2)
+
+
+@pytest.mark.parametrize("mode", ["python-calculate", "jit-calculate"])
+def test_composition(mode):
+    domain = _domain(12)
+    domain._multiply = SimpleNamespace(kernel=ScalarKernel(domain, arity=2, calculate=_modular.multiply))
+    domain._reciprocal = SimpleNamespace(kernel=ScalarKernel(domain, arity=1, calculate=_modular.reciprocal))
+    domain._positive_power = ScalarKernel(domain, arity=2, calculate=_calculate.positive_power_square_and_multiply)
+    divide = ScalarKernel(domain, arity=2, calculate=_calculate.divide).resolve(mode)
+    power = ScalarKernel(domain, arity=2, calculate=_calculate.power_square_and_multiply).resolve(mode)
+
+    assert divide(2, 5) == 10
+    assert divide(0, 5) == 0
+    assert power(5, -3) == 5
+    assert power(2, 3) == 8
+    assert power(0, 0) == 1
+    assert power(0, 3) == 0
+    for a in (0, 6):
+        with pytest.raises(ZeroDivisionError):
+            divide(0, a)
+        with pytest.raises(ZeroDivisionError):
+            divide(1, a)
+        with pytest.raises(ZeroDivisionError):
+            power(a, -1)
