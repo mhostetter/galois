@@ -18,6 +18,13 @@ if TYPE_CHECKING:
 DTYPES = [np.uint8, np.uint16, np.uint32, np.int8, np.int16, np.int32, np.int64]
 
 
+def _storage_dtypes(order: int) -> list[np.dtype]:
+    """
+    Return storage types that can represent every integer in [0, order), in preference order.
+    """
+    return [dtype for dtype in DTYPES if np.iinfo(dtype).max >= order - 1] or [np.object_]
+
+
 class ArrayMeta(abc.ABCMeta):
     """
     A metaclass that provides class properties for `Array` subclasses.
@@ -30,7 +37,7 @@ class ArrayMeta(abc.ABCMeta):
         super().__init__(name, bases, namespace, **kwargs)
         cls._characteristic: int = kwargs.get("characteristic", 0)
         cls._order: int = kwargs.get("order", 0)
-        cls._dtypes = cls._determine_dtypes()
+        cls._dtypes = _storage_dtypes(cls._order)
 
         # Concrete domains select supported modes. Only compile() activates one.
         cls._ufunc_modes: list[str] = []
@@ -69,20 +76,6 @@ class ArrayMeta(abc.ABCMeta):
             item for item in dir(metaclass) if item[0] != "_" and inspect.isdatadescriptor(getattr(metaclass, item))
         ]
         return sorted(list(super().__dir__()) + class_properties)
-
-    ###############################################################################
-    # Helper methods
-    ###############################################################################
-
-    def _determine_dtypes(cls) -> list[np.dtype]:
-        """
-        Determine which NumPy integer data types are valid for this domain. At a minimum, valid dtypes are ones
-        that can hold x for x in [0, order).
-        """
-        dtypes = [dtype for dtype in DTYPES if np.iinfo(dtype).max >= cls._order - 1]
-        if len(dtypes) == 0:
-            dtypes = [np.object_]
-        return dtypes
 
     ###############################################################################
     # Class properties
