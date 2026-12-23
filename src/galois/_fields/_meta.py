@@ -20,6 +20,7 @@ from ._normal_element import normal_elements as get_normal_elements
 # Obtain forward references
 if TYPE_CHECKING:
     from ._array import FieldArray
+    from ._lookup import LookupTables
 
 
 class FieldArrayMeta(ArrayMeta):
@@ -34,6 +35,7 @@ class FieldArrayMeta(ArrayMeta):
 
     def __init__(cls, name, bases, namespace, **kwargs):
         super().__init__(name, bases, namespace, **kwargs)
+        cls._tables: LookupTables | None = None
         # Explicit arithmetic is independent of the choice of generator.
         key = (cls._characteristic, cls._degree, cls._irreducible_poly_int)
         cls._calculate_kernel_cache = FieldArrayMeta._calculation_caches.setdefault(key, {})

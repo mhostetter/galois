@@ -65,8 +65,9 @@ assert galois.GF(2) is galois.GF2
 assert galois.GF2._tables is None
 assert int(galois.GF2(1) + galois.GF2(1)) == 0
 field = galois.GF(11, compile="jit-calculate")
-assert field._tables is None
-assert not field._lookup_kernel_cache
+assert "_tables" in vars(field) and field._tables is None
+assert int(field(7) * field(8)) == 1
+assert field._tables is None and not field._lookup_kernel_cache
 start = Barrier(4, timeout=30)
 
 def switch(_):

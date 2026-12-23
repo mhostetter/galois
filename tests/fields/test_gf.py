@@ -207,7 +207,7 @@ def test_failed_publication(monkeypatch, order, factory, existing_binding):
         raise RuntimeError("injected lookup failure")
 
     with monkeypatch.context() as patch:
-        patch.setattr("galois._domains._array.build_lookup_tables", fail_lookup)
+        patch.setattr("galois._fields._lookup.build_lookup_tables", fail_lookup)
         with pytest.raises(RuntimeError, match="injected lookup failure"):
             galois.GF(order, compile="jit-lookup")
 

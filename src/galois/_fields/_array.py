@@ -19,6 +19,7 @@ from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
+from . import _lookup
 from ._meta import FieldArrayMeta
 
 # from ._normal_element import is_normal_element
@@ -856,6 +857,14 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             33
         """
         return super().compile(mode)
+
+    @classmethod
+    def _prepare_ufunc_mode(cls, mode):
+        """
+        Publish a complete, validated set of tables on first use of lookup mode.
+        """
+        if mode == "jit-lookup" and cls._tables is None:
+            cls._tables = _lookup.build_lookup_tables(cls)
 
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:

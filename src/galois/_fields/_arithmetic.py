@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 
 from .._domains import _calculate as _generic
-from .._domains import _lookup, _modular, _ufunc
+from .._domains import _modular, _ufunc
 from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
-from . import _calculate
+from . import _calculate, _lookup
 
 if TYPE_CHECKING:
     from ._array import FieldArray
