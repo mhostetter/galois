@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 from typing_extensions import Literal
 
-from .._domains._array import ArrayMeta
+from .._domains._meta import ArrayMeta
 from .._modular import totatives
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str
@@ -36,6 +36,9 @@ class FieldArrayMeta(ArrayMeta):
 
     def __init__(cls, name, bases, namespace, **kwargs):
         super().__init__(name, bases, namespace, **kwargs)
+        cls._degree: int = kwargs.get("degree", 1)
+        cls._irreducible_poly_int: int = kwargs.get("irreducible_poly_int", 0)
+        cls._primitive_element: int = kwargs.get("primitive_element", 0)
         cls._tables: LookupTables | None = None
         # Explicit arithmetic is independent of the choice of generator.
         key = (cls._characteristic, cls._degree, cls._irreducible_poly_int)
@@ -167,7 +170,7 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(31).degree
                 galois.GF(7**5).degree
         """
-        return super().degree
+        return cls._degree
 
     @property
     def order(cls) -> int:
@@ -203,7 +206,7 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(31).irreducible_poly
                 galois.GF(7**5).irreducible_poly
         """
-        return super().irreducible_poly
+        return cls._irreducible_poly
 
     @property
     def is_primitive_poly(cls) -> bool:
@@ -289,7 +292,7 @@ class FieldArrayMeta(ArrayMeta):
         Order:
             22
         """
-        return super().units
+        return cls.Range(1, cls.order, step=1)
 
     @property
     def primitive_element(cls) -> FieldArray:
@@ -325,7 +328,7 @@ class FieldArrayMeta(ArrayMeta):
         Order:
             22
         """
-        return super().primitive_element
+        return cls(cls._primitive_element)
 
     @property
     def primitive_elements(cls) -> FieldArray:
