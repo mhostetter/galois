@@ -39,6 +39,12 @@ class FieldArrayMeta(ArrayMeta):
         cls._degree: int = kwargs.get("degree", 1)
         cls._irreducible_poly_int: int = kwargs.get("irreducible_poly_int", 0)
         cls._primitive_element: int = kwargs.get("primitive_element", 0)
+
+        # Odd-characteristic products must fit the int64 calculation loop. Binary
+        # extensions multiply bit polynomials, so only the storage bound applies.
+        if cls._characteristic != 2 and (cls._order - 1) ** 2 > np.iinfo(np.int64).max:
+            cls._dtypes = [np.object_]
+
         cls._tables: LookupTables | None = None
         # Explicit arithmetic is independent of the choice of generator.
         key = (cls._characteristic, cls._degree, cls._irreducible_poly_int)
@@ -71,12 +77,6 @@ class FieldArrayMeta(ArrayMeta):
     def __hash__(cls):
         t = (cls.characteristic, cls.degree, cls._irreducible_poly_int, int(cls._primitive_element))
         return hash(t)
-
-    def _determine_dtypes(cls) -> list[np.dtype]:
-        # Odd-characteristic arithmetic also requires products to fit the int64 calculation loop.
-        if cls._characteristic != 2 and (cls._order - 1) ** 2 > np.iinfo(np.int64).max:
-            return [np.object_]
-        return super()._determine_dtypes()
 
     def __repr__(cls) -> str:
         if cls.order == 0:
