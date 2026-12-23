@@ -167,7 +167,7 @@ def test_registration_failure_and_retry(monkeypatch):
     monkeypatch.setattr(_factory, name, None, raising=False)
 
     def fail_registration(field):
-        assert field._multiply.field is field
+        assert field._multiply.domain is field
         assert field.ufunc_mode is None
         raise RuntimeError("injected registration failure")
 

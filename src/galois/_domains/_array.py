@@ -56,9 +56,9 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         """
         Dispatch registered domain ufuncs and delegate native operations to NumPy.
         """
-        field = type(self)
+        domain = type(self)
 
-        dispatcher = field._ufuncs.get(ufunc)
+        dispatcher = domain._ufuncs.get(ufunc)
         if dispatcher is not None:
             # The second input to at/reduceat contains indices, not operands.
             operands = range(len(inputs))
@@ -66,18 +66,18 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 operands = (0, 2) if len(inputs) == 3 else (0,)
             meta = {
                 "operands": operands,
-                "non_field_operands": [i for i in operands if not isinstance(inputs[i], field)],
+                "non_domain_operands": [i for i in operands if not isinstance(inputs[i], domain)],
                 "dtype": self.dtype,
-                "mode": field.ufunc_mode,
+                "mode": domain.ufunc_mode,
             }
-            # Let other array implementations negotiate before applying field-only rules.
-            for i in meta["non_field_operands"]:
+            # Let other array implementations negotiate before applying domain rules.
+            for i in meta["non_domain_operands"]:
                 if type(inputs[i]) is not int and _has_foreign_ufunc(inputs[i]):
                     return NotImplemented
             if kwargs:
                 outputs = kwargs.get("out", ())
                 for out in outputs:
-                    if type(out) is not field and _has_foreign_ufunc(out):
+                    if type(out) is not domain and _has_foreign_ufunc(out):
                         return NotImplemented
                 if "where" in kwargs:
                     mask = kwargs["where"]
@@ -90,7 +90,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                     dispatcher._validate_outputs(ufunc, outputs, inputs, meta)
                     meta["out"] = outputs[0]
 
-            # Field storage conversions are independent of the internal loop's casting rule.
+            # Domain storage conversions are independent of the internal loop's casting rule.
             if method in ("__call__", "outer"):
                 if ufunc is np.matmul:
                     return dispatcher(ufunc, method, inputs, kwargs, meta)
@@ -102,7 +102,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 # Resolve the reduction loop independently of the destination dtype.
                 # JIT kernels operate on int64 and frompyfunc offers only an object loop.
                 if method == "reduce" and kwargs.get("initial") is not None:
-                    kwargs["initial"] = int(field(kwargs["initial"]))
+                    kwargs["initial"] = int(domain(kwargs["initial"]))
                 kwargs["dtype"] = np.object_ if meta["mode"] == "python-calculate" else np.int64
 
             return dispatcher(ufunc, method, inputs, kwargs, meta)
@@ -112,11 +112,11 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 return NotImplemented
             if _has_foreign_ufunc(kwargs.get("where")):
                 return NotImplemented
-            raise NotImplementedError(f"The NumPy ufunc {ufunc.__name__!r} is not supported on {field.name} arrays.")
+            raise NotImplementedError(f"The NumPy ufunc {ufunc.__name__!r} is not supported on {domain.name} arrays.")
 
         if ufunc in _operations.UNSUPPORTED_UFUNCS:
             raise NotImplementedError(
-                f"The NumPy ufunc {ufunc.__name__!r} is not supported on {field.name} arrays. "
+                f"The NumPy ufunc {ufunc.__name__!r} is not supported on {domain.name} arrays. "
                 "If you believe this ufunc should be supported, "
                 "please submit a GitHub issue at https://github.com/mhostetter/galois/issues."
             )

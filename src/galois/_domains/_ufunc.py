@@ -29,8 +29,8 @@ class UFunc:
     _MASKED_FALLBACK = True
     _supports_native_masking = False
 
-    def __init__(self, field: Type[Array]):
-        self.field = field
+    def __init__(self, domain: Type[Array]):
+        self.domain = domain
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         """
@@ -106,7 +106,7 @@ class UFunc:
         # Apply same_kind to visible storage, independent of the int64/object loop.
         dtype = self._result_dtype(inputs, kwargs, meta)
         for x in inputs:
-            if isinstance(x, self.field) and not np.can_cast(x.dtype, dtype, casting="same_kind"):
+            if isinstance(x, self.domain) and not np.can_cast(x.dtype, dtype, casting="same_kind"):
                 raise TypeError(f"np.{ufunc.__name__}() cannot cast {x.dtype} to {dtype} with casting='same_kind'.")
         for out in kwargs.get("out", ()):
             if isinstance(out, np.ndarray) and not np.can_cast(dtype, out.dtype, casting="same_kind"):
@@ -123,7 +123,7 @@ class UFunc:
         if method in ["reduce", "accumulate", "reduceat"]:
             raise ValueError(
                 f"Ufunc method {method!r} is not supported on {ufunc.__name__!r} because it takes inputs "
-                f"with type {self.field!r} array and integer array. Different types do not support reduction."
+                f"with type {self.domain!r} array and integer array. Different types do not support reduction."
             )
 
     def _verify_method_only_call(self, ufunc, method):
@@ -132,19 +132,19 @@ class UFunc:
                 f"Ufunc method {method!r} is not supported on {ufunc.__name__!r}. Only '__call__' is supported."
             )
 
-    def _verify_operands_in_same_field(self, ufunc, inputs, meta):
-        if len(meta["non_field_operands"]) > 0:
+    def _verify_operands_in_same_domain(self, ufunc, inputs, meta):
+        if len(meta["non_domain_operands"]) > 0:
             raise TypeError(
-                f"Operation {ufunc.__name__!r} requires both operands to be instances of {self.field!r}, "
+                f"Operation {ufunc.__name__!r} requires both operands to be instances of {self.domain!r}, "
                 f"not {[type(inputs[i]) for i in meta['operands']]}."
             )
 
-    def _verify_operands_in_field_or_int(self, ufunc, inputs, meta):
-        for i in meta["non_field_operands"]:
+    def _verify_operands_in_domain_or_int(self, ufunc, inputs, meta):
+        for i in meta["non_domain_operands"]:
             if isinstance(inputs[i], (int, np.integer)):
                 pass
             elif isinstance(inputs[i], np.ndarray):
-                if self.field.dtypes == [np.object_]:
+                if self.domain.dtypes == [np.object_]:
                     if not (inputs[i].dtype == np.object_ or np.issubdtype(inputs[i].dtype, np.integer)):
                         raise ValueError(
                             f"Operation {ufunc.__name__!r} requires operands with type np.ndarray to have "
@@ -158,20 +158,20 @@ class UFunc:
                         )
             else:
                 raise TypeError(
-                    f"Operation {ufunc.__name__!r} requires operands that are not {self.field!r} arrays to be "
+                    f"Operation {ufunc.__name__!r} requires operands that are not {self.domain!r} arrays to be "
                     f"integers or an integer np.ndarray, not {type(inputs[i])}."
                 )
 
-    def _verify_operands_first_field_second_int(self, ufunc, inputs, meta):
+    def _verify_operands_first_domain_second_int(self, ufunc, inputs, meta):
         if len(meta["operands"]) == 1:
             return
 
-        if not isinstance(inputs[0], self.field):
+        if not isinstance(inputs[0], self.domain):
             raise TypeError(
-                f"Operation {ufunc.__name__!r} requires the first operand to be a {self.field!r} array, "
+                f"Operation {ufunc.__name__!r} requires the first operand to be a {self.domain!r} array, "
                 f"not {type(inputs[0])}."
             )
-        if isinstance(inputs[meta["operands"][1]], self.field):
+        if isinstance(inputs[meta["operands"][1]], self.domain):
             raise TypeError(
                 f"Operation {ufunc.__name__!r} requires the second operand to be an integer array, "
                 f"not {type(inputs[meta['operands'][1]])}."
@@ -182,7 +182,7 @@ class UFunc:
             return
 
         if isinstance(second, np.ndarray):
-            if self.field.dtypes == [np.object_]:
+            if self.domain.dtypes == [np.object_]:
                 if not (second.dtype == np.object_ or np.issubdtype(second.dtype, np.integer)):
                     raise ValueError(
                         f"Operation {ufunc.__name__!r} requires operands with type np.ndarray to have integer dtype, "
@@ -226,7 +226,7 @@ class UFunc:
                 dtype = object if meta["dtype"] == np.object_ else np.int64
                 kwargs["out"] = (np.zeros(shape, dtype=dtype),)
             else:
-                kwargs["out"] = (self.field.Zeros(shape, dtype=meta["dtype"]),)
+                kwargs["out"] = (self.domain.Zeros(shape, dtype=meta["dtype"]),)
 
         out = kwargs["out"][0]
         meta["out"] = out
@@ -244,20 +244,20 @@ class UFunc:
         """
         Return the largest value an integer output buffer must represent.
         """
-        return self.field.order - 1
+        return self.domain.order - 1
 
     def _validate_outputs(self, ufunc, outputs, inputs, meta=None):
-        if not isinstance(inputs[0], self.field) and not any(isinstance(x, self.field) for x in inputs[1:]):
-            raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.field!r} input.")
+        if not isinstance(inputs[0], self.domain) and not any(isinstance(x, self.domain) for x in inputs[1:]):
+            raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.domain!r} input.")
         for out in outputs:
             if out is None:
                 continue
-            if type(out) is self.field and not self._INTEGER_OUTPUT:
+            if type(out) is self.domain and not self._INTEGER_OUTPUT:
                 pass
             elif not isinstance(out, np.ndarray):
                 raise TypeError("The output must be a NumPy array.")
             elif isinstance(type(out), ArrayMeta):
-                expected = "an ordinary integer array" if self._INTEGER_OUTPUT else repr(self.field)
+                expected = "an ordinary integer array" if self._INTEGER_OUTPUT else repr(self.domain)
                 raise TypeError(f"Operation {ufunc.__name__!r} requires output of type {expected}, not {type(out)!r}.")
             elif out.dtype.kind != "O":
                 maximum = self._output_maximum()
@@ -271,22 +271,22 @@ class UFunc:
 
     def _view_inputs_as_ndarray(self, inputs, kwargs):
         # Strip domain types to prevent recursive NumPy dispatch.
-        inputs = [x.view(np.ndarray) if isinstance(x, self.field) else x for x in inputs]
+        inputs = [x.view(np.ndarray) if isinstance(x, self.domain) else x for x in inputs]
         if "out" in kwargs:
             # Composite operations split multiple outputs before invoking scalar kernels.
             out = kwargs["out"][0]
-            if isinstance(out, self.field):
+            if isinstance(out, self.domain):
                 kwargs["out"] = (out.view(np.ndarray),)
         return inputs, kwargs
 
-    def _view_output_as_field(self, output, meta):
+    def _view_output_as_domain(self, output, meta):
         if output is None:
             return None
         if "out" in meta:
             return meta["out"]
         if isinstance(output, np.ndarray):
-            return self.field._view(output.astype(meta["dtype"], copy=False))
-        return self.field(output, dtype=meta["dtype"])
+            return self.domain._view(output.astype(meta["dtype"], copy=False))
+        return self.domain(output, dtype=meta["dtype"])
 
 
 ###############################################################################
@@ -301,9 +301,9 @@ class ScalarUFunc(UFunc):
 
     arity: Literal[1, 2]
 
-    def __init__(self, field: Type[Array], *, native=None, calculate=None, lookup=None):
-        super().__init__(field)
-        self.kernel = ScalarKernel(field, arity=self.arity, native=native, calculate=calculate, lookup=lookup)
+    def __init__(self, domain: Type[Array], *, native=None, calculate=None, lookup=None):
+        super().__init__(domain)
+        self.kernel = ScalarKernel(domain, arity=self.arity, native=native, calculate=calculate, lookup=lookup)
 
     @property
     def _supports_native_masking(self):
@@ -315,8 +315,8 @@ class _AdditiveUFunc(ScalarUFunc):
     Coefficient-vector arithmetic needs the original array shapes and storage dtype.
     """
 
-    def __init__(self, field: Type[Array], *, array_call=None, **kwargs):
-        super().__init__(field, **kwargs)
+    def __init__(self, domain: Type[Array], *, array_call=None, **kwargs):
+        super().__init__(domain, **kwargs)
         self.array_call = array_call
 
     def _call_additive(self, ufunc, method, inputs, kwargs, meta):
@@ -328,10 +328,10 @@ class _AdditiveUFunc(ScalarUFunc):
             and "out" not in kwargs
             and "where" not in kwargs
         ):
-            return self.array_call(self.field, ufunc, inputs, kwargs, meta["dtype"])
+            return self.array_call(self.domain, ufunc, inputs, kwargs, meta["dtype"])
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        return self._view_output_as_field(output, meta)
+        return self._view_output_as_domain(output, meta)
 
 
 class Add(_AdditiveUFunc):
@@ -342,7 +342,7 @@ class Add(_AdditiveUFunc):
     arity = 2
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
 
@@ -366,7 +366,7 @@ class Subtract(_AdditiveUFunc):
     arity = 2
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
 
@@ -378,19 +378,19 @@ class Multiply(ScalarUFunc):
     arity = 2
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        if len(meta["non_field_operands"]) > 0:
+        if len(meta["non_domain_operands"]) > 0:
             # Scalar multiplication
-            self._verify_operands_in_field_or_int(ufunc, inputs, meta)
+            self._verify_operands_in_domain_or_int(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        if meta["non_field_operands"]:
-            i = meta["non_field_operands"][0]  # Scalar multiplicand
+        if meta["non_domain_operands"]:
+            i = meta["non_domain_operands"][0]  # Scalar multiplicand
             if meta["dtype"] == np.object_:
                 # Need to explicitly cast to np.object_ in NumPy v2.0 or the integer will overflow
-                inputs[i] = np.mod(inputs[i], self.field.characteristic, dtype=np.object_)
+                inputs[i] = np.mod(inputs[i], self.domain.characteristic, dtype=np.object_)
             else:
-                inputs[i] = np.mod(inputs[i], self.field.characteristic)
+                inputs[i] = np.mod(inputs[i], self.domain.characteristic)
         output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, meta)
+        output = self._view_output_as_domain(output, meta)
         return output
 
 
@@ -405,7 +405,7 @@ class Reciprocal(ScalarUFunc):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, meta)
+        output = self._view_output_as_domain(output, meta)
         return output
 
 
@@ -417,16 +417,16 @@ class Divide(ScalarUFunc):
     arity = 2
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
-        self._verify_operands_in_same_field(ufunc, inputs, meta)
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         if method == "__call__" and "where" not in kwargs:
             # When dividing two arrays, instead multiply by the reciprocal. This is vastly
             # more efficient when the denominator is a scalar or smaller (broadcasted) array.
-            inputs[1] = self.field._reciprocal.kernel.resolve(meta["mode"])(inputs[1])
-            output = getattr(self.field._multiply.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
+            inputs[1] = self.domain._reciprocal.kernel.resolve(meta["mode"])(inputs[1])
+            output = getattr(self.domain._multiply.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         else:
             output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, meta)
+        output = self._view_output_as_domain(output, meta)
         return output
 
 
@@ -439,10 +439,10 @@ class Power(ScalarUFunc):
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_binary_method_not_reduction(ufunc, method)
-        self._verify_operands_first_field_second_int(ufunc, inputs, meta)
+        self._verify_operands_first_domain_second_int(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, meta)
+        output = self._view_output_as_domain(output, meta)
         return output
 
 
@@ -457,6 +457,6 @@ class Square(UFunc):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs = list(inputs) + [2]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
-        output = getattr(self.field._power.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
-        output = self._view_output_as_field(output, meta)
+        output = getattr(self.domain._power.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        output = self._view_output_as_domain(output, meta)
         return output

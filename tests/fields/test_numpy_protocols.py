@@ -168,12 +168,14 @@ def test_domain_registration():
             np.linalg.solve,
             np.linalg.inv,
         }
-        assert field._native.field is field
+        assert field._native.domain is field
         assert field._ufuncs[np.divide] is field._divide
         assert field._ufuncs[np.mod] is field._remainder
         assert field._functions[np.fft.fft] is field._fft
         assert field._functions[np.fft.ifft] is field._ifft
-        for operation in (*field._functions.values(), *field._ufuncs.values()):
+        for operation in field._ufuncs.values():
+            assert operation.domain is field
+        for operation in field._functions.values():
             assert operation.field is field
         assert field._ufuncs[np.multiply] is field._multiply
         assert field._ufuncs[np.floor_divide] is field._ufuncs[np.true_divide]
