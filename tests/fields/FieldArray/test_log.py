@@ -104,7 +104,7 @@ def test_pollard_rho(ufunc_mode):
     The Pollard-rho discrete logarithm algorithm is only applicable for fields when p^m - 1 is prime.
     """
     GF = galois.GF(2**5, compile=ufunc_mode)
-    assert GF._log.kernel.calculate is galois._domains._calculate.log_pollard_rho
+    assert GF._log.kernel.calculate is galois._fields._calculate.log_pollard_rho
     dtype = random.choice(GF.dtypes)
     x = GF.Random(10, low=1, dtype=dtype)
 

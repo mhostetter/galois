@@ -15,10 +15,10 @@ import pytest
 import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
-from galois._domains import _calculate, _lookup, _modular, _ufunc
+from galois._domains import _lookup, _modular, _ufunc
 from galois._domains._dispatch import Dispatcher
 from galois._domains._kernel import ScalarKernel
-from galois._fields import _factory
+from galois._fields import _calculate, _factory
 
 
 @pytest.fixture(autouse=True)
