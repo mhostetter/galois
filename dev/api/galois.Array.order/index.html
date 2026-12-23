@@ -14,7 +14,7 @@
         <link rel="prev" href="../galois.Array.name/">
       
       
-        <link rel="next" href="../galois.Array.primitive_element/">
+        <link rel="next" href="../galois.Array.ufunc_mode/">
       
       
       <link rel="icon" href="../../_static/galois-favicon-color.png">
@@ -114,7 +114,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev74</span>
+  <span class="galois-version-fallback">v0.5.2.dev84</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -365,7 +365,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev74</span>
+  <span class="galois-version-fallback">v0.5.2.dev84</span>
 
     </a>
     galois
@@ -1102,7 +1102,7 @@ You're not viewing the latest version.
     <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array (Python class) — An abstract ndarray subclass over a Galois field or Galois ring."><span>Array</span></span>
+    <span title="galois.Array (Python class) — An abstract ndarray subclass over a mathematical domain."><span>Array</span></span>
     
   </span>
   
@@ -1119,7 +1119,7 @@ You're not viewing the latest version.
         <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_1_1_label" aria-expanded="true">
           <label class="md-nav__title" for="__nav_5_1_1">
             <span class="md-nav__icon md-icon"></span>
-            <span title="galois.Array (Python class) — An abstract ndarray subclass over a Galois field or Galois ring."><span>Array</span></span>
+            <span title="galois.Array (Python class) — An abstract ndarray subclass over a mathematical domain."><span>Array</span></span>
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
@@ -1395,7 +1395,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__procedure objinfo-icon__classmethod" aria-label="Python class method" title="Python class method">CM</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.repr (Python method) — Sets the element representation for all arrays from this FieldArray subclass."><span>repr</span></span>
+    <span title="galois.Array.repr (Python method) — Sets the element representation for all arrays of this class."><span>repr</span></span>
     
   </span>
   
@@ -1478,7 +1478,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.characteristic (Python property) — The characteristic p of the Galois field GF(p^m) or p^e of the Galois ring GR(p^e, m)."><span>characteristic</span></span>
+    <span title="galois.Array.characteristic (Python property) — The characteristic of the domain."><span>characteristic</span></span>
     
   </span>
   
@@ -1504,33 +1504,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.default_ufunc_mode (Python property) — The default compilation mode of the Galois field or Galois ring."><span>default_<wbr>ufunc_<wbr>mode</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Array.degree/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Array.degree (Python property) — The degree m of the Galois field GF(p^m) or Galois ring GR(p^e, m)."><span>degree</span></span>
+    <span title="galois.Array.default_ufunc_mode (Python property) — The default compilation mode of the domain. Abstract classes report None."><span>default_<wbr>ufunc_<wbr>mode</span></span>
     
   </span>
   
@@ -1556,7 +1530,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.dtypes (Python property) — List of valid integer numpy.dtype values that are compatible with this Galois field or Galois ring."><span>dtypes</span></span>
+    <span title="galois.Array.dtypes (Python property) — List of valid integer numpy.dtype values that are compatible with this domain."><span>dtypes</span></span>
     
   </span>
   
@@ -1582,7 +1556,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.element_repr (Python property) — The current element representation of the Galois field or Galois ring."><span>element_<wbr>repr</span></span>
+    <span title="galois.Array.element_repr (Python property) — The current element representation of the domain."><span>element_<wbr>repr</span></span>
     
   </span>
   
@@ -1608,33 +1582,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.elements (Python property) — All elements of the Galois field or Galois ring."><span>elements</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Array.irreducible_poly/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Array.irreducible_poly (Python property) — The irreducible polynomial of the Galois field or Galois ring."><span>irreducible_<wbr>poly</span></span>
+    <span title="galois.Array.elements (Python property) — All elements of the domain."><span>elements</span></span>
     
   </span>
   
@@ -1660,7 +1608,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.name (Python property) — The name of the Galois field or Galois ring."><span>name</span></span>
+    <span title="galois.Array.name (Python property) — The name of the domain."><span>name</span></span>
     
   </span>
   
@@ -1693,39 +1641,13 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.order (Python property) — The order p^m of the Galois field GF(p^m) or p^(em) of the Galois ring GR(p^e, m)."><span>order</span></span>
+    <span title="galois.Array.order (Python property) — The number of elements in the domain."><span>order</span></span>
     
   </span>
   
 
       </a>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Array.primitive_element/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Array.primitive_element (Python property) — A primitive element of the Galois field or Galois ring."><span>primitive_<wbr>element</span></span>
-    
-  </span>
-  
-
-      </a>
     </li>
   
 
@@ -1746,7 +1668,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.ufunc_mode (Python property) — The current compilation mode of the Galois field or Galois ring."><span>ufunc_<wbr>mode</span></span>
+    <span title="galois.Array.ufunc_mode (Python property) — The current compilation mode of the domain. The mode is None on abstract classes and during initialization until a mode is selected."><span>ufunc_<wbr>mode</span></span>
     
   </span>
   
@@ -1772,33 +1694,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.Array.ufunc_modes (Python property) — All supported compilation modes of the Galois field or Galois ring."><span>ufunc_<wbr>modes</span></span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../galois.Array.units/" class="md-nav__link">
-        
-  
-  
-    <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
-  
-  <span class="md-ellipsis">
-    <span title="galois.Array.units (Python property) — All units of the Galois field or Galois ring."><span>units</span></span>
+    <span title="galois.Array.ufunc_modes (Python property) — All supported compilation modes of the domain. Abstract classes report an empty list."><span>ufunc_<wbr>modes</span></span>
     
   </span>
   
@@ -3072,7 +2968,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.default_ufunc_mode (Python property) — The default ufunc compilation mode for this FieldArray subclass."><span>default_<wbr>ufunc_<wbr>mode</span></span>
+    <span title="galois.FieldArray.default_ufunc_mode (Python property) — The default ufunc compilation mode for this FieldArray subclass. Abstract classes report None."><span>default_<wbr>ufunc_<wbr>mode</span></span>
     
   </span>
   
@@ -3124,7 +3020,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.ufunc_mode (Python property) — The current ufunc compilation mode for this FieldArray subclass."><span>ufunc_<wbr>mode</span></span>
+    <span title="galois.FieldArray.ufunc_mode (Python property) — The current ufunc compilation mode for this FieldArray subclass. The mode is None on abstract classes and during initialization until a mode is selected."><span>ufunc_<wbr>mode</span></span>
     
   </span>
   
@@ -3150,7 +3046,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.FieldArray.ufunc_modes (Python property) — All supported ufunc compilation modes for this FieldArray subclass."><span>ufunc_<wbr>modes</span></span>
+    <span title="galois.FieldArray.ufunc_modes (Python property) — All supported ufunc compilation modes for this FieldArray subclass. Abstract classes report an empty list."><span>ufunc_<wbr>modes</span></span>
     
   </span>
   
@@ -4583,7 +4479,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.GF2.default_ufunc_mode (Python property) — The default ufunc compilation mode for this FieldArray subclass."><span>default_<wbr>ufunc_<wbr>mode</span></span>
+    <span title="galois.GF2.default_ufunc_mode (Python property) — The default ufunc compilation mode for this FieldArray subclass. Abstract classes report None."><span>default_<wbr>ufunc_<wbr>mode</span></span>
     
   </span>
   
@@ -4635,7 +4531,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.GF2.ufunc_mode (Python property) — The current ufunc compilation mode for this FieldArray subclass."><span>ufunc_<wbr>mode</span></span>
+    <span title="galois.GF2.ufunc_mode (Python property) — The current ufunc compilation mode for this FieldArray subclass. The mode is None on abstract classes and during initialization until a mode is selected."><span>ufunc_<wbr>mode</span></span>
     
   </span>
   
@@ -4661,7 +4557,7 @@ You're not viewing the latest version.
     <span class="objinfo-icon objinfo-icon__alias objinfo-icon__classproperty" aria-label="Python class property" title="Python class property">CP</span>
   
   <span class="md-ellipsis">
-    <span title="galois.GF2.ufunc_modes (Python property) — All supported ufunc compilation modes for this FieldArray subclass."><span>ufunc_<wbr>modes</span></span>
+    <span title="galois.GF2.ufunc_modes (Python property) — All supported ufunc compilation modes for this FieldArray subclass. Abstract classes report an empty list."><span>ufunc_<wbr>modes</span></span>
     
   </span>
   
@@ -13111,8 +13007,7 @@ You're not viewing the latest version.
 <dl class="py property objdesc">
 <dt class="sig sig-object highlight py">
 <em class="galois-classproperty-label property"><span class="k"><span class="pre">classproperty</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">galois.</span><span class="pre">Array.</span></span><span class="sig-name descname"><span class="pre">order</span></span><span class="p"> <span class="pre">:</span> </span><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></dt>
-<dd><p>The order <span class="math notranslate nohighlight">\(p^m\)</span> of the Galois field <span class="math notranslate nohighlight">\(\mathrm{GF}(p^m)\)</span> or <span class="math notranslate nohighlight">\(p^{em}\)</span> of the Galois ring
-<span class="math notranslate nohighlight">\(\mathrm{GR}(p^e, m)\)</span>.</p>
+<dd><p>The number of elements in the domain.</p>
 </dd></dl>
 
 
@@ -13147,12 +13042,12 @@ You're not viewing the latest version.
           
         
           
-            <a href="../galois.Array.primitive_element/" rel="next">
+            <a href="../galois.Array.ufunc_mode/" rel="next">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 12H4m7-7-7 7 7 7"/>
               </svg>
-              <span><small>Next</small>galois.Array.primitive_element</span>
+              <span><small>Next</small>galois.Array.ufunc_mode</span>
             </a>
           
         
@@ -13249,9 +13144,6 @@ You're not viewing the latest version.
   
         <script src="../../_static/sphinx_immaterial_theme.32136f45f91ae6956.min.js?v=a7a9472a"></script>
         <script src="../../_static/design-tabs.js?v=f930bc37"></script>
-        <script type="text/x-mathjax-config">MathJax.Hub.Config({"tex2jax": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["\\[", "\\]"]]}})</script>
-        <script>window.MathJax = {"tex": {"inlineMath": [["\\(", "\\)"]], "displayMath": [["\\[", "\\]"]]}, "options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-        <script id="MathJax-script" src="../../_static/mathjax/tex-mml-chtml.js"></script>
         <script src="../../_static/search.js?v=0dbcceb7"></script>
         <script src="../../_static/copy.js?v=5cd0a2a4"></script>
         <script src="../../_static/overloads.js?v=43f6804f"></script>
