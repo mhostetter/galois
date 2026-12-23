@@ -87,7 +87,7 @@ class UFunc:
                 raise TypeError(f"np.{name}() received an unexpected keyword argument {key!r}.")
 
             if not supported:
-                raise NotImplementedError(f"np.{name}() does not support {key}={value!r} on finite-field arrays.")
+                raise NotImplementedError(f"np.{name}() does not support {key}={value!r} on {self.domain.name} arrays.")
 
         if call:
             if "dtype" not in allowed:

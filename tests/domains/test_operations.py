@@ -30,6 +30,7 @@ def test_ufunc_without_field_metadata():
     class Domain(galois.Array, characteristic=12, order=12):
         pass
 
+    Domain._name = "TestDomain"
     Domain._ufunc_modes = ["python-calculate"]
     Domain.compile("python-calculate")
     multiply = _ufunc.Multiply(Domain, calculate=_modular.multiply)
@@ -44,6 +45,9 @@ def test_ufunc_without_field_metadata():
     out = np.array([9, 9], dtype=np.uint8)
     assert np.multiply(a, 15, where=[True, False], out=out) is out
     assert out.tolist() == [3, 9]
+
+    with pytest.raises(NotImplementedError, match="on TestDomain arrays"):
+        np.multiply(a, a, order="C")
 
 
 def test_policy_covers_fields():
