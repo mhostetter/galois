@@ -804,3 +804,55 @@ def test_scalar_factory_identity_and_arity():
     assert binary(7, 8) == 4
     assert resolve(2, factory) is binary
     assert resolve(2, Factory()) is not binary
+
+
+@pytest.mark.parametrize("mode", ["python-calculate", "jit-calculate"])
+def test_scalar_dependency_reuse(mode, monkeypatch):
+    field = galois.GF(11, compile="jit-lookup")
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    factory = Mock(wraps=_modular.reciprocal)
+    kernel = ScalarKernel(field, arity=1, calculate=factory)
+    monkeypatch.setattr(field._reciprocal, "kernel", kernel)
+
+    divide = field._divide.kernel.resolve(mode)
+    power = field._power.kernel.resolve(mode)
+    scalar = kernel.resolve_scalar(mode)
+    assert ScalarKernel(field, arity=1, calculate=factory).resolve_scalar(mode) is scalar
+    factory.assert_called_once_with(field, mode)
+    assert kernel.resolve(mode) is not scalar
+    assert ScalarKernel(field, arity=1, calculate=_modular.negative).resolve_scalar(mode) is not scalar
+    if mode == "jit-calculate":
+        assert kernel.resolve_scalar("jit-lookup") is scalar
+
+    field.compile("python-calculate")
+    assert scalar(3) == divide(1, 3) == power(3, -1) == 4
+    with pytest.raises(ZeroDivisionError):
+        divide(0, 0)
+    with pytest.raises(ZeroDivisionError):
+        power(0, -1)
+
+
+def test_scalar_dependency_modes():
+    field = galois.GF(11, compile="jit-lookup")
+    kernel = field._reciprocal.kernel
+    lookup = kernel.resolve_scalar("jit-lookup")
+    calculate = kernel.resolve_scalar("jit-calculate")
+    python = kernel.resolve_scalar("python-calculate")
+    assert lookup is not calculate and calculate is not python
+    field.compile("python-calculate")
+    assert lookup(3) == calculate(3) == python(3) == 4
+    assert kernel.resolve_scalar("jit-lookup") is lookup
+
+
+def test_scalar_dependency_retry(monkeypatch):
+    field = galois.GF(11)
+    monkeypatch.setattr(field, "_calculate_kernel_cache", {})
+    factory = Mock(side_effect=[RuntimeError("factory failed"), _modular.reciprocal(field, "jit-calculate")])
+    kernel = ScalarKernel(field, arity=1, calculate=factory)
+    with pytest.raises(RuntimeError, match="factory failed"):
+        kernel.resolve_scalar("jit-calculate")
+    assert not field._calculate_kernel_cache
+    scalar = kernel.resolve_scalar("jit-calculate")
+    assert scalar(3) == 4
+    assert kernel.resolve_scalar("jit-calculate") is scalar
+    assert factory.call_count == 2
