@@ -16,6 +16,43 @@ if TYPE_CHECKING:
     from ._function import Function
 
 
+# These operations need explicit domain semantics. Falling back to ndarray would
+# compute with the integer representatives, even for reductions and in-place writes.
+DOMAIN_UFUNCS = frozenset(
+    {
+        np.add,
+        np.negative,
+        np.subtract,
+        np.multiply,
+        np.reciprocal,
+        np.floor_divide,
+        np.true_divide,
+        np.divmod,
+        np.remainder,
+        np.power,
+        np.square,
+        np.log,
+        np.sqrt,
+        np.matmul,
+    }
+)
+DOMAIN_FUNCTIONS = frozenset(
+    {
+        np.convolve,
+        np.fft.fft,
+        np.fft.ifft,
+        np.dot,
+        np.vdot,
+        np.inner,
+        np.outer,
+        np.kron,
+        np.linalg.det,
+        np.linalg.matrix_rank,
+        np.linalg.solve,
+        np.linalg.inv,
+    }
+)
+
 UNSUPPORTED_UFUNCS = frozenset(
     {
         # Unary
