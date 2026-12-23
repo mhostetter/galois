@@ -3,24 +3,13 @@ Compose domain arithmetic using the requested execution mode. Powers assume
 that the integer 1 represents the multiplicative identity.
 """
 
-import numba
-
-
-def _resolve_reciprocal(domain, mode):
-    # Numba can discard exceptions from a ufunc nested inside another compiled
-    # ufunc. Compile the same mode-bound scalar directly so nonunits still raise.
-    reciprocal = domain._reciprocal.kernel.resolve(mode)
-    if mode == "python-calculate":
-        return reciprocal
-    return numba.njit(reciprocal.__wrapped__)
-
 
 def divide(domain, mode):
     """
     Return a scalar function for division.
     """
     MULTIPLY = domain._multiply.kernel.resolve(mode)
-    RECIPROCAL = _resolve_reciprocal(domain, mode)
+    RECIPROCAL = domain._reciprocal.kernel.resolve_scalar(mode)
 
     def calculate(a: int, b: int) -> int:
         # Even a zero numerator requires an invertible denominator.
@@ -82,7 +71,7 @@ def power_square_and_multiply(domain, mode):
              = (a * a^4) * (a^8)
              = result_m * result_s
     """
-    RECIPROCAL = _resolve_reciprocal(domain, mode)
+    RECIPROCAL = domain._reciprocal.kernel.resolve_scalar(mode)
     POSITIVE_POWER = domain._positive_power.resolve(mode)
 
     def calculate(a: int, b: int) -> int:
