@@ -119,9 +119,10 @@ class ArrayMeta(abc.ABCMeta):
         return cls._element_repr
 
     @property
-    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
         The current compilation mode of the domain.
+        The mode is `None` on abstract classes and during initialization until a mode is selected.
         """
         return cls._ufunc_mode
 
@@ -129,12 +130,14 @@ class ArrayMeta(abc.ABCMeta):
     def ufunc_modes(cls) -> list[str]:
         """
         All supported compilation modes of the domain.
+        Abstract classes report an empty list.
         """
         return cls._ufunc_modes
 
     @property
-    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
         The default compilation mode of the domain.
+        Abstract classes report `None`.
         """
         return cls._default_ufunc_mode

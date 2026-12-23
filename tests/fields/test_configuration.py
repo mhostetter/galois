@@ -70,6 +70,9 @@ def test_array_hierarchy():
     assert galois.Array.__bases__ == (np.ndarray,)
     assert galois.FieldArray.__bases__ == (galois.Array,)
     for base in (galois.Array, galois.FieldArray):
+        assert base.ufunc_mode is None
+        assert base.default_ufunc_mode is None
+        assert base.ufunc_modes == []
         assert "_ufuncs" not in vars(base)
         assert "_functions" not in vars(base)
     for order in (2, 3, 11, 257, 16, 256, 9, 3**5, 2**100):

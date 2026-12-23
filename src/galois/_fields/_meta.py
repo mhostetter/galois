@@ -626,9 +626,10 @@ class FieldArrayMeta(ArrayMeta):
         return super().element_repr
 
     @property
-    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
         The current ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
+        The mode is `None` on abstract classes and during initialization until a mode is selected.
 
         Notes:
             Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
@@ -669,6 +670,7 @@ class FieldArrayMeta(ArrayMeta):
     def ufunc_modes(cls) -> list[str]:
         """
         All supported ufunc compilation modes for this :class:`~galois.FieldArray` subclass.
+        Abstract classes report an empty list.
 
         Notes:
             Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
@@ -699,9 +701,10 @@ class FieldArrayMeta(ArrayMeta):
         return super().ufunc_modes
 
     @property
-    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
         The default ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
+        Abstract classes report `None`.
 
         Notes:
             Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
