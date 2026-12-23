@@ -35,6 +35,29 @@ def test_storage_and_modes(order, dtypes, default):
         assert field.ufunc_modes == ["jit-lookup", "jit-calculate", "python-calculate"]
 
 
+def test_class_properties():
+    assert repr(galois.Array) == "<class 'galois.Array'>"
+    assert repr(galois.FieldArray) == "<class 'galois.FieldArray'>"
+    assert repr(galois.GF2) == "<class 'galois.GF(2, primitive_element='1', irreducible_poly='x + 1')'>"
+    assert galois.GF2.prime_subfield is galois.GF2
+    assert int(galois.GF2.irreducible_poly) == 3
+
+    field = galois.GF(16, primitive_element=4)
+    assert field is galois.GF(2, 4, irreducible_poly=19, primitive_element="x^2")
+    assert field is not galois.GF(16)
+    assert repr(field) == "<class 'galois.GF(2^4, primitive_element='x^2', irreducible_poly='x^4 + x + 1')'>"
+    assert type(field.primitive_element) is field
+    assert int(field.primitive_element) == 4
+    assert isinstance(field.irreducible_poly, galois.Poly)
+    assert field.irreducible_poly.field is field.prime_subfield
+    assert type(field.units) is field
+    assert field.units.tolist() == list(range(1, 16))
+    for name in ("degree", "irreducible_poly", "primitive_element", "units", "default_ufunc_mode"):
+        assert name in dir(galois.FieldArray) and name in dir(field)
+        with pytest.raises(AttributeError):
+            setattr(field, name, None)
+
+
 def test_array_hierarchy():
     assert galois.Array.__bases__ == (np.ndarray,)
     assert galois.FieldArray.__bases__ == (galois.Array,)
@@ -74,7 +97,10 @@ register = _meta.register_operations
 def check_registration(field):
     register(field)
     assert not field._calculate_kernel_cache and not field._lookup_kernel_cache
-    assert field._tables is None
+    assert field._tables is None and field.ufunc_mode is None
+    assert field.default_ufunc_mode == "jit-lookup"
+    assert field.prime_subfield is field
+    assert "_irreducible_poly" not in vars(field)
     assert field not in _factory._GF_prime._classes.values()
     assert not hasattr(_factory, field.__name__)
 
@@ -106,6 +132,13 @@ assert field._tables is tables
 assert kernel(7, 8) == 1
 field.compile("jit-lookup")
 assert field._tables is tables and field._multiply.kernel.resolve(field.ufunc_mode) is kernel
+
+# Check the inclusive threshold without allocating large lookup tables.
+for degree, default in [(20, "jit-lookup"), (21, "jit-calculate")]:
+    binary = galois.GF(2, degree, compile="jit-calculate")
+    assert binary.default_ufunc_mode == default
+    assert binary.ufunc_modes == ["jit-lookup", "jit-calculate", "python-calculate"]
+    assert binary.ufunc_mode == "jit-calculate" and binary._tables is None
 
 for order in (256, 27, 2**100):
     extension = galois.GF(order)
