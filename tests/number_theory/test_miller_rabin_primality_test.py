@@ -63,3 +63,8 @@ def test_rounds_use_distinct_bases():
     assert galois.miller_rabin_primality_test(2047, a=2, rounds=1)  # base 2 is a strong liar
     assert not galois.miller_rabin_primality_test(2047, a=3, rounds=1)  # base 3 is a witness
     assert not galois.miller_rabin_primality_test(2047, a=2, rounds=2)  # should use bases {2, 3}
+
+
+def test_small_primes_with_many_rounds():
+    primes = galois.primes(100)[2:]
+    assert [galois.miller_rabin_primality_test(p, rounds=30) for p in primes] == [True] * len(primes)

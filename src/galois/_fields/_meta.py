@@ -9,16 +9,19 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 from typing_extensions import Literal
 
-from .._domains._array import ArrayMeta
+from .._domains._meta import ArrayMeta
 from .._modular import totatives
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str
+from ._arithmetic import configure_arithmetic
 from ._normal_element import normal_element as get_normal_element
 from ._normal_element import normal_elements as get_normal_elements
+from ._operations import register_operations
 
 # Obtain forward references
 if TYPE_CHECKING:
     from ._array import FieldArray
+    from ._lookup import LookupTables
 
 
 class FieldArrayMeta(ArrayMeta):
@@ -26,45 +29,29 @@ class FieldArrayMeta(ArrayMeta):
     A metaclass that provides documented class properties for `FieldArray` subclasses.
     """
 
-    def __new__(mcs, name, bases, namespace, **kwargs):
-        return super().__new__(mcs, name, bases, namespace)
+    _calculation_caches = {}
 
     def __init__(cls, name, bases, namespace, **kwargs):
         super().__init__(name, bases, namespace, **kwargs)
-        cls._is_primitive_poly: bool = kwargs.get("is_primitive_poly", None)
+        cls._degree: int = kwargs.get("degree", 1)
+        cls._irreducible_poly_int: int = kwargs.get("irreducible_poly_int", 0)
+        cls._primitive_element: int = kwargs.get("primitive_element", 0)
+        cls._is_primitive_poly: bool | None = kwargs.get("is_primitive_poly")
+        cls._is_prime_field = cls._degree == 1
+        cls._prime_subfield = cls if cls._is_prime_field else kwargs["prime_subfield"]
+        cls._tables: LookupTables | None = None
 
-        if cls._degree == 1:
-            cls._is_prime_field = True
-            cls._prime_subfield = cls
-            cls._order_str = f"{cls._characteristic}"
-        else:
-            cls._is_prime_field = False
-            cls._prime_subfield = kwargs["prime_subfield"]  # Must be provided
-            cls._order_str = f"{cls._characteristic}^{cls._degree}"
+        # Prime fields are their own coefficient field. Bind their operations
+        # before constructing the polynomial, including during GF2 bootstrap.
+        if cls._order != 0:
+            _initialize_field_arithmetic(cls)
 
-        # Construct the irreducible polynomial from its integer representation
         cls._irreducible_poly = Poly(cls._irreducible_poly_int, field=cls._prime_subfield)
-
-        # Save string representations that will be used for display
-        cls._primitive_element_str = poly_to_str(integer_to_poly(int(cls._primitive_element), cls._characteristic))
-        cls._irreducible_poly_str = poly_to_str(integer_to_poly(cls._irreducible_poly_int, cls._characteristic))
-        cls._name = f"GF({cls._order_str})"
-        cls._long_name = f"GF({cls._order_str}, primitive_element={cls._primitive_element_str!r}, irreducible_poly={cls._irreducible_poly_str!r})"
+        _set_field_names(cls)
 
     def __hash__(cls):
         t = (cls.characteristic, cls.degree, cls._irreducible_poly_int, int(cls._primitive_element))
         return hash(t)
-
-    def __repr__(cls) -> str:
-        if cls.order == 0:
-            # This is not a runtime-created subclass, so return the base class name.
-            return f"<class 'galois.{cls.__name__}'>"
-
-        # When FieldArray instances are created they are added to the `galois._fields._factory` module with a name
-        # like `FieldArray_<p>_<primitive_element>` or `FieldArray_<p>_<m>_<primitive_element>_<irreducible_poly>`.
-        # This is visually unappealing. So here we override the repr() to be more succinct and indicate how the class
-        # was created. So galois._fields._factory.FieldArray_31_3 is converted to galois.GF(31).
-        return f"<class 'galois.{cls._long_name}'>"
 
     ###############################################################################
     # Class properties
@@ -147,7 +134,7 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(31).degree
                 galois.GF(7**5).degree
         """
-        return super().degree
+        return cls._degree
 
     @property
     def order(cls) -> int:
@@ -183,7 +170,7 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(31).irreducible_poly
                 galois.GF(7**5).irreducible_poly
         """
-        return super().irreducible_poly
+        return cls._irreducible_poly
 
     @property
     def is_primitive_poly(cls) -> bool:
@@ -269,7 +256,7 @@ class FieldArrayMeta(ArrayMeta):
         Order:
             22
         """
-        return super().units
+        return cls.Range(1, cls.order, step=1)
 
     @property
     def primitive_element(cls) -> FieldArray:
@@ -305,7 +292,7 @@ class FieldArrayMeta(ArrayMeta):
         Order:
             22
         """
-        return super().primitive_element
+        return cls(cls._primitive_element)
 
     @property
     def primitive_elements(cls) -> FieldArray:
@@ -526,7 +513,7 @@ class FieldArrayMeta(ArrayMeta):
                 assert galois.GF(31).is_prime_field
                 assert not galois.GF(7**5).is_prime_field
         """
-        return cls._degree == 1
+        return cls._is_prime_field
 
     @property
     def is_extension_field(cls) -> bool:
@@ -639,15 +626,16 @@ class FieldArrayMeta(ArrayMeta):
         return super().element_repr
 
     @property
-    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
         The current ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
+        The mode is `None` on abstract classes and during initialization until a mode is selected.
 
         Notes:
-            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
+            Fields of order 3 through $2^{20}$ inclusive use lookup tables by default.
 
             .. ipython:: python
 
@@ -682,13 +670,14 @@ class FieldArrayMeta(ArrayMeta):
     def ufunc_modes(cls) -> list[str]:
         """
         All supported ufunc compilation modes for this :class:`~galois.FieldArray` subclass.
+        Abstract classes report an empty list.
 
         Notes:
-            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields whose elements and arithmetic can fit within :attr:`numpy.int64` can be JIT compiled
-            to use either lookup tables or explicit calculation.
+            Except for :class:`~galois.GF2`, fields whose elements and arithmetic fit within :attr:`numpy.int64`
+            support both lookup tables and explicit calculation. :class:`~galois.GF2` uses explicit calculation.
 
             .. ipython:: python
 
@@ -712,15 +701,16 @@ class FieldArrayMeta(ArrayMeta):
         return super().ufunc_modes
 
     @property
-    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
         The default ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
+        Abstract classes report `None`.
 
         Notes:
-            The ufuncs may be recompiled with :meth:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
+            Fields of order 3 through $2^{20}$ inclusive use lookup tables by default.
 
             .. ipython:: python
 
@@ -750,3 +740,34 @@ class FieldArrayMeta(ArrayMeta):
             32
         """
         return super().default_ufunc_mode
+
+
+def _initialize_field_arithmetic(field: Type[FieldArray]) -> None:
+    """
+    Apply arithmetic constraints and bind operations for a concrete field.
+    """
+    # Odd-characteristic products must fit the int64 calculation loop. Binary
+    # extensions multiply bit polynomials, so only the storage bound applies.
+    if field.characteristic != 2 and (field.order - 1) ** 2 > np.iinfo(np.int64).max:
+        field._dtypes = [np.object_]
+
+    # Only explicit calculations are independent of the choice of generator.
+    key = (field.characteristic, field.degree, field._irreducible_poly_int)
+    field._calculate_kernel_cache = FieldArrayMeta._calculation_caches.setdefault(key, field._calculate_kernel_cache)
+    configure_arithmetic(field)
+    register_operations(field)
+
+
+def _set_field_names(field: Type[FieldArray]) -> None:
+    """
+    Format the defining parameters independently of the active element representation.
+    """
+    p = field.characteristic
+    field._order_str = str(p) if field.is_prime_field else f"{p}^{field.degree}"
+    field._primitive_element_str = poly_to_str(integer_to_poly(int(field._primitive_element), p))
+    field._irreducible_poly_str = poly_to_str(integer_to_poly(field._irreducible_poly_int, p))
+    field._name = f"GF({field._order_str})"
+    field._long_name = (
+        f"GF({field._order_str}, primitive_element={field._primitive_element_str!r}, "
+        f"irreducible_poly={field._irreducible_poly_str!r})"
+    )

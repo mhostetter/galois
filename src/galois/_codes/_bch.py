@@ -18,7 +18,7 @@ from .._helper import export, extend_docstring, verify_isinstance, verify_issubc
 from .._lfsr import berlekamp_massey_jit
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
-from .._polys._dense import evaluate_elementwise_jit, roots_jit
+from .._polys._dense import evaluate_elementwise_jit
 from ..typing import ArrayLike, ElementLike
 from ._cyclic import _CyclicCode
 
@@ -304,9 +304,8 @@ class BCH(_CyclicCode):
 
         return string
 
-    @extend_docstring(
-        _CyclicCode.encode,
-        {},
+    @extend_docstring(_CyclicCode.encode)
+    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
         r"""
         Examples:
             .. md-tab-set::
@@ -378,14 +377,11 @@ class BCH(_CyclicCode):
                     .. ipython:: python
 
                         p = bch.encode(m, output="parity"); p
-        """,
-    )
-    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
+        """
         return super().encode(message, output=output)
 
-    @extend_docstring(
-        _CyclicCode.detect,
-        {},
+    @extend_docstring(_CyclicCode.detect)
+    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
         r"""
         Examples:
             .. md-tab-set::
@@ -495,9 +491,7 @@ class BCH(_CyclicCode):
                         c[2, 0:bch.d - 1] ^= 1
                         c
                         bch.detect(c)
-        """,
-    )
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+        """
         return super().detect(codeword)
 
     @overload
@@ -518,9 +512,8 @@ class BCH(_CyclicCode):
         return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
-    @extend_docstring(
-        _CyclicCode.decode,
-        {},
+    @extend_docstring(_CyclicCode.decode)
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
         r"""
         In decoding, the syndrome vector $\mathbf{s}$ is computed by evaluating the received codeword
         $\mathbf{r}$ in the extension field $\mathrm{GF}(q^m)$ at the roots
@@ -713,9 +706,7 @@ class BCH(_CyclicCode):
 
                         d, e = bch.decode(c, erasures=erasures, return_errors=True); d, e
                         assert np.array_equal(d, m)
-        """,
-    )
-    def decode(self, codeword, erasures=None, output="message", return_errors=False):
+        """
         return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
     def _decode_codeword(
@@ -727,9 +718,8 @@ class BCH(_CyclicCode):
         return dec_codeword, n_errors
 
     @property
-    @extend_docstring(
-        _CyclicCode.field,
-        {},
+    @extend_docstring(_CyclicCode.field)
+    def field(self) -> Type[FieldArray]:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -747,9 +737,7 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.field
                 print(bch.field.properties)
-        """,
-    )
-    def field(self) -> Type[FieldArray]:
+        """
         return super().field
 
     @property
@@ -777,9 +765,8 @@ class BCH(_CyclicCode):
         return self._extension_field
 
     @property
-    @extend_docstring(
-        _CyclicCode.n,
-        {},
+    @extend_docstring(_CyclicCode.n)
+    def n(self) -> int:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -795,15 +782,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.n
-        """,
-    )
-    def n(self) -> int:
+        """
         return super().n
 
     @property
-    @extend_docstring(
-        _CyclicCode.k,
-        {},
+    @extend_docstring(_CyclicCode.k)
+    def k(self) -> int:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -819,15 +803,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.k
-        """,
-    )
-    def k(self) -> int:
+        """
         return super().k
 
     @property
-    @extend_docstring(
-        _CyclicCode.d,
-        {},
+    @extend_docstring(_CyclicCode.d)
+    def d(self) -> int:
         r"""
         Notes:
             The minimum distance of a BCH code may be greater than the design distance, i.e. $d_{min} \ge d$.
@@ -846,15 +827,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.d
-        """,
-    )
-    def d(self) -> int:
+        """
         return super().d
 
     @property
-    @extend_docstring(
-        _CyclicCode.t,
-        {},
+    @extend_docstring(_CyclicCode.t)
+    def t(self) -> int:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -870,15 +848,12 @@ class BCH(_CyclicCode):
 
                 bch = galois.BCH(26, 14, field=galois.GF(3)); bch
                 bch.t
-        """,
-    )
-    def t(self) -> int:
+        """
         return super().t
 
     @property
-    @extend_docstring(
-        _CyclicCode.generator_poly,
-        {},
+    @extend_docstring(_CyclicCode.generator_poly)
+    def generator_poly(self) -> Poly:
         r"""
         Examples:
             Construct a binary narrow-sense $\textrm{BCH}(15, 7)$ code with first consecutive root
@@ -903,15 +878,12 @@ class BCH(_CyclicCode):
                 bch.roots
                 # Evaluate the generator polynomial at its roots in GF(q^m)
                 bch.generator_poly(bch.roots, field=bch.extension_field)
-        """,
-    )
-    def generator_poly(self) -> Poly:
+        """
         return super().generator_poly
 
     @property
-    @extend_docstring(
-        _CyclicCode.parity_check_poly,
-        {},
+    @extend_docstring(_CyclicCode.parity_check_poly)
+    def parity_check_poly(self) -> Poly:
         r"""
         Examples:
             Construct a binary primitive $\textrm{BCH}(15, 7)$ code.
@@ -929,15 +901,12 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(13, 4, field=galois.GF(3)); bch
                 bch.parity_check_poly
                 bch.H
-        """,
-    )
-    def parity_check_poly(self) -> Poly:
+        """
         return super().parity_check_poly
 
     @property
-    @extend_docstring(
-        _CyclicCode.roots,
-        {},
+    @extend_docstring(_CyclicCode.roots)
+    def roots(self) -> FieldArray:
         r"""
         These are consecutive powers of $\alpha^c$, specifically $\alpha^c, \dots, \alpha^{c+d-2}$.
 
@@ -964,9 +933,7 @@ class BCH(_CyclicCode):
                 bch.generator_poly
                 # Evaluate the generator polynomial at its roots in GF(q^m)
                 bch.generator_poly(bch.roots, field=bch.extension_field)
-        """,
-    )
-    def roots(self) -> FieldArray:
+        """
         return super().roots
 
     @property
@@ -1037,9 +1004,8 @@ class BCH(_CyclicCode):
         return self._c
 
     @property
-    @extend_docstring(
-        _CyclicCode.G,
-        {},
+    @extend_docstring(_CyclicCode.G)
+    def G(self) -> FieldArray:
         r"""
         Examples:
             Construct a binary primitive $\textrm{BCH}(15, 7)$ code.
@@ -1061,15 +1027,12 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(13, 4, field=galois.GF(3), systematic=False); bch
                 bch.G
                 bch.generator_poly
-        """,
-    )
-    def G(self) -> FieldArray:
+        """
         return super().G
 
     @property
-    @extend_docstring(
-        _CyclicCode.H,
-        {},
+    @extend_docstring(_CyclicCode.H)
+    def H(self) -> FieldArray:
         r"""
         Examples:
             Construct a binary primitive $\textrm{BCH}(15, 7)$ code.
@@ -1087,9 +1050,7 @@ class BCH(_CyclicCode):
                 bch = galois.BCH(13, 4, field=galois.GF(3)); bch
                 bch.H
                 bch.parity_check_poly
-        """,
-    )
-    def H(self) -> FieldArray:
+        """
         return super().H
 
     @property
@@ -1148,9 +1109,8 @@ class BCH(_CyclicCode):
         return self._is_narrow_sense
 
     @property
-    @extend_docstring(
-        _CyclicCode.is_systematic,
-        {},
+    @extend_docstring(_CyclicCode.is_systematic)
+    def is_systematic(self) -> bool:
         r"""
         Examples:
             Construct a non-primitive $\textrm{BCH}(13, 4)$ systematic code over $\mathrm{GF}(3)$.
@@ -1169,9 +1129,7 @@ class BCH(_CyclicCode):
                 assert not bch.is_systematic
                 bch.G
                 bch.generator_poly
-        """,
-    )
-    def is_systematic(self) -> bool:
+        """
         return super().is_systematic
 
 
@@ -1234,21 +1192,15 @@ class bch_decode_jit(Function):
         super().__init__(field)
         self.extension_field = extension_field
 
-    @property
-    def key_1(self):
-        # Make the key in the cache lookup table specific to both the base field and extension field
-        return (
-            self.field.characteristic,
-            self.field.degree,
-            int(self.field.irreducible_poly),
-            self.extension_field.characteristic,
-            self.extension_field.degree,
-            int(self.extension_field.irreducible_poly),
-        )
+    def _cache_key(self, mode):
+        # The extension selects the execution mode. Base subtraction uses
+        # explicit arithmetic and therefore needs no base lookup tables.
+        return type(self), mode, self.extension_field
 
     def __call__(self, codeword, erasures, design_n, alpha, c, roots):
-        if self.extension_field.ufunc_mode != "python-calculate":
-            dec_codeword, n_errors = self.jit(
+        mode = self.extension_field.ufunc_mode
+        if mode != "python-calculate":
+            dec_codeword, n_errors = self.resolve(mode)(
                 codeword.astype(np.int64),
                 erasures.astype(np.bool_),
                 design_n,
@@ -1257,7 +1209,7 @@ class bch_decode_jit(Function):
                 roots.astype(np.int64),
             )
         else:
-            dec_codeword, n_errors = self.python(
+            dec_codeword, n_errors = self.resolve(mode)(
                 codeword.view(np.ndarray),
                 erasures.view(np.ndarray),
                 design_n,
@@ -1271,26 +1223,6 @@ class bch_decode_jit(Function):
 
         return dec_codeword, n_errors
 
-    def set_globals(self):
-        global SUBTRACT_BASE
-        global CHARACTERISTIC, ADD, SUBTRACT, MULTIPLY, RECIPROCAL, POWER
-        global CONVOLVE, POLY_ROOTS, POLY_EVALUATE, BERLEKAMP_MASSEY
-
-        # Base field operations
-        SUBTRACT_BASE = self.field._subtract.ufunc_call_only
-
-        # Extension field operations
-        CHARACTERISTIC = self.extension_field.characteristic
-        ADD = self.extension_field._add.ufunc_call_only
-        SUBTRACT = self.extension_field._subtract.ufunc_call_only
-        MULTIPLY = self.extension_field._multiply.ufunc_call_only
-        RECIPROCAL = self.extension_field._reciprocal.ufunc_call_only
-        POWER = self.extension_field._power.ufunc_call_only
-        CONVOLVE = self.extension_field._convolve.function
-        POLY_ROOTS = roots_jit(self.extension_field).function
-        POLY_EVALUATE = evaluate_elementwise_jit(self.extension_field).function
-        BERLEKAMP_MASSEY = berlekamp_massey_jit(self.extension_field).function
-
     # Return: (int64[:, :], int64[:])
     _SIGNATURE = nb_types.FunctionType(
         nb_types.Tuple((int64[:, :], int64[:]))(
@@ -1303,246 +1235,262 @@ class bch_decode_jit(Function):
         )
     )
 
-    @staticmethod
-    def implementation(codewords, erasures, design_n, alpha, c, roots):  # pragma: no cover
-        assert codewords.shape == erasures.shape
-        dtype = codewords.dtype
-        n_codewords = codewords.shape[0]  # The number of codewords
-        n = codewords.shape[1]  # The codeword size (could be less than the design n for shortened codes)
-        d = roots.size + 1  # The design distance
+    def _make_implementation(self, mode):
+        # Base field operations
+        base_mode = "python-calculate" if mode == "python-calculate" else "jit-calculate"
+        SUBTRACT_BASE = self.field._subtract.kernel.call_only(base_mode)
 
-        dec_codewords = codewords.copy()
-        n_errors = np.zeros(n_codewords, dtype=np.int64)
+        # Extension field operations
+        CHARACTERISTIC = self.extension_field.characteristic
+        SUBTRACT = self.extension_field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.extension_field._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.extension_field._reciprocal.kernel.call_only(mode)
+        POWER = self.extension_field._power.kernel.call_only(mode)
+        CONVOLVE = self.extension_field._convolve.resolve(mode)
+        POLY_EVALUATE = evaluate_elementwise_jit(self.extension_field).resolve(mode)
+        BERLEKAMP_MASSEY = berlekamp_massey_jit(self.extension_field).resolve(mode)
 
-        for ni in range(n_codewords):
-            # r is the received codeword over GF(q), but syndrome arithmetic is in GF(q^m).
-            # If q^m == q, then the same field object works. Otherwise, you embed r's
-            # symbols into GF(q^m).
-            received = codewords[ni, :][::-1]  # NOTE: Make ascending degrees
-            erasure_positions = np.where(erasures[ni, :][::-1])[0]  # NOTE: Make ascending degrees
-            u = erasure_positions.size  # The number of erasures
+        def implementation(codewords, erasures, design_n, alpha, c, roots):  # pragma: no cover
+            assert codewords.shape == erasures.shape
+            dtype = codewords.dtype
+            n_codewords = codewords.shape[0]  # The number of codewords
+            n = codewords.shape[1]  # The codeword size (could be less than the design n for shortened codes)
+            d = roots.size + 1  # The design distance
 
-            received[erasure_positions] = 0  # Erasures are treated as zeros in the received polynomial
+            dec_codewords = codewords.copy()
+            n_errors = np.zeros(n_codewords, dtype=np.int64)
 
-            if u > d - 1:
-                # Too many erasures to correct at all
-                n_errors[ni] = -1
-                continue
+            for ni in range(n_codewords):
+                # r is the received codeword over GF(q), but syndrome arithmetic is in GF(q^m).
+                # If q^m == q, then the same field object works. Otherwise, you embed r's
+                # symbols into GF(q^m).
+                received = codewords[ni, :][::-1]  # NOTE: Make ascending degrees
+                erasure_positions = np.where(erasures[ni, :][::-1])[0]  # NOTE: Make ascending degrees
+                u = erasure_positions.size  # The number of erasures
 
-            ###########################################################################
-            # 1. Compute syndromes S_ℓ = r(α^{c + ℓ}), ℓ = 0..d-2
-            ###########################################################################
-            # The syndrome polynomial is:
-            #    S(x) = S_0 + S_1 x + ... + S_{d-2} x^{d-2}
-            #
-            # Evaluate r(x) at α^{c + ℓ}:
-            #   S_ℓ = r(α^{c+ℓ})
-            syndrome = POLY_EVALUATE(received[::-1], roots)
-            # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
+                received[erasure_positions] = 0  # Erasures are treated as zeros in the received polynomial
 
-            if np.all(syndrome == 0) and u == 0:
-                # If the syndrome is all zeros and there are no erasures, then there are no errors
-                # print("Syndrome is zero and no erasures; no errors to correct.")
-                continue
-
-            ###########################################################################
-            # 2. Construct erasure locator polynomial Γ(x)
-            ###########################################################################
-            # Erasure positions are known: e_k ∈ {0, 1, ..., n-1}, k = 1..u.
-            # Define erasure locators:
-            #   Y_k = α^{e_k}
-            #
-            # The erasure locator polynomial is:
-            #   Γ(x) = ∏_{k=1}^u (1 - Y_k x)
-            #
-            # This is analogous to the error locator polynomial, but known a priori.
-            gamma = np.array([1], dtype=dtype)  # Start with Γ(x) = 1
-            for e_pos in erasure_positions:
-                Y_k = POWER(alpha, e_pos)  # The erasure locator Y_k = α^{e_k}
-                one_minus_Y_k_x = np.array([1, SUBTRACT(0, Y_k)], dtype=dtype)
-                gamma = CONVOLVE(gamma, one_minus_Y_k_x)
-
-            ###########################################################################
-            # 3. Form modified syndromes: S'(x) = Γ(x) * S(x) mod x^{d-1}
-            ###########################################################################
-            # The syndrome polynomial is:
-            #   S(x) = S_0 + S_1 x + ... + S_{d-2} x^{d-2}.
-            #
-            # Multiplying by Γ(x) gives:
-            #   S'(x) = Γ(x) S(x) (mod x^{d-1}).
-            #
-            # Coefficient-wise (convolution):
-            #   S'_ℓ = sum_{i=0}^ℓ Γ_i S_{ℓ - i},   for ℓ = 0..d-2
-            #
-            # This S' sequence incorporates the erasure information into the syndromes.
-            syndrome_prime = CONVOLVE(gamma, syndrome)  # Compute Γ(x) * S(x)
-            syndrome_prime = syndrome_prime[: d - 1]  # Reduce mod x^{d-1}
-
-            ###########################################################################
-            # 4. Run Berlekamp-Massey on {S'_u, ..., S'_{d-2}} to find Λ(x)
-            ###########################################################################
-            # We treat S'_ℓ as a linear recurrent sequence:
-            #   S'_ℓ + Λ_1 S'_{ℓ-1} + ... + Λ_v S'_{ℓ-v} = 0, for ℓ ≥ u.
-            #
-            # The shortest such recurrence defines the error-locator polynomial:
-            #   Λ(x) = 1 + Λ_1 x + ... + Λ_v x^v.
-            #
-            # This Λ(x) locates *errors only* (not erasures).
-            if u < d - 1:
-                # If u < d - 1, there are modified syndromes to run BM on
-                lambda_ = BERLEKAMP_MASSEY(syndrome_prime[u:])[::-1]
-                # NOTE: BERLEKAMP_MASSEY() returns the connection polynomial C(x) in degree-descending order
-            else:
-                # If u == d - 1, then there are no modified syndromes to run BM on
-                lambda_ = np.array([1], dtype=dtype)  # Λ(x) = 1
-            v = lambda_.size - 1  # The number of errors, which is the degree of the error-locator polynomial
-
-            # Check the error/erasure decoding bound: 2v + u <= d - 1
-            if 2 * v + u > d - 1:
-                n_errors[ni] = -1  # Too many errors + erasures to correct
-                continue
-
-            # If v == 0 and u > 0, we still have only erasures, which will be handled
-            # by Λ_total(x) = Γ(x) * 1 = Γ(x).
-
-            ###########################################################################
-            # 5. Form total locator polynomial Λ_total(x) = Γ(x) * Λ(x)
-            ###########################################################################
-            # Γ(x) locates erasures.
-            # Λ(x) locates errors.
-            #
-            # The combined locator polynomial is:
-            #   Λ_total(x) = Γ(x) Λ(x).
-            #   Λ_total(x) = Λ_total_0 + Λ_total_1 x + ... + Λ_total_L x^L.
-            #
-            # Its roots (in x) correspond to both erasures and errors.
-            lambda_total = CONVOLVE(gamma, lambda_)
-            L_total = lambda_total.size - 1  # Degree of Λ_total
-
-            ###########################################################################
-            # 6. Chien search: find all positions i where Λ_total(α^{-i}) = 0
-            ###########################################################################
-            # For each position i = 0..n-1, define:
-            #   X_i = α^i.
-            #
-            # The root test is:
-            #   Λ_total(X_i^{-1}) = 0.
-            #
-            # If this holds, then there is an error/erasure at position i.
-            error_positions = []  # Includes both true errors and erasures
-            error_locators_inv = []  # Store X_i^{-1} = α^{-i}
-            for i in range(design_n):
-                X_i_inv = POWER(alpha, -i)  # X_i^{-1} = α^{-i}
-                val = POLY_EVALUATE(lambda_total[::-1], np.array([X_i_inv], dtype=dtype))[0]
-                # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
-                if val == 0:
-                    if i >= n:
-                        # Root in shortened (zeroed) part. Treat as failure (too many errors)
-                        n_errors[ni] = -1
-                        continue
-                    error_positions.append(i)
-                    error_locators_inv.append(X_i_inv)
-            v_total = len(error_positions)  # Let v_total = number of roots = v + u (errors + erasures)
-
-            # Optional sanity check: v_total should be v + u
-            # (sometimes constraints, shortened codes, etc. require care here).
-            if v_total != v + u:
-                n_errors[ni] = -1
-                continue
-
-            ###########################################################################
-            # 7. Form modified evaluator polynomial Ω'(x)
-            ###########################################################################
-            # The *error-only* key equation with erasures is:
-            #   Λ(x) S'(x) ≡ Ω'(x)  (mod x^{d-1}),
-            #
-            # where:
-            #   Λ(x) = error-only locator polynomial,
-            #   S'(x) = modified syndrome polynomial,
-            #   Ω'(x) = modified evaluator polynomial.
-            #
-            # So we can compute:
-            #   Ω'(x) = (Λ(x) * S'(x)) mod x^{d-1}.
-            #
-            # In coefficient form, we multiply polynomials and truncate.
-            omega_prime = CONVOLVE(lambda_, syndrome_prime)  # Λ(x) * S'(x)
-            omega_prime = omega_prime[: d - 1]  # Take mod x^{d-1}
-
-            ###########################################################################
-            # 8. Compute derivative Λ_total'(x) for Forney's formula
-            ###########################################################################
-            # The formal derivative of
-            #   Λ_total(x) = sum_{j=0}^{L_total} Λ_total_j x^j
-            #   Λ_total(x) = Λ_total_0 + Λ_total_1 x + Λ_total_2 x^2 + ...
-            # is
-            #   Λ_total'(x) = sum_{j=1}^{L_total} j * Λ_total_j x^{j-1}
-            #   Λ_total'(x) = Λ_total_1 + 2*Λ_total_2 x + 3*Λ_total_3 x^2 + ...
-            #
-            # Over GF(q^m), the scalar j is taken modulo the field characteristic p.
-            lambda_total_prime = np.zeros(L_total, dtype=dtype)
-            for j in range(1, L_total + 1):
-                degree = j - 1  # The degree of x in the derivative
-                lambda_total_prime[degree] = MULTIPLY(j % CHARACTERISTIC, lambda_total[j])  # Scalar multiplication
-
-            ###########################################################################
-            # 9. Use generalized Forney formula to compute error values E_j
-            ###########################################################################
-            # For each locator X_j = α^{i_j}, with root at X_j^{-1}, the error magnitude
-            # in the error+erasure setting is:
-            #
-            #   E_j = - [ Ω'(X_j^{-1}) / Λ_total'(X_j^{-1}) ] * X_j^{1-c}
-            #
-            # where:
-            #   X_j = α^{i_j}  (the locator),
-            #   X_j^{-1} is the argument to the polynomials,
-            #   c is the BCH starting exponent (narrow-sense: c = 1).
-            #
-            # So, for each error/erasure location i = error_positions[j]:
-            #   X_j = α^{i},
-            #   x_inv = X_j^{-1},
-            #   numerator     = Ω'(x_inv),
-            #   denominator   = Λ_total'(x_inv),
-            #   E_j = - numerator * (denominator)^{-1} * X_j^{1-c}.
-            error_values = []
-            for X_j_inv in error_locators_inv:
-                # numerator = Ω'(X_j^{-1})
-                numerator = POLY_EVALUATE(omega_prime[::-1], np.array([X_j_inv], dtype=dtype))[0]
-                # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
-
-                # denominator = Λ_total'(X_j^{-1})
-                denominator = POLY_EVALUATE(lambda_total_prime[::-1], np.array([X_j_inv], dtype=dtype))[0]
-                # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
-
-                if denominator == 0:
-                    # This can indicate a decoding failure or multiple root issues
+                if u > d - 1:
+                    # Too many erasures to correct at all
                     n_errors[ni] = -1
                     continue
-                    # raise ZeroDivisionError("Denominator zero in Forney's formula.")
 
-                # Compute E_j = - Ω'(X_j^{-1}) * (Λ_total'(X_j^{-1}))^{-1} * X_j^{-c}
-                E_j = MULTIPLY(numerator, RECIPROCAL(denominator))
-                E_j = MULTIPLY(E_j, POWER(X_j_inv, c - 1))  # X_j^{1-c} = (X_j^{-1})^{c-1}
-                E_j = SUBTRACT(0, E_j)  # Negate
-                error_values.append(E_j)
+                ###########################################################################
+                # 1. Compute syndromes S_ℓ = r(α^{c + ℓ}), ℓ = 0..d-2
+                ###########################################################################
+                # The syndrome polynomial is:
+                #    S(x) = S_0 + S_1 x + ... + S_{d-2} x^{d-2}
+                #
+                # Evaluate r(x) at α^{c + ℓ}:
+                #   S_ℓ = r(α^{c+ℓ})
+                syndrome = POLY_EVALUATE(received[::-1], roots)
+                # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
 
-            ###########################################################################
-            # 10. Correct the received word at all error/erasure positions
-            ###########################################################################
-            # Let r_i be the received symbol at position i. Then:
-            #
-            #   c_hat_i = r_i - E_j   at error/erasure locations i = i_j.
-            #
-            # Note: for erasures, r_i is "unknown", but you can treat it as a variable
-            # that is replaced entirely by -E_j if r_i was temporarily set to zero.
-            codeword = received.copy()  # Make a copy so we don't overwrite the input r
-            for i in range(len(error_positions)):
-                pos = error_positions[i]
-                E_j = error_values[i]
-                # In GF(q), subtraction is the same as addition with the negative.
-                # c_hat[pos] = r[pos] - E_j
-                codeword[pos] = SUBTRACT_BASE(codeword[pos], E_j)
+                if np.all(syndrome == 0) and u == 0:
+                    # If the syndrome is all zeros and there are no erasures, then there are no errors
+                    # print("Syndrome is zero and no erasures; no errors to correct.")
+                    continue
 
-            dec_codewords[ni, :] = codeword[::-1]  # NOTE: Convert back to descending degrees
-            n_errors[ni] = v  # The number of corrected errors
+                ###########################################################################
+                # 2. Construct erasure locator polynomial Γ(x)
+                ###########################################################################
+                # Erasure positions are known: e_k ∈ {0, 1, ..., n-1}, k = 1..u.
+                # Define erasure locators:
+                #   Y_k = α^{e_k}
+                #
+                # The erasure locator polynomial is:
+                #   Γ(x) = ∏_{k=1}^u (1 - Y_k x)
+                #
+                # This is analogous to the error locator polynomial, but known a priori.
+                gamma = np.array([1], dtype=dtype)  # Start with Γ(x) = 1
+                for e_pos in erasure_positions:
+                    Y_k = POWER(alpha, e_pos)  # The erasure locator Y_k = α^{e_k}
+                    one_minus_Y_k_x = np.array([1, SUBTRACT(0, Y_k)], dtype=dtype)
+                    gamma = CONVOLVE(gamma, one_minus_Y_k_x)
 
-        return dec_codewords, n_errors
+                ###########################################################################
+                # 3. Form modified syndromes: S'(x) = Γ(x) * S(x) mod x^{d-1}
+                ###########################################################################
+                # The syndrome polynomial is:
+                #   S(x) = S_0 + S_1 x + ... + S_{d-2} x^{d-2}.
+                #
+                # Multiplying by Γ(x) gives:
+                #   S'(x) = Γ(x) S(x) (mod x^{d-1}).
+                #
+                # Coefficient-wise (convolution):
+                #   S'_ℓ = sum_{i=0}^ℓ Γ_i S_{ℓ - i},   for ℓ = 0..d-2
+                #
+                # This S' sequence incorporates the erasure information into the syndromes.
+                syndrome_prime = CONVOLVE(gamma, syndrome)  # Compute Γ(x) * S(x)
+                syndrome_prime = syndrome_prime[: d - 1]  # Reduce mod x^{d-1}
+
+                ###########################################################################
+                # 4. Run Berlekamp-Massey on {S'_u, ..., S'_{d-2}} to find Λ(x)
+                ###########################################################################
+                # We treat S'_ℓ as a linear recurrent sequence:
+                #   S'_ℓ + Λ_1 S'_{ℓ-1} + ... + Λ_v S'_{ℓ-v} = 0, for ℓ ≥ u.
+                #
+                # The shortest such recurrence defines the error-locator polynomial:
+                #   Λ(x) = 1 + Λ_1 x + ... + Λ_v x^v.
+                #
+                # This Λ(x) locates *errors only* (not erasures).
+                if u < d - 1:
+                    # If u < d - 1, there are modified syndromes to run BM on
+                    lambda_ = BERLEKAMP_MASSEY(syndrome_prime[u:])[::-1]
+                    # NOTE: BERLEKAMP_MASSEY() returns the connection polynomial C(x) in degree-descending order
+                else:
+                    # If u == d - 1, then there are no modified syndromes to run BM on
+                    lambda_ = np.array([1], dtype=dtype)  # Λ(x) = 1
+                v = lambda_.size - 1  # The number of errors, which is the degree of the error-locator polynomial
+
+                # Check the error/erasure decoding bound: 2v + u <= d - 1
+                if 2 * v + u > d - 1:
+                    n_errors[ni] = -1  # Too many errors + erasures to correct
+                    continue
+
+                # If v == 0 and u > 0, we still have only erasures, which will be handled
+                # by Λ_total(x) = Γ(x) * 1 = Γ(x).
+
+                ###########################################################################
+                # 5. Form total locator polynomial Λ_total(x) = Γ(x) * Λ(x)
+                ###########################################################################
+                # Γ(x) locates erasures.
+                # Λ(x) locates errors.
+                #
+                # The combined locator polynomial is:
+                #   Λ_total(x) = Γ(x) Λ(x).
+                #   Λ_total(x) = Λ_total_0 + Λ_total_1 x + ... + Λ_total_L x^L.
+                #
+                # Its roots (in x) correspond to both erasures and errors.
+                lambda_total = CONVOLVE(gamma, lambda_)
+                L_total = lambda_total.size - 1  # Degree of Λ_total
+
+                ###########################################################################
+                # 6. Chien search: find all positions i where Λ_total(α^{-i}) = 0
+                ###########################################################################
+                # For each position i = 0..n-1, define:
+                #   X_i = α^i.
+                #
+                # The root test is:
+                #   Λ_total(X_i^{-1}) = 0.
+                #
+                # If this holds, then there is an error/erasure at position i.
+                error_positions = []  # Includes both true errors and erasures
+                error_locators_inv = []  # Store X_i^{-1} = α^{-i}
+                for i in range(design_n):
+                    X_i_inv = POWER(alpha, -i)  # X_i^{-1} = α^{-i}
+                    val = POLY_EVALUATE(lambda_total[::-1], np.array([X_i_inv], dtype=dtype))[0]
+                    # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
+                    if val == 0:
+                        if i >= n:
+                            # Root in shortened (zeroed) part. Treat as failure (too many errors)
+                            n_errors[ni] = -1
+                            continue
+                        error_positions.append(i)
+                        error_locators_inv.append(X_i_inv)
+                v_total = len(error_positions)  # Let v_total = number of roots = v + u (errors + erasures)
+
+                # Optional sanity check: v_total should be v + u
+                # (sometimes constraints, shortened codes, etc. require care here).
+                if v_total != v + u:
+                    n_errors[ni] = -1
+                    continue
+
+                ###########################################################################
+                # 7. Form modified evaluator polynomial Ω'(x)
+                ###########################################################################
+                # The *error-only* key equation with erasures is:
+                #   Λ(x) S'(x) ≡ Ω'(x)  (mod x^{d-1}),
+                #
+                # where:
+                #   Λ(x) = error-only locator polynomial,
+                #   S'(x) = modified syndrome polynomial,
+                #   Ω'(x) = modified evaluator polynomial.
+                #
+                # So we can compute:
+                #   Ω'(x) = (Λ(x) * S'(x)) mod x^{d-1}.
+                #
+                # In coefficient form, we multiply polynomials and truncate.
+                omega_prime = CONVOLVE(lambda_, syndrome_prime)  # Λ(x) * S'(x)
+                omega_prime = omega_prime[: d - 1]  # Take mod x^{d-1}
+
+                ###########################################################################
+                # 8. Compute derivative Λ_total'(x) for Forney's formula
+                ###########################################################################
+                # The formal derivative of
+                #   Λ_total(x) = sum_{j=0}^{L_total} Λ_total_j x^j
+                #   Λ_total(x) = Λ_total_0 + Λ_total_1 x + Λ_total_2 x^2 + ...
+                # is
+                #   Λ_total'(x) = sum_{j=1}^{L_total} j * Λ_total_j x^{j-1}
+                #   Λ_total'(x) = Λ_total_1 + 2*Λ_total_2 x + 3*Λ_total_3 x^2 + ...
+                #
+                # Over GF(q^m), the scalar j is taken modulo the field characteristic p.
+                lambda_total_prime = np.zeros(L_total, dtype=dtype)
+                for j in range(1, L_total + 1):
+                    degree = j - 1  # The degree of x in the derivative
+                    lambda_total_prime[degree] = MULTIPLY(j % CHARACTERISTIC, lambda_total[j])  # Scalar multiplication
+
+                ###########################################################################
+                # 9. Use generalized Forney formula to compute error values E_j
+                ###########################################################################
+                # For each locator X_j = α^{i_j}, with root at X_j^{-1}, the error magnitude
+                # in the error+erasure setting is:
+                #
+                #   E_j = - [ Ω'(X_j^{-1}) / Λ_total'(X_j^{-1}) ] * X_j^{1-c}
+                #
+                # where:
+                #   X_j = α^{i_j}  (the locator),
+                #   X_j^{-1} is the argument to the polynomials,
+                #   c is the BCH starting exponent (narrow-sense: c = 1).
+                #
+                # So, for each error/erasure location i = error_positions[j]:
+                #   X_j = α^{i},
+                #   x_inv = X_j^{-1},
+                #   numerator     = Ω'(x_inv),
+                #   denominator   = Λ_total'(x_inv),
+                #   E_j = - numerator * (denominator)^{-1} * X_j^{1-c}.
+                error_values = []
+                for X_j_inv in error_locators_inv:
+                    # numerator = Ω'(X_j^{-1})
+                    numerator = POLY_EVALUATE(omega_prime[::-1], np.array([X_j_inv], dtype=dtype))[0]
+                    # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
+
+                    # denominator = Λ_total'(X_j^{-1})
+                    denominator = POLY_EVALUATE(lambda_total_prime[::-1], np.array([X_j_inv], dtype=dtype))[0]
+                    # NOTE: POLY_EVALUATE() expects the polynomial coefficients in descending order
+
+                    if denominator == 0:
+                        # This can indicate a decoding failure or multiple root issues
+                        n_errors[ni] = -1
+                        continue
+                        # raise ZeroDivisionError("Denominator zero in Forney's formula.")
+
+                    # Compute E_j = - Ω'(X_j^{-1}) * (Λ_total'(X_j^{-1}))^{-1} * X_j^{-c}
+                    E_j = MULTIPLY(numerator, RECIPROCAL(denominator))
+                    E_j = MULTIPLY(E_j, POWER(X_j_inv, c - 1))  # X_j^{1-c} = (X_j^{-1})^{c-1}
+                    E_j = SUBTRACT(0, E_j)  # Negate
+                    error_values.append(E_j)
+
+                ###########################################################################
+                # 10. Correct the received word at all error/erasure positions
+                ###########################################################################
+                # Let r_i be the received symbol at position i. Then:
+                #
+                #   c_hat_i = r_i - E_j   at error/erasure locations i = i_j.
+                #
+                # Note: for erasures, r_i is "unknown", but you can treat it as a variable
+                # that is replaced entirely by -E_j if r_i was temporarily set to zero.
+                codeword = received.copy()  # Make a copy so we don't overwrite the input r
+                for i in range(len(error_positions)):
+                    pos = error_positions[i]
+                    E_j = error_values[i]
+                    # In GF(q), subtraction is the same as addition with the negative.
+                    # c_hat[pos] = r[pos] - E_j
+                    codeword[pos] = SUBTRACT_BASE(codeword[pos], E_j)
+
+                dec_codewords[ni, :] = codeword[::-1]  # NOTE: Convert back to descending degrees
+                n_errors[ni] = v  # The number of corrected errors
+
+            return dec_codewords, n_errors
+
+        return implementation

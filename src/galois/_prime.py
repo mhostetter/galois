@@ -336,6 +336,7 @@ MERSENNE_EXPONENTS = [
     74207281,  # Found Jan 07, 2016 by Curtis Cooper
     77232917,  # Found Dec 26, 2017 by Jon Pace
     82589933,  # Found Dec 07, 2018 by Patrick Laroche
+    136279841,  # Found Oct 12, 2024 by Luke Durant
 ]
 
 
@@ -600,7 +601,7 @@ def miller_rabin_primality_test(n: int, a: int = 2, rounds: int = 1) -> bool:
     assert 2**s * r == n - 1
 
     initial_a = a
-    bases = (p for p in PRIMES if p != initial_a)
+    bases = (p for p in PRIMES if p not in (initial_a, n))
 
     for _ in range(rounds):
         y = pow(a, r, n)

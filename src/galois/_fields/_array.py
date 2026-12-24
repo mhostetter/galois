@@ -11,13 +11,16 @@ from typing import Generator
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _linalg
+from .._domains import Array, _function, _linalg
+from .._domains._kernel import ScalarKernel
+from .._domains._ufunc import ScalarUFunc, UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
 from .._math import egcd
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
+from . import _lookup
 from ._meta import FieldArrayMeta
 
 # from ._normal_element import is_normal_element
@@ -69,6 +72,27 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     Group:
         galois-fields
     """
+
+    _zero_inverse_error = "Cannot compute the multiplicative inverse of 0 in a Galois field."
+    # Domain-bound operations used by NumPy and composite kernels.
+    _add: ScalarUFunc
+    _negative: ScalarUFunc
+    _subtract: ScalarUFunc
+    _multiply: ScalarUFunc
+    _reciprocal: ScalarUFunc
+    _divide: ScalarUFunc
+    _power: ScalarUFunc
+    _log: ScalarUFunc
+    _sqrt: UFunc
+
+    _divmod: UFunc
+    _remainder: UFunc
+    _square: UFunc
+    _matmul: UFunc
+    _convolve: _function.convolve_jit
+    _fft: _function.fft_jit
+    _ifft: _function.ifft_jit
+    _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
         cls,
@@ -256,39 +280,38 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     ###############################################################################
 
     @classmethod
-    @extend_docstring(
-        Array.Zeros,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Zeros, DOCSTRING_MAP)
+    def Zeros(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
         """
         Examples:
             .. ipython:: python
 
                 GF = galois.GF(31)
                 GF.Zeros((2, 5))
-        """,
-    )
-    def Zeros(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
+        """
         return super().Zeros(shape, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Ones,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Ones, DOCSTRING_MAP)
+    def Ones(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
         """
         Examples:
             .. ipython:: python
 
                 GF = galois.GF(31)
                 GF.Ones((2, 5))
-        """,
-    )
-    def Ones(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
+        """
         return super().Ones(shape, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Range,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Range, DOCSTRING_MAP)
+    def Range(
+        cls,
+        start: ElementLike,
+        stop: ElementLike,
+        step: int = 1,
+        dtype: DTypeLike | None = None,
+    ) -> Self:
         """
         Examples:
             For prime fields, the increment is simply a finite field element, since all elements are integers.
@@ -307,21 +330,19 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 GF = galois.GF(3**3)
                 GF.Range(10, 20)
                 GF.Range(10, 20, 2)
-        """,
-    )
-    def Range(
-        cls,
-        start: ElementLike,
-        stop: ElementLike,
-        step: int = 1,
-        dtype: DTypeLike | None = None,
-    ) -> Self:
+        """
         return super().Range(start, stop, step=step, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Random,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Random, DOCSTRING_MAP)
+    def Random(
+        cls,
+        shape: ShapeLike = (),
+        low: ElementLike = 0,
+        high: ElementLike | None = None,
+        seed: int | np.random.Generator | None = None,
+        dtype: DTypeLike | None = None,
+    ) -> Self:
         """
         Examples:
             Generate a random matrix with an unpredictable seed.
@@ -345,31 +366,19 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                 rng = np.random.default_rng(123456789)
                 GF.Random(10, seed=rng)
                 GF.Random(10, seed=rng)
-        """,
-    )
-    def Random(
-        cls,
-        shape: ShapeLike = (),
-        low: ElementLike = 0,
-        high: ElementLike | None = None,
-        seed: int | np.random.Generator | None = None,
-        dtype: DTypeLike | None = None,
-    ) -> Self:
+        """
         return super().Random(shape=shape, low=low, high=high, seed=seed, dtype=dtype)
 
     @classmethod
-    @extend_docstring(
-        Array.Identity,
-        DOCSTRING_MAP,
+    @extend_docstring(Array.Identity, DOCSTRING_MAP)
+    def Identity(cls, size: int, dtype: DTypeLike | None = None) -> Self:
         """
         Examples:
             .. ipython:: python
 
                 GF = galois.GF(31)
                 GF.Identity(4)
-        """,
-    )
-    def Identity(cls, size: int, dtype: DTypeLike | None = None) -> Self:
+        """
         return super().Identity(size, dtype=dtype)
 
     @classmethod
@@ -831,16 +840,16 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     @classmethod
     def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]):
         """
-        Recompile the just-in-time compiled ufuncs for a new calculation mode.
+        Select the arithmetic mode for all arrays of this class.
 
         This function updates :attr:`ufunc_mode`.
 
         Arguments:
             mode: The ufunc calculation mode.
 
-                - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
-                  for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :attr:`numpy.int64`.
+                - `"auto"`: Uses `"python-calculate"` for object storage and `"jit-calculate"` for
+                  :class:`~galois.GF2`. Other fields use `"jit-lookup"` for orders up to and including $2^{20}$
+                  and `"jit-calculate"` for larger orders.
                 - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
                   efficient computation. In the few cases where explicit calculation is faster than table lookup,
                   explicit calculation is used.
@@ -852,6 +861,15 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
                   with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
                   field, enabling the code to run without Numba JIT compilation.
 
+        Notes:
+            The mode is shared by all arrays of this class, including those in other threads.
+            Changing it affects subsequent operations. A resolved kernel retains its implementation
+            and dependencies, but separate operations may observe different modes. Callers must
+            synchronize concurrent writes to shared arrays.
+
+            Kernels may be built on first use. Switching modes can reuse previously built kernels,
+            and cached kernels and lookup tables may remain in memory after a switch.
+
         Group:
             Arithmetic compilation
 
@@ -859,6 +877,14 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             33
         """
         return super().compile(mode)
+
+    @classmethod
+    def _prepare_ufunc_mode(cls, mode):
+        """
+        Publish a complete, validated set of tables on first use of lookup mode.
+        """
+        if mode == "jit-lookup" and cls._tables is None:
+            cls._tables = _lookup.build_lookup_tables(cls)
 
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
@@ -1386,7 +1412,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             # Start with the group order and remove each prime factor as often as possible.
             # This avoids constructing a potentially huge array of powers for every divisor.
             primes, multiplicities = factors(field.order - 1)
-            power = field._positive_power.ufunc_call_only
+            power = field._positive_power.call_only(field.ufunc_mode)
             order = np.empty(x.shape, dtype=object)
             for i, a in enumerate(x.view(np.ndarray).flat):
                 n = field.order - 1
@@ -1477,7 +1503,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             eye: The location of the identity matrix $\mathbf{I}$, either on the left or the right.
 
         Returns:
-            The reduced row echelon form of the input matrix.
+            An array of the same shape with each matrix in reduced row echelon form. For a stack of matrices,
+            the last two axes are the matrix dimensions.
 
         Notes:
             The elementary row operations in Gaussian elimination are:
@@ -1516,19 +1543,18 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         verify_literal(eye, ["left", "right"])
 
-        if eye == "left":
-            A = self
-            A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
-        else:
-            A = self[::-1, ::-1]
-            A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
-            A_rre = A_rre[::-1, ::-1]
+        A = self[..., ::-1, ::-1] if eye == "right" and self.ndim >= 2 else self
+        A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
+        if eye == "right":
+            A_rre = A_rre[..., ::-1, ::-1]
 
         return A_rre
 
     def lu_decompose(self) -> tuple[Self, Self]:
         r"""
         Decomposes the input array into the product of lower and upper triangular matrices.
+
+        For a stack of matrices, each matrix on the last two axes is decomposed independently.
 
         Returns:
             - The lower triangular matrix.
@@ -1562,6 +1588,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     def plu_decompose(self) -> tuple[Self, Self, Self]:
         r"""
         Decomposes the input array into the product of lower and upper triangular matrices using partial pivoting.
+
+        For a stack of matrices, each matrix on the last two axes is decomposed independently.
 
         Returns:
             - The column permutation matrix.
@@ -2295,7 +2323,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         kwargs = {}
         inputs = [x, cls.primitive_element]
         inputs, kwargs = cls._log._view_inputs_as_ndarray(inputs, kwargs)
-        output = cls._log.ufunc(*inputs, **kwargs)
+        output = cls._log.kernel.resolve(cls.ufunc_mode)(*inputs, **kwargs)
 
         if np.isscalar(output):
             output = int(output)
@@ -2448,7 +2476,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         elif element == cls.primitive_element:
             s = "α"
         else:
-            power = cls._log.ufunc(element, cls._primitive_element)
+            power = cls._log.kernel.resolve(cls.ufunc_mode)(element, cls._primitive_element)
             s = f"α^{power}"
 
         if cls._element_fixed_width:
@@ -2572,7 +2600,7 @@ def _minimal_poly_binary(a: FieldArray) -> Poly:
     pivots = {}
     power = 1
     element = int(a)
-    multiply = type(a)._multiply.ufunc_call_only
+    multiply = type(a)._multiply.kernel.call_only(type(a).ufunc_mode)
     for degree in range(type(a).degree + 1):
         value = power
         polynomial = 1 << degree

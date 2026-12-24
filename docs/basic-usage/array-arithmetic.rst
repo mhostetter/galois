@@ -187,12 +187,64 @@ Expand any section for more details.
         z = y.log(beta); z
         beta ** z == y
 
+Ufunc keyword arguments
+-----------------------
+
+The following options apply to the arithmetic ufuncs overridden by :mod:`galois`. Each operation supports
+only the methods that make sense for its operands. For example, you can reduce with `np.add` but not with
+`np.square`. Other NumPy operations, such as comparisons, retain their own keyword rules.
+
+.. list-table::
+    :header-rows: 1
+    :widths: 30 70
+
+    * - Method
+      - Supported options
+    * - Elementwise call and `outer`
+      - `out`, `where`, `dtype=None`, and the call options below
+    * - `reduce`
+      - `axis`, `out`, `keepdims`, `initial`, `where`, `dtype=None`
+    * - `accumulate` and `reduceat`
+      - `axis`, `out`, `dtype=None`
+    * - `at`
+      - Positional arguments only. Updates the input in place and returns `None`.
+    * - `np.matmul`
+      - `out`, a valid field storage `dtype` or `None`, and the call options below.
+        Only the standard trailing matrix axes are supported. There is no `where` mask.
+
+**Call options.** Calls and `outer` accept `order="K"`, `subok=True`, and `signature=None` (alias `sig`).
+NumPy may reject combinations such as `signature` and `dtype` before dispatch. Explicit `casting="same_kind"`
+checks field inputs and outputs against the result storage type. Omitting `casting` permits field-compatible
+storage conversions in elementwise arithmetic. Matrix products default to same-kind output conversion.
+Even with `casting="unsafe"`, the destination must be able to hold the full result range.
+
+**Storage.** Choose a storage dtype when creating a field array or supplying an output buffer. Elementwise
+arithmetic and reductions reject explicit non-`None` dtypes, including `np.int64`. The internal loop may
+use 64-bit integers or Python objects depending on the compilation mode. That choice does not change the
+field or select the result storage type.
+
+**Outputs and masks.** Use a writable array from the same field or a compatible NumPy integer or object
+array. The operation returns the supplied buffer. `np.log` returns integers and requires an ordinary array.
+For `np.divmod`, pass a pair such as `out=(quotient, None)` to allocate just the remainder.
+A broadcastable boolean `where` mask skips arithmetic at false positions. Elementwise calls and `outer`
+leave those positions unchanged in a supplied buffer and fill them with zero in a new one.
+
+.. ipython:: python
+
+    out = GF.Ones(4)
+    np.divide(x, GF([1, 0, 1, 0]), where=[True, False, True, False], out=out)
+    np.add.reduce(x, where=[True, False, True, False], initial=0)
+
+For masked reductions, supply an `initial` field element when the loop has no identity. Some loops
+can reduce only one axis at a time. Unsupported requests such as `order="F"`, `subok=False`,
+`casting="safe"`, explicit loop signatures, and `extobj` raise an exception before any output is written.
+
 Ufunc methods
 -------------
 
 :class:`~galois.FieldArray` instances support `NumPy ufunc methods
 <https://numpy.org/devdocs/reference/ufuncs.html#methods>`_. Ufunc methods allow a user to apply a NumPy ufunc in a
-unique way across the target array. All arithmetic ufuncs are supported.
+unique way across the target array.
 
 Expand any section for more details.
 
@@ -445,6 +497,23 @@ Expand any section for more details.
         b = GF([15, 11, 6, 29]); b
         x = np.linalg.solve(A, b)
         assert np.array_equal(A @ x, b)
+
+.. example:: Solve a stack of systems with a shared right-hand side
+    :collapsible:
+
+    The last two axes hold each matrix. Leading axes broadcast across systems.
+    Give the column matrix a leading axis of length one to share it on both NumPy 1.x and 2.x.
+    NumPy 2.x also accepts a single one-dimensional vector for the whole stack.
+
+    .. ipython:: python
+
+        GF = galois.GF(7)
+        A = GF([[[1, 2], [0, 1]], [[0, 1], [1, 2]]])
+        B = GF([[[1], [3]]])
+        X = np.linalg.solve(A, B); X
+        assert np.all(A @ X == B)
+        np.linalg.det(A)
+        np.linalg.matrix_rank(A)
 
 .. example:: Matrix inverse: `np.linalg.inv(A)`
     :collapsible:

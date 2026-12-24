@@ -8,7 +8,7 @@ import abc
 import contextlib
 import random
 from contextvars import ContextVar
-from typing import Generator
+from typing import TYPE_CHECKING, Callable, Generator
 
 import numpy as np
 import numpy.typing as npt
@@ -16,28 +16,207 @@ from typing_extensions import Literal, Self
 
 from .._helper import export, verify_isinstance, verify_literal
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
-from ._function import FunctionMixin
-from ._linalg import LinalgFunctionMixin
-from ._lookup import UFuncMixin
+from . import _operations
+from ._dispatch import synchronized_build
 from ._meta import ArrayMeta
+from ._ufunc import UFunc
+
+if TYPE_CHECKING:
+    from ._function import Function
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
 
 
 @export
-class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclass=ArrayMeta):
+class Array(np.ndarray, metaclass=ArrayMeta):
     r"""
-    An abstract :class:`~numpy.ndarray` subclass over a Galois field or Galois ring.
+    An abstract :class:`~numpy.ndarray` subclass over a mathematical domain.
 
     .. abstract::
 
         :class:`~galois.Array` is an abstract base class for :class:`~galois.FieldArray` and cannot be
-        instantiated directly.
+        instantiated directly. For field-specific properties, see :attr:`~galois.FieldArray.degree`,
+        :attr:`~galois.FieldArray.irreducible_poly`, :attr:`~galois.FieldArray.primitive_element`, and
+        :attr:`~galois.FieldArray.units`.
+
+    Both NumPy protocols dispatch through operations registered by each concrete domain.
+    Operations resolve cached kernels for the selected arithmetic mode. Unregistered operations
+    delegate to NumPy only when permitted by the shared operation policy.
 
     Group:
         arrays
     """
+
+    _native: UFunc
+    _ufuncs: dict[np.ufunc, UFunc]
+    _functions: dict[Callable, Function]
+
+    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
+        """
+        Dispatch registered domain ufuncs and delegate native operations to NumPy.
+        """
+        domain = type(self)
+
+        dispatcher = domain._ufuncs.get(ufunc)
+        if dispatcher is not None:
+            # The second input to at/reduceat contains indices, not operands.
+            operands = range(len(inputs))
+            if method in ("at", "reduceat"):
+                operands = (0, 2) if len(inputs) == 3 else (0,)
+            meta = {
+                "operands": operands,
+                "non_domain_operands": [i for i in operands if not isinstance(inputs[i], domain)],
+                "dtype": self.dtype,
+                "mode": domain.ufunc_mode,
+            }
+            # Let other array implementations negotiate before applying domain rules.
+            for i in meta["non_domain_operands"]:
+                if type(inputs[i]) is not int and _has_foreign_ufunc(inputs[i]):
+                    return NotImplemented
+            if kwargs:
+                outputs = kwargs.get("out", ())
+                for out in outputs:
+                    if type(out) is not domain and _has_foreign_ufunc(out):
+                        return NotImplemented
+                if "where" in kwargs:
+                    mask = kwargs["where"]
+                    if type(mask) is not np.ndarray and _has_foreign_ufunc(mask):
+                        return NotImplemented
+                # A lone out is validated below for every method except at.
+                if not outputs or len(kwargs) > 1 or method == "at":
+                    dispatcher._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
+                if outputs:
+                    dispatcher._validate_outputs(ufunc, outputs, inputs, meta)
+                    meta["out"] = outputs[0]
+
+            # Domain storage conversions are independent of the internal loop's casting rule.
+            if method in ("__call__", "outer"):
+                if ufunc is np.matmul:
+                    return dispatcher(ufunc, method, inputs, kwargs, meta)
+                kwargs["casting"] = "unsafe"
+                if "where" in kwargs and dispatcher._MASKED_FALLBACK:
+                    return dispatcher._call_masked(ufunc, method, inputs, kwargs, meta)
+
+            elif method != "at":
+                # Resolve the reduction loop independently of the destination dtype.
+                # JIT kernels operate on int64 and frompyfunc offers only an object loop.
+                if method == "reduce" and kwargs.get("initial") is not None:
+                    kwargs["initial"] = int(domain(kwargs["initial"]))
+                kwargs["dtype"] = np.object_ if meta["mode"] == "python-calculate" else np.int64
+
+            return dispatcher(ufunc, method, inputs, kwargs, meta)
+
+        if ufunc in _operations.DOMAIN_UFUNCS:
+            if any(_has_foreign_ufunc(x) for x in inputs) or any(_has_foreign_ufunc(x) for x in kwargs.get("out", ())):
+                return NotImplemented
+            if _has_foreign_ufunc(kwargs.get("where")):
+                return NotImplemented
+            raise NotImplementedError(f"The NumPy ufunc {ufunc.__name__!r} is not supported on {domain.name} arrays.")
+
+        if ufunc in _operations.UNSUPPORTED_UFUNCS:
+            raise NotImplementedError(
+                f"The NumPy ufunc {ufunc.__name__!r} is not supported on {domain.name} arrays. "
+                "If you believe this ufunc should be supported, "
+                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues."
+            )
+
+        return self._native_ufunc(ufunc, method, inputs, kwargs)
+
+    def _native_ufunc(self, ufunc, method, inputs, kwargs):
+        """
+        Delegate to NumPy on ndarray views and validate writes that could leave the domain.
+        """
+        field = type(self)
+        if ufunc in [np.bitwise_and, np.bitwise_or, np.bitwise_xor] and method not in [
+            "reduce",
+            "accumulate",
+            "at",
+            "reduceat",
+        ]:
+            kwargs.setdefault("casting", "unsafe")
+
+        # Native bit operations can leave the field. Stage writes until the result is validated.
+        destination = None
+        as_field = ufunc in _operations.UFUNCS_REQUIRING_VIEW
+        if "out" in kwargs:
+            if as_field:
+                field._native._validate_outputs(ufunc, kwargs["out"], inputs)
+                out = kwargs["out"][0]
+                if isinstance(out, field):
+                    destination = out
+                    kwargs["out"] = (np.asarray(out).copy(),)
+                else:
+                    as_field = False
+            elif any(isinstance(out, Array) for out in kwargs["out"]):
+                raise TypeError(f"Cannot write {ufunc.__name__!r} into a field array.")
+        elif as_field and "where" in kwargs and method in ("__call__", "outer"):
+            shape = UFunc._broadcast_shape(method, inputs, kwargs["where"])
+            kwargs["out"] = (np.zeros(shape, dtype=self.dtype),)
+        if method == "at" and isinstance(inputs[0], field):
+            destination = inputs[0]
+            inputs = (np.asarray(destination).copy(), *inputs[1:])
+        inputs, kwargs = field._native._view_inputs_as_ndarray(inputs, kwargs)
+        output = super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
+
+        if output is NotImplemented:
+            return NotImplemented
+        if destination is not None:
+            destination[...] = inputs[0] if method == "at" else output
+            return None if method == "at" else destination
+        if as_field and output is not None:
+            output = output.view(field) if not np.isscalar(output) else field(output, dtype=self.dtype)
+
+        return output
+
+    def __array_function__(self, func, types, args, kwargs):
+        """
+        Dispatch registered domain functions and delegate native operations to NumPy.
+        """
+        field = type(self)
+
+        operation = field._functions.get(func)
+        if operation is not None:
+            return operation(*args, **kwargs)
+
+        if func in _operations.DOMAIN_FUNCTIONS:
+            # If foreign overrides decline, ndarray can still compute on the integer
+            # representatives. Its default implementation declines non-ndarray types.
+            foreign = [t for t in types if not issubclass(t, Array)]
+            if foreign and (
+                any(not issubclass(t, np.ndarray) for t in foreign)
+                or all(t.__array_function__ is not np.ndarray.__array_function__ for t in foreign)
+            ):
+                return NotImplemented
+            raise NotImplementedError(f"The NumPy function {func.__name__!r} is not supported on {field.name} arrays.")
+
+        if func in _operations.UNSUPPORTED_FUNCTIONS:
+            raise NotImplementedError(
+                f"The NumPy function {func.__name__!r} is not supported on FieldArray. "
+                "If you believe this function should be supported, "
+                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
+                "If you'd like to perform this operation on the data, you should first call "
+                "`array = array.view(np.ndarray)` and then call the function."
+            )
+
+        if func is np.insert:
+            if len(args) >= 3:
+                args = (*args[:2], self._convert_array_like(args[2]), *args[3:])
+            elif "values" in kwargs:
+                kwargs = {**kwargs, "values": self._convert_array_like(kwargs["values"])}
+
+        output = super().__array_function__(func, types, args, kwargs)
+
+        if output is not NotImplemented and func in _operations.FUNCTIONS_REQUIRING_VIEW:
+            output = field._view(output) if not np.isscalar(output) else field(output, dtype=self.dtype)
+
+        return output
+
+    def dot(self, b, out=None):
+        """
+        Compute the dot product over this domain, equivalent to np.dot(self, b, out=out).
+        """
+        return np.dot(self, b, out=out)
 
     def __new__(
         cls,
@@ -333,28 +512,26 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     ###############################################################################
 
     @classmethod
+    @synchronized_build
     def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]):
         """
-        Recompile the just-in-time compiled ufuncs for a new calculation mode.
+        Select the arithmetic mode for all arrays of this class.
 
         This function updates :attr:`ufunc_mode`.
 
         Arguments:
-            mode: The ufunc calculation mode.
+            mode: One of :attr:`~galois.Array.ufunc_modes` or `"auto"` to select
+                :attr:`~galois.Array.default_ufunc_mode`. See :meth:`~galois.FieldArray.compile`
+                for the modes available to finite fields.
 
-                - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"`
-                  for larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-                  :attr:`numpy.int64`.
-                - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
-                  efficient computation. In the few cases where explicit calculation is faster than table lookup,
-                  explicit calculation is used.
-                - `"jit-calculate"`: JIT compiles arithmetic ufuncs to use explicit calculation. The `"jit-calculate"`
-                  mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally,
-                  the `"jit-calculate"` mode is slower than `"jit-lookup"`.
-                - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-                  whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
-                  with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
-                  field, enabling the code to run without Numba JIT compilation.
+        Notes:
+            The mode is shared by all arrays of this class, including those in other threads.
+            Changing it affects subsequent operations. A resolved kernel retains its implementation
+            and dependencies, but separate operations may observe different modes. Callers must
+            synchronize concurrent writes to shared arrays.
+
+            Kernels may be built on first use. Switching modes can reuse previously built kernels,
+            and cached kernels and lookup tables may remain in memory after a switch.
         """
         verify_isinstance(mode, str)
         if not mode in ["auto", "jit-lookup", "jit-calculate", "python-calculate"]:
@@ -369,10 +546,14 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             # Don't need to rebuild these ufuncs
             return
 
+        cls._prepare_ufunc_mode(mode)
         cls._ufunc_mode = mode
 
-        if cls.ufunc_mode == "jit-lookup" and cls._EXP.size == 0:
-            cls._build_lookup_tables()
+    @classmethod
+    def _prepare_ufunc_mode(cls, mode):
+        """
+        Prepare domain-specific resources under the build lock before publishing the mode.
+        """
 
     ###############################################################################
     # Element display methods
@@ -381,10 +562,10 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
     @classmethod
     def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
         r"""
-        Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
+        Sets the element representation for all arrays of this class.
 
         Arguments:
-            element_repr: The field element representation.
+            element_repr: The element representation. For finite fields, the choices are
 
                 - `"int"` (default): Sets the representation to the :ref:`integer representation <int-repr>`.
                 - `"poly"`: Sets the representation to the :ref:`polynomial representation <poly-repr>`.
@@ -402,7 +583,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
             disregard the return value.
 
         Notes:
-            This function updates :attr:`~galois.FieldArray.element_repr`.
+            This function updates :attr:`~galois.Array.element_repr`.
         """
         verify_literal(element_repr, ["int", "poly", "power"])
 
@@ -425,8 +606,7 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     def __getitem__(self, key):
         """
-        Ensure that slices that return a single value return a 0-D Galois field array and not a single integer. This
-        ensures subsequent arithmetic with the finite field scalar works properly.
+        Return scalar elements as 0-D arrays to preserve the domain's arithmetic.
         """
         item = super().__getitem__(key)
         if np.isscalar(item):
@@ -435,16 +615,14 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     def __setitem__(self, key, value):
         """
-        Before assigning new values to a Galois field array, ensure the values are valid finite field elements.
-        That is, they are within [0, p^m).
+        Validate and convert new elements before assignment.
         """
         value = self._convert_array_like(value)
         super().__setitem__(key, value)
 
     def __array_finalize__(self, obj):
         """
-        A NumPy dunder method that is called after "new", "view", or "new from template". It is used here to ensure
-        that view casting to a Galois field array has the appropriate dtype and that the values are in the field.
+        Check the storage dtype and element range when viewing an array as a domain array.
         """
         if obj is not None and not isinstance(obj, Array):
             # Only invoked on view casting
@@ -526,7 +704,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
         return super().__rmod__(other)
 
     def __pow__(self, other: int | npt.NDArray) -> Self:
-        return super().__pow__(other)
+        # ndarray may substitute square for a field-valued exponent of 2, bypassing integer validation.
+        return np.power(self, other)
 
     def __ipow__(self, other: int | npt.NDArray) -> Self:
         return super().__ipow__(other)
@@ -557,3 +736,8 @@ class Array(LinalgFunctionMixin, FunctionMixin, UFuncMixin, np.ndarray, metaclas
 
     # def __rrshift__(self, other) -> Self:
     #     return super().__rrshift__(other)
+
+
+def _has_foreign_ufunc(value):
+    override = getattr(type(value), "__array_ufunc__", None)
+    return override is not None and override is not np.ndarray.__array_ufunc__ and not isinstance(value, Array)
