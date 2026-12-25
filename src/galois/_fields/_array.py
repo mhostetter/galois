@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import functools
 import math
+import re
 from typing import Generator
 
 import numpy as np
@@ -16,6 +17,7 @@ from .._domains._kernel import ScalarKernel
 from .._domains._ufunc import ScalarUFunc, UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
 from .._math import egcd
+from .._options import get_printoptions
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
@@ -2376,6 +2378,37 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             return repr(self)
         else:
             return str(self)
+
+    def _repr_latex_(self) -> str | None:
+        """
+        Displays the array as LaTeX in Jupyter notebooks, if enabled with :func:`~galois.set_printoptions`.
+
+        Notes:
+            Returning `None` makes Jupyter fall back to the text representation. Arrays with more than two
+            dimensions are always displayed as text.
+        """
+        if not get_printoptions()["latex"] or self.ndim > 2 or self.size == 0:
+            return None
+
+        field = type(self)
+        if field.element_repr == "poly" and field.is_extension_field:
+            print_element = field._print_poly
+        elif field.element_repr == "power":
+            print_element = field._print_power
+        else:
+            print_element = field._print_int
+
+        def to_latex(element) -> str:
+            s = re.sub(r"\^(\d+)", r"^{\1}", print_element(element))
+            return s.replace("α", r"\alpha")
+
+        x = self.view(np.ndarray)
+        if x.ndim == 0:
+            return f"${to_latex(x[()])}$"
+
+        rows = np.atleast_2d(x)
+        body = r" \\ ".join(" & ".join(to_latex(element) for element in row) for row in rows)
+        return rf"$\begin{{bmatrix}} {body} \end{{bmatrix}}$"
 
     def _display(self, mode: Literal["repr", "str"], separator=", ") -> str:
         # View the array as an ndarray so that the scalar -> 0-D array conversion in __array_finalize__() for
