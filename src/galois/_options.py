@@ -146,5 +146,7 @@ def printoptions(**kwargs) -> Generator[None, None, None]:
     """
     options = get_printoptions()
     set_printoptions(**kwargs)
-    yield
-    set_printoptions(**options)
+    try:
+        yield
+    finally:
+        set_printoptions(**options)
