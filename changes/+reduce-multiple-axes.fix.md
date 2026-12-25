@@ -1,0 +1,1 @@
+Fixed `np.sum()`, `np.prod()`, `np.add.reduce()` and `np.multiply.reduce()` raising `ValueError` in most fields when a finite-field array is reduced over more than one axis, such as `A.sum()` on a matrix.
