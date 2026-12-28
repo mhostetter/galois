@@ -2486,6 +2486,143 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         return s
 
+    ###############################################################################
+    # LaTeX element printing for Jupyter _repr_latex_
+    ###############################################################################
+
+    @classmethod
+    def _latex_int(cls, element: Self) -> str:
+        """
+        Prints a single element in the integer representation as LaTeX.
+        """
+        return f"{int(element)}"
+
+    @classmethod
+    def _latex_poly(cls, element: Self) -> str:
+        """
+        Prints a single element in the polynomial representation as LaTeX.
+        """
+        if int(element) == 0:
+            return "0"
+        poly = integer_to_poly(int(element), cls.characteristic)
+        poly_var = "\\alpha" if cls.primitive_element == cls.characteristic else "x"
+        return poly_to_str(poly, poly_var=poly_var)
+
+    @classmethod
+    def _latex_power(cls, element: Self) -> str:
+        """
+        Prints a single element in the power representation as LaTeX.
+        """
+        if element in [0, 1]:
+            return f"{int(element)}"
+        elif element == cls.primitive_element:
+            return "\\alpha"
+        else:
+            power = cls._log.kernel.resolve(cls.ufunc_mode)(element, cls._primitive_element)
+            return f"\\alpha^{{{power}}}"
+
+    ###############################################################################
+    # Jupyter rich display
+    ###############################################################################
+
+    def _repr_latex_(self) -> str | None:
+        """
+        Return a LaTeX representation for Jupyter notebook rich display.
+
+        Returns:
+            A LaTeX string wrapped in ``$...$`` for 0-D, 1-D, and 2-D arrays,
+            or ``None`` for arrays with more than two dimensions to fall back
+            to the default repr.
+
+        Notes:
+            The element representation follows :attr:`~galois.FieldArray.element_repr`
+            (``"int"``, ``"poly"``, or ``"power"``). Large 1-D and 2-D arrays are
+            truncated with ``\\cdots``, ``\\vdots``, and ``\\ddots`` so the LaTeX
+            string never grows unbounded.
+
+        Examples:
+            .. ipython:: python
+
+                GF = galois.GF(7)
+                x = GF([1, 2, 3])
+                x._repr_latex_()
+
+                GF = galois.GF(2**3)
+                x = GF([1, 0, 5, 2])
+                with GF.repr("poly"):
+                    x._repr_latex_()
+        """
+        x = self.view(np.ndarray)
+        field = type(self)
+
+        # Only render 0-D, 1-D, and 2-D arrays
+        if x.ndim > 2:
+            return None
+
+        # Truncation limits to bound output size
+        max_1d = 12
+        max_2d_rows = 12
+        max_2d_cols = 12
+
+        # Choose the LaTeX element formatter based on element_repr
+        if field.element_repr == "poly" and field.is_extension_field:
+            latex_elem = field._latex_poly
+        elif field.element_repr == "power":
+            latex_elem = field._latex_power
+        else:
+            latex_elem = field._latex_int
+
+        def fmt(element: np.integer | int) -> str:
+            return latex_elem(field(int(element)))
+
+        if x.ndim == 0:
+            # 0-D array (scalar)
+            return f"${fmt(x.item())}$"
+
+        if x.ndim == 1:
+            n = x.size
+            if n <= max_1d:
+                elems = [fmt(v) for v in x.flat]
+                body = " & ".join(elems)
+            else:
+                head = [fmt(v) for v in x[:4].flat]
+                tail = [fmt(v) for v in x[-4:].flat]
+                body = " & ".join(head + ["\\cdots"] + tail)
+            return f"$\\begin{{bmatrix}}{body}\\end{{bmatrix}}$"
+
+        # ndim == 2
+        n_rows, n_cols = x.shape
+
+        row_indices = list(range(n_rows))
+        col_indices = list(range(n_cols))
+
+        if n_rows > max_2d_rows:
+            row_indices = list(range(3)) + ["vdots"] + list(range(n_rows - 3, n_rows))
+        if n_cols > max_2d_cols:
+            col_indices = list(range(3)) + ["cdots"] + list(range(n_cols - 3, n_cols))
+
+        rows = []
+        for i in row_indices:
+            if i == "vdots":
+                cells = []
+                for j in col_indices:
+                    if j == "cdots":
+                        cells.append("\\ddots")
+                    else:
+                        cells.append("\\vdots")
+                rows.append(" & ".join(cells))
+                continue
+            cells = []
+            for j in col_indices:
+                if j == "cdots":
+                    cells.append("\\cdots")
+                else:
+                    cells.append(fmt(x[i, j]))
+            rows.append(" & ".join(cells))
+
+        body = " \\\\ ".join(rows)
+        return f"$\\begin{{bmatrix}}{body}\\end{{bmatrix}}$"
+
 
 def _poly_det(A: np.ndarray) -> Poly:
     """
