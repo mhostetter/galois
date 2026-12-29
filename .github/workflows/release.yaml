@@ -5,51 +5,44 @@ on:
     tags:
       - v*
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build the package
     uses: ./.github/workflows/build.yaml
+    secrets: inherit
 
   docs:
     name: Build the docs
     uses: ./.github/workflows/docs.yaml
+    secrets: inherit
 
   release:
     name: Create GitHub release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          fetch-depth: 0  # Fetch all commits and tags
-          ref: ${{ github.ref }}
+          python-version: '3.13'
 
-      - name: Get current version
-        id: current
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Get previous version
-        id: previous
-        run: |
-          version=$(git tag --sort=-version:refname | head -n 2 | tail -1)
-          echo "version=${version}" >> $GITHUB_OUTPUT
-
-      - name: Construct release notes
-        run: |
-          # cp docs/release-notes/${{ steps.current.outputs.version }}.md release_notes.md
-          echo -e "\n## Commits\n" > release_notes.md
-          git log --oneline ${{ steps.previous.outputs.version }}..${{ steps.current.outputs.version }} >> release_notes.md
+      - name: Extract curated notes for the pushed tag
+        run: python scripts/prepare_release.py --github "$GITHUB_REF_NAME" > release_notes.md
 
       - name: Create GitHub release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.current.outputs.version }}
-          release_name: galois ${{ steps.current.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          name: galois ${{ github.ref_name }}
           body_path: release_notes.md
           draft: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish:
     name: Publish on PyPI
@@ -63,18 +56,18 @@ jobs:
           path: dist/
 
       - name: Publish to TestPyPI
-        uses: pypa/gh-action-pypi-publish@v1.4.2
+        uses: pypa/gh-action-pypi-publish@v1.13.0
         with:
           user: __token__
           password: ${{ secrets.TEST_PYPI_API_TOKEN }}
-          repository_url: https://test.pypi.org/legacy/
-          packages_dir: dist/
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist/
           verbose: true
 
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@v1.4.2
+        uses: pypa/gh-action-pypi-publish@v1.13.0
         with:
           user: __token__
           password: ${{ secrets.PYPI_API_TOKEN }}
-          packages_dir: dist/
+          packages-dir: dist/
           verbose: true

@@ -1,0 +1,12 @@
+{% for category, definition in definitions.items() %}
+{% set entries = sections[""].get(category, {}) %}
+{% if entries %}
+### {{ definition.name }}
+
+{% for text, issues in entries.items() %}
+{% set first, separator, rest = text.partition("\n\n") %}
+- {{ first }}{% if issues %} ({{ issues | join(", ") }}){% endif %}{{ separator ~ rest ~ "\n" }}
+{%- endfor %}
+
+{% endif %}
+{% endfor %}

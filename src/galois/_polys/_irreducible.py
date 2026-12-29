@@ -49,7 +49,7 @@ def is_irreducible(f: Poly) -> bool:
 
         This function implements Rabin's irreducibility test. It says a degree-$m$ polynomial $f(x)$
         over $\mathrm{GF}(q)$ for prime power $q$ is irreducible if and only if
-        $f(x) \mid (x^{q^m} - x)$ and $\textrm{gcd}(f(x),\ x^{q^{m_i}} - x) = 1$ for
+        $f(x) \mid (x^{q^m} - x)$ and $\gcd(f(x),\ x^{q^{m_i}} - x) = 1$ for
         $1 \le i \le k$, where $m_i = m/p_i$ for the $k$ prime divisors $p_i$ of $m$.
 
     References:
@@ -69,7 +69,7 @@ def is_irreducible(f: Poly) -> bool:
             # f(x) has no roots in GF(2), a necessary but not sufficient condition of being irreducible
             f.roots()
 
-            f.is_irreducible()
+            assert f.is_irreducible()
 
         .. ipython:: python
 
@@ -77,7 +77,7 @@ def is_irreducible(f: Poly) -> bool:
             h = galois.irreducible_poly(2**4, 3, method="random"); h
             f = g * h; f
 
-            f.is_irreducible()
+            assert not f.is_irreducible()
     """
 
     if f.degree == 0:
@@ -202,9 +202,9 @@ def irreducible_poly(
 
             GF = galois.GF(7)
             f = galois.irreducible_poly(7, 5, method="random"); f
-            f.is_irreducible()
+            assert f.is_irreducible()
             g = f * GF(3); g
-            g.is_irreducible()
+            assert g.is_irreducible()
 
     Group:
         polys-irreducible

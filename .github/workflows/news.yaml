@@ -1,0 +1,28 @@
+name: Release notes
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  fragment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require a new fragment for user-facing changes
+        if: "!contains(github.event.pull_request.labels.*.name, 'skip-news')"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only --diff-filter=A "$BASE" HEAD -- 'changes/*.md' > added.txt
+          if ! test -s added.txt; then
+            echo "::error::Add a Markdown fragment in changes/ or apply skip-news for internal work."
+            exit 1
+          fi

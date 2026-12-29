@@ -1,17 +1,53 @@
 {% extends "!base.html" %}
 
-{% block announce %}
-<p>
-  Enjoying the library? Give us a
-  <span class="md-icon si-icon-inline fontawesome_regular_star"></span>
-  on
-  <a class="reference external" href="https://github.com/mhostetter/galois">GitHub</a>.
-</p>
-{% endblock %}
-
 {% block outdated %}
 You're not viewing the latest version.
-<a href="{{ '../' ~ base_url}}">
+<a href="{{ base_url }}/../latest/">
   <strong>Click here to go to latest.</strong>
 </a>
+{% endblock %}
+
+{# Keep pagination outside the article so its margins and code blocks flow normally. #}
+{% block container %}
+  <div class="md-content" data-md-component="content">
+    <article class="md-content__inner md-typeset" role="main">
+      {{ sphinx_immaterial_set_body(self.body()) }}
+      {% if api_name %}
+        <header class="galois-api-heading">
+          <h1>{% for part in api_name.split(".") %}{{ part | e }}{% if not loop.last %}.<wbr>{% endif %}{% endfor %}</h1>
+          <span>{{ api_kind | e }}</span>
+        </header>
+      {% endif %}
+      {{ self.content() }}
+    </article>
+    {% if (page.previous_page or page.next_page) and "footer" not in (page.meta.hide or []) %}
+      <nav class="md-content__inner md-typeset galois-pagination" aria-label="Page navigation">
+        {% for rel, label, destination in [("prev", "Previous", page.previous_page), ("next", "Next", page.next_page)] %}
+          {% if destination %}
+            <a href="{{ destination.url | url }}" rel="{{ rel }}">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 12H4m7-7-7 7 7 7"/>
+              </svg>
+              <span><small>{{ label }}</small>{{ destination.title }}</span>
+            </a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% if pagename == "api" %}
+    <script>
+      // The theme centers each active group on the API index, ending at the last one.
+      document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(() => {
+        if (location.hash || window.scrollY) return;
+        const sidebar = document.querySelector(".md-sidebar--primary .md-sidebar__scrollwrap");
+        if (sidebar) sidebar.scrollTop = 0;
+      }));
+    </script>
+  {% endif %}
 {% endblock %}

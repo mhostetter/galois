@@ -1,0 +1,6 @@
+{# Sphinx supplies a relative base URL. Resolve it before reading the theme's cache. #}
+<script>
+  if (__md_get("__outdated", sessionStorage, new URL({{ base_url | tojson }}, location.href))) {
+    document.querySelector('[data-md-component="outdated"]').hidden = false;
+  }
+</script>

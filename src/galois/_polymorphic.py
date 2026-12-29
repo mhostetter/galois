@@ -91,7 +91,7 @@ def gcd(a, b):
         return int_gcd(a, b)
     if isinstance(a, Poly) and isinstance(b, Poly):
         return poly_gcd(a, b)
-    raise TypeError(f"Arguments `a` and `b` must both be either int or galois.Poly, not {type(a)} and {type(b)}.")
+    raise TypeError(f"Arguments 'a' and 'b' must both be either int or galois.Poly, not {type(a)} and {type(b)}.")
 
 
 @overload
@@ -139,7 +139,7 @@ def egcd(a, b):
                     a, b = 12, 16
                     gcd, s, t = galois.egcd(a, b)
                     gcd, s, t
-                    a*s + b*t == gcd
+                    assert a*s + b*t == gcd
 
             .. md-tab-item:: Polynomials
 
@@ -160,7 +160,7 @@ def egcd(a, b):
                     b = f1 * f3
                     gcd, s, t = galois.egcd(a, b)
                     gcd, s, t
-                    a*s + b*t == gcd
+                    assert a*s + b*t == gcd
 
     Group:
         number-theory-divisibility
@@ -169,7 +169,7 @@ def egcd(a, b):
         return int_egcd(a, b)
     if isinstance(a, Poly) and isinstance(b, Poly):
         return poly_egcd(a, b)
-    raise TypeError(f"Arguments `a` and `b` must both be either int or galois.Poly, not {type(a)} and {type(b)}.")
+    raise TypeError(f"Arguments 'a' and 'b' must both be either int or galois.Poly, not {type(a)} and {type(b)}.")
 
 
 @overload
@@ -399,10 +399,10 @@ def crt(remainders, moduli):
         This function implements the Chinese Remainder Theorem.
 
         $$
-        x &\equiv a_1\ (\textrm{mod}\ m_1) \\
-        x &\equiv a_2\ (\textrm{mod}\ m_2) \\
+        x &\equiv a_1\pmod{m_1} \\
+        x &\equiv a_2\pmod{m_2} \\
         x &\equiv \ldots \\
-        x &\equiv a_n\ (\textrm{mod}\ m_n)
+        x &\equiv a_n\pmod{m_n}
         $$
 
     References:
@@ -432,7 +432,7 @@ def crt(remainders, moduli):
 
                     for i in range(len(a)):
                         ai = x % m[i]
-                        print(ai, ai == a[i])
+                        assert ai == a[i]
 
             .. md-tab-item:: Polynomials
 
@@ -460,7 +460,7 @@ def crt(remainders, moduli):
 
                     for i in range(len(a)):
                         ai = x % m[i]
-                        print(ai, ai == a[i])
+                        assert ai == a[i]
 
     Group:
         number-theory-congruences
@@ -577,13 +577,13 @@ def factors(value):
                 Steps:
 
                 1. Apply the Square-Free Factorization algorithm to factor the monic polynomial into square-free
-                   polynomials. See :func:`Poly.square_free_factors`.
+                   polynomials. See :meth:`Poly.square_free_factors`.
                 2. Apply the Distinct-Degree Factorization algorithm to factor each square-free polynomial into a
-                   product of factors with the same degree. See :func:`Poly.distinct_degree_factors`.
+                   product of factors with the same degree. See :meth:`Poly.distinct_degree_factors`.
                 3. Apply the Equal-Degree Factorization algorithm to factor the product of factors of equal degree into
-                   their irreducible factors. See :func:`Poly.equal_degree_factors`.
+                   their irreducible factors. See :meth:`Poly.equal_degree_factors`.
 
-                This factorization is also available in :func:`Poly.factors`.
+                This factorization is also available in :meth:`Poly.factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
@@ -634,7 +634,9 @@ def factors(value):
         factorization-prime
     """
     if isinstance(value, (int, np.integer)):
-        return int_factors(value)
+        # Keep the cached lists private to prevent callers from modifying future results.
+        primes, multiplicities = int_factors(value)
+        return primes.copy(), multiplicities.copy()
     if isinstance(value, Poly):
         return value.factors()
     raise TypeError(f"Argument 'value' must be either int or Poly, not {type(value)}.")
@@ -679,7 +681,7 @@ def is_square_free(value):
 
                 $$f(x) = \prod_{i=1}^{k} g_i(x)^{e_i} = \prod_{i=1}^{k} g_i(x) .$$
 
-                This test is also available in :func:`Poly.is_square_free`.
+                This test is also available in :meth:`Poly.is_square_free`.
 
     Examples:
         .. md-tab-set::
@@ -690,8 +692,8 @@ def is_square_free(value):
 
                 .. ipython:: python
 
-                    galois.is_square_free(10)
-                    galois.is_square_free(18)
+                    assert galois.is_square_free(10)
+                    assert not galois.is_square_free(18)
 
             .. md-tab-item:: Polynomials
 
@@ -707,8 +709,8 @@ def is_square_free(value):
 
                 .. ipython:: python
 
-                    galois.is_square_free(f1 * f2)
-                    galois.is_square_free(f1**2 * f2)
+                    assert galois.is_square_free(f1 * f2)
+                    assert not galois.is_square_free(f1**2 * f2)
 
     Group:
         primes-tests

@@ -306,3 +306,84 @@ def test_advanced_broadcasting():
     z = np.multiply.outer(x, y)
     assert np.array_equal(np.unpackbits(z), c)
     assert c.shape == z.shape == np.unpackbits(z).shape  # (1, 2, 3, 2, 2, 1)
+
+
+def test_packbits_unsupported():
+    with pytest.raises(NotImplementedError):
+        np.packbits(galois.GF(4)([1, 2, 3]))
+    with pytest.raises(NotImplementedError, match="bitorder"):
+        np.packbits(GF2([1, 0]), bitorder="little")
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+def test_unary_and_divide(axis):
+    a = GF2.Random((9, 17), seed=1)
+    ones = GF2.Ones((9, 17))
+    x = np.packbits(a, axis=axis)
+    y = np.packbits(ones, axis=axis)
+
+    for result, expected in [
+        (x / y, a / ones),
+        (x // y, a // ones),
+        (np.reciprocal(y), np.reciprocal(ones)),
+        (np.square(x), np.square(a)),
+        (np.sqrt(x), np.sqrt(a)),
+        (x * 3, a * 3),
+    ]:
+        assert type(result) is GF2BP
+        assert np.array_equal(np.unpackbits(result), expected)
+
+    with pytest.raises(ZeroDivisionError):
+        y / np.packbits(GF2.Zeros((9, 17)), axis=axis)
+
+
+def test_in_place():
+    a = GF2.Random((9, 17), seed=1)
+    b = GF2.Random((9, 17), seed=2)
+    x = np.packbits(a)
+    alias = x
+    x += np.packbits(b)
+    assert x is alias
+    assert np.array_equal(np.unpackbits(x), a + b)
+    x *= np.packbits(b, axis=0)
+    assert x is alias
+    assert np.array_equal(np.unpackbits(x), (a + b) * b)
+
+
+@pytest.mark.parametrize("axis_a", [0, 1])
+@pytest.mark.parametrize("axis_b", [0, 1])
+@pytest.mark.parametrize("shape", [(1, 1, 1), (2, 1, 26), (22, 1, 18), (9, 17, 1), (8, 16, 24), (3, 9, 5)])
+def test_matmul_shapes(shape, axis_a, axis_b):
+    m, k, n = shape
+    a = GF2.Random((m, k), seed=1)
+    b = GF2.Random((k, n), seed=2)
+    result = np.packbits(a, axis=axis_a) @ np.packbits(b, axis=axis_b)
+    assert result.shape == (m, n)
+    assert np.array_equal(np.unpackbits(result), a @ b)
+
+
+def test_matmul_mismatched_shapes():
+    # Both inner dimensions occupy two bytes when packed
+    with pytest.raises(ValueError):
+        np.packbits(GF2.Ones((3, 9))) @ np.packbits(GF2.Ones((10, 3)), axis=0)
+
+
+@pytest.mark.parametrize("n", [1, 2, 8, 9])
+def test_linalg(n):
+    a = GF2.Identity(n)
+    a[0, :] = 1
+    b = GF2.Random((n, 3), seed=1)
+    x = np.packbits(a)
+    y = np.packbits(b)
+
+    assert np.array_equal(np.unpackbits(np.linalg.inv(x)), np.linalg.inv(a))
+    assert np.array_equal(np.unpackbits(np.linalg.solve(x, y)), np.linalg.solve(a, b))
+    assert np.array_equal(np.unpackbits(x.row_reduce()), a.row_reduce())
+    assert np.array_equal(np.unpackbits(np.dot(x, y)), np.dot(a, b))
+    assert np.linalg.matrix_rank(x) == n
+    assert np.linalg.det(x) == np.linalg.det(a)
+    for result, expected in zip(x.plu_decompose(), a.plu_decompose()):
+        assert np.array_equal(np.unpackbits(result), expected)
+
+    with pytest.raises(np.linalg.LinAlgError):
+        np.linalg.inv(np.packbits(GF2.Zeros((n, n))))

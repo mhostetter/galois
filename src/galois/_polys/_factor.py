@@ -43,19 +43,15 @@ def is_square_free(f) -> bool:
 
         .. ipython:: python
 
-            (f1 * f2).is_square_free()
-            (f1**2 * f2).is_square_free()
+            assert (f1 * f2).is_square_free()
+            assert not (f1**2 * f2).is_square_free()
     """
-    if not f.is_monic:
-        f //= f.coeffs[0]
-
     # Constant polynomials are square-free
     if f.degree == 0:
         return True
 
-    _, multiplicities = square_free_factors(f)
-
-    return multiplicities == [1]
+    # A repeated irreducible factor divides both f and its formal derivative.
+    return gcd(f, f.derivative()).degree == 0
 
 
 @method_of(Poly)
@@ -78,7 +74,7 @@ def square_free_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
         Some $h_j(x) = 1$, but those polynomials are not returned by this function.
 
-        A complete polynomial factorization is implemented in :func:`~Poly.factors`.
+        A complete polynomial factorization is implemented in :meth:`~Poly.factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
@@ -91,9 +87,12 @@ def square_free_factors(f: Poly) -> tuple[list[Poly], list[int]]:
         .. ipython:: python
 
             GF = galois.GF(5)
-            a = galois.Poly([1,0], field=GF); a, a.is_irreducible()
-            b = galois.Poly([1,0,2,4], field=GF); b, b.is_irreducible()
-            c = galois.Poly([1,4,1], field=GF); c, c.is_irreducible()
+            a = galois.Poly([1,0], field=GF); a
+            assert a.is_irreducible()
+            b = galois.Poly([1,0,2,4], field=GF); b
+            assert b.is_irreducible()
+            c = galois.Poly([1,4,1], field=GF); c
+            assert c.is_irreducible()
             f = a * b * c**3; f
 
         The square-free factorization is $\{x(x^3 + 2x + 4), x^2 + 4x + 1\}$ with multiplicities
@@ -125,6 +124,8 @@ def square_free_factors(f: Poly) -> tuple[list[Poly], list[int]]:
     # w is the product (without multiplicity) of all factors of f that have multiplicity not divisible by p
     f_prime = f.derivative()
     d = gcd(f, f_prime)
+    if d == one:
+        return [f], [1]
     w = f // d
 
     # Step 1: Find all factors in w
@@ -190,8 +191,8 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
         the function returns $\{f_1(x), f_2(x), f_3(x)\}$ and $\{1, 2, 3\}$.
 
         The Distinct-Degree Factorization algorithm is often applied after the Square-Free Factorization algorithm,
-        see :func:`~Poly.square_free_factors`. A complete polynomial factorization is implemented in
-        :func:`~Poly.factors`.
+        see :meth:`~Poly.square_free_factors`. A complete polynomial factorization is implemented in
+        :meth:`~Poly.factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.2.2.
@@ -203,11 +204,16 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
         .. ipython:: python
 
-            a = galois.Poly([1, 0]); a, a.is_irreducible()
-            b = galois.Poly([1, 1]); b, b.is_irreducible()
-            c = galois.Poly([1, 1, 1]); c, c.is_irreducible()
-            d = galois.Poly([1, 0, 1, 1]); d, d.is_irreducible()
-            e = galois.Poly([1, 1, 0, 1]); e, e.is_irreducible()
+            a = galois.Poly([1, 0]); a
+            assert a.is_irreducible()
+            b = galois.Poly([1, 1]); b
+            assert b.is_irreducible()
+            c = galois.Poly([1, 1, 1]); c
+            assert c.is_irreducible()
+            d = galois.Poly([1, 0, 1, 1]); d
+            assert d.is_irreducible()
+            e = galois.Poly([1, 1, 0, 1]); e
+            assert e.is_irreducible()
             f = a * b * c * d * e; f
 
         The distinct-degree factorization is $\{x(x + 1), x^2 + x + 1, (x^3 + x + 1)(x^3 + x^2 + 1)\}$
@@ -233,7 +239,6 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
     field = f.field
     q = field.order
-    n = f.degree
     one = Poly([1], field=field)
     x = Poly([1, 0], field=field)
 
@@ -244,7 +249,8 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
     h = x
 
     l = 1
-    while l <= n // 2 and a != one:
+    # Remaining factors have degree at least l. Below 2*l only one can remain.
+    while 2 * l <= a.degree:
         h = pow(h, q, a)
         z = gcd(a, h - x)
         if z != one:
@@ -262,19 +268,21 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
 
 @method_of(Poly)
-def equal_degree_factors(f: Poly, degree: int) -> list[Poly]:
+def equal_degree_factors(f: Poly, degree: int, max_tries: int = 1_000) -> list[Poly]:
     r"""
     Factors the monic, square-free polynomial $f(x)$ of degree $rd$ into a product of $r$
     irreducible factors with degree $d$.
 
     Arguments:
         degree: The degree $d$ of each irreducible factor of $f(x)$.
+        max_tries: The maximum number of attempts to find a non-trivial factor before raising a RuntimeError.
 
     Returns:
         The list of $r$ irreducible factors $\{g_1(x), \dots, g_r(x)\}$ in lexicographical order.
 
     Raises:
         ValueError: If $f(x)$ is not monic, has degree 0, or is not square-free.
+        RuntimeError: If a non-trivial factor cannot be found within the specified number of attempts.
 
     Notes:
         The Equal-Degree Factorization algorithm factors a square-free polynomial $f(x)$ with degree
@@ -282,8 +290,8 @@ def equal_degree_factors(f: Poly, degree: int) -> list[Poly]:
         implements the Cantor-Zassenhaus algorithm, which is probabilistic.
 
         The Equal-Degree Factorization algorithm is often applied after the Distinct-Degree Factorization algorithm,
-        see :func:`~Poly.distinct_degree_factors`. A complete polynomial factorization is implemented in
-        :func:`~Poly.factors`.
+        see :meth:`~Poly.distinct_degree_factors`. A complete polynomial factorization is implemented in
+        :meth:`~Poly.factors`.
 
     References:
         - Section 2.3 from https://people.csail.mit.edu/dmoshkov/courses/codes/poly-factorization.pdf
@@ -294,8 +302,10 @@ def equal_degree_factors(f: Poly, degree: int) -> list[Poly]:
 
         .. ipython:: python
 
-            a = galois.Poly([1, 0]); a, a.is_irreducible()
-            b = galois.Poly([1, 1]); b, b.is_irreducible()
+            a = galois.Poly([1, 0]); a
+            assert a.is_irreducible()
+            b = galois.Poly([1, 1]); b
+            assert b.is_irreducible()
             f = a * b; f
             f.equal_degree_factors(1)
 
@@ -326,19 +336,46 @@ def equal_degree_factors(f: Poly, degree: int) -> list[Poly]:
         )
     if not f.is_square_free():
         raise ValueError(f"The polynomial must be square-free, not {f}.")
+    if not degree >= 1:
+        raise ValueError(f"Argument 'degree' must be positive, not {degree}.")
 
     field = f.field
+    p = field.characteristic
     q = field.order
     r = f.degree // degree
     one = Poly([1], field=field)
 
+    tries = 0
     factors_ = [f]
     while len(factors_) < r:
         h = Poly.Random(degree, field=field)
         g = gcd(f, h)
         if g == one:
-            g = pow(h, (q**degree - 1) // 2, f) - one
-        i = 0
+            if p > 2:
+                # In odd characteristic, use the standard Cantor–Zassenhaus step based on
+                # quadratic residues. This probabilistically separates factors by splitting
+                # the roots into two roughly equal subsets.
+                g = pow(h, (q**degree - 1) // 2, f) - one
+            else:
+                # In characteristic 2, the quadratic-residue test is ineffective (every nonzero
+                # element is a square), so it cannot probabilistically split factors.
+                #
+                # Instead, use the absolute trace map, which is a GF(2)-linear function that
+                # partitions elements roughly evenly into two sets. Evaluating this trace on
+                # the roots of f(x) yields a polynomial whose gcd with f(x) produces a
+                # non-trivial factor.
+                #
+                # We compute the trace via repeated Frobenius squaring modulo f(x).
+                g = h % f
+                exp = g
+                for _ in range(degree * field.degree - 1):
+                    exp = pow(exp, 2, f)
+                    g = (g + exp) % f
+
+        tries += 1
+        if tries >= max_tries:
+            raise RuntimeError(f"Failed to find a non-trivial factor after {max_tries} tries.")
+
         for u in list(factors_):
             if u.degree <= degree:
                 continue
@@ -347,7 +384,7 @@ def equal_degree_factors(f: Poly, degree: int) -> list[Poly]:
                 factors_.remove(u)
                 factors_.append(d)
                 factors_.append(u // d)
-            i += 1
+                tries = 0
 
     # Sort the factors in lexicographical order
     factors_ = sorted(factors_, key=int)
@@ -375,11 +412,11 @@ def factors(f) -> tuple[list[Poly], list[int]]:
         Steps:
 
         1. Apply the Square-Free Factorization algorithm to factor the monic polynomial into square-free
-           polynomials. See :func:`~Poly.square_free_factors`.
+           polynomials. See :meth:`~Poly.square_free_factors`.
         2. Apply the Distinct-Degree Factorization algorithm to factor each square-free polynomial into a product
-           of factors with the same degree. See :func:`~Poly.distinct_degree_factors`.
+           of factors with the same degree. See :meth:`~Poly.distinct_degree_factors`.
         3. Apply the Equal-Degree Factorization algorithm to factor the product of factors of equal degree into
-           their irreducible factors. See :func:`~Poly.equal_degree_factors`.
+           their irreducible factors. See :meth:`~Poly.equal_degree_factors`.
 
     References:
         - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.

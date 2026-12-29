@@ -1,0 +1,58 @@
+% Regenerate from docs/figures:
+% latex -halt-on-error -output-directory=/tmp glfsr.tex
+% dvisvgm --no-fonts --exact --bbox=8pt -o glfsr.svg /tmp/glfsr.dvi
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    >=Latex,
+    line width=0.65pt,
+    register/.style={draw, rectangle, minimum width=18mm, minimum height=10mm, inner sep=0pt},
+    operator/.style={draw, circle, minimum size=6mm, inner sep=0pt},
+    adder/.style={operator, path picture={
+        \draw (path picture bounding box.west) -- (path picture bounding box.east);
+        \draw (path picture bounding box.south) -- (path picture bounding box.north);
+    }},
+    multiplier/.style={operator, path picture={
+        \draw (path picture bounding box.center) ++(225:3mm) -- ++(45:6mm);
+        \draw (path picture bounding box.center) ++(135:3mm) -- ++(-45:6mm);
+    }},
+    wire/.style={-},
+    signal/.style={->},
+    dot/.style={circle, fill=black, inner sep=1.4pt},
+]
+    % Shift register and distributed finite-field adders
+    \node[register] (s0) at (0,0) {$S[0]$};
+    \node[register] (s1) at (3.4,0) {$S[1]$};
+    \node[register] (sn) at (10.2,0) {$S[n-1]$};
+    \node at (6.8,0) {$\cdots$};
+    \node[adder] (a1) at (1.7,0) {};
+    \node[adder] (a2) at (5.1,0) {};
+    \node[adder] (an) at (8.5,0) {};
+    \coordinate (out) at (11.9,0);
+
+    \draw[signal] (s0.east) -- (a1.west);
+    \draw[signal] (a1.east) -- (s1.west);
+    \draw[signal] (s1.east) -- (a2.west);
+    \draw[wire] (a2.east) -- (6.35,0);
+    \draw[signal] (7.25,0) -- (an.west);
+    \draw[signal] (an.east) -- (sn.west);
+    \draw[signal] (sn.east) -- (12.9,0) node[right] {$y[t]$};
+
+    % The output drives every feedback multiplier.
+    \node[dot] at (out) {};
+    \draw[wire] (out) |- (-1.7,3);
+    \foreach \i/\x/\coef in {0/-1.7/n,1/1.7/{n-1},2/5.1/{n-2},n/8.5/1} {
+        \node[multiplier] (m\i) at (\x,1.65) {};
+        \draw[signal] (\x,3) -- (m\i.north);
+        \draw[signal] ([xshift=0.85cm]m\i.center) node[right] {$-a_{\coef}$} -- (m\i.east);
+    }
+    \draw[signal] (m0.south) |- (s0.west);
+    \foreach \i in {1,2,n} {
+        \node[dot] at (m\i |- 0,3) {};
+        \draw[signal] (m\i.south) -- (a\i.north);
+    }
+\end{tikzpicture}
+\end{document}

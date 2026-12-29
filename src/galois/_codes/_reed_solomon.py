@@ -7,9 +7,10 @@ from __future__ import annotations
 from typing import Type, overload
 
 import numpy as np
+import numpy.typing as npt
 from typing_extensions import Literal
 
-from .._fields import Field, FieldArray
+from .._fields import GF, FieldArray
 from .._helper import export, extend_docstring, verify_isinstance, verify_issubclass
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
@@ -21,24 +22,56 @@ from ._cyclic import _CyclicCode
 @export
 class ReedSolomon(_CyclicCode):
     r"""
-    A general $\textrm{RS}(n, k)$ code over $\mathrm{GF}(q)$.
+    A general $\mathrm{RS}(n, k)$ code over $\mathrm{GF}(q)$.
 
-    A $\textrm{RS}(n, k)$ code is a $[n, k, n - k + 1]_q$ linear block code with codeword size $n$,
-    message size $k$, minimum distance $d = n - k + 1$, and symbols taken from an alphabet of size
-    $q$.
+    A $\mathrm{RS}(n, k)$ code is a maximum-distance separable (MDS) $[n, k, n - k + 1]_q$ linear block code of
+    length $n$, dimension $k$, and minimum distance $d = n - k + 1$, with symbols drawn from $\mathrm{GF}(q)$.
+    Reed-Solomon codes achieve the largest possible minimum distance for any $q$-ary linear block code with the
+    same length and dimension.
 
     .. info::
         :title: Shortened codes
 
-        To create the shortened $\textrm{RS}(n-s, k-s)$ code, construct the full-sized
-        $\textrm{RS}(n, k)$ code and then pass $k-s$ symbols into :func:`encode` and $n-s$ symbols
-        into :func:`decode()`. Shortened codes are only applicable for systematic codes.
+        To create the shortened $\mathrm{RS}(n - s, k - s)$ code, construct the full-length $\mathrm{RS}(n, k)$ code,
+        pass only the first $(k - s)$ message symbols to :meth:`encode`, and provide only the first $(n - s)$
+        received symbols to :meth:`decode`. This produces the standard shortened RS construction.
 
-    A Reed-Solomon code is a cyclic code over $\mathrm{GF}(q)$ with generator polynomial $g(x)$. The
-    generator polynomial has $d-1$ roots $\alpha^c, \dots, \alpha^{c+d-2}$. The element $\alpha$ is
-    a primitive $n$-th root of unity in $\mathrm{GF}(q)$.
+    Reed-Solomon codes admit two related interpretations: the BCH (cyclic, root-based)
+    formulation and the polynomial evaluation formulation. This implementation follows the BCH construction,
+    which realizes RS codes as cyclic codes whose generator polynomials are specified by a consecutive set of
+    roots in an extension field.
 
-    $$g(x) = (x - \alpha^c) \dots (x - \alpha^{c+d-2})$$
+    **BCH (cyclic) construction.**
+    Assume $n \mid (q - 1)$, so that $\mathrm{GF}(q)$ contains a primitive $n$-th root of unity. Let
+    $\alpha \in \mathrm{GF}(q)$ be such an element. A Reed-Solomon code of designed distance $d = n - k + 1$
+    and starting exponent $c$ is the cyclic code whose generator polynomial has the consecutive roots
+
+    $$
+    \alpha^c,\ \alpha^{c+1},\ \ldots,\ \alpha^{c + (d - 2)}.
+    $$
+
+    Because all these roots lie in $\mathrm{GF}(q)$ itself (in contrast to BCH codes in general, which require
+    $\mathrm{GF}(q^m)$), the generator polynomial is simply the product of linear factors:
+
+    $$
+    g(x) = (x - \alpha^c)\, (x - \alpha^{c+1}) \cdots (x - \alpha^{c + d - 2}).
+    $$
+
+    The resulting cyclic code has length $n$, generator degree $\deg g(x) = n - k$, and therefore dimension
+    $k = n - \deg g(x)$. Its minimum distance satisfies $d = n - k + 1$, i.e., the code is MDS.
+
+    **Evaluation-code interpretation.**
+    The same cyclic code can be described as a generalized evaluation code. For a polynomial
+    $f(x)$ of degree less than $k$, evaluate at the powers of the primitive $n$-th root $\alpha$
+    and scale the coordinates:
+
+    $$
+    \bigl(\alpha^{i(1-c)} f(\alpha^i)\bigr)_{i=0}^{n-1} \in \mathrm{GF}(q)^n.
+    $$
+
+    These coordinates are the coefficients in ascending order of a codeword polynomial divisible by $g(x)$.
+    When $c = 1$, the scaling factors are all one. The polynomial $f(x)$ here need not be the message polynomial
+    used by the encoder.
 
     Examples:
         Construct a $\textrm{RS}(15, 9)$ code.
@@ -62,14 +95,14 @@ class ReedSolomon(_CyclicCode):
             # Corrupt the first symbol in the codeword
             c[0] ^= 13; c
             dec_m = rs.decode(c); dec_m
-            np.array_equal(dec_m, m)
+            assert np.array_equal(dec_m, m)
 
         Instruct the decoder to return the number of corrected symbol errors.
 
         .. ipython:: python
 
-            dec_m, N = rs.decode(c, errors=True); dec_m, N
-            np.array_equal(dec_m, m)
+            dec_m, N = rs.decode(c, return_errors=True); dec_m, N
+            assert np.array_equal(dec_m, m)
 
     Group:
         fec
@@ -149,7 +182,7 @@ class ReedSolomon(_CyclicCode):
             m = ilog(n, q) + 1
             assert q ** (m - 1) < n + 1 <= q**m
             irreducible_poly = matlab_primitive_poly(q, m)
-            field = Field(q**m, irreducible_poly=irreducible_poly)
+            field = GF(q**m, irreducible_poly=irreducible_poly)
 
         if alpha is None:
             alpha = field.primitive_root_of_unity(n)
@@ -234,9 +267,8 @@ class ReedSolomon(_CyclicCode):
 
         return string
 
-    @extend_docstring(
-        _CyclicCode.encode,
-        {},
+    @extend_docstring(_CyclicCode.encode)
+    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
         r"""
         Examples:
             .. md-tab-set::
@@ -308,14 +340,11 @@ class ReedSolomon(_CyclicCode):
                     .. ipython:: python
 
                         p = rs.encode(m, output="parity"); p
-        """,
-    )
-    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
+        """
         return super().encode(message, output=output)
 
-    @extend_docstring(
-        _CyclicCode.detect,
-        {},
+    @extend_docstring(_CyclicCode.detect)
+    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
         r"""
         Examples:
             .. md-tab-set::
@@ -427,30 +456,29 @@ class ReedSolomon(_CyclicCode):
                         c[2, 0:rs.d - 1] += GF.Random(rs.d - 1, low=1)
                         c
                         rs.detect(c)
-        """,
-    )
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+        """
         return super().detect(codeword)
 
     @overload
     def decode(
         self,
         codeword: ArrayLike,
+        erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[False] = False,
+        return_errors: Literal[False] = False,
     ) -> FieldArray: ...
 
     @overload
     def decode(
         self,
         codeword: ArrayLike,
+        erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[True] = True,
+        return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
-    @extend_docstring(
-        _CyclicCode.decode,
-        {},
+    @extend_docstring(_CyclicCode.decode)
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
         r"""
         In decoding, the syndrome vector $\mathbf{s}$ is computed by evaluating the received codeword
         $\mathbf{r}$ at the roots $\alpha^c, \dots, \alpha^{c+d-2}$ of the generator polynomial
@@ -458,7 +486,7 @@ class ReedSolomon(_CyclicCode):
 
         $$\mathbf{s} = [r(\alpha^c),\ \dots,\ r(\alpha^{c+d-2})] \in \mathrm{GF}(q)^{d-1}$$
 
-        $$s(x) = r(x)\ \textrm{mod}\ g(x) \in \mathrm{GF}(q)[x]$$
+        $$s(x) = r(x) \bmod g(x) \in \mathrm{GF}(q)[x]$$
 
         A syndrome of zeros indicates the received codeword is a valid codeword and there are no errors. If the
         syndrome is non-zero, the decoder will find an error-locator polynomial $\sigma(x)$ and the corresponding
@@ -490,14 +518,14 @@ class ReedSolomon(_CyclicCode):
                     .. ipython:: python
 
                         d = rs.decode(c); d
-                        np.array_equal(d, m)
+                        assert np.array_equal(d, m)
 
-                    Decode the codeword, specifying the number of corrected errors, and recover the message.
+                    Decode the codeword, outputting the number of corrected errors, and recover the message.
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
-                        np.array_equal(d, m)
+                        d, e = rs.decode(c, return_errors=True); d, e
+                        assert np.array_equal(d, m)
 
                 .. md-tab-item:: Vector (shortened)
 
@@ -522,14 +550,14 @@ class ReedSolomon(_CyclicCode):
                     .. ipython:: python
 
                         d = rs.decode(c); d
-                        np.array_equal(d, m)
+                        assert np.array_equal(d, m)
 
-                    Decode the codeword, specifying the number of corrected errors, and recover the message.
+                    Decode the codeword, outputting the number of corrected errors, and recover the message.
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
-                        np.array_equal(d, m)
+                        d, e = rs.decode(c, return_errors=True); d, e
+                        assert np.array_equal(d, m)
 
                 .. md-tab-item:: Matrix
 
@@ -557,14 +585,14 @@ class ReedSolomon(_CyclicCode):
                     .. ipython:: python
 
                         d = rs.decode(c); d
-                        np.array_equal(d, m)
+                        assert np.array_equal(d, m)
 
-                    Decode the codeword, specifying the number of corrected errors, and recover the message.
+                    Decode the codeword, outputting the number of corrected errors, and recover the message.
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
-                        np.array_equal(d, m)
+                        d, e = rs.decode(c, return_errors=True); d, e
+                        assert np.array_equal(d, m)
 
                 .. md-tab-item:: Matrix (shortened)
 
@@ -592,29 +620,65 @@ class ReedSolomon(_CyclicCode):
                     .. ipython:: python
 
                         d = rs.decode(c); d
-                        np.array_equal(d, m)
+                        assert np.array_equal(d, m)
 
-                    Decode the codeword, specifying the number of corrected errors, and recover the message.
+                    Decode the codeword, outputting the number of corrected errors, and recover the message.
 
                     .. ipython:: python
 
-                        d, e = rs.decode(c, errors=True); d, e
-                        np.array_equal(d, m)
-        """,
-    )
-    def decode(self, codeword, output="message", errors=False):
-        return super().decode(codeword, output=output, errors=errors)
+                        d, e = rs.decode(c, return_errors=True); d, e
+                        assert np.array_equal(d, m)
 
-    def _decode_codeword(self, codeword: FieldArray) -> tuple[FieldArray, np.ndarray]:
+                .. md-tab-item:: Matrix (erasures)
+
+                    Encode a matrix of three messages using the $\textrm{RS}(15, 9)$ code.
+
+                    .. ipython:: python
+
+                        rs = galois.ReedSolomon(15, 9)
+                        GF = rs.field
+                        m = GF.Random((3, rs.k)); m
+                        c = rs.encode(m); c
+
+                    Corrupt the codeword. Add one error to the first codeword, two to the second, and $d - 1$ to the
+                    third.
+
+                    .. ipython:: python
+
+                        erasures = np.zeros(c.shape, dtype=bool)
+                        erasures[0,0:1] = True
+                        erasures[1,0:2] = True
+                        erasures[2,0:rs.d - 1] = True
+
+                        c[erasures] += GF.Random(np.sum(erasures), low=1)
+                        c
+
+                    Decode the codeword using known error locations (erasures) and recover the message.
+
+                    .. ipython:: python
+
+                        d = rs.decode(c, erasures=erasures); d
+                        assert np.array_equal(d, m)
+
+                    Decode the codeword, outputting the number of corrected errors, and recover the message. Notice
+                    that zero unknown errors were corrected, since all errors were provided as erasures.
+
+                    .. ipython:: python
+
+                        d, e = rs.decode(c, erasures=erasures, return_errors=True); d, e
+                        assert np.array_equal(d, m)
+        """
+        return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
+
+    def _decode_codeword(self, codeword: FieldArray, erasures: npt.NDArray | None) -> tuple[FieldArray, np.ndarray]:
         func = reed_solomon_decode_jit(self.field, self.field)
-        dec_codeword, N_errors = func(codeword, self.n, int(self.alpha), self.c, self.roots)
+        dec_codeword, N_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)
         return dec_codeword, N_errors
 
     @property
-    @extend_docstring(
-        _CyclicCode.field,
-        {},
+    @extend_docstring(_CyclicCode.field)
+    def field(self) -> Type[FieldArray]:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -632,14 +696,12 @@ class ReedSolomon(_CyclicCode):
                 rs = galois.ReedSolomon(26, 18, field=galois.GF(3**3)); rs
                 rs.field
                 print(rs.field.properties)
-        """,
-    )
-    def field(self) -> Type[FieldArray]:
+        """
         return super().field
 
-    @extend_docstring(
-        _CyclicCode.n,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.n)
+    def n(self) -> int:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -655,15 +717,12 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(26, 18, field=galois.GF(3**3)); rs
                 rs.n
-        """,
-    )
-    @property
-    def n(self) -> int:
+        """
         return super().n
 
-    @extend_docstring(
-        _CyclicCode.k,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.k)
+    def k(self) -> int:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -679,15 +738,12 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(26, 18, field=galois.GF(3**3)); rs
                 rs.k
-        """,
-    )
-    @property
-    def k(self) -> int:
+        """
         return super().k
 
-    @extend_docstring(
-        _CyclicCode.d,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.d)
+    def d(self) -> int:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -703,15 +759,12 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(26, 18, field=galois.GF(3**3)); rs
                 rs.d
-        """,
-    )
-    @property
-    def d(self) -> int:
+        """
         return super().d
 
-    @extend_docstring(
-        _CyclicCode.t,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.t)
+    def t(self) -> int:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -727,15 +780,12 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(26, 18, field=galois.GF(3**3)); rs
                 rs.t
-        """,
-    )
-    @property
-    def t(self) -> int:
+        """
         return super().t
 
-    @extend_docstring(
-        _CyclicCode.generator_poly,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.generator_poly)
+    def generator_poly(self) -> Poly:
         r"""
         Examples:
             Construct a narrow-sense $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$ with first
@@ -759,15 +809,12 @@ class ReedSolomon(_CyclicCode):
                 rs.roots
                 # Evaluate the generator polynomial at its roots in GF(q)
                 rs.generator_poly(rs.roots)
-        """,
-    )
-    @property
-    def generator_poly(self) -> Poly:
+        """
         return super().generator_poly
 
-    @extend_docstring(
-        _CyclicCode.parity_check_poly,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.parity_check_poly)
+    def parity_check_poly(self) -> Poly:
         r"""
         Examples:
             Construct a primitive $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -785,15 +832,12 @@ class ReedSolomon(_CyclicCode):
                 rs = galois.ReedSolomon(13, 9, field=galois.GF(3**3)); rs
                 rs.parity_check_poly
                 rs.H
-        """,
-    )
-    @property
-    def parity_check_poly(self) -> Poly:
+        """
         return super().parity_check_poly
 
-    @extend_docstring(
-        _CyclicCode.roots,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.roots)
+    def roots(self) -> FieldArray:
         r"""
         These are consecutive powers of $\alpha^c$, specifically $\alpha^c, \dots, \alpha^{c+d-2}$.
 
@@ -819,10 +863,7 @@ class ReedSolomon(_CyclicCode):
                 rs.generator_poly
                 # Evaluate the generator polynomial at its roots in GF(q)
                 rs.generator_poly(rs.roots)
-        """,
-    )
-    @property
-    def roots(self) -> FieldArray:
+        """
         return super().roots
 
     @property
@@ -838,8 +879,8 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(255, 223); rs
                 rs.alpha
-                rs.roots[0] == rs.alpha ** rs.c
-                rs.alpha.multiplicative_order() == rs.n
+                assert rs.roots[0] == rs.alpha ** rs.c
+                assert rs.alpha.multiplicative_order() == rs.n
 
             Construct a non-primitive $\textrm{RS}(85, 65)$ code over $\mathrm{GF}(2^8)$.
 
@@ -847,8 +888,8 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(85, 65, field=galois.GF(2**8)); rs
                 rs.alpha
-                rs.roots[0] == rs.alpha ** rs.c
-                rs.alpha.multiplicative_order() == rs.n
+                assert rs.roots[0] == rs.alpha ** rs.c
+                assert rs.alpha.multiplicative_order() == rs.n
 
         Group:
             Polynomials
@@ -872,7 +913,7 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(15, 9); rs
                 rs.c
-                rs.roots[0] == rs.alpha ** rs.c
+                assert rs.roots[0] == rs.alpha ** rs.c
                 rs.generator_poly
 
             Construct a narrow-sense $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$
@@ -883,14 +924,14 @@ class ReedSolomon(_CyclicCode):
 
                 rs = galois.ReedSolomon(15, 9, c=3); rs
                 rs.c
-                rs.roots[0] == rs.alpha ** rs.c
+                assert rs.roots[0] == rs.alpha ** rs.c
                 rs.generator_poly
         """
         return self._c
 
-    @extend_docstring(
-        _CyclicCode.G,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.G)
+    def G(self) -> FieldArray:
         r"""
         Examples:
             Construct a primitive $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -912,15 +953,12 @@ class ReedSolomon(_CyclicCode):
                 rs = galois.ReedSolomon(13, 9, field=galois.GF(3**3), systematic=False); rs
                 rs.G
                 rs.generator_poly
-        """,
-    )
-    @property
-    def G(self) -> FieldArray:
+        """
         return super().G
 
-    @extend_docstring(
-        _CyclicCode.H,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.H)
+    def H(self) -> FieldArray:
         r"""
         Examples:
             Construct a primitive $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -938,10 +976,7 @@ class ReedSolomon(_CyclicCode):
                 rs = galois.ReedSolomon(13, 9, field=galois.GF(3**3)); rs
                 rs.H
                 rs.parity_check_poly
-        """,
-    )
-    @property
-    def H(self) -> FieldArray:
+        """
         return super().H
 
     @property
@@ -955,16 +990,16 @@ class ReedSolomon(_CyclicCode):
             .. ipython:: python
 
                 rs = galois.ReedSolomon(255, 223); rs
-                rs.is_primitive
-                rs.n == rs.field.order - 1
+                assert rs.is_primitive
+                assert rs.n == rs.field.order - 1
 
             Construct a non-primitive $\textrm{RS}(85, 65)$ code over $\mathrm{GF}(2^8)$.
 
             .. ipython:: python
 
                 rs = galois.ReedSolomon(85, 65, field=galois.GF(2**8)); rs
-                rs.is_primitive
-                rs.n == rs.field.order - 1
+                assert not rs.is_primitive
+                assert not rs.n == rs.field.order - 1
         """
         return self._is_primitive
 
@@ -981,8 +1016,8 @@ class ReedSolomon(_CyclicCode):
             .. ipython:: python
 
                 rs = galois.ReedSolomon(15, 9); rs
-                rs.is_narrow_sense
-                rs.c == 1
+                assert rs.is_narrow_sense
+                assert rs.c == 1
                 rs.generator_poly
                 rs.roots
 
@@ -993,16 +1028,16 @@ class ReedSolomon(_CyclicCode):
             .. ipython:: python
 
                 rs = galois.ReedSolomon(15, 9, c=3); rs
-                rs.is_narrow_sense
-                rs.c == 1
+                assert not rs.is_narrow_sense
+                assert not rs.c == 1
                 rs.generator_poly
                 rs.roots
         """
         return self._is_narrow_sense
 
-    @extend_docstring(
-        _CyclicCode.is_systematic,
-        {},
+    @property
+    @extend_docstring(_CyclicCode.is_systematic)
+    def is_systematic(self) -> bool:
         r"""
         Examples:
             Construct a non-primitive $\textrm{RS}(13, 9)$ systematic code over $\mathrm{GF}(3^3)$.
@@ -1010,7 +1045,7 @@ class ReedSolomon(_CyclicCode):
             .. ipython:: python
 
                 rs = galois.ReedSolomon(13, 9, field=galois.GF(3**3)); rs
-                rs.is_systematic
+                assert rs.is_systematic
                 rs.G
 
             Construct a non-primitive $\textrm{RS}(13, 9)$ non-systematic code over $\mathrm{GF}(3^3)$.
@@ -1018,13 +1053,10 @@ class ReedSolomon(_CyclicCode):
             .. ipython:: python
 
                 rs = galois.ReedSolomon(13, 9, field=galois.GF(3**3), systematic=False); rs
-                rs.is_systematic
+                assert not rs.is_systematic
                 rs.G
                 rs.generator_poly
-        """,
-    )
-    @property
-    def is_systematic(self) -> bool:
+        """
         return super().is_systematic
 
 

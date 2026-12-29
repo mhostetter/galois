@@ -15,14 +15,20 @@ Primitive elements
 
 .. python-apigen-group:: galois-fields-primitive-elements
 
+Normal elements
+---------------
+
+.. python-apigen-group:: galois-fields-normal-elements
+
 Polynomials
 ===========
 
 .. python-apigen-group:: polys
 
-.. seealso::
+Polynomial arithmetic
+---------------------
 
-    The :ref:`number-theory` section contains many functions that operate on polynomials.
+These functions accept polynomials over the same field or integers.
 
 Irreducible polynomials
 -----------------------

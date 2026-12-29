@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% set title = _("Index") %}
+
+{% block body %}
+  <h1 id="index">{{ title }}</h1>
+  <p>Browse by name or <a href="{{ pathto('api') }}#module-galois">explore the API by topic</a>.</p>
+  <nav class="genindex-jumpbox" aria-label="Jump to a letter">
+    {% for letter, entries in api_groups %}
+      <a href="#{{ letter }}">{{ "Special methods" if letter == "_" else letter }}</a>
+    {% endfor %}
+  </nav>
+
+  {% for letter, entries in api_groups %}
+    <h2 class="galois-index-letter" id="{{ letter }}">{{ "Special methods" if letter == "_" else letter }}</h2>
+    <ul class="galois-index-list">
+      {% for name, label, kind, docname in entries %}
+        <li>
+          <a href="{{ pathto(docname) }}">
+            <span class="galois-index-icon" data-kind="Python {{ kind }}" title="{{ kind }}"
+                  aria-hidden="true"></span>
+            <code>{{ name | e }}</code>
+            <span class="galois-index-context">{{ label | e }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endfor %}
+{% endblock %}

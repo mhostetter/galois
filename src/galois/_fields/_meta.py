@@ -9,14 +9,19 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 from typing_extensions import Literal
 
-from .._domains._array import ArrayMeta
+from .._domains._meta import ArrayMeta
 from .._modular import totatives
 from .._polys import Poly
 from .._polys._conversions import integer_to_poly, poly_to_str
+from ._arithmetic import configure_arithmetic
+from ._normal_element import normal_element as get_normal_element
+from ._normal_element import normal_elements as get_normal_elements
+from ._operations import register_operations
 
 # Obtain forward references
 if TYPE_CHECKING:
     from ._array import FieldArray
+    from ._lookup import LookupTables
 
 
 class FieldArrayMeta(ArrayMeta):
@@ -24,41 +29,29 @@ class FieldArrayMeta(ArrayMeta):
     A metaclass that provides documented class properties for `FieldArray` subclasses.
     """
 
-    def __new__(mcs, name, bases, namespace, **kwargs):
-        return super().__new__(mcs, name, bases, namespace)
+    _calculation_caches = {}
 
     def __init__(cls, name, bases, namespace, **kwargs):
         super().__init__(name, bases, namespace, **kwargs)
-        cls._is_primitive_poly: bool = kwargs.get("is_primitive_poly", None)
+        cls._degree: int = kwargs.get("degree", 1)
+        cls._irreducible_poly_int: int = kwargs.get("irreducible_poly_int", 0)
+        cls._primitive_element: int = kwargs.get("primitive_element", 0)
+        cls._is_primitive_poly: bool | None = kwargs.get("is_primitive_poly")
+        cls._is_prime_field = cls._degree == 1
+        cls._prime_subfield = cls if cls._is_prime_field else kwargs["prime_subfield"]
+        cls._tables: LookupTables | None = None
 
-        if cls._degree == 1:
-            cls._is_prime_field = True
-            cls._prime_subfield = cls
-            cls._order_str = f"{cls._characteristic}"
-        else:
-            cls._is_prime_field = False
-            cls._prime_subfield = kwargs["prime_subfield"]  # Must be provided
-            cls._order_str = f"{cls._characteristic}^{cls._degree}"
+        # Prime fields are their own coefficient field. Bind their operations
+        # before constructing the polynomial, including during GF2 bootstrap.
+        if cls._order != 0:
+            _initialize_field_arithmetic(cls)
 
-        # Construct the irreducible polynomial from its integer representation
-        cls._irreducible_poly = Poly.Int(cls._irreducible_poly_int, field=cls._prime_subfield)
+        cls._irreducible_poly = Poly(cls._irreducible_poly_int, field=cls._prime_subfield)
+        _set_field_names(cls)
 
-        # Save string representations that will be used for display
-        cls._primitive_element_str = poly_to_str(integer_to_poly(int(cls._primitive_element), cls._characteristic))
-        cls._irreducible_poly_str = poly_to_str(integer_to_poly(cls._irreducible_poly_int, cls._characteristic))
-        cls._name = f"GF({cls._order_str})"
-        cls._long_name = f"GF({cls._order_str}, primitive_element={cls._primitive_element_str!r}, irreducible_poly={cls._irreducible_poly_str!r})"
-
-    def __repr__(cls) -> str:
-        if cls.order == 0:
-            # This is not a runtime-created subclass, so return the base class name.
-            return f"<class 'galois.{cls.__name__}'>"
-
-        # When FieldArray instances are created they are added to the `galois._fields._factory` module with a name
-        # like `FieldArray_<p>_<primitive_element>` or `FieldArray_<p>_<m>_<primitive_element>_<irreducible_poly>`.
-        # This is visually unappealing. So here we override the repr() to be more succinct and indicate how the class
-        # was created. So galois._fields._factory.FieldArray_31_3 is converted to galois.GF(31).
-        return f"<class 'galois.{cls._long_name}'>"
+    def __hash__(cls):
+        t = (cls.characteristic, cls.degree, cls._irreducible_poly_int, int(cls._primitive_element))
+        return hash(t)
 
     ###############################################################################
     # Class properties
@@ -141,7 +134,7 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(31).degree
                 galois.GF(7**5).degree
         """
-        return super().degree
+        return cls._degree
 
     @property
     def order(cls) -> int:
@@ -177,12 +170,12 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(31).irreducible_poly
                 galois.GF(7**5).irreducible_poly
         """
-        return super().irreducible_poly
+        return cls._irreducible_poly
 
     @property
     def is_primitive_poly(cls) -> bool:
         r"""
-        Indicates whether the :obj:`~galois.FieldArray.irreducible_poly` is a primitive polynomial.
+        Indicates whether the :attr:`~galois.FieldArray.irreducible_poly` is a primitive polynomial.
 
         Notes:
             If the irreducible polynomial is primitive, then $x$ is a primitive element of the finite field.
@@ -194,7 +187,7 @@ class FieldArrayMeta(ArrayMeta):
 
                 GF = galois.GF(2**8)
                 print(GF.properties)
-                GF.is_primitive_poly
+                assert GF.is_primitive_poly
 
             The $\mathrm{GF}(2^8)$ field from AES uses a non-primitive polynomial.
 
@@ -202,7 +195,7 @@ class FieldArrayMeta(ArrayMeta):
 
                 GF = galois.GF(2**8, irreducible_poly="x^8 + x^4 + x^3 + x + 1")
                 print(GF.properties)
-                GF.is_primitive_poly
+                assert not GF.is_primitive_poly
         """
         return cls._is_primitive_poly
 
@@ -263,18 +256,20 @@ class FieldArrayMeta(ArrayMeta):
         Order:
             22
         """
-        return super().units
+        return cls.Range(1, cls.order, step=1)
 
     @property
     def primitive_element(cls) -> FieldArray:
         r"""
-        A primitive element $\alpha$ of the Galois field $\mathrm{GF}(p^m)$.
+        A primitive element of the finite field $\mathrm{GF}(p^m)$.
 
         Notes:
-            A primitive element is a multiplicative generator of the field, such that
-            $\mathrm{GF}(p^m) = \{0, 1, \alpha, \alpha^2, \dots, \alpha^{p^m - 2}\}$. A primitive element is a
-            root of the primitive polynomial $f(x)$, such that $f(\alpha) = 0$ over
-            $\mathrm{GF}(p^m)$.
+            A primitive element $\alpha$ is a generator of the multiplicative group
+            $\mathrm{GF}(p^m)^\times$, which has order $p^m - 1$. Equivalently, every nonzero
+            field element can be written as $\alpha^k$ for some integer $k$.
+
+        See Also:
+            galois.is_primitive_element
 
         Examples:
             The smallest primitive element of the prime field $\mathrm{GF}(31)$.
@@ -297,18 +292,20 @@ class FieldArrayMeta(ArrayMeta):
         Order:
             22
         """
-        return super().primitive_element
+        return cls(cls._primitive_element)
 
     @property
     def primitive_elements(cls) -> FieldArray:
         r"""
-        All primitive elements $\alpha$ of the Galois field $\mathrm{GF}(p^m)$.
+        All primitive elements of the finite field $\mathrm{GF}(p^m)$.
 
         Notes:
-            A primitive element is a multiplicative generator of the field, such that
-            $\mathrm{GF}(p^m) = \{0, 1, \alpha, \alpha^2, \dots, \alpha^{p^m - 2}\}$. A primitive element is a
-            root of the primitive polynomial $f(x)$, such that $f(\alpha) = 0$ over
-            $\mathrm{GF}(p^m)$.
+            A primitive element $\alpha$ is a generator of the multiplicative group
+            $\mathrm{GF}(p^m)^\times$, which has order $p^m - 1$. Equivalently, every nonzero
+            field element can be written as $\alpha^k$ for some integer $k$.
+
+        See Also:
+            galois.is_primitive_element
 
         Examples:
             All primitive elements of the prime field $\mathrm{GF}(31)$ in increasing order.
@@ -338,6 +335,89 @@ class FieldArrayMeta(ArrayMeta):
         return cls._primitive_elements.copy()
 
     @property
+    def normal_element(cls) -> FieldArray | None:
+        r"""
+        A normal element of the finite field $\mathrm{GF}(p^m)$.
+
+        Notes:
+            A normal element $\beta$ is one whose Frobenius conjugates
+
+            $$
+            \{\beta, \beta^p, \beta^{p^2}, \dots, \beta^{p^{m-1}}\}
+            $$
+
+            form a basis of $\mathrm{GF}(p^m)$ over its base field $\mathrm{GF}(p)$.
+            Prime fields ($m = 1$) have no nontrivial normal elements.
+
+        See Also:
+            galois.is_normal_element
+
+        Examples:
+            The smallest normal element of the extension field $\mathrm{GF}(5^2)$.
+
+            .. ipython-with-reprs:: int,poly,power
+
+                GF = galois.GF(5**2)
+                GF.normal_element
+
+        Group:
+            Elements
+
+        Order:
+            22
+        """
+        if not hasattr(cls, "_normal_element"):
+            if cls.is_prime_field:
+                normal_element = None
+            else:
+                # Finding one is faster than selecting the first from the list of all normal elements
+                beta = get_normal_element(cls.irreducible_poly)
+                normal_element = cls.Vector(beta.coefficients(cls.degree))
+            cls._normal_element = normal_element
+        return cls._normal_element
+
+    @property
+    def normal_elements(cls) -> FieldArray:
+        r"""
+        All normal elements of the finite field $\mathrm{GF}(p^m)$.
+
+        Notes:
+            A normal element $\beta$ is one whose Frobenius conjugates
+
+            $$
+            \{\beta, \beta^p, \beta^{p^2}, \dots, \beta^{p^{m-1}}\}
+            $$
+
+            form a basis of $\mathrm{GF}(p^m)$ over its base field $\mathrm{GF}(p)$.
+            Prime fields ($m = 1$) have no nontrivial normal elements.
+
+        See Also:
+            galois.is_normal_element
+
+        Examples:
+            All normal elements of the extension field $\mathrm{GF}(5^2)$ in lexicographical order.
+
+            .. ipython-with-reprs:: int,poly,power
+
+                GF = galois.GF(5**2)
+                GF.normal_elements
+
+        Group:
+            Elements
+
+        Order:
+            22
+        """
+        if not hasattr(cls, "_normal_elements"):
+            if cls.is_prime_field:
+                normal_elements = cls([])
+            else:
+                betas = get_normal_elements(cls.irreducible_poly)
+                normal_elements = [cls.Vector(beta.coefficients(cls.degree)) for beta in betas]
+            cls._normal_elements = normal_elements
+        return cls._normal_elements.copy()
+
+    @property
     def squares(cls) -> FieldArray:
         r"""
         All squares in the finite field.
@@ -358,8 +438,8 @@ class FieldArrayMeta(ArrayMeta):
                 x = GF.squares; x
                 y1 = np.sqrt(x); y1
                 y2 = -y1; y2
-                np.array_equal(y1 ** 2, x)
-                np.array_equal(y2 ** 2, x)
+                assert np.array_equal(y1 ** 2, x)
+                assert np.array_equal(y2 ** 2, x)
 
             In fields with characteristic greater than 2, exactly half of the nonzero elements are squares
             (with two unique square roots).
@@ -370,8 +450,8 @@ class FieldArrayMeta(ArrayMeta):
                 x = GF.squares; x
                 y1 = np.sqrt(x); y1
                 y2 = -y1; y2
-                np.array_equal(y1 ** 2, x)
-                np.array_equal(y2 ** 2, x)
+                assert np.array_equal(y1 ** 2, x)
+                assert np.array_equal(y2 ** 2, x)
 
         Group:
             Elements
@@ -428,12 +508,12 @@ class FieldArrayMeta(ArrayMeta):
         Examples:
             .. ipython:: python
 
-                galois.GF(2).is_prime_field
-                galois.GF(2**8).is_prime_field
-                galois.GF(31).is_prime_field
-                galois.GF(7**5).is_prime_field
+                assert galois.GF(2).is_prime_field
+                assert not galois.GF(2**8).is_prime_field
+                assert galois.GF(31).is_prime_field
+                assert not galois.GF(7**5).is_prime_field
         """
-        return cls._degree == 1
+        return cls._is_prime_field
 
     @property
     def is_extension_field(cls) -> bool:
@@ -443,10 +523,10 @@ class FieldArrayMeta(ArrayMeta):
         Examples:
             .. ipython:: python
 
-                galois.GF(2).is_extension_field
-                galois.GF(2**8).is_extension_field
-                galois.GF(31).is_extension_field
-                galois.GF(7**5).is_extension_field
+                assert not galois.GF(2).is_extension_field
+                assert galois.GF(2**8).is_extension_field
+                assert not galois.GF(31).is_extension_field
+                assert galois.GF(7**5).is_extension_field
         """
         return cls._degree > 1
 
@@ -471,30 +551,30 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def dtypes(cls) -> list[np.dtype]:
         r"""
-        List of valid integer :obj:`numpy.dtype` values that are compatible with this finite field.
+        List of valid integer :class:`numpy.dtype` values that are compatible with this finite field.
 
         Notes:
             Creating an array with an unsupported dtype will raise a `TypeError` exception.
 
-            For finite fields whose elements cannot be represented with :obj:`numpy.int64`, the only valid data type
-            is :obj:`numpy.object_`.
+            For finite fields whose elements cannot be represented with :attr:`numpy.int64`, the only valid data type
+            is :class:`numpy.object_`.
 
         Examples:
-            For small finite fields, all integer data types are acceptable, with the exception of :obj:`numpy.uint64`.
-            This is because all arithmetic is done using :obj:`numpy.int64`.
+            For small finite fields, all integer data types are acceptable, with the exception of :attr:`numpy.uint64`.
+            This is because all arithmetic is done using :attr:`numpy.int64`.
 
             .. ipython:: python
 
                 GF = galois.GF(31); GF.dtypes
 
-            Some data types are too small for certain finite fields, such as :obj:`numpy.int16` for
+            Some data types are too small for certain finite fields, such as :attr:`numpy.int16` for
             $\mathrm{GF}(7^5)$.
 
             .. ipython:: python
 
                 GF = galois.GF(7**5); GF.dtypes
 
-            Large fields must use :obj:`numpy.object_` which uses Python :obj:`int` for its unlimited size.
+            Large fields must use :class:`numpy.object_` which uses Python :class:`int` for its unlimited size.
 
             .. ipython:: python
 
@@ -515,7 +595,7 @@ class FieldArrayMeta(ArrayMeta):
         The current finite field element representation.
 
         Notes:
-            This can be changed with :func:`~galois.FieldArray.repr`. See :doc:`/basic-usage/element-representation`
+            This can be changed with :meth:`~galois.FieldArray.repr`. See :doc:`/basic-usage/element-representation`
             for a further discussion.
 
         Examples:
@@ -527,7 +607,7 @@ class FieldArrayMeta(ArrayMeta):
                 x = GF.elements; x
                 GF.element_repr
 
-            Permanently modify the element representation by calling :func:`~galois.FieldArray.repr`.
+            Permanently modify the element representation by calling :meth:`~galois.FieldArray.repr`.
 
             .. ipython:: python
 
@@ -546,15 +626,16 @@ class FieldArrayMeta(ArrayMeta):
         return super().element_repr
 
     @property
-    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
-        The current ufunc compilation mode for this :obj:`~galois.FieldArray` subclass.
+        The current ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
+        The mode is `None` on abstract classes and during initialization until a mode is selected.
 
         Notes:
-            The ufuncs may be recompiled with :func:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
+            Fields of order 3 through $2^{20}$ inclusive use lookup tables by default.
 
             .. ipython:: python
 
@@ -562,14 +643,14 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(2**16).ufunc_mode
 
             Fields with order greater than $2^{20}$ are compiled, by default, using explicit calculation for
-            memory savings. The field elements and arithmetic must still fit within :obj:`numpy.int64`.
+            memory savings. The field elements and arithmetic must still fit within :attr:`numpy.int64`.
 
             .. ipython:: python
 
                 galois.GF(2147483647).ufunc_mode
                 galois.GF(2**32).ufunc_mode
 
-            Fields whose elements and arithmetic cannot fit within :obj:`numpy.int64` use pure-Python explicit
+            Fields whose elements and arithmetic cannot fit within :attr:`numpy.int64` use pure-Python explicit
             calculation.
 
             .. ipython:: python
@@ -588,21 +669,22 @@ class FieldArrayMeta(ArrayMeta):
     @property
     def ufunc_modes(cls) -> list[str]:
         """
-        All supported ufunc compilation modes for this :obj:`~galois.FieldArray` subclass.
+        All supported ufunc compilation modes for this :class:`~galois.FieldArray` subclass.
+        Abstract classes report an empty list.
 
         Notes:
-            The ufuncs may be recompiled with :func:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields whose elements and arithmetic can fit within :obj:`numpy.int64` can be JIT compiled
-            to use either lookup tables or explicit calculation.
+            Except for :class:`~galois.GF2`, fields whose elements and arithmetic fit within :attr:`numpy.int64`
+            support both lookup tables and explicit calculation. :class:`~galois.GF2` uses explicit calculation.
 
             .. ipython:: python
 
                 galois.GF(65537).ufunc_modes
                 galois.GF(2**32).ufunc_modes
 
-            Fields whose elements and arithmetic cannot fit within :obj:`numpy.int64` may only use pure-Python explicit
+            Fields whose elements and arithmetic cannot fit within :attr:`numpy.int64` may only use pure-Python explicit
             calculation.
 
             .. ipython:: python
@@ -619,15 +701,16 @@ class FieldArrayMeta(ArrayMeta):
         return super().ufunc_modes
 
     @property
-    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"]:
+    def default_ufunc_mode(cls) -> Literal["jit-lookup", "jit-calculate", "python-calculate"] | None:
         """
-        The default ufunc compilation mode for this :obj:`~galois.FieldArray` subclass.
+        The default ufunc compilation mode for this :class:`~galois.FieldArray` subclass.
+        Abstract classes report `None`.
 
         Notes:
-            The ufuncs may be recompiled with :func:`~galois.FieldArray.compile`.
+            Use :meth:`~galois.FieldArray.compile` to select the mode shared by all arrays of this class.
 
         Examples:
-            Fields with order less than $2^{20}$ are compiled, by default, using lookup tables for speed.
+            Fields of order 3 through $2^{20}$ inclusive use lookup tables by default.
 
             .. ipython:: python
 
@@ -635,14 +718,14 @@ class FieldArrayMeta(ArrayMeta):
                 galois.GF(2**16).default_ufunc_mode
 
             Fields with order greater than $2^{20}$ are compiled, by default, using explicit calculation for
-            memory savings. The field elements and arithmetic must still fit within :obj:`numpy.int64`.
+            memory savings. The field elements and arithmetic must still fit within :attr:`numpy.int64`.
 
             .. ipython:: python
 
                 galois.GF(2147483647).default_ufunc_mode
                 galois.GF(2**32).default_ufunc_mode
 
-            Fields whose elements and arithmetic cannot fit within :obj:`numpy.int64` use pure-Python explicit
+            Fields whose elements and arithmetic cannot fit within :attr:`numpy.int64` use pure-Python explicit
             calculation.
 
             .. ipython:: python
@@ -657,3 +740,34 @@ class FieldArrayMeta(ArrayMeta):
             32
         """
         return super().default_ufunc_mode
+
+
+def _initialize_field_arithmetic(field: Type[FieldArray]) -> None:
+    """
+    Apply arithmetic constraints and bind operations for a concrete field.
+    """
+    # Odd-characteristic products must fit the int64 calculation loop. Binary
+    # extensions multiply bit polynomials, so only the storage bound applies.
+    if field.characteristic != 2 and (field.order - 1) ** 2 > np.iinfo(np.int64).max:
+        field._dtypes = [np.object_]
+
+    # Only explicit calculations are independent of the choice of generator.
+    key = (field.characteristic, field.degree, field._irreducible_poly_int)
+    field._calculate_kernel_cache = FieldArrayMeta._calculation_caches.setdefault(key, field._calculate_kernel_cache)
+    configure_arithmetic(field)
+    register_operations(field)
+
+
+def _set_field_names(field: Type[FieldArray]) -> None:
+    """
+    Format the defining parameters independently of the active element representation.
+    """
+    p = field.characteristic
+    field._order_str = str(p) if field.is_prime_field else f"{p}^{field.degree}"
+    field._primitive_element_str = poly_to_str(integer_to_poly(int(field._primitive_element), p))
+    field._irreducible_poly_str = poly_to_str(integer_to_poly(field._irreducible_poly_int, p))
+    field._name = f"GF({field._order_str})"
+    field._long_name = (
+        f"GF({field._order_str}, primitive_element={field._primitive_element_str!r}, "
+        f"irreducible_poly={field._irreducible_poly_str!r})"
+    )

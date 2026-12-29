@@ -1,17 +1,17 @@
 Benchmarks
 ==========
 
-The :obj:`galois` library comes with benchmarking tests. They are contained in the `benchmarks/` folder. They are `pytest <https://docs.pytest.org/en/7.0.x/>`_
+The :mod:`galois` library comes with benchmarking tests. They are contained in the `benchmarks/` folder. They are `pytest <https://docs.pytest.org/en/7.0.x/>`_
 tests using the `pytest-benchmark <https://pytest-benchmark.readthedocs.io/en/latest/>`_ extension.
 
 Install dependencies
 --------------------
 
-First, `pytest` and `pytest-benchmark` must be installed on your system. Easily install them by installing the development dependencies.
+First, `pytest` and `pytest-benchmark` must be installed on your system. Easily install them by installing the testing dependencies.
 
 .. code-block:: console
 
-   $ python3 -m pip install -r requirements-dev.txt
+   $ python3 -m pip install -r requirements-test.txt
 
 Create a benchmark
 ------------------

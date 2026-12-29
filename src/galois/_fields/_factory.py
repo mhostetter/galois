@@ -4,21 +4,24 @@ A module to implement the Galois field class factory `GF()`.
 
 from __future__ import annotations
 
+import copyreg
+import functools
 import sys
 import types
-from typing import Type, overload
+from typing import Any, Dict, Tuple, Type, overload
 
 from typing_extensions import Literal
 
+from .._domains._dispatch import synchronized_build
 from .._helper import export, verify_isinstance
-from .._modular import is_primitive_root, primitive_root
 from .._polys import Poly, conway_poly
 from .._prime import factors
+from .._primitive_root import is_primitive_root, primitive_root
 from ..typing import PolyLike
 from ._array import FieldArray
 from ._gf2 import GF2
+from ._meta import FieldArrayMeta
 from ._primitive_element import is_primitive_element, primitive_element
-from ._ufunc import UFuncMixin_2_m, UFuncMixin_p_1, UFuncMixin_p_m
 
 
 @overload
@@ -56,7 +59,7 @@ def GF(
     repr=None,
 ):
     r"""
-    Creates a :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
+    Creates a :class:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
 
     Arguments:
         order: The order $p^m$ of the field $\mathrm{GF}(p^m)$. The order must be a prime power.
@@ -67,7 +70,7 @@ def GF(
             that defines the finite field arithmetic. The default is `None` which uses the Conway polynomial
             $C_{p,m}$, see :func:`~galois.conway_poly`.
         primitive_element: Optionally specify a primitive element of the field. This value is used when building the
-            exponential and logarithm lookup tables and as the base of :obj:`numpy.log`. A primitive element is a
+            exponential and logarithm lookup tables and as the base of :func:`numpy.log`. A primitive element is a
             generator of the multiplicative group of the field.
 
             For prime fields $\mathrm{GF}(p)$, the primitive element must be an integer and is a primitive root
@@ -85,15 +88,15 @@ def GF(
             The default irreducible polynomial and primitive element are never verified because they are already known
             to be irreducible and a multiplicative generator, respectively.
         compile: The ufunc calculation mode. This can be modified after class construction with the
-            :func:`~galois.FieldArray.compile` method. See :doc:`/basic-usage/compilation-modes` for a further
+            :meth:`~galois.FieldArray.compile` method. See :doc:`/basic-usage/compilation-modes` for a further
             discussion.
 
-            - `None` (default): For a newly created :obj:`~galois.FieldArray` subclass, `None` corresponds to
-              `"auto"`. If the :obj:`~galois.FieldArray` subclass already exists, `None` does not modify its current
+            - `None` (default): For a newly created :class:`~galois.FieldArray` subclass, `None` corresponds to
+              `"auto"`. If the :class:`~galois.FieldArray` subclass already exists, `None` does not modify its current
               compilation mode.
-            - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"` for
-              larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-              :obj:`numpy.int64`.
+            - `"auto"`: Uses `"python-calculate"` for object storage and `"jit-calculate"` for
+              :class:`~galois.GF2`. Other fields use `"jit-lookup"` for orders up to and including $2^{20}$
+              and `"jit-calculate"` for larger orders.
             - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
               efficient computation. In the few cases where explicit calculation is faster than table lookup, explicit
               calculation is used.
@@ -101,31 +104,31 @@ def GF(
               mode is designed for large fields that cannot or should not store lookup tables in RAM. Generally, the
               `"jit-calculate"` mode is slower than `"jit-lookup"`.
             - `"python-calculate"`: Uses pure-Python ufuncs with explicit calculation. This is intended for fields
-              whose elements cannot be represented with :obj:`numpy.int64` and instead use :obj:`numpy.object_`
-              with Python :obj:`int` (which has arbitrary precision). However, this mode can be used for any
+              whose elements cannot be represented with :attr:`numpy.int64` and instead use :class:`numpy.object_`
+              with Python :class:`int` (which has arbitrary precision). However, this mode can be used for any
               field, enabling the code to run without Numba JIT compilation.
 
         repr: The field element representation. This can be modified after class construction with the
-            :func:`~galois.FieldArray.repr` method. See :doc:`/basic-usage/element-representation` for a further
+            :meth:`~galois.FieldArray.repr` method. See :doc:`/basic-usage/element-representation` for a further
             discussion.
 
-            - `None` (default): For a newly created :obj:`~galois.FieldArray` subclass, `None` corresponds to `"int"`.
-              If the :obj:`~galois.FieldArray` subclass already exists, `None` does not modify its current element
+            - `None` (default): For a newly created :class:`~galois.FieldArray` subclass, `None` corresponds to `"int"`.
+              If the :class:`~galois.FieldArray` subclass already exists, `None` does not modify its current element
               representation.
             - `"int"`: Sets the element representation to the :ref:`integer representation <int-repr>`.
             - `"poly"`: Sets the element representation to the :ref:`polynomial representation <poly-repr>`.
             - `"power"`: Sets the element representation to the :ref:`power representation <power-repr>`.
 
     Returns:
-        A :obj:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
+        A :class:`~galois.FieldArray` subclass for $\mathrm{GF}(p^m)$.
 
     Notes:
-        :obj:`~galois.FieldArray` subclasses of the same type (order, irreducible polynomial, and primitive element)
+        :class:`~galois.FieldArray` subclasses of the same type (order, irreducible polynomial, and primitive element)
         are singletons. So, calling this class factory with arguments that correspond to the same subclass will return
         the same class object.
 
     Examples:
-        Create a :obj:`~galois.FieldArray` subclass for each type of finite field.
+        Create a :class:`~galois.FieldArray` subclass for each type of finite field.
 
         .. md-tab-set::
 
@@ -167,7 +170,7 @@ def GF(
                     GF = galois.GF(3**5)
                     print(GF.properties)
 
-        Create a :obj:`~galois.FieldArray` subclass for extension fields and specify their irreducible polynomials.
+        Create a :class:`~galois.FieldArray` subclass for extension fields and specify their irreducible polynomials.
 
         .. md-tab-set::
 
@@ -253,7 +256,10 @@ def GF(
         characteristic, degree = args
         verify_isinstance(characteristic, int)
         verify_isinstance(degree, int)
+    elif len(args) == 0:
+        raise TypeError("Missing required positional argument 'order' or arguments 'characteristic' and 'degree'.")
     else:
+        assert len(args) > 2
         raise TypeError(
             "Only 'order' or 'characteristic' and 'degree' may be specified as positional arguments. "
             "Other arguments must be specified as keyword arguments."
@@ -298,56 +304,19 @@ def GF(
     return field
 
 
-@overload
-def Field(
-    order: int,
-    *,
-    irreducible_poly: PolyLike | None = None,
-    primitive_element: int | PolyLike | None = None,
-    verify: bool = True,
-    compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
-    repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
+# Resolve defaults separately from the class cache so explicit generators never override them.
+@functools.lru_cache(maxsize=256)
+def _default_primitive_root(p: int) -> int:
+    return primitive_root(p)
 
 
-@overload
-def Field(
-    characteristic: int,
-    degree: int,
-    *,
-    irreducible_poly: PolyLike | None = None,
-    primitive_element: int | PolyLike | None = None,
-    verify: bool = True,
-    compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
-    repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
+@functools.lru_cache(maxsize=256)
+def _default_primitive_element(prime_subfield: Type[FieldArray], poly_int: int) -> Poly:
+    # The coefficients in base p also determine the degree.
+    return primitive_element(Poly(poly_int, field=prime_subfield))
 
 
-@export
-def Field(
-    *args,
-    irreducible_poly=None,
-    primitive_element=None,
-    verify=True,
-    compile=None,
-    repr=None,
-):
-    """
-    Alias of :func:`~galois.GF`.
-
-    Group:
-        galois-fields
-    """
-    return GF(
-        *args,
-        irreducible_poly=irreducible_poly,
-        primitive_element=primitive_element,
-        verify=verify,
-        compile=compile,
-        repr=repr,
-    )
-
-
+@synchronized_build
 def _GF_prime(
     p: int,
     alpha: int | None = None,
@@ -360,7 +329,7 @@ def _GF_prime(
     """
     # Get default primitive element
     if alpha is None:
-        alpha = primitive_root(p)
+        alpha = _default_primitive_root(p)
 
     # Check primitive element range
     if not 0 < alpha < p:
@@ -385,10 +354,8 @@ def _GF_prime(
     else:
         field = types.new_class(
             name,
-            bases=(FieldArray, UFuncMixin_p_1),
+            bases=(FieldArray,),
             kwds={
-                "p": p,
-                "m": 1,
                 "characteristic": p,
                 "degree": 1,
                 "order": p,
@@ -397,9 +364,7 @@ def _GF_prime(
             },
         )
 
-    # Add the class to this module's namespace
     field.__module__ = __name__
-    setattr(sys.modules[__name__], name, field)
 
     # Since this is a new class, compile the ufuncs and set the element representation
     field.compile("auto" if compile is None else compile)
@@ -407,7 +372,8 @@ def _GF_prime(
 
     field._is_primitive_poly = field._irreducible_poly(field._primitive_element, field=field) == 0
 
-    # Add class to dictionary of flyweights
+    # Publish only after all initialization has succeeded.
+    setattr(sys.modules[__name__], name, field)
     _GF_prime._classes[key] = field
 
     return field
@@ -416,6 +382,7 @@ def _GF_prime(
 _GF_prime._classes = {}
 
 
+@synchronized_build
 def _GF_extension(
     p: int,
     m: int,
@@ -439,19 +406,19 @@ def _GF_extension(
         is_primitive_poly = True
         verify_poly = False  # We don't need to verify Conway polynomials are irreducible
         if alpha is None:
-            alpha = Poly.Identity(prime_subfield)
+            alpha = Poly([1, 0], field=prime_subfield)
             # We know `g(x) = x` is a primitive element of the Conway polynomial because Conway polynomials are
             # primitive polynomials.
             verify_element = False
     else:
-        irreducible_poly_ = Poly._PolyLike(irreducible_poly_, field=prime_subfield)
+        irreducible_poly_ = Poly(irreducible_poly_, field=prime_subfield)
 
     # Get default primitive element
     if alpha is None:
-        alpha = primitive_element(irreducible_poly_)
+        alpha = _default_primitive_element(prime_subfield, int(irreducible_poly_))
         verify_element = False
     else:
-        alpha = Poly._PolyLike(alpha, field=prime_subfield)
+        alpha = Poly(alpha, field=prime_subfield)
 
     # Check polynomial fields and degrees
     if not irreducible_poly_.field.order == p:
@@ -483,14 +450,10 @@ def _GF_extension(
     if verify_element and not is_primitive_element(alpha, irreducible_poly_):
         raise ValueError(f"Argument 'primitive_element' must be a multiplicative generator of {name}, {alpha} is not.")
 
-    ufunc_mixin = UFuncMixin_2_m if p == 2 else UFuncMixin_p_m
-
     field = types.new_class(
         name,
-        bases=(FieldArray, ufunc_mixin),
+        bases=(FieldArray,),
         kwds={
-            "p": p,
-            "m": m,
             "characteristic": p,
             "degree": m,
             "order": p**m,
@@ -500,9 +463,7 @@ def _GF_extension(
         },
     )
 
-    # Add the class to this module's namespace
     field.__module__ = __name__
-    setattr(sys.modules[__name__], name, field)
 
     # Since this is a new class, compile the ufuncs and set the element representation
     field.compile("auto" if compile is None else compile)
@@ -513,10 +474,53 @@ def _GF_extension(
     else:
         field._is_primitive_poly = bool(field._irreducible_poly(field._primitive_element, field=field) == 0)
 
-    # Add class to dictionary of flyweights
+    # Publish only after all initialization has succeeded.
+    setattr(sys.modules[__name__], name, field)
     _GF_extension._classes[key] = field
 
     return field
 
 
 _GF_extension._classes = {}
+
+
+def _reconstruct_field_class(args: Tuple, kwargs: Dict[str, Any]):
+    """
+    Reconstruct a field class via `galois.GF(...)`.
+
+    Pickle's reduce protocol passes positional args only, so we wrap keyword arguments
+    in a dict and unpack them here.
+    """
+    return GF(*args, **kwargs)
+
+
+def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
+    """
+    Pickle reducer for dynamically-created field classes (FieldArray subclasses).
+
+    We serialize the minimal set of constructor kwargs needed to reconstruct the same
+    field class via the GF factory on unpickle.
+    """
+    args = (
+        int(field_cls.characteristic),
+        int(field_cls.degree),
+    )
+
+    kwargs: Dict[str, Any] = {
+        "primitive_element": int(field_cls.primitive_element),
+        "verify": False,
+        "compile": field_cls.ufunc_mode,  # Restore the field's current ufunc mode on reconstruction
+        "repr": field_cls.element_repr,
+    }
+
+    # Only extension fields have an irreducible polynomial. Encode as a string to avoid
+    # formatting / parsing issues.
+    if field_cls.degree > 1:
+        kwargs["irreducible_poly"] = str(field_cls.irreducible_poly)
+
+    # Return (callable, args) where args is a tuple of positional args; we pass kwargs as one arg.
+    return (_reconstruct_field_class, (args, kwargs))
+
+
+# Register pickling for the metaclass used by field classes.
+copyreg.pickle(FieldArrayMeta, _reduce_field_class)

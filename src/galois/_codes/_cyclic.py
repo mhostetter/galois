@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import overload
 
 import numpy as np
+import numpy.typing as npt
 from typing_extensions import Literal
 
 from .._fields import FieldArray
@@ -52,9 +53,8 @@ class _CyclicCode(_LinearCode):
 
         super().__init__(n, k, d, G, H, systematic)
 
-    @extend_docstring(
-        _LinearCode.encode,
-        {},
+    @extend_docstring(_LinearCode.encode)
+    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
         r"""
         Notes:
             The message vector $\mathbf{m}$ is a member of $\mathrm{GF}(q)^k$. The corresponding
@@ -78,30 +78,29 @@ class _CyclicCode(_LinearCode):
             $$\mathbf{c} = \mathbf{m} \mathbf{G}$$
 
             $$c(x) = m(x) g(x)$$
-        """,
-    )
-    def encode(self, message: ArrayLike, output: Literal["codeword", "parity"] = "codeword") -> FieldArray:
+        """
         return super().encode(message, output=output)
 
     @overload
     def decode(
         self,
         codeword: ArrayLike,
+        erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[False] = False,
+        return_errors: Literal[False] = False,
     ) -> FieldArray: ...
 
     @overload
     def decode(
         self,
         codeword: ArrayLike,
+        erasures: npt.NDArray | None = None,
         output: Literal["message", "codeword"] = "message",
-        errors: Literal[True] = True,
+        return_errors: Literal[True] = True,
     ) -> tuple[FieldArray, int | np.ndarray]: ...
 
-    @extend_docstring(
-        _LinearCode.decode,
-        {},
+    @extend_docstring(_LinearCode.decode)
+    def decode(self, codeword, erasures=None, output="message", return_errors=False):
         r"""
         Notes:
             The message vector $\mathbf{m}$ is a member of $\mathrm{GF}(q)^k$. The corresponding
@@ -118,14 +117,12 @@ class _CyclicCode(_LinearCode):
             $$\mathbf{c} = [c_{n-1},\ \dots,\ c_1,\ c_0] \in \mathrm{GF}(q)^n$$
 
             $$c(x) = c_{n-1} x^{n-1} + \dots + c_1 x + c_0 \in \mathrm{GF}(q)[x]$$
-        """,
-    )
-    def decode(self, codeword, output="message", errors=False):
-        return super().decode(codeword, output=output, errors=errors)
+        """
+        return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
     def _convert_codeword_to_message(self, codeword: FieldArray) -> FieldArray:
-        ns = codeword.shape[-1]  # The number of codeword symbols (could be less than self.n for shortened codes)
-        ks = self.k - (self.n - ns)  # The number of message symbols (could be less than self.k for shortened codes)
+        ns = codeword.shape[-1]  # The number of codeword symbols (could be less than self.n)
+        ks = self.k - (self.n - ns)  # The number of message symbols (could be less than self.k)
 
         if self.is_systematic:
             message = codeword[..., 0:ks]
@@ -135,7 +132,10 @@ class _CyclicCode(_LinearCode):
         return message
 
     def _convert_codeword_to_parity(self, codeword: FieldArray) -> FieldArray:
-        if self.is_systematic:
+        if self.n == self.k:
+            # Needed to degenerate BCH encodings with no parity
+            parity = codeword[..., 0:0]
+        elif self.is_systematic:
             parity = codeword[..., -(self.n - self.k) :]
         else:
             _, parity = divmod_jit(self.field)(codeword, self.generator_poly.coeffs)
