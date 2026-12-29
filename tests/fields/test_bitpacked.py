@@ -387,3 +387,71 @@ def test_linalg(n):
 
     with pytest.raises(np.linalg.LinAlgError):
         np.linalg.inv(np.packbits(GF2.Zeros((n, n))))
+
+
+# Cover both sides of the byte and 64-bit word boundaries
+SIZES = [1, 7, 8, 9, 63, 64, 65, 127, 128, 129]
+
+
+@pytest.fixture(params=["jit-calculate", "python-calculate"])
+def ufunc_mode(request):
+    GF2BP.compile(request.param)
+    yield request.param
+    GF2BP.compile("auto")
+
+
+def random_invertible(n, seed):
+    """Multiply random unit triangular matrices and permute the rows, so that pivoting is necessary."""
+    rng = np.random.default_rng(seed)
+    lower = np.tril(rng.integers(0, 2, (n, n)), -1) + np.eye(n, dtype=int)
+    upper = np.triu(rng.integers(0, 2, (n, n)), 1) + np.eye(n, dtype=int)
+    return GF2((lower @ upper % 2)[rng.permutation(n)])
+
+
+@pytest.mark.parametrize("axis_a", [0, 1])
+@pytest.mark.parametrize("axis_b", [0, 1])
+def test_matmul_word_boundaries(ufunc_mode, axis_a, axis_b):
+    rng = np.random.default_rng(1)
+    for k in SIZES:
+        m, n = (int(size) for size in rng.choice(SIZES, 2))
+        a = GF2.Random((m, k), seed=rng)
+        b = GF2.Random((k, n), seed=rng)
+        x = np.packbits(a, axis=axis_a)
+        y = np.packbits(b, axis=axis_b)
+        z = x @ y
+        assert type(z) is GF2BP
+        assert z._axis == axis_a
+        assert z.shape == (m, n)
+        assert np.array_equal(np.unpackbits(z), a @ b)
+        # The inputs are not modified
+        assert np.array_equal(np.unpackbits(x), a)
+        assert np.array_equal(np.unpackbits(y), b)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_inv_word_boundaries(ufunc_mode, axis):
+    for n in SIZES:
+        a = random_invertible(n, seed=n)
+        x = np.packbits(a, axis=axis)
+        z = np.linalg.inv(x)
+        assert type(z) is GF2BP
+        assert z._axis == axis
+        assert np.array_equal(np.unpackbits(z), np.linalg.inv(a))
+        assert np.array_equal(np.unpackbits(x), a)
+        assert np.array_equal(np.unpackbits(x @ z), GF2.Identity(n))
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_inv_singular(axis):
+    for n in SIZES[1:]:
+        a = random_invertible(n, seed=n)
+        a[-1, :] = a[0, :]
+        with pytest.raises(np.linalg.LinAlgError):
+            np.linalg.inv(np.packbits(a, axis=axis))
+    with pytest.raises(np.linalg.LinAlgError):
+        np.linalg.inv(np.packbits(GF2.Ones((8, 9)), axis=axis))
+
+
+def test_inv_stack():
+    a = GF2([random_invertible(9, seed=1), random_invertible(9, seed=2)])
+    assert np.array_equal(np.unpackbits(np.linalg.inv(np.packbits(a))), np.linalg.inv(a))

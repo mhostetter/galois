@@ -5,13 +5,18 @@ A module that defines the bit-packed GF(2) array class.
 from __future__ import annotations
 
 import numbers
+import sys
 from math import ceil, copysign, floor
 from typing import Any, Sequence
 
+import numba
 import numpy as np
+from numba import int64, uint64
 from typing_extensions import Final, Literal, Self
 
 from .._domains._array import Array
+from .._domains._function import Function
+from .._domains._linalg import _check_square
 from .._domains._ufunc import UFunc
 from .._helper import export, verify_isinstance
 from ..typing import ArrayLike, DTypeLike, ElementLike
@@ -84,6 +89,112 @@ def _pack(x, axis: int = -1):
     if isinstance(x, GF2) and x.ndim > 0:
         return packbits(x, axis=axis)
     return x
+
+
+###############################################################################
+# Compiled kernels
+#
+# Rows of packed bytes are padded to whole 64-bit words, so one XOR adds 64 elements.
+# np.packbits() stores the first element in the most significant bit of each byte. Within
+# a native word, element j is therefore at bit (j % 64) ^ _BIT_ORDER.
+###############################################################################
+
+_BIT_ORDER = 7 if sys.byteorder == "little" else 63
+
+
+def _to_words(rows: np.ndarray, copies: int = 1) -> np.ndarray:
+    """
+    Copy packed rows into the first of `copies` equally sized blocks of zeroed 64-bit words.
+    """
+    m, n_bytes = rows.shape
+    words = np.zeros((m, copies * ((n_bytes + 7) // 8)), dtype=np.uint64)
+    words.view(np.uint8)[:, :n_bytes] = rows
+    return words
+
+
+def _to_bytes(words: np.ndarray, n_bytes: int) -> np.ndarray:
+    return words.view(np.uint8)[:, :n_bytes]
+
+
+class matmul_words_jit(Function):
+    """
+    Multiply matrices with packed rows. Row i of the product is the sum of the rows of B selected by row i of A.
+    """
+
+    def __call__(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
+        C = self.function(_to_words(A), _to_words(B))
+        return _to_bytes(C, B.shape[1])
+
+    _SIGNATURE = numba.types.FunctionType(uint64[:, ::1](uint64[:, ::1], uint64[:, ::1]))
+
+    def _make_implementation(self, mode):
+        BIT_ORDER = _BIT_ORDER
+
+        def implementation(A, B):
+            M, N = A.shape[0], B.shape[1]
+            C = np.zeros((M, N), dtype=np.uint64)
+            for i in range(M):
+                for j in range(B.shape[0]):
+                    if (A[i, j // 64] >> np.uint64((j % 64) ^ BIT_ORDER)) & np.uint64(1):
+                        for k in range(N):
+                            C[i, k] ^= B[j, k]
+            return C
+
+        return implementation
+
+
+class inv_words_jit(Function):
+    """
+    Invert a matrix with packed rows by reducing [A | I] to [I | A^-1].
+    """
+
+    def __call__(self, A: np.ndarray) -> np.ndarray:
+        n, n_bytes = A.shape
+        AI = _to_words(A, copies=2)
+        rows = np.arange(n)
+        identity = AI.view(np.uint8)[:, AI.shape[1] * 4 :]  # The second half of each row
+        identity[rows, rows // 8] = 128 >> (rows % 8)
+        if self.function(AI) != n:
+            raise np.linalg.LinAlgError("Singular matrix")
+        return identity[:, :n_bytes]
+
+    _SIGNATURE = numba.types.FunctionType(int64(uint64[:, ::1]))
+
+    def _make_implementation(self, mode):
+        BIT_ORDER = _BIT_ORDER
+
+        def implementation(A):
+            """
+            Reduce A in place and return the number of pivots found before the first column without one.
+            """
+            M = A.shape[0]
+            for j in range(M):
+                word = j // 64
+                bit = np.uint64((j % 64) ^ BIT_ORDER)
+
+                # Find the first available pivot and swap it into row j. Earlier words are already zero in both rows.
+                i = j
+                while i < M and not (A[i, word] >> bit) & np.uint64(1):
+                    i += 1
+                if i == M:
+                    return j
+                # Loops over slices start at zero, which lets Numba omit negative index checks and vectorize them.
+                pivot = A[j, word:]
+                if i != j:
+                    row = A[i, word:]
+                    for k in range(pivot.size):
+                        value = row[k]
+                        row[k] = pivot[k]
+                        pivot[k] = value
+
+                for i in range(M):
+                    if i != j and (A[i, word] >> bit) & np.uint64(1):
+                        row = A[i, word:]
+                        for k in range(pivot.size):
+                            row[k] ^= pivot[k]
+            return M
+
+        return implementation
 
 
 ###############################################################################
@@ -178,11 +289,12 @@ class BitpackedLog(BitpackedUFunc):
 
 class BitpackedMatmul(Matmul, BitpackedUFunc):
     """
-    Multiply packed rows by packed columns, reducing each product to its parity.
+    Matrix multiplication with compiled matrix-matrix products of packed arrays.
     """
 
     def __init__(self, domain):
         BitpackedUFunc.__init__(self, domain)
+        self._product = matmul_words_jit(domain)
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)
@@ -192,27 +304,55 @@ class BitpackedMatmul(Matmul, BitpackedUFunc):
         a, b = inputs
         if not (isinstance(a, GF2BP) and isinstance(b, GF2BP) and a.ndim == 2 and b.ndim in (1, 2)):
             return None
-        if a._axis % a.ndim != 1 or a.shape[-1] != b.shape[0] or 0 in a.shape + b.shape:
+        if a.shape[1] != b.shape[0] or 0 in a.shape + b.shape:
             return None
 
-        # Bit-packed matrices have columns packed by default, so unpack the second operand and repack to rows
-        if b._axis % b.ndim != 0:
-            b = packbits(unpackbits(b), axis=0)
-        a_packed, b_packed = a.view(np.ndarray), b.view(np.ndarray)
-
+        axis = a._axis % a.ndim
         if b.ndim == 1:
-            return packbits(GF2._view(self._parity(a_packed & b_packed)))
+            if axis != 1:
+                return None
+            return packbits(GF2._view(self._parity(a.view(np.ndarray) & b.view(np.ndarray))))
 
-        output = np.empty((a.shape[0], b.shape[1]), dtype=np.uint8)
-        for i in range(b.shape[1]):
-            output[:, i] = self._parity(a_packed & b_packed[:, i])
-        return packbits(GF2._view(output), axis=a._axis)
+        if b._axis % b.ndim != axis:
+            b = packbits(unpackbits(b), axis=axis)
+        n = b.shape[1] if axis == 1 else a.shape[0]
+        a_packed, b_packed = a.view(np.ndarray), b.view(np.ndarray)
+        if axis == 1:
+            output = self._product(a_packed, b_packed)
+        else:
+            # Packed columns are the packed rows of the transpose, and (A B)^T = B^T A^T
+            output = self._product(b_packed.T, a_packed.T).T
+        return GF2BP(output, a._axis, n)
 
     @staticmethod
     def _parity(x: np.ndarray) -> np.ndarray:
         if _HAS_BITWISE_COUNT:
             return np.bitwise_xor.reduce(np.bitwise_count(x), axis=-1) % 2
         return np.bitwise_xor.reduce(np.unpackbits(x, axis=-1), axis=-1)
+
+
+class BitpackedInverse(Function):
+    """
+    Invert a single packed matrix with a compiled kernel. Stacks of matrices are inverted unpacked.
+    """
+
+    def __init__(self, field):
+        super().__init__(field)
+        self._inverse = inv_words_jit(field)
+
+    def __call__(self, A: GF2BP) -> GF2BP:
+        verify_isinstance(A, self.field)
+        n = _check_square(A)
+        if A.ndim != 2 or n == 0:
+            return _pack(np.linalg.inv(unpackbits(A)))
+
+        A_packed = A.view(np.ndarray)
+        if A._axis % A.ndim == 1:
+            output = self._inverse(A_packed)
+        else:
+            # Packed columns are the packed rows of the transpose, and (A^T)^-1 = (A^-1)^T
+            output = self._inverse(A_packed.T).T
+        return GF2BP(output, A._axis, n)
 
 
 class BitpackedFunction:
@@ -269,6 +409,7 @@ def _register_operations() -> None:
     GF2BP._ufuncs[np.matmul] = BitpackedMatmul(GF2BP)
 
     GF2BP._functions = {func: BitpackedFunction(func) for func in [*GF2._functions, np.concatenate]}
+    GF2BP._functions[np.linalg.inv] = BitpackedInverse(GF2BP)
     for field in (GF2, GF2BP):
         field._functions[np.packbits] = BitpackedConversion(field, packbits)
         field._functions[np.unpackbits] = BitpackedConversion(field, unpackbits)
