@@ -455,3 +455,69 @@ def test_inv_singular(axis):
 def test_inv_stack():
     a = GF2([random_invertible(9, seed=1), random_invertible(9, seed=2)])
     assert np.array_equal(np.unpackbits(np.linalg.inv(np.packbits(a))), np.linalg.inv(a))
+
+
+@pytest.mark.parametrize("axis_a", [0, 1])
+@pytest.mark.parametrize("axis_b", [0, 1])
+def test_divide(axis_a, axis_b):
+    a = GF2.Random((9, 17), seed=1)
+    x = np.packbits(a, axis=axis_a)
+    for shape in [(9, 17), (1, 17), (9, 1), (1, 1)]:
+        ones = GF2.Ones(shape)
+        z = x / np.packbits(ones, axis=axis_b)
+        assert z._axis == axis_a
+        assert np.array_equal(np.unpackbits(z), a)
+        # A single zero in any position is an error
+        for index in [(0, 0), (-1, -1)]:
+            divisor = ones.copy()
+            divisor[index] = 0
+            with pytest.raises(ZeroDivisionError):
+                x / np.packbits(divisor, axis=axis_b)
+            with pytest.raises(ZeroDivisionError):
+                np.reciprocal(np.packbits(divisor, axis=axis_b))
+
+    # The result does not share memory with the numerator
+    z = x / np.packbits(GF2.Ones((9, 17)), axis=axis_b)
+    z[0, 0] = a[0, 0] + GF2(1)
+    assert np.array_equal(np.unpackbits(x), a)
+
+    # The numerator is broadcast
+    row = GF2.Random(17, seed=2)
+    ones = GF2.Ones((9, 17))
+    assert np.array_equal(np.unpackbits(np.packbits(row) / np.packbits(ones, axis=axis_b)), row / ones)
+
+
+@pytest.mark.parametrize("packed_axis", [0, 1, 2, -1])
+@pytest.mark.parametrize("axis", [0, 1, 2, -1])
+def test_concatenate(packed_axis, axis):
+    rng = np.random.default_rng(1)
+    for lengths in [(8, 16), (3, 4), (9, 1, 23), (7, 0, 9), (1,) * 9, (5,)]:
+        arrays = []
+        for length in lengths:
+            shape = [3, 10, 5]
+            shape[axis] = length
+            arrays.append(GF2.Random(tuple(shape), seed=rng))
+        packed = [np.packbits(a, axis=packed_axis) for a in arrays]
+        z = np.concatenate(packed, axis=axis)
+        expected = np.concatenate(arrays, axis=axis)
+        assert type(z) is GF2BP
+        assert z._axis == packed_axis
+        assert z.shape == expected.shape
+        assert np.array_equal(np.unpackbits(z), expected)
+        # Unused bits remain zero, which comparisons of packed arrays rely on
+        assert np.array_equal(z.view(np.ndarray), np.packbits(expected, axis=packed_axis).view(np.ndarray))
+
+
+def test_concatenate_unpacked():
+    a = GF2.Random((3, 9), seed=1)
+    b = GF2.Random((3, 9), seed=2)
+    x = np.packbits(a)
+    y = np.packbits(b, axis=0)
+    assert np.array_equal(np.unpackbits(np.concatenate([x, y])), np.concatenate([a, b]))
+    assert np.array_equal(np.unpackbits(np.concatenate([x, b], axis=1)), np.concatenate([a, b], axis=1))
+    assert np.array_equal(np.unpackbits(np.concatenate([x, y], axis=None)), np.concatenate([a, b], axis=None))
+    # Both lengths occupy two bytes when packed
+    with pytest.raises(ValueError):
+        np.concatenate([x, np.packbits(GF2.Ones((3, 10)))])
+    with pytest.raises(ValueError):
+        np.concatenate([x, x], axis=2)

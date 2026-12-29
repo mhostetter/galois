@@ -276,6 +276,27 @@ class BitpackedMultiply(BitpackedUFunc):
         return super()._call_packed(method, inputs)
 
 
+class BitpackedDivide(BitpackedUFunc):
+    """
+    Division and reciprocal. The only valid divisor in GF(2) is 1, so the result is always a copy of the first operand.
+    """
+
+    def _call_packed(self, method, inputs):
+        first, divisor = inputs[0], inputs[-1]
+        if method != "__call__" or not all(isinstance(x, GF2BP) for x in inputs):
+            return None
+        if np.broadcast_shapes(first.shape, divisor.shape) != first.shape:
+            return None
+
+        # Leave zeros in the divisor to the unpacked operation, which raises the appropriate error
+        shape = [1] * divisor.ndim
+        shape[divisor._axis] = -1
+        ones = np.packbits(np.ones(divisor._axis_element_count, dtype=np.uint8)).reshape(shape)
+        if not np.all(divisor.view(np.ndarray) == ones):
+            return None
+        return first.copy()
+
+
 class BitpackedLog(BitpackedUFunc):
     """
     The only logarithm in GF(2) is log(1) = 0, so the exponents can also be packed.
@@ -370,6 +391,52 @@ class BitpackedFunction:
         return _pack(self.func(*_unpack(args), **{key: _unpack(value) for key, value in kwargs.items()}))
 
 
+class BitpackedConcatenate(BitpackedFunction):
+    """
+    Join packed arrays that share a packed axis without unpacking them.
+    """
+
+    def __call__(self, arrays, axis=0, *args, **kwargs):
+        if not args and not kwargs and axis is not None and all(isinstance(x, GF2BP) for x in arrays):
+            output = self._concatenate_packed(arrays, axis)
+            if output is not None:
+                return output
+        return super().__call__(arrays, axis, *args, **kwargs)
+
+    @staticmethod
+    def _concatenate_packed(arrays, axis):
+        """
+        Return the packed result, or None if the arrays are incompatible or need unpacking.
+        """
+        first = arrays[0]
+        ndim, packed_axis = first.ndim, first._axis % first.ndim
+        if not -ndim <= axis < ndim or any(x.ndim != ndim or x._axis % ndim != packed_axis for x in arrays):
+            return None
+        axis %= ndim
+        # Compare unpacked shapes, since different lengths can occupy the same number of bytes
+        if any(x.shape[:axis] + x.shape[axis + 1 :] != first.shape[:axis] + first.shape[axis + 1 :] for x in arrays):
+            return None
+
+        count = first._axis_element_count if axis != packed_axis else sum(x._axis_element_count for x in arrays)
+        if axis != packed_axis or all(x._axis_element_count % 8 == 0 for x in arrays[:-1]):
+            # Every array starts on a byte boundary
+            output = np.concatenate([x.view(np.ndarray) for x in arrays], axis=axis)
+            return GF2BP(output, first._axis, count)
+
+        rows = [np.moveaxis(x.view(np.ndarray), axis, -1) for x in arrays]
+        output = np.zeros(rows[0].shape[:-1] + ((count + 7) // 8,), dtype=np.uint8)
+        offset = 0
+        for x, row in zip(arrays, rows):
+            # Each byte straddles two output bytes unless the preceding elements fill whole bytes
+            start, shift = divmod(offset, 8)
+            output[..., start : start + row.shape[-1]] |= row >> shift
+            if shift:
+                spill = output[..., start + 1 : start + 1 + row.shape[-1]]
+                spill |= (row << (8 - shift))[..., : spill.shape[-1]]
+            offset += x._axis_element_count
+        return GF2BP(np.moveaxis(output, -1, axis), first._axis, count)
+
+
 class BitpackedConversion:
     """
     Convert between GF(2) arrays and their bit-packed representation.
@@ -405,10 +472,13 @@ def _register_operations() -> None:
     }.items():
         GF2BP._ufuncs[ufunc] = BitpackedUFunc(GF2BP, bitwise=bitwise)
     GF2BP._ufuncs[np.multiply] = BitpackedMultiply(GF2BP, bitwise=np.bitwise_and)
+    for ufunc in (np.true_divide, np.floor_divide, np.reciprocal):
+        GF2BP._ufuncs[ufunc] = BitpackedDivide(GF2BP)
     GF2BP._ufuncs[np.log] = BitpackedLog(GF2BP)
     GF2BP._ufuncs[np.matmul] = BitpackedMatmul(GF2BP)
 
-    GF2BP._functions = {func: BitpackedFunction(func) for func in [*GF2._functions, np.concatenate]}
+    GF2BP._functions = {func: BitpackedFunction(func) for func in GF2._functions}
+    GF2BP._functions[np.concatenate] = BitpackedConcatenate(np.concatenate)
     GF2BP._functions[np.linalg.inv] = BitpackedInverse(GF2BP)
     for field in (GF2, GF2BP):
         field._functions[np.packbits] = BitpackedConversion(field, packbits)
