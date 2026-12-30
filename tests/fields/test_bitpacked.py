@@ -7,6 +7,7 @@ elements, or both operations must raise the same error. Random tests use fixed s
 
 import copy
 import functools
+import importlib
 import itertools
 import operator as ops
 import pickle
@@ -1042,16 +1043,23 @@ def test_every_ndarray_method_is_considered():
     assert inherited <= storage
 
 
-# Functions whose results describe the memory, are not deterministic, or intentionally differ
+# Functions whose results describe or copy the memory, are not deterministic, or intentionally differ
 EXCLUDED = {
+    "array",
     "array2string",
     "array_repr",
     "array_str",
+    "asanyarray",
+    "asarray",
+    "ascontiguousarray",
+    "asfortranarray",
     "empty_like",
     "errstate",
+    "frombuffer",
     "histogramdd",  # Very slow for many dimensions
     "packbits",
     "printoptions",
+    "require",
     "save",
     "savetxt",
     "savez",
@@ -1065,10 +1073,8 @@ def public_functions():
     Return the public NumPy functions that arrays can override, except ufuncs.
     """
     try:
-        from numpy.testing.overrides import get_overridable_numpy_array_functions
-
-        overridable = get_overridable_numpy_array_functions()
-    except ImportError:  # NumPy 1.24
+        overridable = importlib.import_module("numpy.testing.overrides").get_overridable_numpy_array_functions()
+    except ImportError:  # Added in NumPy 1.25
         overridable = None
 
     functions = {}
@@ -1190,7 +1196,7 @@ def random_step(rng, a, others):
         "flip": lambda x: np.flip(x, axis).copy(),  # Only GF2 returns a view
         "roll": lambda x: np.roll(x, 3, axis=axis),
         "add 1": lambda x: x + ones_like(x),
-        "copy": lambda x: copy.deepcopy(x),
+        "copy": copy.deepcopy,
         "pickle": lambda x: pickle.loads(pickle.dumps(x)),
         "cumsum": lambda x: np.cumsum(x, axis=axis),
         "sort": lambda x: np.sort(x, axis=axis),

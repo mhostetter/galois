@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import functools
 import inspect
-import math
 import sys
 
 import numba
@@ -890,7 +889,7 @@ class GF2BP(
 
     @property
     def size(self) -> int:
-        return math.prod(self.shape)
+        return int(np.prod(self.shape, dtype=np.int64))
 
     def __len__(self) -> int:
         return self.shape[0]

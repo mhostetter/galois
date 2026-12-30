@@ -405,6 +405,11 @@ SPECIAL_MEMBERS = [
 ]
 
 
+def _is_bitpacked_override(obj, name):
+    override = vars(galois.GF2BP).get(name)
+    return override is not None and (obj is override or getattr(obj, "fget", obj) is getattr(override, "fget", override))
+
+
 def autodoc_skip_member(app, what, name, obj, skip, options):
     """
     Instruct autodoc to skip members that are inherited from np.ndarray.
@@ -420,6 +425,12 @@ def autodoc_skip_member(app, what, name, obj, skip, options):
         return True
     elif getattr(obj, "__qualname__", None) in ["Array.dot", "Array.astype"]:
         # NumPy methods that were overridden, don't include docs
+        return True
+    elif hasattr(numpy.ndarray, name) and hasattr(galois.GF2BP, name) and _is_bitpacked_override(obj, name):
+        # NumPy methods and properties that bit-packed arrays override
+        return True
+    elif getattr(obj, "__wrapped__", None) is not None and obj.__wrapped__ is getattr(galois.FieldArray, name, None):
+        # Bit-packed arrays override this method, but it's already documented in FieldArray
         return True
     elif (
         hasattr(obj, "__qualname__")

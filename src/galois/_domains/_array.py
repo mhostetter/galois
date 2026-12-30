@@ -48,7 +48,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         arrays
     """
 
-    _PACKED = False  # Whether the stored values are packed elements rather than elements
+    _PACKED = False  # Whether each stored value contains several elements
     _native: UFunc
     _ufuncs: dict[np.ufunc, UFunc]
     _functions: dict[Callable, Function]
