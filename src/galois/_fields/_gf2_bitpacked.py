@@ -579,14 +579,20 @@ def _byte_index_and_shift(index: list, position: int, shape: tuple[int, ...], pa
     return np.where(item < 0, item + count, item) // 8, shifts
 
 
-def _result_axis(index: list, position: int) -> int:
+def _axis_to_unpack(index: list, position: int) -> int:
     """
-    Return the axis of the result that corresponds to the slice at the given position of an expanded index.
+    Return the axis to unpack after an expanded index is applied to the packed bytes. `index[position]` is the slice of
+    the packed axis.
+
+    Indexing can change the position of the packed axis, since integers remove axes, while new axes and integer arrays
+    may add them. For example, if axis 1 is packed, it becomes axis 0 of `packed[4, a:b]`, remains axis 1 of
+    `packed[[1, 2], a:b]` and becomes axis 2 of `packed[None, :, a:b]`.
     """
     axis = sum(item is None or isinstance(item, slice) for item in index[:position])
     arrays = [item for item in index if isinstance(item, np.ndarray)]
     if arrays:
-        # NumPy replaces adjacent arrays and integers with their broadcast axes, or moves those axes first
+        # NumPy broadcasts the arrays and integers together. If they are adjacent, the broadcast axes replace them.
+        # Otherwise, the broadcast axes come first.
         advanced = [i for i, item in enumerate(index) if isinstance(item, (int, np.integer, np.ndarray))]
         adjacent = advanced[-1] - advanced[0] + 1 == len(advanced)
         if not adjacent or advanced[0] < position:
@@ -995,7 +1001,7 @@ class GF2BP(
 
         if isinstance(item, slice):
             index[position], elements = _slice_bytes(item, self._axis_element_count)
-            axis = _result_axis(index, position)
+            axis = _axis_to_unpack(index, position)
             bits = np.unpackbits(packed[tuple(index)], axis=axis)[(slice(None),) * axis + (elements,)]
         else:
             index[position], shift = _byte_index_and_shift(index, position, self.shape, self._axis % self.ndim)
@@ -1021,7 +1027,7 @@ class GF2BP(
         if isinstance(item, slice):
             # Modify the selected elements of each byte and write the bytes back
             index[position], elements = _slice_bytes(item, self._axis_element_count)
-            axis = _result_axis(index, position)
+            axis = _axis_to_unpack(index, position)
             bits = np.unpackbits(packed[tuple(index)], axis=axis)
             bits[(slice(None),) * axis + (elements,)] = value
             packed[tuple(index)] = np.packbits(bits, axis=axis)
