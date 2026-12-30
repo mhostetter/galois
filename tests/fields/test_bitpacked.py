@@ -1,5 +1,7 @@
+import copy
 import itertools
 import operator as ops
+import pickle
 
 import numpy as np
 import pytest
@@ -621,3 +623,180 @@ def test_indexing_errors():
             x[index]
         with pytest.raises(IndexError):
             x[index] = 0
+
+
+def equivalent(result, expected):
+    """
+    Compare a result computed from packed arrays with the result computed from GF2 arrays.
+    """
+    if isinstance(expected, (tuple, list)):
+        return len(result) == len(expected) and all(equivalent(x, y) for x, y in zip(result, expected))
+    if isinstance(result, GF2BP):
+        # Unused bits must be zero
+        unpacked = np.unpackbits(result)
+        assert np.array_equal(np.packbits(unpacked.view(np.ndarray), axis=result._axis), result.view(np.ndarray))
+        result = unpacked
+    result, expected = np.asarray(result), np.asarray(expected)
+    return result.shape == expected.shape and np.array_equal(result, expected)
+
+
+MASK = np.random.default_rng(1).integers(0, 2, (10, 20)).astype(bool)
+
+# Each operation must give the same elements for packed and unpacked arrays
+OPERATIONS = {
+    # Shape
+    "T": lambda x: x.T,
+    "transpose": lambda x: [x.transpose(), x.transpose(None), x.transpose(1, 0), x.transpose((-1, 0)), np.transpose(x)],
+    "swapaxes": lambda x: [x.swapaxes(0, 1), x.swapaxes(1, 1), np.swapaxes(x, 0, -1), np.moveaxis(x, 0, 1)],
+    "size": lambda x: [x.size, len(x), x.ndim, np.size(x), np.size(x, 0), np.shape(x)],
+    "reshape": lambda x: [x.reshape(-1), x.reshape(20, 10), x.reshape((5, 2, 20)), x.reshape(-1, 8), x.reshape(25, -1)],
+    "reshape_order": lambda x: [
+        x.reshape(20, 10, order="F"),
+        np.reshape(x, (4, 50)),
+        np.reshape(x, (4, 50), order="F"),
+    ],
+    "ravel": lambda x: [x.ravel(), x.ravel("F"), x.flatten(), x.flatten("F"), np.ravel(x)],
+    "expand_dims": lambda x: [np.expand_dims(x, 0), np.expand_dims(x, 2), np.expand_dims(x, 1).squeeze()],
+    "rot90": lambda x: [np.rot90(x), np.flip(x), np.flipud(x), np.fliplr(x), np.roll(x, 3), np.roll(x, 3, axis=1)],
+    "broadcast": lambda x: [np.broadcast_to(x, (3, 10, 20)), *np.broadcast_arrays(x, x[:1])],
+    # Copies
+    "copy": lambda x: [x.copy(), copy.copy(x), copy.deepcopy(x), pickle.loads(pickle.dumps(x)), np.copy(x), x.view()],
+    "like": lambda x: [np.zeros_like(x), np.ones_like(x), np.full_like(x, 1)],
+    "GF2": lambda x: [GF2(x), GF2.Ones((10, 20)) + GF2(x)],
+    # Elements
+    "tolist": lambda x: [x.tolist(), list(x), list(x.flat), x.item(3), x.item(1, 2)],
+    "contains": lambda x: [1 in x, 1 in x - x],
+    "take": lambda x: [x.take([1, 9], axis=1), np.take(x, [1, 9]), np.compress([True, False, True], x, axis=0)],
+    "take_along_axis": lambda x: np.take_along_axis(x, np.argsort(x, axis=1, kind="stable"), axis=1),
+    "diagonal": lambda x: [x.diagonal(), np.diag(x), x.trace(), np.trace(x), np.tril(x), np.triu(x)],
+    "where": lambda x: [np.where(MASK, x, x + x), np.where(x), np.where(x, 3, 4), np.extract(MASK, x)],
+    "nonzero": lambda x: [x.nonzero(), np.argwhere(x), np.flatnonzero(x), np.count_nonzero(x)],
+    # Joining and splitting
+    "stack": lambda x: [np.stack([x, x]), np.vstack([x, x]), np.hstack([x, x]), np.dstack([x, x]), np.tile(x, 2)],
+    "split": lambda x: [np.split(x, 2), np.array_split(x, 3, axis=1), np.hsplit(x, 2)],
+    "insert": lambda x: [np.insert(x, 1, 1, axis=1), np.delete(x, 1, axis=1), np.append(x, x), np.repeat(x, 2, axis=1)],
+    "pad": lambda x: [np.pad(x, 1), np.resize(x, (4, 7)), np.block([[x, x], [x, x]])],
+    # Comparisons
+    "equal": lambda x: [x == x.copy(), x == 0, x != 1, x < 1, np.logical_not(x), np.isin(x, [1]), np.maximum(x, x)],
+    "array_equal": lambda x: [np.array_equal(x, x), np.array_equal(x, x[:5])],
+    # Reductions
+    "sum": lambda x: [x.sum(), x.sum(axis=0), np.sum(x, axis=1), x.prod(axis=0), x.cumsum(axis=1), np.cumsum(x)],
+    "max": lambda x: [x.max(), x.min(axis=1), x.any(axis=1), x.all(axis=0), np.unique(x)],
+    "argmax": lambda x: [x.argmax(axis=1), x.argmin(), x.argsort(axis=1, kind="stable"), np.argmax(x, axis=0)],
+    "sort": lambda x: [np.sort(x), np.sort(x, axis=0)],
+    # Linear algebra
+    "dot": lambda x: [x.dot(x.T), np.dot(x, x.T), np.inner(x, x), np.outer(x, x), x.T @ x],
+    "einsum": lambda x: [np.einsum("ij,ij->ij", x, x), np.tensordot(x, x, axes=([1], [1]))],
+    "decompose": lambda x: [x.row_reduce(), x.plu_decompose(), x.row_space(), x.null_space(), x.left_null_space()],
+    "properties": lambda x: [
+        x.additive_order(),
+        x.is_square(),
+        x.field_trace(),
+        (x[:4] @ x[:4].T).characteristic_poly().coeffs,
+    ],
+}
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+@pytest.mark.parametrize("name", OPERATIONS)
+def test_operations_match_gf2(name, axis):
+    a = GF2.Random((10, 20), seed=1)
+    x = np.packbits(a, axis=axis)
+    assert equivalent(OPERATIONS[name](x), OPERATIONS[name](a.copy()))
+    assert equivalent(x, a)
+
+
+MUTATIONS = {
+    "fill": lambda x: x.fill(1),
+    "sort": lambda x: x.sort(axis=0),
+    "put": lambda x: x.put([1, 25], [1, 0]),
+    "flat": lambda x: setattr(x, "flat", [1, 0, 0]),
+    "transpose": lambda x: x.T.__setitem__(3, 1),
+    "copyto": lambda x: np.copyto(x, np.ones((10, 20), dtype=np.uint8), where=MASK),
+    "place": lambda x: np.place(x, MASK, [1, 0, 1]),
+    "putmask": lambda x: np.putmask(x, MASK, 1),
+    "fill_diagonal": lambda x: np.fill_diagonal(x, 1),
+    "put_along_axis": lambda x: np.put_along_axis(x, np.full((10, 1), 9), 1, axis=1),
+}
+
+
+@pytest.mark.parametrize("axis", [0, 1, -1])
+@pytest.mark.parametrize("name", MUTATIONS)
+def test_mutations_match_gf2(name, axis):
+    a = GF2.Random((10, 20), seed=1)
+    x = np.packbits(a, axis=axis)
+    MUTATIONS[name](x)
+    MUTATIONS[name](a)
+    assert equivalent(x, a)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_mixed_packed_and_unpacked(axis):
+    a, b = GF2.Random((10, 20), seed=1), GF2.Random((10, 20), seed=2)
+    x = np.packbits(b, axis=axis)
+    for join in (0, 1):
+        assert equivalent(np.concatenate([a, x], axis=join), np.concatenate([a, b], axis=join))
+        assert equivalent(np.concatenate([x, a], axis=join), np.concatenate([b, a], axis=join))
+    assert equivalent(np.where(MASK, a, x), np.where(MASK, a, b))
+    assert equivalent(a == x, a == b)
+    assert not np.array_equal(a, x)
+    a[:] = x
+    assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("value", [0, 1])
+def test_scalar_conversions(value):
+    x = np.packbits(GF2([[value]]))
+    assert int(x[0, 0]) == x.item() == value
+    assert bool(x) == bool(value)
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2, -1, -2])
+def test_transpose_axes(axis):
+    a = GF2.Random((3, 10, 17), seed=1)
+    x = np.packbits(a, axis=axis)
+    for axes in itertools.permutations(range(3)):
+        assert equivalent(x.transpose(axes), a.transpose(axes))
+        assert equivalent(np.packbits(a, axis=axis).transpose(axes).copy() + x.transpose(axes), a.transpose(axes) * 0)
+
+
+def test_views():
+    x = np.packbits(GF2.Random((16, 24), seed=1))
+    assert np.shares_memory(x, x.T)
+    assert np.shares_memory(x, x.reshape(8, 48))
+    assert not np.shares_memory(x, x.reshape(32, 12))
+
+
+def test_operations_unsupported():
+    x = np.packbits(GF2.Random((10, 20), seed=1))
+    with pytest.raises(TypeError):
+        x.astype(np.int64)
+    with pytest.raises(ValueError):
+        x.reshape(3, 5)
+    with pytest.raises(ValueError):
+        x.flat[0] = 1
+    with pytest.raises(ValueError):
+        np.copyto(x, np.full((10, 20), 2, dtype=np.uint8))
+    with pytest.raises(NotImplementedError):
+        x.resize((20, 10))
+    with pytest.raises(NotImplementedError):
+        np.sum(x, axis=1, out=np.packbits(GF2.Zeros(10)))
+    with pytest.raises(NotImplementedError):
+        np.sum(x, 1, None, np.packbits(GF2.Zeros(10)))
+    with pytest.raises(NotImplementedError):
+        x.take([0], 0, np.packbits(GF2.Zeros((1, 20))))
+
+
+def test_every_ndarray_method_is_considered():
+    """
+    Methods inherited from ndarray read the packed bytes as if they were elements, so new ones need an override.
+    """
+    # These intentionally describe or copy the packed bytes
+    storage = {
+        "base", "byteswap", "copy", "ctypes", "data", "device", "dtype", "dump", "dumps", "flags", "getfield", "imag",
+        "itemsize", "nbytes", "ndim", "newbyteorder", "real", "setfield", "setflags", "strides", "to_device", "tobytes",
+        "tofile", "tostring", "view",
+    }  # fmt: skip
+    overridden = {name for cls in GF2BP.__mro__[:-2] for name in cls.__dict__}
+    inherited = {name for name in dir(np.ndarray) if not name.startswith("_")} - overridden
+    assert inherited <= storage

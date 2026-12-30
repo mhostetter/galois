@@ -4,15 +4,17 @@ A module that defines the bit-packed GF(2) array class.
 
 from __future__ import annotations
 
+import functools
+import inspect
+import math
 import sys
-from typing import Any
 
 import numba
 import numpy as np
 from numba import int64, uint64
 from typing_extensions import Literal, Self
 
-from .._domains._array import Array
+from .._domains import _operations
 from .._domains._function import Function
 from .._domains._linalg import _check_square
 from .._domains._ufunc import UFunc
@@ -73,20 +75,29 @@ def _unpack(x):
     """
     if isinstance(x, GF2BP):
         return unpackbits(x)
-    if isinstance(x, (list, tuple)):
+    if type(x) in (list, tuple):
         return type(x)(_unpack(i) for i in x)
     return x
 
 
 def _pack(x, axis: int = -1):
     """
-    Pack GF(2) arrays, including those nested in tuples. Scalars and integer results are left unchanged.
+    Pack GF(2) arrays, including those nested in sequences. Scalars and integer results are left unchanged.
     """
-    if isinstance(x, tuple):
-        return tuple(_pack(i, axis) for i in x)
+    if type(x) in (list, tuple):
+        return type(x)(_pack(i, axis) for i in x)
     if isinstance(x, GF2) and x.ndim > 0:
         return packbits(x, axis=axis)
     return x
+
+
+def _pack_result(name: str, x):
+    """
+    Pack the result of the named function, unless it contains indices. NumPy returns those as GF(2) arrays too.
+    """
+    if name in ("argmax", "argmin", "argpartition", "argsort"):
+        return x.view(np.ndarray) if isinstance(x, np.ndarray) else x
+    return _pack(x)
 
 
 ###############################################################################
@@ -376,17 +387,53 @@ class BitpackedInverse(Function):
 
 class BitpackedFunction:
     """
-    Compute a NumPy function on unpacked arrays and pack the result.
+    Compute a NumPy function on unpacked arrays and pack any GF(2) results. This is the default for every function that
+    does not have a packed implementation.
     """
+
+    # The position of the output argument of functions without an inspectable signature
+    _OUT_POSITIONS = {np.dot: 2, np.concatenate: 2}
 
     def __init__(self, func):
         self.func = func
 
     def __call__(self, *args, **kwargs):
         # Unpacking an output buffer would write the result to a temporary array
-        if isinstance(kwargs.get("out"), GF2BP) or any(isinstance(x, GF2BP) for x in args[2:]):
+        position = self._out_position(self.func)
+        out = kwargs.get("out", args[position] if position is not None and position < len(args) else None)
+        if isinstance(out, GF2BP):
             raise NotImplementedError(f"np.{self.func.__name__}() cannot write to a bit-packed array.")
-        return _pack(self.func(*_unpack(args), **{key: _unpack(value) for key, value in kwargs.items()}))
+        output = self.func(*_unpack(args), **{key: _unpack(value) for key, value in kwargs.items()})
+        return _pack_result(self.func.__name__, output)
+
+    @classmethod
+    @functools.lru_cache(maxsize=None)
+    def _out_position(cls, func) -> int | None:
+        if func in cls._OUT_POSITIONS:
+            return cls._OUT_POSITIONS[func]
+        try:
+            parameters = inspect.signature(func).parameters.values()
+        except (TypeError, ValueError):
+            return None
+        positional = [x.name for x in parameters if x.kind is x.POSITIONAL_OR_KEYWORD]
+        return positional.index("out") if "out" in positional else None
+
+
+class BitpackedMutation(BitpackedFunction):
+    """
+    Apply a NumPy function that modifies its first argument, and write the modified elements back.
+    """
+
+    def __call__(self, a, *args, **kwargs):
+        args = _unpack(args)
+        kwargs = {key: _unpack(value) for key, value in kwargs.items()}
+        if not isinstance(a, GF2BP):
+            return self.func(a, *args, **kwargs)
+        # The assignment verifies that the new elements are in the field
+        unpacked = unpackbits(a).view(np.ndarray)
+        self.func(unpacked, *args, **kwargs)
+        a[...] = unpacked
+        return None
 
 
 class BitpackedConcatenate(BitpackedFunction):
@@ -555,13 +602,6 @@ class BitpackedConversion:
         return self.func(*args, **kwargs)
 
 
-def _unsupported(func):
-    def raise_unsupported(*args, **kwargs):
-        raise NotImplementedError(f"The NumPy function {func.__name__!r} is not supported on bit-packed arrays.")
-
-    return raise_unsupported
-
-
 def _register_operations() -> None:
     """
     Replace operations inherited from GF(2), whose kernels would misinterpret packed bytes as field elements.
@@ -588,8 +628,71 @@ def _register_operations() -> None:
     for field in (GF2, GF2BP):
         field._functions[np.packbits] = BitpackedConversion(field, packbits)
         field._functions[np.unpackbits] = BitpackedConversion(field, unpackbits)
-    for func in (np.take_along_axis, np.put_along_axis):
-        GF2BP._functions[func] = _unsupported(func)
+    for func in (np.copyto, np.fill_diagonal, np.place, np.put, np.put_along_axis, np.putmask):
+        GF2BP._functions[func] = BitpackedMutation(func)
+
+
+# NumPy implements these functions with the methods and attributes that GF2BP overrides, or only inspects memory
+_NATIVE_FUNCTIONS = frozenset(
+    {
+        np.expand_dims,
+        np.may_share_memory,
+        np.moveaxis,
+        np.ndim,
+        np.ravel,
+        np.reshape,
+        np.rollaxis,
+        np.shape,
+        np.shares_memory,
+        np.size,
+        np.swapaxes,
+        np.transpose,
+    }
+)
+
+# Methods that are computed on the unpacked array. NumPy implements the ndarray methods in C, where they would read the
+# packed bytes as if they were elements.
+_UNPACKED_METHODS = (
+    # ndarray
+    "all any argmax argmin argpartition argsort choose clip compress conj conjugate cumprod cumsum diagonal flatten "
+    "item max mean min nonzero prod ptp repeat round searchsorted squeeze std sum take tolist trace var "
+    "__bool__ __complex__ __contains__ __float__ __index__ __int__ "
+    # FieldArray
+    "additive_order characteristic_poly column_space field_norm field_trace is_square left_null_space log "
+    "lu_decompose minimal_poly multiplicative_order null_space plu_decompose row_reduce row_space vector"
+).split()
+
+# Methods that modify the array in place
+_MUTATING_METHODS = "fill itemset partition put sort".split()
+
+
+def _unpacked_method(name: str):
+    @functools.wraps(getattr(GF2, name))
+    def method(self, *args, **kwargs):
+        if isinstance(kwargs.get("out"), GF2BP) or any(isinstance(x, GF2BP) for x in args[1:]):
+            raise NotImplementedError(f"{name}() cannot write to a bit-packed array.")
+        kwargs = {key: _unpack(value) for key, value in kwargs.items()}
+        return _pack_result(name, getattr(unpackbits(self), name)(*_unpack(args), **kwargs))
+
+    return method
+
+
+def _mutating_method(name: str):
+    @functools.wraps(getattr(np.ndarray, name))
+    def method(self, *args, **kwargs):
+        BitpackedMutation(getattr(np.ndarray, name))(self, *args, **kwargs)
+
+    return method
+
+
+def _register_methods() -> None:
+    """
+    Override the inherited methods that would misinterpret packed bytes as field elements.
+    """
+    for names, override in ((_UNPACKED_METHODS, _unpacked_method), (_MUTATING_METHODS, _mutating_method)):
+        for name in names:
+            if hasattr(GF2, name):  # NumPy 2 removed some methods
+                setattr(GF2BP, name, override(name))
 
 
 ###############################################################################
@@ -641,6 +744,7 @@ class GF2BP(
     """
 
     DEFAULT_AXIS = -1  # The last axis
+    _PACKED = True
 
     def __new__(
         cls,
@@ -695,23 +799,37 @@ class GF2BP(
         except AttributeError:
             pass
 
-    def take(self, indices: ArrayLike, **kwargs: Any) -> Array:
-        raise NotImplementedError(  # pragma: no cover
-            "The NumPy function take is not supported on GF2BP. "
-            "If you believe this scheme should be supported, "
-            "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
-            "If you'd like to perform this operation on the data, you should first call "
-            "`array = array.view(np.ndarray)` and then call the function."
-        )
+    @classmethod
+    def _from_bytes(cls, packed: np.ndarray, axis: int, axis_element_count: int) -> Self:
+        """
+        View packed bytes as a bit-packed array without copying them.
+        """
+        array = cls._view(packed)
+        array._axis = axis
+        array._axis_element_count = axis_element_count
+        return array
 
-    def put(self, indices: ArrayLike, **kwargs: Any) -> Array:
-        raise NotImplementedError(  # pragma: no cover
-            "The NumPy function put is not supported on GF2BP. "
-            "If you believe this scheme should be supported, "
-            "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
-            "If you'd like to perform this operation on the data, you should first call "
-            "`array = array.view(np.ndarray)` and then call the function."
-        )
+    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
+        if ufunc in type(self)._ufuncs or ufunc in _operations.DOMAIN_UFUNCS:
+            return super().__array_ufunc__(ufunc, method, *inputs, **kwargs)
+
+        # Compute all other ufuncs, such as comparisons, on the unpacked arrays
+        if any(isinstance(x, GF2BP) for x in kwargs.get("out", ())) or (
+            method == "at" and isinstance(inputs[0], GF2BP)
+        ):
+            raise NotImplementedError(f"The NumPy ufunc {ufunc.__name__!r} cannot write to a bit-packed array.")
+        kwargs = {key: _unpack(value) for key, value in kwargs.items()}
+        return _pack(getattr(ufunc, method)(*_unpack(inputs), **kwargs))
+
+    def __array_function__(self, func, types, args, kwargs):
+        if (
+            func in type(self)._functions
+            or func in _operations.DOMAIN_FUNCTIONS
+            or func in _operations.UNSUPPORTED_FUNCTIONS
+            or func in _NATIVE_FUNCTIONS
+        ):
+            return super().__array_function__(func, types, args, kwargs)
+        return BitpackedFunction(func)(*args, **kwargs)
 
     @classmethod
     def Identity(cls, size: int, dtype: DTypeLike | None = None) -> Self:
@@ -730,27 +848,6 @@ class GF2BP(
         array = GF2.Identity(size, dtype=dtype)
         return np.packbits(array)
 
-    def row_reduce(self, ncols: int | None = None, eye: Literal["left", "right"] = "left") -> Self:
-        return _pack(unpackbits(self).row_reduce(ncols=ncols, eye=eye))
-
-    def lu_decompose(self) -> tuple[Self, Self]:
-        return _pack(unpackbits(self).lu_decompose())
-
-    def plu_decompose(self) -> tuple[Self, Self, Self]:
-        return _pack(unpackbits(self).plu_decompose())
-
-    def row_space(self) -> Self:
-        return _pack(unpackbits(self).row_space())
-
-    def column_space(self) -> Self:
-        return _pack(unpackbits(self).column_space())
-
-    def left_null_space(self) -> Self:
-        return _pack(unpackbits(self).left_null_space())
-
-    def null_space(self) -> Self:
-        return _pack(unpackbits(self).null_space())
-
     @property
     def shape(self):
         # A cast to np.ndarray is needed to get the packed shape
@@ -758,6 +855,86 @@ class GF2BP(
         packed_shape[self._axis] = self._axis_element_count
         unpacked_shape = tuple(packed_shape)
         return unpacked_shape
+
+    @property
+    def size(self) -> int:
+        return math.prod(self.shape)
+
+    def __len__(self) -> int:
+        return self.shape[0]
+
+    @property
+    def flat(self):
+        """
+        An iterator over a read-only copy of the elements. Assigning to `x.flat` modifies the array.
+        """
+        unpacked = unpackbits(self)
+        unpacked.flags.writeable = False
+        return unpacked.flat
+
+    @flat.setter
+    def flat(self, value):
+        unpacked = unpackbits(self).view(np.ndarray)
+        unpacked.flat = GF2._convert_array_like(_unpack(value))
+        self[...] = unpacked
+
+    def transpose(self, *axes) -> Self:
+        """
+        Permute the axes. Like NumPy, this returns a view.
+        """
+        if len(axes) == 1 and (axes[0] is None or isinstance(axes[0], (tuple, list))):
+            axes = axes[0]
+        axes = tuple(axes) if axes else tuple(reversed(range(self.ndim)))
+        packed = self.view(np.ndarray).transpose(axes)
+        axis = [i % self.ndim for i in axes].index(self._axis % self.ndim)
+        # Count from the end if the original axis did
+        return self._from_bytes(packed, axis - self.ndim if self._axis < 0 else axis, self._axis_element_count)
+
+    @property
+    def T(self) -> Self:
+        return self.transpose()
+
+    @property
+    def mT(self) -> Self:
+        if self.ndim < 2:
+            raise ValueError("The matrix transpose requires an array with at least 2 dimensions.")
+        return self.swapaxes(-1, -2)
+
+    def swapaxes(self, axis1: int, axis2: int) -> Self:
+        axes = list(range(self.ndim))
+        axes[axis1], axes[axis2] = axes[axis2], axes[axis1]
+        return self.transpose(axes)
+
+    def reshape(self, *shape, order: Literal["C", "F", "A"] = "C", **kwargs) -> Self:
+        """
+        Change the shape. Like NumPy, this returns a view if the data does not need to be rearranged. Otherwise, the
+        result is packed along its last axis.
+        """
+        shape = shape[0] if len(shape) == 1 else shape
+        count = self._axis_element_count
+        # Let NumPy validate the shape and determine unknown dimensions
+        new_shape = np.broadcast_to(np.uint8(0), self.shape).reshape(shape).shape
+        if order == "C" and self._axis % self.ndim == self.ndim - 1 and self.size and new_shape:
+            # Every row must continue to start on a byte boundary
+            n = new_shape[-1]
+            if n == count or (n % 8 == 0 and count % 8 == 0):
+                packed = self.view(np.ndarray).reshape(new_shape[:-1] + ((n + 7) // 8,), **kwargs)
+                return self._from_bytes(packed, -1, n)
+        if kwargs.get("copy") is False:
+            raise ValueError("Unable to avoid creating a copy while reshaping a bit-packed array.")
+        return _pack(unpackbits(self).reshape(shape, order=order))
+
+    def ravel(self, order: Literal["C", "F", "A", "K"] = "C") -> Self:
+        return self.reshape(-1) if order == "C" else _pack(unpackbits(self).ravel(order))
+
+    def resize(self, *args, **kwargs):
+        raise NotImplementedError("Bit-packed arrays cannot be resized in place. Use np.resize() instead.")
+
+    def __reduce__(self):
+        return _unpickle, (self.view(np.ndarray), self._axis, self._axis_element_count)
+
+    def __reduce_ex__(self, protocol):
+        return self.__reduce__()
 
     def __getitem__(self, index) -> GF2:
         """
@@ -820,5 +997,12 @@ class GF2BP(
         packed[...] = np.packbits(unpacked, axis=self._axis)
 
 
+def _unpickle(packed: np.ndarray, axis: int, axis_element_count: int) -> GF2BP:
+    return GF2BP._from_bytes(packed, axis, axis_element_count)
+
+
+# Every byte holds eight elements, so no other data type is valid
+GF2BP._dtypes = [dtype for dtype in GF2BP._dtypes if dtype == np.uint8]
 _register_operations()
+_register_methods()
 GF2BP.compile("auto")

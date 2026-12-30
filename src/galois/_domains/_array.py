@@ -48,6 +48,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         arrays
     """
 
+    _PACKED = False  # Whether the stored values are packed elements rather than elements
     _native: UFunc
     _ufuncs: dict[np.ufunc, UFunc]
     _functions: dict[Callable, Function]
@@ -174,6 +175,8 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         Dispatch registered domain functions and delegate native operations to NumPy.
         """
         field = type(self)
+        if not field._PACKED and any(getattr(t, "_PACKED", False) for t in types):
+            return NotImplemented  # Let the packed array unpack itself
 
         operation = field._functions.get(func)
         if operation is not None:

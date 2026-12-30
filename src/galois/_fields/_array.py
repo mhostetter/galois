@@ -184,6 +184,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             # Assignments to object arrays must store Python integers, not field scalars.
             return int(x) if x.ndim == 0 else x
 
+        if getattr(type(x), "_PACKED", False):
+            x = np.unpackbits(x)
+
         if isinstance(x, np.ndarray):
             if x.dtype.kind == "O":
                 x = cls._verify_element_types_and_convert(x)
