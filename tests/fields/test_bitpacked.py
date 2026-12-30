@@ -63,7 +63,7 @@ def test_new_axis():
 def test_galois_array_indexing():
     # Define a Galois field array
     GF = galois.GF(2)
-    # Use an array length > GF2BP.BIT_WIDTH as a stronger test for indexing
+    # Use an array length > 8 as a stronger test for indexing
     arr = GF([1, 0, 1, 1, 0, 0, 1, 1, 1])
     arr = np.packbits(arr)
 
@@ -127,7 +127,7 @@ def test_galois_array_indexing():
 def test_galois_array_setting():
     # Define a Galois field array
     GF = galois.GF(2)
-    # Use an array length > GF2BP.BIT_WIDTH as a stronger test for indexing
+    # Use an array length > 8 as a stronger test for indexing
     arr = GF([1, 0, 1, 1, 0, 0, 0, 0, 0])
     arr = np.packbits(arr)
 
@@ -186,10 +186,7 @@ def test_galois_array_setting():
     arr = np.packbits(arr)
 
     reshaped = arr[:, np.newaxis]
-    # Traditionally, this would be a view on arr's data, but for bitpacked arrays it will be a copy in which we make it
-    # read-only. Let's verify that.
-    assert not reshaped.flags.writeable
-
+    # Traditionally, this would be a view on arr's data, but indexing a bitpacked array always returns a copy.
     reshaped = np.packbits(reshaped)
     reshaped[:, 0] = GF([0, 0, 0, 0])
     assert not np.array_equal(arr, reshaped)  # Verify that these are not aliasing the same data.
@@ -521,3 +518,106 @@ def test_concatenate_unpacked():
         np.concatenate([x, np.packbits(GF2.Ones((3, 10)))])
     with pytest.raises(ValueError):
         np.concatenate([x, x], axis=2)
+
+
+def random_index(shape, rng):
+    """Generate a random NumPy index, including some that are out of bounds."""
+
+    def random_item(n):
+        kind = rng.choice(["integer", "slice", "slice", "list", "array", "mask", "empty"])
+        extra = int(rng.random() < 0.03)
+        if kind == "integer":
+            return int(rng.integers(-n - extra, n + extra))
+        if kind == "slice":
+            start, stop = (None if rng.random() < 0.3 else int(rng.integers(-n - 3, n + 4)) for _ in range(2))
+            step = int(rng.choice([-9, -2, -1, 1, 1, 2, 3, 8, 9]))
+            return slice(start, stop, step)
+        if kind == "list":
+            return rng.integers(-n - extra, n + extra, 3).tolist()
+        if kind == "array":
+            return rng.integers(-n - extra, n + extra, (2, 3))
+        return rng.integers(0, 2, n + extra).astype(bool) if kind == "mask" else []
+
+    choice = rng.random()
+    if choice < 0.08:
+        return rng.integers(0, 2, shape).astype(bool)
+    if choice < 0.16:
+        return np.ix_(*[rng.integers(0, n, rng.integers(1, 4)) for n in shape])
+
+    items = [random_item(n) for n in shape[: rng.integers(0, len(shape) + 1)]]
+    if rng.random() < 0.3:
+        items = items[:1] + [Ellipsis] + [random_item(n) for n in shape[max(1, len(items)) :][-1:]]
+    if rng.random() < 0.25:
+        items.insert(rng.integers(0, len(items) + 1), None)
+    return items[0] if len(items) == 1 else tuple(items)
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_indexing_matches_gf2(seed):
+    rng = np.random.default_rng(seed)
+    for _ in range(300):
+        shape = tuple(int(n) for n in rng.integers(1, 20, rng.integers(1, 4)))
+        axis = int(rng.integers(-len(shape), len(shape)))
+        a = GF2.Random(shape, seed=rng)
+        x = np.packbits(a, axis=axis)
+        index = random_index(shape, rng)
+
+        try:
+            expected = a[index]
+        except (IndexError, ValueError) as error:
+            with pytest.raises(type(error)):
+                x[index]
+            with pytest.raises(type(error)):
+                x[index] = 0
+            assert np.array_equal(np.unpackbits(x), a)
+            continue
+
+        result = x[index]
+        assert type(result) is GF2
+        assert result.shape == expected.shape, (shape, axis, index)
+        assert np.array_equal(result, expected), (shape, axis, index)
+
+        # Indexes may contain duplicates, for which the last value is kept
+        for value in (GF2.Random(expected.shape, seed=rng), GF2(1), 0):
+            a[index] = value
+            x[index] = value
+            assert np.array_equal(np.unpackbits(x), a), (shape, axis, index)
+            # Unused bits remain zero
+            assert np.array_equal(x.view(np.ndarray), np.packbits(a, axis=axis).view(np.ndarray))
+
+
+def test_indexing_values():
+    a = GF2.Random((9, 17), seed=1)
+    x = np.packbits(a)
+
+    # Packed, broadcast and array-like values
+    row = GF2.Random(17, seed=2)
+    for value in (np.packbits(row), row, row.tolist(), row.reshape(1, 17)):
+        x[2:5] = value
+        a[2:5] = row
+        assert np.array_equal(np.unpackbits(x), a)
+
+    x[0] += row
+    a[0] += row
+    assert np.array_equal(np.unpackbits(x), a)
+
+    for index in [0, (0, 0), (slice(None), [1, 2])]:
+        with pytest.raises(ValueError):
+            x[index] = 2
+        with pytest.raises(ValueError):
+            x[index] = [1, 0, 1, 1]
+    assert np.array_equal(np.unpackbits(x), a)
+
+    # Results are copies
+    y = x[0]
+    y[:] = 0
+    assert np.array_equal(np.unpackbits(x), a)
+
+
+def test_indexing_errors():
+    x = np.packbits(GF2.Random((9, 17), seed=1))
+    for index in [(0, 0, 0), (Ellipsis, Ellipsis), 1.0, [0.5], (0, 17), (0, -18), (0, [17]), np.ones(8, bool)]:
+        with pytest.raises(IndexError):
+            x[index]
+        with pytest.raises(IndexError):
+            x[index] = 0

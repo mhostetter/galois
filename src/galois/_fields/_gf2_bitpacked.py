@@ -4,15 +4,13 @@ A module that defines the bit-packed GF(2) array class.
 
 from __future__ import annotations
 
-import numbers
 import sys
-from math import ceil, copysign, floor
-from typing import Any, Sequence
+from typing import Any
 
 import numba
 import numpy as np
 from numba import int64, uint64
-from typing_extensions import Final, Literal, Self
+from typing_extensions import Literal, Self
 
 from .._domains._array import Array
 from .._domains._function import Function
@@ -437,6 +435,113 @@ class BitpackedConcatenate(BitpackedFunction):
         return GF2BP(np.moveaxis(output, -1, axis), first._axis, count)
 
 
+###############################################################################
+# Indexing
+#
+# Only the packed axis differs between an array and its packed bytes, so NumPy can apply
+# the other parts of an index directly to the bytes.
+###############################################################################
+
+
+def _expand_index(index, shape: tuple[int, ...], packed_axis: int) -> tuple[list, int]:
+    """
+    Expand an index to one slice, integer or integer array per axis, plus any new axes. Return it with the position
+    of the item that indexes the packed axis.
+    """
+    items = []
+    for item in index if isinstance(index, tuple) else (index,):
+        if item is None or item is Ellipsis or isinstance(item, slice):
+            items.append(item)
+            continue
+        array = np.asarray(_unpack(item))
+        if array.size == 0 and not isinstance(item, np.ndarray):
+            array = array.astype(np.intp)  # NumPy creates float arrays from empty lists
+        if array.dtype.kind not in "iub":
+            raise IndexError(f"Arrays used as indices must be of integer or boolean type, not {array.dtype}.")
+        if array.dtype.kind == "b" and array.ndim == 0:
+            raise NotImplementedError("Boolean scalars are not supported as indices of bit-packed arrays.")
+        items.append(int(array) if array.ndim == 0 else array)
+
+    def n_axes(item):
+        if item is None or item is Ellipsis:
+            return 0
+        return item.ndim if isinstance(item, np.ndarray) and item.dtype.kind == "b" else 1
+
+    missing = len(shape) - sum(n_axes(item) for item in items)
+    ellipses = [i for i, item in enumerate(items) if item is Ellipsis]
+    if missing < 0:
+        raise IndexError(f"Too many indices for an array with {len(shape)} dimensions.")
+    if len(ellipses) > 1:
+        raise IndexError("An index can only have a single ellipsis.")
+    if missing:
+        # An ellipsis that spans no axes is kept, since it still separates the arrays on either side of it
+        i = ellipses[0] if ellipses else len(items)
+        items[i : i + 1] = [slice(None)] * missing
+
+    expanded = []
+    axis = 0
+    position = None
+    for item in items:
+        n = n_axes(item)
+        if axis <= packed_axis < axis + n:
+            position = len(expanded) + packed_axis - axis
+        if isinstance(item, np.ndarray) and item.dtype.kind == "b":
+            if item.shape != shape[axis : axis + n]:
+                raise IndexError(f"Boolean index of shape {item.shape} does not match {shape[axis : axis + n]}.")
+            expanded.extend(item.nonzero())
+        else:
+            expanded.append(item)
+        axis += n
+    return expanded, position
+
+
+def _slice_bytes(item: slice, count: int) -> tuple[slice, slice]:
+    """
+    Convert a slice of elements to the bytes that contain them and the slice to apply after unpacking those bytes.
+    """
+    selected = range(*item.indices(count))
+    if len(selected) == 0:
+        return slice(0, 0), slice(0, 0)
+    first_byte = min(selected[0], selected[-1]) // 8
+    last_byte = max(selected[0], selected[-1]) // 8
+    start = selected[0] - 8 * first_byte
+    stop = start + len(selected) * selected.step
+    return slice(first_byte, last_byte + 1), slice(start, stop if stop >= 0 else None, selected.step)
+
+
+def _locate_bits(index: list, position: int, shape: tuple[int, ...], packed_axis: int):
+    """
+    Convert the integer or integer array that indexes the packed axis to bytes, and return the shift that moves each
+    selected element to the least significant bit.
+    """
+    item, count = index[position], shape[packed_axis]
+    if not isinstance(item, np.ndarray):
+        if not -count <= item < count:
+            raise IndexError(f"Index {item} is out of bounds for axis {packed_axis} with size {count}.")
+        return item % count // 8, np.uint8(7 - item % count % 8)
+
+    # Apply the index to an array of shifts, so NumPy arranges them like the selected elements
+    shifts = (7 - np.arange(count) % 8).astype(np.uint8)
+    shifts = shifts.reshape([-1 if axis == packed_axis else 1 for axis in range(len(shape))])
+    shifts = np.broadcast_to(shifts, shape)[tuple(index)]
+    return np.where(item < 0, item + count, item) // 8, shifts
+
+
+def _result_axis(index: list, position: int) -> int:
+    """
+    Return the axis of the result that corresponds to the slice at the given position of an expanded index.
+    """
+    axis = sum(item is None or isinstance(item, slice) for item in index[:position])
+    arrays = [item for item in index if isinstance(item, np.ndarray)]
+    if arrays:
+        # NumPy replaces adjacent arrays and integers with their broadcast axes, or moves those axes first
+        advanced = [i for i, item in enumerate(index) if isinstance(item, (int, np.integer, np.ndarray))]
+        adjacent = advanced[-1] - advanced[0] + 1 == len(advanced)
+        if not adjacent or advanced[0] < position:
+            axis += max(array.ndim for array in arrays)
+    return axis
+
+
 class BitpackedConversion:
     """
     Convert between GF(2) arrays and their bit-packed representation.
@@ -536,7 +641,6 @@ class GF2BP(
     """
 
     DEFAULT_AXIS = -1  # The last axis
-    BIT_WIDTH = 8
 
     def __new__(
         cls,
@@ -647,213 +751,6 @@ class GF2BP(
     def null_space(self) -> Self:
         return _pack(unpackbits(self).null_space())
 
-    @staticmethod
-    def _normalize_indexing_to_tuple(index, shape, axis=0):
-        """
-        Normalize indexing into a tuple of positive-only slices, integers, and/or new axes.
-        NOTE: Ellipsis indexing is converted to slice indexing.
-
-        Args:
-            index: The indexing expression (int, slice, list, etc.).
-            shape: Tuple of integers representing the shape of the object being indexed.
-
-        Returns:
-            A tuple of positive integers, slices, and/or new axes.
-        """
-        ndim = len(shape)
-
-        if isinstance(index, numbers.Integral):
-            if index < 0:
-                index += shape[axis]
-            return (index,)
-        elif isinstance(index, slice):
-            start, stop, step = index.start, index.stop, index.step
-            step = step if step is not None else 1
-
-            if step > 0:
-                start = start if start is not None else 0
-                stop = stop if stop is not None else shape[axis]
-
-                # Ensure positive start and stop values if we are ascending
-                if start < 0:
-                    start += shape[axis]
-                if stop < 0:
-                    stop += shape[axis]
-            else:
-                # Negative steps don't work as simply as positive steps:
-                # (e.g. np.arange(10)[slice(-1, -11, -1)] != np.arange(10)[slice(9, -1, -1)])
-                start = start if start is not None else -1
-                stop = stop if stop is not None else -shape[axis] - 1
-
-            return (slice(start, stop, step),)
-        elif isinstance(index, list):
-            for i, value in enumerate(index):
-                # Nested lists end up being converted to a tuple, so that section handles the recursion
-                if value < 0:
-                    index[i] += shape[axis]
-            return (index,)
-        elif index is np.newaxis:
-            return (index,)
-        elif isinstance(index, tuple):
-            normalized = []
-
-            num_explicit_dims = sum(1 for i in index if i is not Ellipsis)
-            for i in index:
-                if i is Ellipsis:
-                    span = ndim - num_explicit_dims
-                    expanded_dims = [slice(None)] * span
-                    for e_axis, e in enumerate(expanded_dims):
-                        expanded_dims[e_axis] = GF2BP._normalize_indexing_to_tuple(e, shape, axis)[0]
-                        axis += 1
-                    normalized.extend(expanded_dims)
-                else:
-                    i_normalized = GF2BP._normalize_indexing_to_tuple(i, shape, axis)
-                    normalized.extend(i_normalized)
-                    if i_normalized is not (np.newaxis,):
-                        axis += 1
-
-            return tuple(normalized)
-        elif isinstance(index, (Sequence, np.ndarray)):
-            # Boolean mask or fancy indexing can remain as-is
-            return (index,)
-        else:
-            raise TypeError(f"Unsupported indexing type: {type(index)}")  # pragma: no cover
-
-    def get_index_parameters(self, index):
-        normalized_index = self._normalize_indexing_to_tuple(index, self.shape)
-
-        assert isinstance(normalized_index, tuple)
-
-        bit_width: Final[int] = self.BIT_WIDTH
-        packed_shape = self.view(np.ndarray).shape
-        packed_axis = len(packed_shape) + self._axis if self._axis < 0 else self._axis
-        packed_index = tuple()
-        unpacked_index = tuple()
-        shape = tuple()
-        axes_in_index = len(normalized_index)
-        axis = 0
-        for i in normalized_index:
-            is_unpacked_axis = axis != packed_axis
-            if isinstance(i, numbers.Integral):
-                if is_unpacked_axis and self.ndim > 1:
-                    packed_index += (i,)
-
-                    # If we have multidimensional indexing, then we will need to re-index the same way after reshaping
-                    if axes_in_index > 1:
-                        unpacked_index = (0,)
-                        shape += (1,)
-                else:
-                    packed_index += (i // bit_width,)
-                    unpacked_index += (i % bit_width,)
-
-                    if axes_in_index > 1:
-                        shape += (1,)
-            elif isinstance(i, slice):
-                calculate_shape = True
-
-                if is_unpacked_axis:
-                    packed_index += (i,)
-                    # the packed index will already filter, so we just select everything after
-                    unpacked_index += (slice(None),)
-                else:
-                    if i.step < 0:
-                        # If we have negative stepping, then it's necessary to unpack fully and use the unpacked
-                        # indexing. Otherwise, we can end up with an odd situation where we reverse the packed version
-                        # and the last element unpacks to a different width than what was originally packed.
-                        unpacked_index += (i,)
-                        packed_index += (slice(None),)
-                        shape += (packed_shape[axis],)
-                        calculate_shape = False
-                    else:
-                        packed_start = int(floor(i.start / bit_width))
-
-                        if i.stop >= 0:
-                            packed_stop = int(ceil(i.stop / bit_width))
-                            packed_stop = max(packed_stop, packed_start + 1)
-                        else:
-                            packed_stop = int(floor(i.stop / bit_width)) - 1
-
-                        if i.step >= 0:
-                            packed_step = int(ceil(i.step / bit_width))
-                        else:
-                            packed_step = int(floor(i.step / bit_width))
-
-                        packed_index += (slice(packed_start, packed_stop, packed_step),)
-                        unpacked_index += (
-                            slice(
-                                int(copysign(abs(i.start) % bit_width, i.start)),
-                                int(
-                                    copysign(
-                                        abs(i.start) % bit_width + abs(i.stop - i.start),
-                                        i.stop,
-                                    )
-                                ),
-                                i.step,
-                            ),
-                        )
-
-                if calculate_shape:
-                    packed_slice = packed_index[-1]
-                    abs_step = abs(packed_slice.step)
-                    slice_size = max(0, abs(packed_slice.stop - packed_slice.start) // abs_step)
-                    shape += (slice_size,)
-            elif isinstance(i, (Sequence, np.ndarray)):
-                if is_unpacked_axis:
-                    shape += (len(i),)
-                    packed_index += (i,)
-                    if not isinstance(i, np.ndarray) or i.ndim == 1:
-                        # The packed_index will select the specific elements, so we can just select in order afterwards
-                        unpacked_index += (np.arange(len(i)),)
-                    else:
-                        unpacked_index += (slice(None),)
-                else:
-                    if isinstance(index, np.ndarray) and index.dtype == bool:
-                        mask_packed = [False] * packed_shape[axis]
-                        for j, _ in enumerate(i):
-                            mask_packed[j // bit_width] |= True
-                        packed_index = mask_packed
-                        unpacked_index = i
-                        shape += (max(len(mask_packed), 1),)
-                    else:
-                        # Adjust indexing for this packed axis.
-                        data = np.array([s // bit_width for s in i], dtype=self.dtype)
-                        # Remove duplicate entries, including nested arrays.
-                        if data.ndim > 1:
-                            rows = []
-                            for _, row_data in enumerate(data):
-                                _, unique_indices = np.unique(row_data, return_index=True)
-                                # Maintain the original order.
-                                rows.append(row_data[np.sort(unique_indices)])
-                            data = np.vstack(rows)
-                        else:
-                            _, unique_indices = np.unique(data, return_index=True)
-                            # Maintain the original order.
-                            data = data[np.sort(unique_indices)]
-
-                        packed_index += (data,)
-                        shape += (packed_shape[axis],)
-                        if data.ndim == 1:
-                            unpacked_index += ([s % bit_width for s in i],)
-            elif i is np.newaxis:
-                unpacked_index += (i,)
-                axis -= 1  # Don't count new axes
-            else:
-                raise NotImplementedError(  # pragma: no cover
-                    f"The following indexing scheme is not supported:\n{index}\n"
-                    "If you believe this scheme should be supported, "
-                    "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
-                    "If you'd like to perform this operation on the data, you should first call "
-                    "`array = array.view(np.ndarray)` and then call the function."
-                )
-
-            axis += 1
-
-        # Catch any remaining indexing for the rest of the shape if not all axes were specified.
-        if axis < len(packed_shape):
-            shape += (-1,)
-
-        return packed_index, unpacked_index, shape
-
     @property
     def shape(self):
         # A cast to np.ndarray is needed to get the packed shape
@@ -862,64 +759,65 @@ class GF2BP(
         unpacked_shape = tuple(packed_shape)
         return unpacked_shape
 
-    def get_unpacked_value(self, index):
-        # Numpy indexing is handled primarily in
-        # https://github.com/numpy/numpy/blob/maintenance/1.26.x/numpy/core/src/multiarray/mapping.c#L1435
-        packed_index, unpacked_index, shape = self.get_index_parameters(index)
+    def __getitem__(self, index) -> GF2:
+        """
+        Select elements using any NumPy index. The result is always an unpacked copy, never a view.
+        """
+        packed = self.view(np.ndarray)
+        index, position = _expand_index(index, self.shape, self._axis % self.ndim)
+        item = index[position]
 
-        packed = self.view(np.ndarray)[packed_index]
-
-        if np.isscalar(packed):
-            packed = GF2BP([packed], self._axis, self._axis_element_count).view(np.ndarray)
-
-        if len(packed) > 0:
-            if len(shape) > 0:
-                packed = packed.reshape(shape)
-
-            unpacked = np.unpackbits(packed, axis=self._axis, count=self._axis_element_count)
-            value = unpacked[unpacked_index]
-            if np.isscalar(value):
-                value_gf2 = GF2(value, dtype=self.dtype)
-            else:
-                value_gf2 = GF2._view(value)
-
-            if any([i for i, x in enumerate(unpacked_index) if x is np.newaxis]):
-                # If we are adding dimensions to the array, then it will be a copy, so prevent writes to the array in case
-                # the user is expecting to have a view on the same data.
-                value_gf2.flags.writeable = False
+        if isinstance(item, slice):
+            index[position], elements = _slice_bytes(item, self._axis_element_count)
+            axis = _result_axis(index, position)
+            bits = np.unpackbits(packed[tuple(index)], axis=axis)[(slice(None),) * axis + (elements,)]
         else:
-            value_gf2 = GF2([], dtype=self.dtype)
+            index[position], shift = _locate_bits(index, position, self.shape, self._axis % self.ndim)
+            bits = (packed[tuple(index)] >> shift) & np.uint8(1)
 
-        return value_gf2
+        return GF2._view(np.asarray(bits))
 
-    def __getitem__(self, item):
-        return self.get_unpacked_value(item)
+    def __setitem__(self, index, value):
+        """
+        Assign to elements selected by any NumPy index.
+        """
+        packed = self.view(np.ndarray)
+        value = GF2._convert_array_like(_unpack(value))
+        value = value.view(np.ndarray) if isinstance(value, np.ndarray) else value
+        index, position = _expand_index(index, self.shape, self._axis % self.ndim)
+        original = tuple(index)
+        item = index[position]
 
-    def set_unpacked_value(self, index, value):
-        assert not isinstance(value, GF2BP)
+        if isinstance(item, slice):
+            # Modify the selected elements of each byte and write the bytes back
+            index[position], elements = _slice_bytes(item, self._axis_element_count)
+            axis = _result_axis(index, position)
+            bits = np.unpackbits(packed[tuple(index)], axis=axis)
+            bits[(slice(None),) * axis + (elements,)] = value
+            packed[tuple(index)] = np.packbits(bits, axis=axis)
+            return
 
-        packed_index, unpacked_index, shape = self.get_index_parameters(index)
+        index[position], shift = _locate_bits(index, position, self.shape, self._axis % self.ndim)
+        index = tuple(index)
+        bits = np.empty(np.shape(packed[index]), dtype=np.uint8)
+        bits[...] = value
 
-        packed = self.view(np.ndarray)[packed_index]
+        if not isinstance(item, np.ndarray):
+            # Each byte is selected for the same bit, so later duplicates replace earlier ones
+            packed[index] = (packed[index] & ~(np.uint8(1) << shift)) | (bits << shift)
+            return
 
-        if np.isscalar(packed):
-            packed = GF2BP([packed], self._axis, self._axis_element_count).view(np.ndarray)
+        # Several elements may share a byte. For small selections, flip the bits that differ one element at a time.
+        # Otherwise, unpacking the whole array is faster.
+        if 4 * bits.size < packed.size and not any(x is None for x in index):
+            np.bitwise_xor.at(packed, index, (((packed[index] >> shift) & np.uint8(1)) ^ bits) << shift)
+            if np.array_equal((packed[index] >> shift) & np.uint8(1), bits):
+                return
 
-        if len(packed) > 0:
-            if len(shape) > 0:
-                packed = packed.reshape(shape)
-
-            unpacked = np.unpackbits(packed, axis=self._axis, count=self._axis_element_count)
-            unpacked[unpacked_index] = value
-
-            repacked = np.packbits(unpacked.view(np.ndarray), axis=self._axis)
-            # Map the unpacked index back to a packed index, but for the subportion of packed (i.e. repacked)
-            repacked_index, _, _ = self.get_index_parameters(unpacked_index)
-
-            self.view(np.ndarray)[packed_index] = repacked[repacked_index]
-
-    def __setitem__(self, item, value):
-        self.set_unpacked_value(item, value)
+        # This also handles elements selected more than once, which may have been flipped back. NumPy keeps the last value.
+        unpacked = unpackbits(self).view(np.ndarray)
+        unpacked[original] = bits
+        packed[...] = np.packbits(unpacked, axis=self._axis)
 
 
 _register_operations()
