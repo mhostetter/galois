@@ -94,7 +94,7 @@ from unittest.mock import patch
 import galois
 from galois._fields import _factory, _meta
 
-assert len(galois.GF2._ufuncs) == 14 and len(galois.GF2._functions) == 12
+assert len(galois.GF2._ufuncs) == 14 and len(galois.GF2._functions) == 14
 assert not galois.GF2._calculate_kernel_cache
 assert not galois.GF2._lookup_kernel_cache
 assert galois.GF2._tables is None

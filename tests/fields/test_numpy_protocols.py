@@ -156,7 +156,7 @@ def test_domain_registration():
             np.sqrt: _field_ufunc.Sqrt,
             np.matmul: _field_ufunc.Matmul,
         }
-        assert field._functions.keys() == {
+        expected = {
             np.convolve,
             np.fft.fft,
             np.fft.ifft,
@@ -170,6 +170,10 @@ def test_domain_registration():
             np.linalg.solve,
             np.linalg.inv,
         }
+        if field is galois.GF2:
+            # Only GF(2) arrays have a bit-packed representation
+            expected |= {np.packbits, np.unpackbits}
+        assert field._functions.keys() == expected
         assert field._native.domain is field
         assert field._ufuncs[np.divide] is field._divide
         assert field._ufuncs[np.mod] is field._remainder

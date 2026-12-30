@@ -38,6 +38,8 @@ DOMAIN_UFUNCS = frozenset(
 )
 DOMAIN_FUNCTIONS = frozenset(
     {
+        np.packbits,
+        np.unpackbits,
         np.convolve,
         np.fft.fft,
         np.fft.ifft,
@@ -108,8 +110,6 @@ UFUNCS_REQUIRING_VIEW = frozenset(
 UNSUPPORTED_FUNCTIONS = frozenset(
     {
         # Unary
-        np.packbits,
-        np.unpackbits,
         np.unwrap,
         np.around,
         np.round,
