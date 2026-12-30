@@ -217,6 +217,7 @@ class BitpackedUFunc(UFunc):
     share a layout. Otherwise, compute on unpacked GF(2) arrays and pack the result.
     """
 
+    # Skip the base class's pure-Python fallback for `where`, since __call__() raises an error for it
     _MASKED_FALLBACK = False
 
     def __init__(self, domain, *, bitwise: np.ufunc | None = None):
