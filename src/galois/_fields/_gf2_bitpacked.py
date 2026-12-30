@@ -558,10 +558,13 @@ def _slice_bytes(item: slice, count: int) -> tuple[slice, slice]:
     return slice(first_byte, last_byte + 1), slice(start, stop if stop >= 0 else None, selected.step)
 
 
-def _locate_bits(index: list, position: int, shape: tuple[int, ...], packed_axis: int):
+def _byte_index_and_shift(index: list, position: int, shape: tuple[int, ...], packed_axis: int):
     """
-    Convert the integer or integer array that indexes the packed axis to bytes, and return the shift that moves each
-    selected element to the least significant bit.
+    Convert the integer or integer array that indexes the packed axis to the index of the byte that holds each selected
+    element, and the right shift that moves the element to the least significant bit of that byte.
+
+    For example, element 13 is in byte 13 // 8 = 1 and needs a shift of 7 - 13 % 8 = 2, since the first element of a
+    byte is in its most significant bit. The element is then `(packed[1] >> 2) & 1`.
     """
     item, count = index[position], shape[packed_axis]
     if not isinstance(item, np.ndarray):
@@ -995,7 +998,7 @@ class GF2BP(
             axis = _result_axis(index, position)
             bits = np.unpackbits(packed[tuple(index)], axis=axis)[(slice(None),) * axis + (elements,)]
         else:
-            index[position], shift = _locate_bits(index, position, self.shape, self._axis % self.ndim)
+            index[position], shift = _byte_index_and_shift(index, position, self.shape, self._axis % self.ndim)
             bits = (packed[tuple(index)] >> shift) & np.uint8(1)
 
         output = GF2._view(np.asarray(bits))
@@ -1024,7 +1027,7 @@ class GF2BP(
             packed[tuple(index)] = np.packbits(bits, axis=axis)
             return
 
-        index[position], shift = _locate_bits(index, position, self.shape, self._axis % self.ndim)
+        index[position], shift = _byte_index_and_shift(index, position, self.shape, self._axis % self.ndim)
         index = tuple(index)
         bits = np.empty(np.shape(packed[index]), dtype=np.uint8)
         bits[...] = value
