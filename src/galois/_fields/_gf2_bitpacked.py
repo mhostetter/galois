@@ -498,9 +498,10 @@ class BitpackedConcatenate(BitpackedFunction):
 # - Unpack the whole array, assign the elements, and pack it again. The cost grows with the size of the array.
 #
 # Only the selected bytes are updated if the array has more than this many packed bytes per assigned element. This only
-# affects speed. In benchmarks of larger arrays, that became faster at about 8 bytes per element when the last axis is
-# packed, which is the default, and at 1 to 2 when the first axis is packed.
-_MIN_BYTES_PER_ASSIGNED_ELEMENT = 8
+# affects speed. In benchmarks of large arrays, that became faster at about 4 to 6 bytes per element when the last axis
+# is packed, which is the default, and at 0.5 to 2 when the first axis is packed. The lower end is used because
+# unpacking is much slower when the first axis is packed.
+_MIN_BYTES_PER_ASSIGNED_ELEMENT = 4
 
 
 def _expand_index(index, shape: tuple[int, ...], packed_axis: int) -> tuple[list, int]:
