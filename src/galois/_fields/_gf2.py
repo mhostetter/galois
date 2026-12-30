@@ -79,9 +79,9 @@ class GF2(
         galois-fields
     """
 
-    # Whether this (unpacked) array was created by indexing a bit-packed array, e.g. `z = x[i]`. Such an array is a copy,
-    # not a view, so it is made read-only to prevent writes that would never reach `x`. The in-place operators use this
-    # flag to still allow `x[i] += y`, without allowing `+=` on arrays that are read-only for any other reason.
+    # Whether this (unpacked) array was created by indexing a bit-packed array, e.g. `z = x[i]`. Such an array is a
+    # copy, not a view, so it is made read-only to prevent writes that would never reach `x`. The in-place operators use
+    # this flag to still allow `x[i] += y`, without allowing `+=` on arrays that are read-only for any other reason.
     _is_unpacked_copy = False
 
     # Allow `x[i] += y` for a bit-packed array `x`

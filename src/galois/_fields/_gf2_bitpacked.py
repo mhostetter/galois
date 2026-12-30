@@ -730,28 +730,29 @@ class GF2BP(
     r"""
     A :class:`~galois.FieldArray` subclass over $\mathrm{GF}(2)$ that stores eight elements in each byte.
 
-    Bit-packed arrays use about one eighth of the memory of :class:`~galois.GF2` arrays. For large arrays, arithmetic, matrix
-    multiplication, matrix inversion, and concatenation are also faster. Most other operations unpack the array, compute the
-    result, and pack it again.
+    Bit-packed arrays use about one eighth of the memory of :class:`~galois.GF2` arrays. For large arrays, arithmetic,
+    matrix multiplication, matrix inversion, and concatenation are also faster. Most other operations unpack the array,
+    compute the result, and pack it again.
 
     Create a bit-packed array with :func:`numpy.packbits` and convert it back with :func:`numpy.unpackbits`.
 
     .. warning::
         :title: NumPy cannot detect bit-packed arrays inside a list
 
-        Most NumPy functions convert a list of arrays without notifying this library. They then silently compute with the
-        packed bytes instead of the elements. For example, if `x` and `y` are bit-packed arrays, `np.sum([x, y], axis=0)`
-        returns an incorrect result. Combine the arrays first, using `np.sum(np.stack([x, y]), axis=0)` or `x + y`.
+        Most NumPy functions convert a list of arrays without notifying this library. They then silently compute with
+        the packed bytes instead of the elements. For example, if `x` and `y` are bit-packed arrays,
+        `np.sum([x, y], axis=0)` returns an incorrect result. Combine the arrays first, using
+        `np.sum(np.stack([x, y]), axis=0)` or `x + y`.
 
         Functions that join arrays, such as :func:`numpy.stack` and :func:`numpy.concatenate`, do accept lists.
 
         For the same reason, `np.array(x)` and `np.asarray(x)` return the packed bytes. Use `np.unpackbits(x)` instead.
 
     Notes:
-        Indexing returns an unpacked :class:`~galois.GF2` copy, never a view. The copy is read-only if the same index of a
-        :class:`~galois.GF2` array would return a view, so that `x[0][1] = 1` raises an error instead of being ignored.
-        Use `x[0, 1] = 1` to modify the array, or `x[0].copy()` to create a writable copy. In-place operators such as
-        `x[0] += y` modify the array, but `row = x[0]; row += y` only modifies `row`.
+        Indexing returns an unpacked :class:`~galois.GF2` copy, never a view. The copy is read-only if the same index of
+        a :class:`~galois.GF2` array would return a view, so that `x[0][1] = 1` raises an error instead of being
+        ignored. Use `x[0, 1] = 1` to modify the array, or `x[0].copy()` to create a writable copy. In-place operators
+        such as `x[0] += y` modify the array, but `row = x[0]; row += y` only modifies `row`.
 
     Examples:
         Pack an array along its last axis. The shape is still the number of elements.
@@ -1054,7 +1055,8 @@ class GF2BP(
             if np.array_equal((packed[index] >> shift) & np.uint8(1), bits):
                 return
 
-        # This also handles elements selected more than once, which may have been flipped back. NumPy keeps the last value.
+        # This also handles elements selected more than once, which may have been flipped back. NumPy keeps the last
+        # value.
         unpacked = unpackbits(self).view(np.ndarray)
         unpacked[original] = bits
         packed[...] = np.packbits(unpacked, axis=self._axis)

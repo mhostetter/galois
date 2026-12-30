@@ -407,7 +407,9 @@ SPECIAL_MEMBERS = [
 
 def _is_bitpacked_override(obj, name):
     override = vars(galois.GF2BP).get(name)
-    return override is not None and (obj is override or getattr(obj, "fget", obj) is getattr(override, "fget", override))
+    if override is None:
+        return False
+    return obj is override or getattr(obj, "fget", obj) is getattr(override, "fget", override)
 
 
 def autodoc_skip_member(app, what, name, obj, skip, options):
