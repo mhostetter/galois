@@ -9,6 +9,27 @@ import functools
 from .._helper import export
 from ._array import FieldArray
 
+
+def _inplace_operator(name: str):
+    """
+    Allow `x[i] += y` for a bit-packed array `x`. Python evaluates it as `z = x[i]; z += y; x[i] = z`, where `z` is
+    read-only. Only the operator may modify `z`, since Python then assigns it to `x[i]`.
+    """
+    operator = getattr(FieldArray, name)
+
+    @functools.wraps(operator)
+    def method(self, other):
+        if not self._is_unpacked_copy:
+            return operator(self, other)
+        self.setflags(write=True)
+        try:
+            return operator(self, other)
+        finally:
+            self.setflags(write=False)
+
+    return method
+
+
 # NOTE: There is a "verbatim" block in the docstring because we were not able to monkey-patch GF2 like the
 # other classes in docs/conf.py. So, technically, at doc-build-time issubclass(galois.GF2, galois.FieldArray) == False
 # because galois.FieldArray is monkey-patched and GF2 is not. This all stems from an inability of Sphinx to
@@ -63,29 +84,21 @@ class GF2(
     # flag to still allow `x[i] += y`, without allowing `+=` on arrays that are read-only for any other reason.
     _is_unpacked_copy = False
 
+    # Allow `x[i] += y` for a bit-packed array `x`
+    __iadd__ = _inplace_operator("__iadd__")
+    __iand__ = _inplace_operator("__iand__")
+    __ifloordiv__ = _inplace_operator("__ifloordiv__")
+    __ilshift__ = _inplace_operator("__ilshift__")
+    __imod__ = _inplace_operator("__imod__")
+    __imul__ = _inplace_operator("__imul__")
+    __ior__ = _inplace_operator("__ior__")
+    __ipow__ = _inplace_operator("__ipow__")
+    __irshift__ = _inplace_operator("__irshift__")
+    __isub__ = _inplace_operator("__isub__")
+    __itruediv__ = _inplace_operator("__itruediv__")
+    __ixor__ = _inplace_operator("__ixor__")
+    if hasattr(FieldArray, "__imatmul__"):  # NumPy 1.24 does not support in-place matmul
+        __imatmul__ = _inplace_operator("__imatmul__")
 
-def _inplace_operator(name: str):
-    """
-    Allow `x[i] += y` for a bit-packed array `x`. Python evaluates it as `z = x[i]; z += y; x[i] = z`, where `z` is
-    read-only. Only the operator may modify `z`, since Python then assigns it to `x[i]`.
-    """
-    operator = getattr(FieldArray, name)
-
-    @functools.wraps(operator)
-    def method(self, other):
-        if not self._is_unpacked_copy:
-            return operator(self, other)
-        self.setflags(write=True)
-        try:
-            return operator(self, other)
-        finally:
-            self.setflags(write=False)
-
-    return method
-
-
-for _name in "add and floordiv lshift matmul mod mul or pow rshift sub truediv xor".split():
-    if hasattr(FieldArray, f"__i{_name}__"):  # NumPy 1.24 does not support in-place matmul
-        setattr(GF2, f"__i{_name}__", _inplace_operator(f"__i{_name}__"))
 
 GF2.compile("auto")
