@@ -58,8 +58,10 @@ class GF2(
         galois-fields
     """
 
-    # Whether this is a read-only copy of elements selected from a bit-packed array
-    _is_packed_selection = False
+    # Whether this (unpacked) array was created by indexing a bit-packed array, e.g. `z = x[i]`. Such an array is a copy,
+    # not a view, so it is made read-only to prevent writes that would never reach `x`. The in-place operators use this
+    # flag to still allow `x[i] += y`, without allowing `+=` on arrays that are read-only for any other reason.
+    _is_unpacked_copy = False
 
 
 def _inplace_operator(name: str):
@@ -71,7 +73,7 @@ def _inplace_operator(name: str):
 
     @functools.wraps(operator)
     def method(self, other):
-        if not self._is_packed_selection:
+        if not self._is_unpacked_copy:
             return operator(self, other)
         self.setflags(write=True)
         try:

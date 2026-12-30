@@ -992,7 +992,7 @@ class GF2BP(
         output = GF2._view(np.asarray(bits))
         if output.ndim > 0 and np.ndarray not in map(type, index):
             output.setflags(write=False)
-            output._is_packed_selection = True
+            output._is_unpacked_copy = True
         return output
 
     def __setitem__(self, index, value):
