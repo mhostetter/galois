@@ -97,11 +97,12 @@ def _pack(x, axis: int = -1):
 # Compiled kernels
 #
 # Rows of packed bytes are padded to whole 64-bit words, so one XOR adds 64 elements.
-# np.packbits() stores the first element in the most significant bit of each byte. Within
-# a native word, element j is therefore at bit (j % 64) ^ _BIT_ORDER.
+# np.packbits() stores the first element in the most significant bit of each byte. The position
+# of each byte within a word depends on the CPU's byte order, which is unrelated to the `bitorder`
+# argument of np.packbits(). Element j of a word is at bit j ^ _BIT_INDEX_MASK.
 ###############################################################################
 
-_BIT_ORDER = 7 if sys.byteorder == "little" else 63
+_BIT_INDEX_MASK = 7 if sys.byteorder == "little" else 63
 
 
 def _to_words(rows: np.ndarray, copies: int = 1) -> np.ndarray:
@@ -130,14 +131,14 @@ class matmul_words_jit(Function):
     _SIGNATURE = numba.types.FunctionType(uint64[:, ::1](uint64[:, ::1], uint64[:, ::1]))
 
     def _make_implementation(self, mode):
-        BIT_ORDER = _BIT_ORDER
+        BIT_INDEX_MASK = _BIT_INDEX_MASK
 
         def implementation(A, B):
             M, N = A.shape[0], B.shape[1]
             C = np.zeros((M, N), dtype=np.uint64)
             for i in range(M):
                 for j in range(B.shape[0]):
-                    if (A[i, j // 64] >> np.uint64((j % 64) ^ BIT_ORDER)) & np.uint64(1):
+                    if (A[i, j // 64] >> np.uint64((j % 64) ^ BIT_INDEX_MASK)) & np.uint64(1):
                         for k in range(N):
                             C[i, k] ^= B[j, k]
             return C
@@ -163,7 +164,7 @@ class inv_words_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64(uint64[:, ::1]))
 
     def _make_implementation(self, mode):
-        BIT_ORDER = _BIT_ORDER
+        BIT_INDEX_MASK = _BIT_INDEX_MASK
 
         def implementation(A):
             """
@@ -172,7 +173,7 @@ class inv_words_jit(Function):
             M = A.shape[0]
             for j in range(M):
                 word = j // 64
-                bit = np.uint64((j % 64) ^ BIT_ORDER)
+                bit = np.uint64((j % 64) ^ BIT_INDEX_MASK)
 
                 # Find the first available pivot and swap it into row j. Earlier words are already zero in both rows.
                 i = j
