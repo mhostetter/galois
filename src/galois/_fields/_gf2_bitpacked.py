@@ -491,6 +491,17 @@ class BitpackedConcatenate(BitpackedFunction):
 # converted to bytes and bits, and NumPy applies the other parts directly to the bytes.
 ###############################################################################
 
+# There are two ways to assign to elements selected by integer arrays, such as `x[rows, cols] = values`:
+#
+# - Update only the bytes that hold those elements. Elements may share a byte, so this compares each element with its
+#   new value and flips its bit if they differ. The cost grows with the number of elements assigned.
+# - Unpack the whole array, assign the elements, and pack it again. The cost grows with the size of the array.
+#
+# Only the selected bytes are updated if the array has more than this many packed bytes per assigned element. This only
+# affects speed. In benchmarks of larger arrays, that became faster at about 8 bytes per element when the last axis is
+# packed, which is the default, and at 1 to 2 when the first axis is packed.
+_MIN_BYTES_PER_ASSIGNED_ELEMENT = 8
+
 
 def _expand_index(index, shape: tuple[int, ...], packed_axis: int) -> tuple[list, int]:
     """
@@ -1050,7 +1061,8 @@ class GF2BP(
 
         # Several elements may share a byte. For small selections, flip the bits that differ one element at a time.
         # Otherwise, unpacking the whole array is faster.
-        if 4 * bits.size < packed.size and not any(x is None for x in index):
+        few_elements = packed.size > _MIN_BYTES_PER_ASSIGNED_ELEMENT * bits.size
+        if few_elements and not any(x is None for x in index):
             np.bitwise_xor.at(packed, index, (((packed[index] >> shift) & np.uint8(1)) ^ bits) << shift)
             if np.array_equal((packed[index] >> shift) & np.uint8(1), bits):
                 return
