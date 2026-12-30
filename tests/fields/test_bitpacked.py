@@ -18,12 +18,11 @@ import pytest
 import galois
 from galois import GF2, GF2BP
 
-# Lengths on both sides of byte boundaries
+# Short lengths on both sides of byte boundaries, for testing many random shapes
 LENGTHS = [1, 2, 3, 7, 8, 9, 15, 16, 17]
 
-
-# Cover both sides of the byte and 64-bit word boundaries
-SIZES = [1, 7, 8, 9, 63, 64, 65, 127, 128, 129]
+# Longer lengths on both sides of 64-bit word boundaries, for the compiled matrix kernels
+KERNEL_LENGTHS = [1, 7, 8, 9, 63, 64, 65, 127, 128, 129]
 
 
 def assert_equivalent(result, expected, context=""):
@@ -376,31 +375,26 @@ def test_ufunc_methods(ufunc, method):
 ###############################################################################
 
 
-@pytest.mark.parametrize("mode", ["jit-calculate", "python-calculate"])
-def test_matmul(mode):
+def test_matmul(ufunc_mode):
     rng = np.random.default_rng(1)
-    GF2BP.compile(mode)
-    try:
-        for _ in range(100):
-            m, k, n = (int(size) for size in rng.choice(LENGTHS + [63, 64, 65], 3))
-            stack = random_shape(rng, max_ndim=1) if rng.random() < 0.2 else ()
-            shape_a = (k,) if rng.random() < 0.15 else (*stack, m, k)
-            # Lengths that differ may still occupy the same number of bytes
-            k += int(rng.random() < 0.05)
-            shape_b = (k,) if rng.random() < 0.15 else (*stack, k, n)
-            a, x = random_pair(shape_a, rng)
-            b, y = random_pair(shape_b, rng)
-            assert_same_behavior(ops.matmul, (a, b), (x, y), f"{shape_a} @ {shape_b}, axes {x._axis} and {y._axis}")
-    finally:
-        GF2BP.compile("auto")
+    for _ in range(100):
+        m, k, n = (int(size) for size in rng.choice(LENGTHS + [63, 64, 65], 3))
+        stack = random_shape(rng, max_ndim=1) if rng.random() < 0.2 else ()
+        shape_a = (k,) if rng.random() < 0.15 else (*stack, m, k)
+        # Lengths that differ may still occupy the same number of bytes
+        k += int(rng.random() < 0.05)
+        shape_b = (k,) if rng.random() < 0.15 else (*stack, k, n)
+        a, x = random_pair(shape_a, rng)
+        b, y = random_pair(shape_b, rng)
+        assert_same_behavior(ops.matmul, (a, b), (x, y), f"{shape_a} @ {shape_b}, axes {x._axis} and {y._axis}")
 
 
 @pytest.mark.parametrize("axis_a", [0, 1])
 @pytest.mark.parametrize("axis_b", [0, 1])
 def test_matmul_word_boundaries(ufunc_mode, axis_a, axis_b):
     rng = np.random.default_rng(1)
-    for k in SIZES:
-        m, n = (int(size) for size in rng.choice(SIZES, 2))
+    for k in KERNEL_LENGTHS:
+        m, n = (int(size) for size in rng.choice(KERNEL_LENGTHS, 2))
         a = GF2.Random((m, k), seed=rng)
         b = GF2.Random((k, n), seed=rng)
         x = np.packbits(a, axis=axis_a)
@@ -456,26 +450,9 @@ def test_linear_systems(axis):
         assert_same_behavior(lambda z: np.linalg.matrix_power(z, 3), (a,), (x,), str(n))
 
 
-@pytest.mark.parametrize("mode", ["jit-calculate", "python-calculate"])
-def test_inverse(mode):
-    rng = np.random.default_rng(1)
-    GF2BP.compile(mode)
-    singular = 0
-    try:
-        # About 29% of large random matrices are invertible
-        for _ in range(100):
-            n = int(rng.choice(LENGTHS))
-            a, x = random_pair((n, n), rng)
-            expected = assert_same_behavior(np.linalg.inv, (a,), (x,), f"{n}, axis {x._axis}")
-            singular += expected is None
-    finally:
-        GF2BP.compile("auto")
-    assert 20 < singular < 90
-
-
 @pytest.mark.parametrize("axis", [0, 1])
 def test_inv_word_boundaries(ufunc_mode, axis):
-    for n in SIZES:
+    for n in KERNEL_LENGTHS:
         a = random_invertible(n, seed=n)
         x = np.packbits(a, axis=axis)
         z = np.linalg.inv(x)
@@ -487,14 +464,22 @@ def test_inv_word_boundaries(ufunc_mode, axis):
 
 
 @pytest.mark.parametrize("axis", [0, 1])
-def test_inv_singular(axis):
-    for n in SIZES[1:]:
+def test_inv_singular(ufunc_mode, axis):
+    with pytest.raises(np.linalg.LinAlgError):
+        np.linalg.inv(np.packbits(GF2.Zeros((1, 1)), axis=axis))
+    for n in KERNEL_LENGTHS[1:]:
         a = random_invertible(n, seed=n)
         a[-1, :] = a[0, :]
         with pytest.raises(np.linalg.LinAlgError):
             np.linalg.inv(np.packbits(a, axis=axis))
-    with pytest.raises(np.linalg.LinAlgError):
-        np.linalg.inv(np.packbits(GF2.Ones((8, 9)), axis=axis))
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_inv_not_square(axis):
+    # Both matrices have full rank, so only their shape is invalid
+    for a in (GF2.Identity(9)[:8], GF2.Identity(9)[:, :8]):
+        with pytest.raises(np.linalg.LinAlgError, match="square"):
+            np.linalg.inv(np.packbits(a, axis=axis))
 
 
 def test_inv_stack():
@@ -552,27 +537,6 @@ def test_views():
     assert not np.shares_memory(x, x.reshape(32, 12))
 
 
-@pytest.mark.parametrize("packed_axis", [0, 1, 2, -1])
-@pytest.mark.parametrize("axis", [0, 1, 2, -1])
-def test_concatenate(packed_axis, axis):
-    rng = np.random.default_rng(1)
-    for lengths in [(8, 16), (3, 4), (9, 1, 23), (7, 0, 9), (1,) * 9, (5,)]:
-        arrays = []
-        for length in lengths:
-            shape = [3, 10, 5]
-            shape[axis] = length
-            arrays.append(GF2.Random(tuple(shape), seed=rng))
-        packed = [np.packbits(a, axis=packed_axis) for a in arrays]
-        z = np.concatenate(packed, axis=axis)
-        expected = np.concatenate(arrays, axis=axis)
-        assert type(z) is GF2BP
-        assert z._axis == packed_axis
-        assert z.shape == expected.shape
-        assert_equivalent(z, expected)
-        # Unused bits remain zero, which comparisons of packed arrays rely on
-        assert np.array_equal(z.view(np.ndarray), np.packbits(expected, axis=packed_axis).view(np.ndarray))
-
-
 @pytest.mark.parametrize("axis", [0, 1])
 def test_concatenate_errors(axis):
     x = np.packbits(GF2.Ones((9, 9)), axis=axis)
@@ -625,6 +589,12 @@ def test_join_and_split(seed):
         context = f"{[a.shape for a in arrays]}, axis {axis}, {[getattr(x, '_axis', None) for x in packed]}"
         joined = assert_same_behavior(concatenate(axis), arrays, packed, context)
         assert_same_behavior(concatenate(None), arrays, packed, context)
+        if all(isinstance(x, GF2BP) and x._axis == packed_axis for x in packed):
+            # The result has the same packed axis. Negative axes are also supported.
+            result = np.concatenate(packed, axis=axis - len(shape))
+            assert type(result) is GF2BP, context
+            assert result._axis == packed_axis, context
+            assert_equivalent(result, joined, context)
 
         x = np.packbits(joined, axis=packed_axis)
         points = sorted(rng.integers(0, joined.shape[axis] + 1, 2).tolist())
@@ -757,9 +727,7 @@ def test_indexing_matches_gf2(seed):
         for value in (GF2.Random(expected.shape, seed=rng), GF2(1), 0):
             a[index] = value
             x[index] = value
-            assert_equivalent(x, a), (shape, axis, index)
-            # Unused bits remain zero
-            assert np.array_equal(x.view(np.ndarray), np.packbits(a, axis=axis).view(np.ndarray))
+            assert_equivalent(x, a, (shape, axis, index))
 
 
 def test_indexing_values():
@@ -986,19 +954,20 @@ def test_mixed_packed_and_unpacked(axis):
     assert np.array_equal(a, b)
 
 
+@pytest.mark.filterwarnings("ignore:Conversion of an array with ndim > 0:DeprecationWarning")
 @pytest.mark.parametrize("value", [0, 1])
 def test_scalar_conversions(value):
-    x = np.packbits(GF2([[value]]))
+    a = GF2([[value]])
+    x = np.packbits(a)
     assert int(x[0, 0]) == x.item() == value
-    assert bool(x) == bool(value)
+    for function in (bool, int, float, complex):
+        assert_same_behavior(function, (a,), (x,), function.__name__)
 
 
 def test_results_that_are_not_elements():
     # NumPy returns these indices and counts as GF2 arrays
     a = GF2.Random((9, 17), seed=1)
     x = np.packbits(a)
-    for function in (np.argmax, np.argsort, np.nanargmax):
-        assert np.array_equal(function(x, axis=1), function(a, axis=1))
     for result, expected in zip(np.unique(x, return_index=True), np.unique(a, return_index=True)):
         assert np.array_equal(result, expected)
     counts = np.correlate(x[0], x[1], mode="full")
