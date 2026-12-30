@@ -760,6 +760,9 @@ class GF2BP(
 
         For the same reason, `np.array(x)` and `np.asarray(x)` return the packed bytes. Use `np.unpackbits(x)` instead.
 
+        NumPy also reads the packed bytes if `x` is used as an index into another array. Use `a[x == 1]` to select
+        elements with a mask, or `a[np.unpackbits(x)]` to use the elements as integers.
+
     Notes:
         Indexing returns an unpacked :class:`~galois.GF2` copy, never a view. The copy is read-only if the same index of
         a :class:`~galois.GF2` array would return a view, so that `x[0][1] = 1` raises an error instead of being
