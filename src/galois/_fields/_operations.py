@@ -11,6 +11,7 @@ import numpy as np
 
 from .._domains import _function, _linalg
 from .._domains._operations import initialize_operations
+from . import _gf2_linalg
 
 if TYPE_CHECKING:
     from ._array import FieldArray
@@ -52,6 +53,6 @@ def register_operations(field: Type[FieldArray]) -> None:
         np.linalg.det: _linalg.det_jit(field),
         np.linalg.matrix_rank: _linalg.matrix_rank_jit(field),
         np.linalg.solve: _linalg.solve_jit(field),
-        np.linalg.inv: _linalg.inv_jit(field),
+        np.linalg.inv: _gf2_linalg.inv_gf2_jit(field) if field.order == 2 else _linalg.inv_jit(field),
     }
     initialize_operations(field, ufuncs, functions)

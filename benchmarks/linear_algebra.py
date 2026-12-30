@@ -27,6 +27,16 @@ def loop_reduce(A):
     return np.stack([matrix.row_reduce() for matrix in matrices]).reshape(A.shape)
 
 
+def random_nonsingular(GF, n):
+    """Return the first nonsingular matrix from a fixed sequence of seeds."""
+    seed = 538
+    A = GF.Random((n, n), seed=seed)
+    while np.linalg.matrix_rank(A) != n:
+        seed += 1
+        A = GF.Random((n, n), seed=seed)
+    return A
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--loop-stacks", action="store_true")
@@ -36,6 +46,8 @@ def main():
     print(f"{'Operation':30} {'First (ms)':>10} {'Warm (ms)':>10}")
     stack = galois.GF(2).Random((2, 5, 8, 8), seed=538)
     measure("GF(2) row_reduce 2x5x8x8", loop_reduce if args.loop_stacks else type(stack).row_reduce, stack)
+    for n in (64, 256, 1024):
+        measure(f"GF(2) {n}x{n} inv", np.linalg.inv, random_nonsingular(galois.GF2, n))
     for order in (7, 8):
         GF = galois.GF(order)
         for n in (64, 256):
@@ -50,10 +62,7 @@ def main():
             lower[np.arange(n), np.arange(n)] = 1
             measure(f"{label} LU", lower.lu_decompose)
 
-            seed = 538
-            while np.linalg.matrix_rank(A) != n:
-                seed += 1
-                A = GF.Random((n, n), seed=seed)
+            A = random_nonsingular(GF, n)
             measure(f"{label} solve", np.linalg.solve, A, GF.Random(n, seed=1))
             measure(f"{label} inv", np.linalg.inv, A)
 
