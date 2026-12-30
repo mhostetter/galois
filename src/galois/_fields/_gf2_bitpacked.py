@@ -122,6 +122,9 @@ def _to_bytes(words: np.ndarray, n_bytes: int) -> np.ndarray:
 class matmul_words_jit(Function):
     """
     Multiply matrices with packed rows. Row i of the product is the sum of the rows of B selected by row i of A.
+
+    The arguments and the result are the packed bytes as plain uint8 arrays, not GF2BP arrays. The caller must ensure
+    that both matrices are packed along axis 1 and that their shapes are compatible.
     """
 
     def __call__(self, A: np.ndarray, B: np.ndarray) -> np.ndarray:
@@ -149,6 +152,9 @@ class matmul_words_jit(Function):
 class inv_words_jit(Function):
     """
     Invert a matrix with packed rows by reducing [A | I] to [I | A^-1].
+
+    The argument and the result are the packed bytes as plain uint8 arrays, not GF2BP arrays. The caller must ensure
+    that the matrix is square and packed along axis 1.
     """
 
     def __call__(self, A: np.ndarray) -> np.ndarray:
