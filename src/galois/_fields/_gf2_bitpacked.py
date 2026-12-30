@@ -645,21 +645,25 @@ def _register_operations() -> None:
         GF2BP._functions[func] = BitpackedMutation(func)
 
 
-# NumPy implements these functions with the methods and attributes that GF2BP overrides, or only inspects memory
-_NATIVE_FUNCTIONS = frozenset(
+# NumPy functions that can be called on a bit-packed array without unpacking it. Unlisted functions are computed on an
+# unpacked copy by default, so they can't return views or detect shared memory.
+_PACKED_SAFE_FUNCTIONS = frozenset(
     {
+        # Call methods that GF2BP overrides, such as transpose() and reshape()
         np.expand_dims,
-        np.may_share_memory,
         np.moveaxis,
-        np.ndim,
         np.ravel,
         np.reshape,
         np.rollaxis,
-        np.shape,
-        np.shares_memory,
-        np.size,
         np.swapaxes,
         np.transpose,
+        # Read attributes that GF2BP overrides, such as shape
+        np.ndim,
+        np.shape,
+        np.size,
+        # Compare memory addresses, not elements
+        np.may_share_memory,
+        np.shares_memory,
     }
 )
 
@@ -861,7 +865,7 @@ class GF2BP(
             func in type(self)._functions
             or func in _operations.DOMAIN_FUNCTIONS
             or func in _operations.UNSUPPORTED_FUNCTIONS
-            or func in _NATIVE_FUNCTIONS
+            or func in _PACKED_SAFE_FUNCTIONS
         ):
             return super().__array_function__(func, types, args, kwargs)
         return BitpackedFunction(func)(*args, **kwargs)
