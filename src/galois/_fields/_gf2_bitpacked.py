@@ -19,7 +19,7 @@ from .._domains._function import Function
 from .._domains._linalg import _check_square
 from .._domains._ufunc import UFunc
 from .._helper import export, verify_isinstance
-from ..typing import ArrayLike, DTypeLike, ElementLike
+from ..typing import ArrayLike, DTypeLike, ElementLike, ShapeLike
 from ._array import FieldArray
 from ._gf2 import GF2
 from ._ufunc import Matmul
@@ -83,21 +83,15 @@ def _unpack(x):
 def _pack(x, axis: int = -1):
     """
     Pack GF(2) arrays, including those nested in sequences. Scalars and integer results are left unchanged.
+
+    NumPy also returns some indices and counts as GF(2) arrays, such as those from np.argmax(). They have a larger
+    data type than unpacked elements.
     """
     if type(x) in (list, tuple):
         return type(x)(_pack(i, axis) for i in x)
-    if isinstance(x, GF2) and x.ndim > 0:
+    if isinstance(x, GF2) and x.ndim > 0 and x.dtype == np.uint8:
         return packbits(x, axis=axis)
     return x
-
-
-def _pack_result(name: str, x):
-    """
-    Pack the result of the named function, unless it contains indices. NumPy returns those as GF(2) arrays too.
-    """
-    if name in ("argmax", "argmin", "argpartition", "argsort"):
-        return x.view(np.ndarray) if isinstance(x, np.ndarray) else x
-    return _pack(x)
 
 
 ###############################################################################
@@ -404,7 +398,7 @@ class BitpackedFunction:
         if isinstance(out, GF2BP):
             raise NotImplementedError(f"np.{self.func.__name__}() cannot write to a bit-packed array.")
         output = self.func(*_unpack(args), **{key: _unpack(value) for key, value in kwargs.items()})
-        return _pack_result(self.func.__name__, output)
+        return _pack(output)
 
     @classmethod
     @functools.lru_cache(maxsize=None)
@@ -628,6 +622,8 @@ def _register_operations() -> None:
     for field in (GF2, GF2BP):
         field._functions[np.packbits] = BitpackedConversion(field, packbits)
         field._functions[np.unpackbits] = BitpackedConversion(field, unpackbits)
+    # The counts from np.correlate() aren't field elements, although NumPy returns them as a GF(2) array
+    GF2BP._functions[np.correlate] = lambda *args, **kwargs: np.correlate(*_unpack(args), **kwargs)
     for func in (np.copyto, np.fill_diagonal, np.place, np.put, np.put_along_axis, np.putmask):
         GF2BP._functions[func] = BitpackedMutation(func)
 
@@ -672,7 +668,7 @@ def _unpacked_method(name: str):
         if isinstance(kwargs.get("out"), GF2BP) or any(isinstance(x, GF2BP) for x in args[1:]):
             raise NotImplementedError(f"{name}() cannot write to a bit-packed array.")
         kwargs = {key: _unpack(value) for key, value in kwargs.items()}
-        return _pack_result(name, getattr(unpackbits(self), name)(*_unpack(args), **kwargs))
+        return _pack(getattr(unpackbits(self), name)(*_unpack(args), **kwargs))
 
     return method
 
@@ -711,33 +707,55 @@ class GF2BP(
     primitive_element=1,
 ):
     r"""
-    A :class:`~galois.FieldArray` subclass over $\mathrm{GF}(2)$ with a bit-packed representation.
+    A :class:`~galois.FieldArray` subclass over $\mathrm{GF}(2)$ that stores eight elements in each byte.
 
-    .. info::
+    Bit-packed arrays use about one eighth of the memory of :class:`~galois.GF2` arrays. For large arrays, arithmetic, matrix
+    multiplication, matrix inversion, and concatenation are also faster. Most other operations unpack the array, compute the
+    result, and pack it again.
 
-        This class is a pre-generated :class:`~galois.FieldArray` subclass generated with `galois.GF(2)` and is
-        included in the API for convenience.
+    Create a bit-packed array with :func:`numpy.packbits` and convert it back with :func:`numpy.unpackbits`.
+
+    .. warning::
+        :title: NumPy cannot detect bit-packed arrays inside a list
+
+        Most NumPy functions convert a list of arrays without notifying this library. They then silently compute with the
+        packed bytes instead of the elements. For example, if `x` and `y` are bit-packed arrays, `np.sum([x, y], axis=0)`
+        returns an incorrect result. Combine the arrays first, using `np.sum(np.stack([x, y]), axis=0)` or `x + y`.
+
+        Functions that join arrays, such as :func:`numpy.stack` and :func:`numpy.concatenate`, do accept lists.
+
+        For the same reason, `np.array(x)` and `np.asarray(x)` return the packed bytes. Use `np.unpackbits(x)` instead.
+
+    Notes:
+        Indexing returns an unpacked :class:`~galois.GF2` copy, never a view. The copy is read-only if the same index of a
+        :class:`~galois.GF2` array would return a view, so that `x[0][1] = 1` raises an error instead of being ignored.
+        Use `x[0, 1] = 1` to modify the array, or `x[0].copy()` to create a writable copy. In-place operators such as
+        `x[0] += y` modify the array, but `row = x[0]; row += y` only modifies `row`.
 
     Examples:
-        This class is equivalent, and in fact identical, to the :class:`~galois.FieldArray` subclass returned from the
-        class factory :func:`~galois.GF`.
-
-        .. ipython::
-
-            In [2]: galois.GF2 is galois.GF(2)
-
-            @verbatim
-            In [3]: issubclass(galois.GF2, galois.FieldArray)
-            Out[3]: True
-
-            In [4]: print(galois.GF2.properties)
-
-        Create a :class:`~galois.FieldArray` instance using :class:`~galois.GF2`'s constructor.
+        Pack an array along its last axis. The shape is still the number of elements.
 
         .. ipython:: python
 
-            x = galois.GF2([1, 0, 1, 1]); x
-            isinstance(x, galois.GF2)
+            x = galois.GF2([[1, 0, 1, 1], [0, 1, 1, 0]])
+            y = galois.GF2([[1, 1, 0, 1], [0, 1, 0, 1]])
+            x_packed = np.packbits(x)
+            y_packed = np.packbits(y)
+            x_packed.shape
+
+        Compute with the packed arrays and unpack the result.
+
+        .. ipython:: python
+
+            np.unpackbits(x_packed + y_packed)
+            np.unpackbits(x_packed @ y_packed.T)
+
+        Stack bit-packed arrays before reducing them.
+
+        .. ipython:: python
+
+            z_packed = np.sum(np.stack([x_packed, y_packed]), axis=0)
+            np.unpackbits(z_packed)
 
     Group:
         galois-fields
@@ -830,6 +848,20 @@ class GF2BP(
         ):
             return super().__array_function__(func, types, args, kwargs)
         return BitpackedFunction(func)(*args, **kwargs)
+
+    @classmethod
+    def Zeros(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
+        """
+        Creates a bit-packed array of all zeros. See :func:`GF2.Zeros`.
+        """
+        return np.packbits(GF2.Zeros(shape, dtype=dtype))
+
+    @classmethod
+    def Ones(cls, shape: ShapeLike, dtype: DTypeLike | None = None) -> Self:
+        """
+        Creates a bit-packed array of all ones. See :func:`GF2.Ones`.
+        """
+        return np.packbits(GF2.Ones(shape, dtype=dtype))
 
     @classmethod
     def Identity(cls, size: int, dtype: DTypeLike | None = None) -> Self:

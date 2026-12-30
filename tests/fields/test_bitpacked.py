@@ -1,4 +1,12 @@
+"""
+Tests for bit-packed GF(2) arrays.
+
+Most tests apply the same operation to a GF2 array and to its bit-packed equivalent. The results must have the same
+elements, or both operations must raise the same error. Random tests use fixed seeds, so failures are reproducible.
+"""
+
 import copy
+import functools
 import itertools
 import operator as ops
 import pickle
@@ -9,387 +17,73 @@ import pytest
 import galois
 from galois import GF2, GF2BP
 
-
-def test_shape():
-    a = GF2.Random((100, 100))
-    a_ = np.packbits(a, axis=1)
-    assert a_.shape == (100, 100)
-
-    a_ = np.packbits(a, axis=0)
-    assert a_.shape == (100, 100)
-
-
-def test_repr():
-    a = GF2(0)
-    a_ = np.packbits(a)
-
-    assert repr(a_) == "GF([0], order=2, bitpacked)"
-
-
-def test_packbits_on_existing():
-    a = GF2(0)
-    a_ = np.packbits(a)
-    assert a is not a_
-
-    a__ = np.packbits(a_)
-    assert a_ is a__
-
-
-def test_unpackbits_on_different_axis():
-    a = np.packbits(GF2([[1, 0], [0, 1]]))
-
-    with pytest.raises(ValueError, match="along a different axis"):
-        np.unpackbits(a, axis=1)
-
-
-def test_unpackbits_with_different_axis_count():
-    a = np.packbits(GF2([[1, 0], [0, 1]]))
-
-    with pytest.raises(ValueError, match="different axis element count"):
-        np.unpackbits(a, count=10)
-
-
-def test_new_raises_not_implemented():
-    with pytest.raises(NotImplementedError, match="GF2BP is a custom bit-packed GF2 class with limited functionality."):
-        GF2BP.Random((100, 100))
-
-
-def test_new_axis():
-    a = GF2.Random((10, 20))
-    a_ = np.packbits(a)
-    a__ = a_[:, None]
-    assert a__.shape == a[:, None].shape
-    assert np.array_equal(a__, a[:, None])
-
-
-def test_galois_array_indexing():
-    # Define a Galois field array
-    GF = galois.GF(2)
-    # Use an array length > 8 as a stronger test for indexing
-    arr = GF([1, 0, 1, 1, 0, 0, 1, 1, 1])
-    arr = np.packbits(arr)
-
-    # 1. Basic Indexing
-    assert arr[0] == GF(1)
-    assert arr[2] == GF(1)
-
-    # 2. Negative Indexing
-    assert arr[-1] == GF(1)
-    assert arr[-2] == GF(1)
-
-    # 3. Slicing
-    assert np.array_equal(arr[1:3], GF([0, 1]))
-    assert np.array_equal(arr[:3], GF([1, 0, 1]))
-    assert np.array_equal(arr[::2], GF([1, 1, 0, 1, 1]))
-    assert np.array_equal(arr[::-1], GF([1, 1, 1, 0, 0, 1, 1, 0, 1]))
-    assert np.array_equal(arr[-3:-1], GF([1, 1]))
-    assert np.array_equal(arr[-1:-3:-1], GF([1, 1]))
-
-    # 4. Multidimensional Indexing
-    arr_2d = GF([[1, 0], [0, 1]])
-    arr_2d = np.packbits(arr_2d)
-    assert arr_2d[0, 1] == GF(0)
-    assert np.array_equal(arr_2d[:, 1], GF([0, 1]))
-
-    # 5. Boolean Indexing
-    mask = np.array([True, False, True, False, False, False, True, True, True])
-    assert np.array_equal(arr[mask], GF([1, 1, 1, 1, 1]))
-
-    # 6. Fancy Indexing
-    assert np.array_equal(arr[[0, 2, -1]], GF([1, 1, 1]))
-    # first array is row indexing, second is column indexing
-    assert np.array_equal(arr_2d[[0, 0], [1, 1]], GF([0, 0]))
-
-    # 7. Ellipsis
-    arr_3d = GF(np.random.randint(0, 2, (2, 3, 4)))
-    arr_3d = np.packbits(arr_3d)
-    shape_check = arr_3d[0, ..., 1].shape  # (3,)
-    assert shape_check == (3,)
-
-    # 8. Indexing with slice objects
-    s = slice(1, 3)
-    assert np.array_equal(arr[s], GF([0, 1]))
-
-    # 9. Using np.newaxis
-    reshaped = arr[:, np.newaxis]
-    assert reshaped.shape == (9, 1)
-
-    # 10. Indexing with np.ix_
-    row_indices = np.array([0, 1])
-    col_indices = np.array([0, 1])
-    sub_matrix = arr_2d[np.ix_(row_indices, col_indices)]
-    assert np.array_equal(sub_matrix, GF([[1, 0], [0, 1]]))
-
-    # 11. Empty indexing
-    arr = GF([1, 0, 1, 1])
-    arr = np.packbits(arr)
-    assert np.array_equal(arr[[]], GF([]))
-
-
-def test_galois_array_setting():
-    # Define a Galois field array
-    GF = galois.GF(2)
-    # Use an array length > 8 as a stronger test for indexing
-    arr = GF([1, 0, 1, 1, 0, 0, 0, 0, 0])
-    arr = np.packbits(arr)
-
-    # 1. Basic Indexing
-    arr[0] = GF(0)
-    assert arr[0] == GF(0)
-    arr[8] = GF(1)
-    assert arr[8] == GF(1)
-
-    # 2. Negative Indexing
-    arr[-1] = GF(0)
-    assert arr[-1] == GF(0)
-
-    # 3. Slicing
-    arr[1:3] = GF([1, 0])
-    assert np.array_equal(arr, np.packbits(GF([0, 1, 0, 1, 0, 0, 0, 0, 0])))
-
-    # 4. Multidimensional Indexing
-    arr_2d = GF([[1, 0], [0, 1]])
-    arr_2d = np.packbits(arr_2d)
-    arr_2d[0, 1] = GF(1)
-    assert arr_2d[0, 1] == GF(1)
-
-    arr_2d[:, 1] = GF([0, 0])
-    assert np.array_equal(arr_2d[:, 1], GF([0, 0]))
-
-    # 5. Boolean Indexing
-    arr = GF([1, 0, 1, 1])
-    arr = np.packbits(arr)
-    mask = np.array([True, False, True, False])
-    arr[mask] = GF(0)
-    assert np.array_equal(arr, np.packbits(GF([0, 0, 0, 1])))
-
-    # 6. Fancy Indexing
-    arr = GF([1, 0, 1, 1])
-    arr = np.packbits(arr)
-    indices = [0, 2, 3]
-    arr[indices] = GF([0, 0, 0])
-    assert np.array_equal(arr, np.packbits(GF([0, 0, 0, 0])))
-
-    # 7. Ellipsis
-    arr_3d = GF(np.random.randint(0, 2, (2, 3, 4)))
-    arr_3d = np.packbits(arr_3d)
-    arr_3d[0, ..., 1] = GF(1)
-    assert np.array_equal(arr_3d[0, :, 1], GF([1, 1, 1]))
-
-    # 8. Indexing with slice objects
-    arr = GF([1, 0, 1, 1])
-    arr = np.packbits(arr)
-    s = slice(1, 3)
-    arr[s] = GF([0, 0])
-    assert np.array_equal(arr, np.packbits(GF([1, 0, 0, 1])))
-
-    # 9. Using np.newaxis (reshaped array assignment)
-    arr = GF([1, 0, 1, 1])
-    arr = np.packbits(arr)
-
-    reshaped = arr[:, np.newaxis]
-    # Traditionally, this would be a view on arr's data, but indexing a bitpacked array always returns a copy.
-    reshaped = np.packbits(reshaped)
-    reshaped[:, 0] = GF([0, 0, 0, 0])
-    assert not np.array_equal(arr, reshaped)  # Verify that these are not aliasing the same data.
-    assert np.array_equal(reshaped, np.packbits(GF([[0], [0], [0], [0]])))
-
-    # 10. Indexing with np.ix_
-    arr_2d = GF([[1, 0], [0, 1]])
-    arr_2d = np.packbits(arr_2d)
-    row_indices = np.array([0, 1])
-    col_indices = np.array([0, 1])
-    arr_2d[np.ix_(row_indices, col_indices)] = GF([[0, 0], [0, 0]])
-    assert np.array_equal(arr_2d, np.packbits(GF([[0, 0], [0, 0]])))
-
-    # 11. Empty indexing
-    arr = GF([1, 0, 1, 1])
-    arr = np.packbits(arr)
-    arr[[]] = 0
-    assert np.array_equal(arr, np.packbits(GF([1, 0, 1, 1])))
-
-
-def test_negative():
-    N = 10
-    u = GF2.Random((N, N), seed=2)
-    p = np.packbits(u)
-
-    assert np.array_equal(np.negative(u), np.unpackbits(np.negative(p)))
-
-
-def test_power():
-    N = 10
-    u = GF2.Random((N, N), seed=2)
-    p = np.packbits(u)
-
-    powers = np.random.randint(0, 2 * GF2.order, N)
-
-    assert np.array_equal(np.power(u, powers), np.unpackbits(np.power(p, powers)))
-
-
-def test_log():
-    N = 10
-    u = GF2.Ones((N, N))
-    p = np.packbits(u)
-
-    assert np.array_equal(np.log(u), np.unpackbits(np.log(p)))
-
-
-def test_inv():
-    N = 10
-    u = GF2.Random((N, N), seed=2)
-    p = np.packbits(u)
-    assert np.array_equal(np.linalg.inv(u), np.unpackbits(np.linalg.inv(p)))
-
-
-def test_arithmetic():
-    size = (20, 10)
-    a = np.random.randint(2, size=size, dtype=np.uint8)
-    b = np.random.randint(2, size=size, dtype=np.uint8)
-    vec = np.random.randint(2, size=size[1], dtype=np.uint8)
-
-    a_gf2 = GF2(a)
-    b_gf2 = GF2(b)
-    c_gf2 = GF2(b.T)
-    vec_gf2 = GF2(vec)
-
-    for axis_a, axis_b in itertools.product((0, 1), repeat=2):
-        a_gf2bp = np.packbits(a_gf2, axis=axis_a)
-        b_gf2bp = np.packbits(b_gf2, axis=axis_b)
-        c_gf2bp = np.packbits(b_gf2.T, axis=axis_b)
-        vec_gf2bp = np.packbits(vec_gf2, axis=0)  # Only one axis for a vector
-
-        # Addition
-        assert np.array_equal(np.unpackbits(a_gf2bp + b_gf2bp), a_gf2 + b_gf2)
-
-        # Multiplication
-        assert np.array_equal(np.unpackbits(a_gf2bp * b_gf2bp), a_gf2 * b_gf2)
-
-        # Matrix-vector product
-        assert np.array_equal(np.unpackbits(a_gf2bp @ vec_gf2bp), a_gf2 @ vec_gf2)
-
-        # Matrix-matrix product
-        assert np.array_equal(np.unpackbits(a_gf2bp @ c_gf2bp), a_gf2 @ c_gf2)
-
-
-def test_broadcasting():
-    a = GF2(np.random.randint(0, 2, 10))
-    b = GF2(np.random.randint(0, 2, 10))
-    x = np.packbits(a)
-    y = np.packbits(b)
-
-    for op in [ops.add, ops.sub, ops.mul]:
-        c = op(a, b)
-        z = op(x, y)
-        assert c.shape == z.shape == np.unpackbits(z).shape  # (10,)
-
-    c = np.multiply.outer(a, b)
-    z = np.multiply.outer(x, y)
-    assert np.array_equal(np.unpackbits(z), c)
-    assert c.shape == z.shape == np.unpackbits(z).shape  # (10, 10)
-
-
-def test_advanced_broadcasting():
-    a = GF2(np.random.randint(0, 2, (1, 2, 3)))
-    b = GF2(np.random.randint(0, 2, (2, 2, 1)))
-    x = np.packbits(a)
-    y = np.packbits(b)
-
-    for op in [ops.add, ops.sub, ops.mul]:
-        c = op(a, b)
-        z = op(x, y)
-        assert np.array_equal(np.unpackbits(z), c)
-        assert c.shape == z.shape == np.unpackbits(z).shape  # (2, 2, 3)
-
-    c = np.multiply.outer(a, b)
-    z = np.multiply.outer(x, y)
-    assert np.array_equal(np.unpackbits(z), c)
-    assert c.shape == z.shape == np.unpackbits(z).shape  # (1, 2, 3, 2, 2, 1)
-
-
-def test_packbits_unsupported():
-    with pytest.raises(NotImplementedError):
-        np.packbits(galois.GF(4)([1, 2, 3]))
-    with pytest.raises(NotImplementedError, match="bitorder"):
-        np.packbits(GF2([1, 0]), bitorder="little")
-
-
-@pytest.mark.parametrize("axis", [0, 1, -1])
-def test_unary_and_divide(axis):
-    a = GF2.Random((9, 17), seed=1)
-    ones = GF2.Ones((9, 17))
-    x = np.packbits(a, axis=axis)
-    y = np.packbits(ones, axis=axis)
-
-    for result, expected in [
-        (x / y, a / ones),
-        (x // y, a // ones),
-        (np.reciprocal(y), np.reciprocal(ones)),
-        (np.square(x), np.square(a)),
-        (np.sqrt(x), np.sqrt(a)),
-        (x * 3, a * 3),
-    ]:
-        assert type(result) is GF2BP
-        assert np.array_equal(np.unpackbits(result), expected)
-
-    with pytest.raises(ZeroDivisionError):
-        y / np.packbits(GF2.Zeros((9, 17)), axis=axis)
-
-
-def test_in_place():
-    a = GF2.Random((9, 17), seed=1)
-    b = GF2.Random((9, 17), seed=2)
-    x = np.packbits(a)
-    alias = x
-    x += np.packbits(b)
-    assert x is alias
-    assert np.array_equal(np.unpackbits(x), a + b)
-    x *= np.packbits(b, axis=0)
-    assert x is alias
-    assert np.array_equal(np.unpackbits(x), (a + b) * b)
-
-
-@pytest.mark.parametrize("axis_a", [0, 1])
-@pytest.mark.parametrize("axis_b", [0, 1])
-@pytest.mark.parametrize("shape", [(1, 1, 1), (2, 1, 26), (22, 1, 18), (9, 17, 1), (8, 16, 24), (3, 9, 5)])
-def test_matmul_shapes(shape, axis_a, axis_b):
-    m, k, n = shape
-    a = GF2.Random((m, k), seed=1)
-    b = GF2.Random((k, n), seed=2)
-    result = np.packbits(a, axis=axis_a) @ np.packbits(b, axis=axis_b)
-    assert result.shape == (m, n)
-    assert np.array_equal(np.unpackbits(result), a @ b)
-
-
-def test_matmul_mismatched_shapes():
-    # Both inner dimensions occupy two bytes when packed
-    with pytest.raises(ValueError):
-        np.packbits(GF2.Ones((3, 9))) @ np.packbits(GF2.Ones((10, 3)), axis=0)
-
-
-@pytest.mark.parametrize("n", [1, 2, 8, 9])
-def test_linalg(n):
-    a = GF2.Identity(n)
-    a[0, :] = 1
-    b = GF2.Random((n, 3), seed=1)
-    x = np.packbits(a)
-    y = np.packbits(b)
-
-    assert np.array_equal(np.unpackbits(np.linalg.inv(x)), np.linalg.inv(a))
-    assert np.array_equal(np.unpackbits(np.linalg.solve(x, y)), np.linalg.solve(a, b))
-    assert np.array_equal(np.unpackbits(x.row_reduce()), a.row_reduce())
-    assert np.array_equal(np.unpackbits(np.dot(x, y)), np.dot(a, b))
-    assert np.linalg.matrix_rank(x) == n
-    assert np.linalg.det(x) == np.linalg.det(a)
-    for result, expected in zip(x.plu_decompose(), a.plu_decompose()):
-        assert np.array_equal(np.unpackbits(result), expected)
-
-    with pytest.raises(np.linalg.LinAlgError):
-        np.linalg.inv(np.packbits(GF2.Zeros((n, n))))
+# Lengths on both sides of byte boundaries
+LENGTHS = [1, 2, 3, 7, 8, 9, 15, 16, 17]
 
 
 # Cover both sides of the byte and 64-bit word boundaries
 SIZES = [1, 7, 8, 9, 63, 64, 65, 127, 128, 129]
+
+
+def assert_equivalent(result, expected, context=""):
+    """
+    Verify the elements, shape and internal consistency of a result computed from bit-packed arrays.
+    """
+    if isinstance(expected, (tuple, list)):
+        assert isinstance(result, (tuple, list)), context
+        assert len(result) == len(expected), context
+        for x, y in zip(result, expected):
+            assert_equivalent(x, y, context)
+        return
+
+    if isinstance(result, GF2BP):
+        assert isinstance(expected, GF2), f"Only field elements can be packed: {context}"
+        packed = result.view(np.ndarray)
+        assert packed.dtype == np.uint8, context
+        assert result.shape == expected.shape, context
+        # Stray bits after the last element would corrupt later operations
+        assert np.array_equal(packed, np.packbits(expected.view(np.ndarray), axis=result._axis)), context
+        result = np.unpackbits(result)
+    result, expected = np.asarray(result), np.asarray(expected)
+    assert result.shape == expected.shape, context
+    if expected.dtype.kind == "f":
+        assert np.array_equal(result, expected, equal_nan=True), context
+    else:
+        assert np.array_equal(result, expected), context
+
+
+def assert_same_behavior(function, arrays, packed, context=""):
+    """
+    Verify that a function has the same result, or raises the same error, for GF2 arrays and bit-packed arrays.
+    """
+    originals = [a.copy() for a in arrays]
+    try:
+        expected = function(*arrays)
+    except Exception as error:
+        with pytest.raises(type(error)):
+            function(*packed)
+            pytest.fail(f"{type(error).__name__} was not raised: {context}")
+        expected = None
+    else:
+        assert_equivalent(function(*packed), expected, context)
+    for x, a in zip(packed, originals):
+        assert_equivalent(x, a, f"The input was modified: {context}")
+    return expected
+
+
+def random_shape(rng, min_ndim=1, max_ndim=4):
+    return tuple(
+        int(n) for n in rng.choice(LENGTHS[:6] if max_ndim > 3 else LENGTHS, rng.integers(min_ndim, max_ndim + 1))
+    )
+
+
+def random_pack(a, rng):
+    return np.packbits(a, axis=int(rng.integers(-a.ndim, a.ndim)))
+
+
+def random_pair(shape, rng):
+    a = GF2.Random(shape, seed=rng)
+    return a, random_pack(a, rng)
 
 
 @pytest.fixture(params=["jit-calculate", "python-calculate"])
@@ -407,6 +101,299 @@ def random_invertible(n, seed):
     return GF2((lower @ upper % 2)[rng.permutation(n)])
 
 
+###############################################################################
+# Conversion
+###############################################################################
+
+
+@pytest.mark.parametrize("dtype", [np.uint8, np.int64])
+@pytest.mark.parametrize("ndim", [1, 2, 3])
+def test_conversion(ndim, dtype):
+    rng = np.random.default_rng(1)
+    for _ in range(30):
+        shape = random_shape(rng, min_ndim=ndim, max_ndim=ndim)
+        a = GF2.Random(shape, seed=rng, dtype=dtype)
+        for axis in range(-ndim, ndim):
+            x = np.packbits(a, axis=axis)
+            assert type(x) is GF2BP
+            assert x._axis == axis
+            assert x.shape == shape
+            assert x.nbytes == a.size // shape[axis] * ((shape[axis] + 7) // 8)
+            assert_equivalent(x, a)
+
+            unpacked = np.unpackbits(x)
+            assert type(unpacked) is GF2
+            assert not np.shares_memory(unpacked, a)
+            assert np.array_equal(unpacked, a)
+            assert np.array_equal(np.unpackbits(x, axis=axis, count=shape[axis]), a)
+        # The last axis is packed by default
+        assert np.packbits(a)._axis == -1
+
+
+def test_conversion_of_converted_arrays():
+    a = GF2.Random((3, 10), seed=1)
+    x = np.packbits(a)
+    assert np.packbits(x) is x
+    assert np.unpackbits(a) is a
+
+
+def test_conversion_errors():
+    x = np.packbits(GF2.Random((2, 10), seed=1))
+    with pytest.raises(ValueError, match="along a different axis"):
+        np.unpackbits(x, axis=0)
+    with pytest.raises(ValueError, match="different axis element count"):
+        np.unpackbits(x, count=16)
+    with pytest.raises(NotImplementedError, match="bitorder"):
+        np.packbits(GF2([1, 0]), bitorder="little")
+    with pytest.raises(NotImplementedError, match="bitorder"):
+        np.unpackbits(x, bitorder="little")
+    with pytest.raises(NotImplementedError):
+        np.packbits(galois.GF(4)([1, 2, 3]))
+
+
+def test_constructors():
+    for n in LENGTHS:
+        for result, expected in [
+            (GF2BP.Identity(n), GF2.Identity(n)),
+            (GF2BP.Zeros((3, n)), GF2.Zeros((3, n))),
+            (GF2BP.Ones((3, n)), GF2.Ones((3, n))),
+            (GF2BP.Ones(n), GF2.Ones(n)),
+        ]:
+            assert type(result) is GF2BP
+            assert_equivalent(result, expected)
+    with pytest.raises(NotImplementedError, match="limited functionality"):
+        GF2BP.Random((10, 10))
+    with pytest.raises(NotImplementedError, match="limited functionality"):
+        GF2BP([1, 0, 1])
+
+
+def test_repr():
+    assert repr(np.packbits(GF2(0))) == "GF([0], order=2, bitpacked)"
+    assert repr(np.packbits(GF2([1, 0, 1]))) == "GF([160], order=2, bitpacked)"
+    # Long arrays are wrapped, with the suffix on its own line
+    assert repr(np.packbits(GF2.Ones(400))).endswith("order=2, bitpacked)")
+
+
+###############################################################################
+# Arithmetic
+###############################################################################
+
+
+BINARY_OPERATORS = [
+    ops.add,
+    ops.sub,
+    ops.mul,
+    ops.truediv,
+    ops.floordiv,
+    ops.mod,
+    divmod,
+    ops.and_,
+    ops.or_,
+    ops.xor,
+    ops.eq,
+    ops.ne,
+    ops.lt,
+    ops.ge,
+    np.logical_and,
+    np.maximum,
+]
+
+
+@pytest.mark.parametrize("operator", BINARY_OPERATORS, ids=lambda f: f.__name__)
+def test_binary_operators(operator):
+    rng = np.random.default_rng(1)
+    for _ in range(60):
+        # Remove or shorten axes, so that the arrays are broadcast in every possible way
+        shape = random_shape(rng)
+        shapes = []
+        for _ in range(2):
+            start = int(rng.integers(0, len(shape))) if rng.random() < 0.3 else 0
+            shapes.append(tuple(1 if rng.random() < 0.2 else n for n in shape[start:]))
+        if rng.random() < 0.05:
+            shapes[1] = shapes[1][:-1] + (shapes[1][-1] + 1,)  # Usually an error
+        a, x = random_pair(shapes[0], rng)
+        b, y = random_pair(shapes[1], rng)
+        if operator in (ops.truediv, ops.floordiv, ops.mod, divmod) and rng.random() < 0.8:
+            b = GF2.Ones(b.shape)
+            y = random_pack(b, rng)
+        assert_same_behavior(operator, (a, b), (x, y), f"{shapes}, axes {x._axis} and {y._axis}")
+
+
+@pytest.mark.parametrize("operator", [ops.iadd, ops.isub, ops.imul, ops.itruediv, ops.iand, ops.ior, ops.ixor])
+def test_in_place_operators(operator):
+    rng = np.random.default_rng(1)
+    for _ in range(40):
+        shape = random_shape(rng)
+        a, x = random_pair(shape, rng)
+        b, y = random_pair(tuple(1 if rng.random() < 0.2 else n for n in shape), rng)
+        if operator is ops.itruediv:
+            b = GF2.Ones(b.shape)
+            y = random_pack(b, rng)
+        alias, packed_axis = x, x._axis
+        a = operator(a, b)
+        x = operator(x, y)
+        assert x is alias
+        assert x._axis == packed_axis
+        assert_equivalent(x, a, f"{a.shape}, {b.shape}, axes {x._axis} and {y._axis}")
+
+
+@pytest.mark.parametrize(
+    "function",
+    [np.negative, np.positive, np.square, np.sqrt, np.reciprocal, np.absolute, np.logical_not, np.isfinite],
+    ids=lambda f: f.__name__,
+)
+def test_unary_functions(function):
+    rng = np.random.default_rng(1)
+    for i in range(40):
+        a, x = random_pair(random_shape(rng), rng)
+        if i % 2:
+            # Zeros don't have a reciprocal
+            a = GF2.Ones(a.shape)
+            x = random_pack(a, rng)
+        assert_same_behavior(function, (a,), (x,), f"{a.shape}, axis {x._axis}")
+
+
+def test_log():
+    rng = np.random.default_rng(1)
+    for _ in range(20):
+        a = GF2.Ones(random_shape(rng))
+        x = random_pack(a, rng)
+        # The only logarithm is log(1) = 0, so the exponents are packed too
+        result = np.log(x)
+        assert type(result) is GF2BP
+        assert np.array_equal(np.unpackbits(result), np.log(a))
+        with pytest.raises(ArithmeticError):
+            np.log(x - x)
+
+
+def test_powers_and_scalars():
+    rng = np.random.default_rng(1)
+    for i in range(60):
+        a, x = random_pair(random_shape(rng), rng)
+        if i % 2:
+            # Zeros can't be raised to negative powers
+            a = GF2.Ones(a.shape)
+            x = random_pack(a, rng)
+        for exponent in (0, 1, 2, -1, rng.integers(0, 5, a.shape), rng.integers(-3, 5, a.shape[-1])):
+            assert_same_behavior(lambda z, exponent=exponent: z**exponent, (a,), (x,), f"{a.shape}, {exponent}")
+        for scalar in (0, 1, 2, 3, -1):
+            assert_same_behavior(lambda z, scalar=scalar: z * scalar, (a,), (x,), f"{a.shape}, {scalar}")
+            assert_same_behavior(lambda z, scalar=scalar: scalar * z, (a,), (x,), f"{a.shape}, {scalar}")
+
+
+@pytest.mark.parametrize("ufunc", [np.add, np.multiply, np.bitwise_xor, np.true_divide])
+def test_ufunc_outputs(ufunc):
+    rng = np.random.default_rng(1)
+    for _ in range(30):
+        a, x = random_pair(random_shape(rng), rng)
+        b = GF2.Ones(a.shape) if ufunc is np.true_divide else GF2.Random(a.shape, seed=rng)
+        y = random_pack(b, rng)
+        expected = ufunc(a, b)
+        # The output may have a different packed axis than the inputs, but must be packed
+        out = random_pack(GF2.Zeros(a.shape), rng)
+        assert ufunc(x, y, out=out) is out
+        assert_equivalent(out, expected)
+        assert_equivalent(x, a)
+        with pytest.raises(TypeError):
+            ufunc(x, y, out=GF2.Zeros(a.shape))
+
+        with pytest.raises(ValueError):
+            ufunc(x, y, out=np.packbits(GF2.Zeros((*a.shape, 2))))
+
+
+def test_ufunc_unsupported():
+    x = np.packbits(GF2.Random((2, 9), seed=1))
+    with pytest.raises(NotImplementedError):
+        np.add(x, x, where=np.ones((2, 9), dtype=bool))
+    with pytest.raises(NotImplementedError):
+        np.add.at(x, 0, 1)
+    with pytest.raises(NotImplementedError):
+        np.logical_and.at(x, 0, 1)
+    with pytest.raises(NotImplementedError):
+        np.logical_and(x, x, out=x)
+    with pytest.raises(NotImplementedError):
+        np.sin(x)
+    # Arrays are only packed or unpacked explicitly
+    with pytest.raises(TypeError):
+        GF2.Ones((2, 9)) + x
+
+
+@pytest.mark.parametrize("axis_a", [0, 1])
+@pytest.mark.parametrize("axis_b", [0, 1])
+def test_divide(axis_a, axis_b):
+    a = GF2.Random((9, 17), seed=1)
+    x = np.packbits(a, axis=axis_a)
+    for shape in [(9, 17), (1, 17), (9, 1), (1, 1)]:
+        ones = GF2.Ones(shape)
+        z = x / np.packbits(ones, axis=axis_b)
+        assert z._axis == axis_a
+        assert_equivalent(z, a)
+        # A single zero in any position is an error
+        for index in [(0, 0), (-1, -1)]:
+            divisor = ones.copy()
+            divisor[index] = 0
+            with pytest.raises(ZeroDivisionError):
+                x / np.packbits(divisor, axis=axis_b)
+            with pytest.raises(ZeroDivisionError):
+                np.reciprocal(np.packbits(divisor, axis=axis_b))
+
+    # The result does not share memory with the numerator
+    z = x / np.packbits(GF2.Ones((9, 17)), axis=axis_b)
+    z[0, 0] = a[0, 0] + GF2(1)
+    assert_equivalent(x, a)
+
+    # The numerator is broadcast
+    row = GF2.Random(17, seed=2)
+    ones = GF2.Ones((9, 17))
+    assert np.array_equal(np.unpackbits(np.packbits(row) / np.packbits(ones, axis=axis_b)), row / ones)
+
+
+@pytest.mark.parametrize("ufunc", [np.add, np.multiply, np.bitwise_xor, np.bitwise_or, np.logical_or, np.maximum])
+@pytest.mark.parametrize("method", ["reduce", "accumulate", "reduceat", "outer"])
+def test_ufunc_methods(ufunc, method):
+    rng = np.random.default_rng(1)
+    for _ in range(25):
+        shape = random_shape(rng, max_ndim=3)
+        a, x = random_pair(shape, rng)
+        axis = int(rng.integers(-a.ndim, a.ndim))
+        context = f"{shape}, packed axis {x._axis}, axis {axis}"
+        function = getattr(ufunc, method)
+        if method == "outer":
+            b, y = random_pair(random_shape(rng, max_ndim=2), rng)
+            assert_same_behavior(function, (a, b), (x, y), f"{context}, {b.shape}")
+        elif method == "reduceat":
+            indices = rng.integers(0, shape[axis], 3)
+            assert_same_behavior(functools.partial(function, indices=indices, axis=axis), (a,), (x,), context)
+        else:
+            assert_same_behavior(functools.partial(function, axis=axis), (a,), (x,), context)
+            if method == "reduce":
+                assert_same_behavior(functools.partial(function, axis=axis, keepdims=True), (a,), (x,), context)
+
+
+###############################################################################
+# Linear algebra
+###############################################################################
+
+
+@pytest.mark.parametrize("mode", ["jit-calculate", "python-calculate"])
+def test_matmul(mode):
+    rng = np.random.default_rng(1)
+    GF2BP.compile(mode)
+    try:
+        for _ in range(100):
+            m, k, n = (int(size) for size in rng.choice(LENGTHS + [63, 64, 65], 3))
+            stack = random_shape(rng, max_ndim=1) if rng.random() < 0.2 else ()
+            shape_a = (k,) if rng.random() < 0.15 else (*stack, m, k)
+            # Lengths that differ may still occupy the same number of bytes
+            k += int(rng.random() < 0.05)
+            shape_b = (k,) if rng.random() < 0.15 else (*stack, k, n)
+            a, x = random_pair(shape_a, rng)
+            b, y = random_pair(shape_b, rng)
+            assert_same_behavior(ops.matmul, (a, b), (x, y), f"{shape_a} @ {shape_b}, axes {x._axis} and {y._axis}")
+    finally:
+        GF2BP.compile("auto")
+
+
 @pytest.mark.parametrize("axis_a", [0, 1])
 @pytest.mark.parametrize("axis_b", [0, 1])
 def test_matmul_word_boundaries(ufunc_mode, axis_a, axis_b):
@@ -421,10 +408,68 @@ def test_matmul_word_boundaries(ufunc_mode, axis_a, axis_b):
         assert type(z) is GF2BP
         assert z._axis == axis_a
         assert z.shape == (m, n)
-        assert np.array_equal(np.unpackbits(z), a @ b)
+        assert_equivalent(z, a @ b)
         # The inputs are not modified
-        assert np.array_equal(np.unpackbits(x), a)
-        assert np.array_equal(np.unpackbits(y), b)
+        assert_equivalent(x, a)
+        assert_equivalent(y, b)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_matmul_mismatched_shapes(axis):
+    # Both inner dimensions occupy two bytes when packed
+    a, b = GF2.Ones((3, 9)), GF2.Ones((10, 3))
+    with pytest.raises(ValueError):
+        np.packbits(a, axis=axis) @ np.packbits(b, axis=0)
+    with pytest.raises(ValueError):
+        np.packbits(a, axis=axis) @ np.packbits(GF2.Ones(10))
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+@pytest.mark.parametrize(
+    "name",
+    ["row_reduce", "lu_decompose", "plu_decompose", "row_space", "column_space", "left_null_space", "null_space"],
+)
+def test_decompositions(name, axis):
+    rng = np.random.default_rng(1)
+    for _ in range(25):
+        shape = tuple(int(n) for n in rng.choice(LENGTHS, 2))
+        a = GF2.Random(shape, seed=rng)
+        # Duplicate rows, so that some matrices don't have full rank
+        a[-1] = a[0]
+        x = np.packbits(a, axis=axis)
+        assert_same_behavior(ops.methodcaller(name), (a,), (x,), str(shape))
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_linear_systems(axis):
+    rng = np.random.default_rng(1)
+    for n in LENGTHS:
+        a = random_invertible(n, seed=n)
+        x = np.packbits(a, axis=axis)
+        for shape in [(n,), (n, 1), (n, 9)]:
+            b, y = random_pair(shape, rng)
+            assert_same_behavior(np.linalg.solve, (a, b), (x, y), f"{n}, {shape}")
+        assert np.linalg.matrix_rank(x) == n
+        assert np.linalg.det(x) == 1
+        assert np.linalg.det(np.packbits(GF2.Zeros((n, n)), axis=axis)) == 0
+        assert_same_behavior(lambda z: np.linalg.matrix_power(z, 3), (a,), (x,), str(n))
+
+
+@pytest.mark.parametrize("mode", ["jit-calculate", "python-calculate"])
+def test_inverse(mode):
+    rng = np.random.default_rng(1)
+    GF2BP.compile(mode)
+    singular = 0
+    try:
+        # About 29% of large random matrices are invertible
+        for _ in range(100):
+            n = int(rng.choice(LENGTHS))
+            a, x = random_pair((n, n), rng)
+            expected = assert_same_behavior(np.linalg.inv, (a,), (x,), f"{n}, axis {x._axis}")
+            singular += expected is None
+    finally:
+        GF2BP.compile("auto")
+    assert 20 < singular < 90
 
 
 @pytest.mark.parametrize("axis", [0, 1])
@@ -435,8 +480,8 @@ def test_inv_word_boundaries(ufunc_mode, axis):
         z = np.linalg.inv(x)
         assert type(z) is GF2BP
         assert z._axis == axis
-        assert np.array_equal(np.unpackbits(z), np.linalg.inv(a))
-        assert np.array_equal(np.unpackbits(x), a)
+        assert_equivalent(z, np.linalg.inv(a))
+        assert_equivalent(x, a)
         assert np.array_equal(np.unpackbits(x @ z), GF2.Identity(n))
 
 
@@ -456,34 +501,54 @@ def test_inv_stack():
     assert np.array_equal(np.unpackbits(np.linalg.inv(np.packbits(a))), np.linalg.inv(a))
 
 
-@pytest.mark.parametrize("axis_a", [0, 1])
-@pytest.mark.parametrize("axis_b", [0, 1])
-def test_divide(axis_a, axis_b):
-    a = GF2.Random((9, 17), seed=1)
-    x = np.packbits(a, axis=axis_a)
-    for shape in [(9, 17), (1, 17), (9, 1), (1, 1)]:
-        ones = GF2.Ones(shape)
-        z = x / np.packbits(ones, axis=axis_b)
-        assert z._axis == axis_a
-        assert np.array_equal(np.unpackbits(z), a)
-        # A single zero in any position is an error
-        for index in [(0, 0), (-1, -1)]:
-            divisor = ones.copy()
-            divisor[index] = 0
-            with pytest.raises(ZeroDivisionError):
-                x / np.packbits(divisor, axis=axis_b)
-            with pytest.raises(ZeroDivisionError):
-                np.reciprocal(np.packbits(divisor, axis=axis_b))
+###############################################################################
+# Shapes
+###############################################################################
 
-    # The result does not share memory with the numerator
-    z = x / np.packbits(GF2.Ones((9, 17)), axis=axis_b)
-    z[0, 0] = a[0, 0] + GF2(1)
-    assert np.array_equal(np.unpackbits(x), a)
 
-    # The numerator is broadcast
-    row = GF2.Random(17, seed=2)
-    ones = GF2.Ones((9, 17))
-    assert np.array_equal(np.unpackbits(np.packbits(row) / np.packbits(ones, axis=axis_b)), row / ones)
+def random_factors(size, rng):
+    """
+    Generate a random shape with the given number of elements.
+    """
+    shape = []
+    while size > 1 and rng.random() < 0.8:
+        divisors = [n for n in range(1, size + 1) if size % n == 0]
+        shape.append(int(rng.choice(divisors)))
+        size //= shape[-1]
+    shape.append(size)
+    if rng.random() < 0.3:
+        shape[int(rng.integers(0, len(shape)))] = -1
+    return tuple(shape)
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_reshape(seed):
+    rng = np.random.default_rng(seed)
+    for _ in range(100):
+        a, x = random_pair(random_shape(rng), rng)
+        shape = random_factors(a.size, rng)
+        order = str(rng.choice(["C", "C", "F", "A"]))
+        context = f"{a.shape} to {shape}, order {order}, axis {x._axis}"
+        assert_same_behavior(ops.methodcaller("reshape", shape, order=order), (a,), (x,), context)
+
+        # Reshaping a transpose can't always reuse its memory
+        assert_same_behavior(ops.methodcaller("reshape", shape), (a.T,), (x.T,), context)
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2, -1, -2])
+def test_transpose_axes(axis):
+    a = GF2.Random((3, 10, 17), seed=1)
+    x = np.packbits(a, axis=axis)
+    for axes in itertools.permutations(range(3)):
+        assert_equivalent(x.transpose(axes), a.transpose(axes))
+        assert_equivalent(np.packbits(a, axis=axis).transpose(axes).copy() + x.transpose(axes), a.transpose(axes) * 0)
+
+
+def test_views():
+    x = np.packbits(GF2.Random((16, 24), seed=1))
+    assert np.shares_memory(x, x.T)
+    assert np.shares_memory(x, x.reshape(8, 48))
+    assert not np.shares_memory(x, x.reshape(32, 12))
 
 
 @pytest.mark.parametrize("packed_axis", [0, 1, 2, -1])
@@ -502,24 +567,132 @@ def test_concatenate(packed_axis, axis):
         assert type(z) is GF2BP
         assert z._axis == packed_axis
         assert z.shape == expected.shape
-        assert np.array_equal(np.unpackbits(z), expected)
+        assert_equivalent(z, expected)
         # Unused bits remain zero, which comparisons of packed arrays rely on
         assert np.array_equal(z.view(np.ndarray), np.packbits(expected, axis=packed_axis).view(np.ndarray))
 
 
-def test_concatenate_unpacked():
-    a = GF2.Random((3, 9), seed=1)
-    b = GF2.Random((3, 9), seed=2)
-    x = np.packbits(a)
-    y = np.packbits(b, axis=0)
-    assert np.array_equal(np.unpackbits(np.concatenate([x, y])), np.concatenate([a, b]))
-    assert np.array_equal(np.unpackbits(np.concatenate([x, b], axis=1)), np.concatenate([a, b], axis=1))
-    assert np.array_equal(np.unpackbits(np.concatenate([x, y], axis=None)), np.concatenate([a, b], axis=None))
-    # Both lengths occupy two bytes when packed
+@pytest.mark.parametrize("axis", [0, 1])
+def test_concatenate_errors(axis):
+    x = np.packbits(GF2.Ones((9, 9)), axis=axis)
+    # Lengths 9 and 10 both occupy two bytes when packed
+    for shape in [(9, 10), (10, 9)]:
+        y = np.packbits(GF2.Ones(shape), axis=axis)
+        with pytest.raises(ValueError):
+            np.concatenate([x, y], axis=shape.index(9))
+    for arrays, join in [([x, x], 2), ([x, x[0]], 0), ([x, np.packbits(GF2.Ones(9))], 0), ([], 0)]:
+        with pytest.raises(ValueError):
+            np.concatenate(arrays, axis=join)
+
+
+@pytest.mark.skipif(not hasattr(np.ndarray, "mT"), reason="Requires NumPy 2")
+def test_numpy_2_methods():
+    a, x = random_pair((2, 9, 10), np.random.default_rng(1))
+    assert_equivalent(x.mT, a.mT)
     with pytest.raises(ValueError):
-        np.concatenate([x, np.packbits(GF2.Ones((3, 10)))])
+        ops.attrgetter("mT")(np.packbits(GF2.Ones(9)))
+
+
+@pytest.mark.skipif(np.lib.NumpyVersion(np.__version__) < "2.1.0", reason="Requires NumPy 2.1")
+def test_reshape_without_copying():
+    x = np.packbits(GF2.Random((4, 16), seed=1))
+    assert np.shares_memory(x.reshape(8, 8, copy=False), x)
     with pytest.raises(ValueError):
-        np.concatenate([x, x], axis=2)
+        x.reshape(16, 4, copy=False)
+
+
+def concatenate(axis):
+    return lambda *arrays: np.concatenate(arrays, axis=axis)
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_join_and_split(seed):
+    rng = np.random.default_rng(seed)
+    for _ in range(40):
+        shape = random_shape(rng, max_ndim=3)
+        axis = int(rng.integers(0, len(shape)))
+        packed_axis = int(rng.integers(0, len(shape)))
+        arrays, packed = [], []
+        for _ in range(rng.integers(1, 5)):
+            a = GF2.Random(shape[:axis] + (int(rng.integers(0, 18)),) + shape[axis + 1 :], seed=rng)
+            arrays.append(a)
+            choice = rng.random()
+            # Most arrays share a packed axis, some have a different packed axis, and some are not packed
+            packed.append(
+                np.packbits(a, axis=packed_axis) if choice < 0.8 else random_pack(a, rng) if choice < 0.9 else a
+            )
+        context = f"{[a.shape for a in arrays]}, axis {axis}, {[getattr(x, '_axis', None) for x in packed]}"
+        joined = assert_same_behavior(concatenate(axis), arrays, packed, context)
+        assert_same_behavior(concatenate(None), arrays, packed, context)
+
+        x = np.packbits(joined, axis=packed_axis)
+        points = sorted(rng.integers(0, joined.shape[axis] + 1, 2).tolist())
+        assert_same_behavior(
+            functools.partial(np.split, indices_or_sections=points, axis=axis), (joined,), (x,), context
+        )
+        assert_equivalent(np.stack([x, x], axis=axis), np.stack([joined, joined], axis=axis), context)
+
+
+###############################################################################
+# Indexing
+###############################################################################
+
+
+# One example of every type of index, for an array with shape (4, 9, 10)
+INDEXES = {
+    "integer": 1,
+    "negative integer": -1,
+    "NumPy integer": np.int64(2),
+    "0-D array": np.array(2),
+    "GF2 element": GF2(1),
+    "integers": (1, -2, 9),
+    "slice": slice(1, 3),
+    "slices": (slice(1, 3), slice(-3, None), slice(None, 9)),
+    "step": (slice(None), slice(None, None, 2), slice(1, None, 3)),
+    "negative step": (slice(None, None, -1), slice(None, None, -2), slice(8, None, -1)),
+    "empty slice": (slice(2, 2), slice(None), slice(5, 1)),
+    "integer and slices": (slice(None), 8, slice(None)),
+    "slices and integer": (slice(None), slice(None), 8),
+    "ellipsis": ...,
+    "leading ellipsis": (..., 1),
+    "inner ellipsis": (0, ..., 1),
+    "empty ellipsis": (slice(None), [0, 1], ..., [2, 3]),
+    "empty ellipsis and integer": (slice(None), 1, ..., [2, 3]),
+    "empty tuple": (),
+    "new axis": None,
+    "new axes": (None, slice(None), None, 1, None),
+    "list": [0, 2, -1],
+    "duplicates": (slice(None), [8, 0, 8], [9, 9, 1]),
+    "empty list": [],
+    "array": np.array([[0, 1], [3, -1]]),
+    "arrays": ([[0], [3]], [1, 8], 9),
+    "separated arrays": ([0, 3], slice(1, 9), [1, 8]),
+    "adjacent arrays": (slice(None), [0, 8], [1, 9]),
+    "array and integer": (slice(None), 8, [1, 9]),
+    "np.ix_": np.ix_([0, 3], [8, 1, 0], [9, 7]),
+    "mask": np.arange(360).reshape(4, 9, 10) % 7 < 3,
+    "row mask": np.array([True, False, False, True]),
+    "column mask": (slice(None), slice(None), np.arange(10) % 3 == 1),
+    "2-D mask": (np.arange(36).reshape(4, 9) % 5 == 0, slice(1, 9)),
+    "empty mask": np.zeros((4, 9, 10), dtype=bool),
+}
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2, -1])
+@pytest.mark.parametrize("name", INDEXES)
+def test_index_types(name, axis):
+    index = INDEXES[name]
+    a = GF2.Random((4, 9, 10), seed=1)
+    x = np.packbits(a, axis=axis)
+    result = x[index]
+    assert type(result) is GF2
+    assert_equivalent(result, a[index])
+
+    for value in (0, 1, GF2(1), GF2.Random(a[index].shape, seed=2)):
+        a[index] = value
+        x[index] = value
+        assert_equivalent(x, a)
+        assert_equivalent(x[index], a[index])
 
 
 def random_index(shape, rng):
@@ -571,7 +744,7 @@ def test_indexing_matches_gf2(seed):
                 x[index]
             with pytest.raises(type(error)):
                 x[index] = 0
-            assert np.array_equal(np.unpackbits(x), a)
+            assert_equivalent(x, a)
             continue
 
         result = x[index]
@@ -583,7 +756,7 @@ def test_indexing_matches_gf2(seed):
         for value in (GF2.Random(expected.shape, seed=rng), GF2(1), 0):
             a[index] = value
             x[index] = value
-            assert np.array_equal(np.unpackbits(x), a), (shape, axis, index)
+            assert_equivalent(x, a), (shape, axis, index)
             # Unused bits remain zero
             assert np.array_equal(x.view(np.ndarray), np.packbits(a, axis=axis).view(np.ndarray))
 
@@ -597,23 +770,23 @@ def test_indexing_values():
     for value in (np.packbits(row), row, row.tolist(), row.reshape(1, 17)):
         x[2:5] = value
         a[2:5] = row
-        assert np.array_equal(np.unpackbits(x), a)
+        assert_equivalent(x, a)
 
     x[0] += row
     a[0] += row
-    assert np.array_equal(np.unpackbits(x), a)
+    assert_equivalent(x, a)
 
     for index in [0, (0, 0), (slice(None), [1, 2])]:
         with pytest.raises(ValueError):
             x[index] = 2
         with pytest.raises(ValueError):
             x[index] = [1, 0, 1, 1]
-    assert np.array_equal(np.unpackbits(x), a)
+    assert_equivalent(x, a)
 
     # Results are copies
     y = x[0].copy()
     y[:] = 0
-    assert np.array_equal(np.unpackbits(x), a)
+    assert_equivalent(x, a)
 
 
 def test_indexing_errors():
@@ -625,22 +798,87 @@ def test_indexing_errors():
             x[index] = 0
 
 
-def equivalent(result, expected):
-    """
-    Compare a result computed from packed arrays with the result computed from GF2 arrays.
-    """
-    if isinstance(expected, (tuple, list)):
-        return len(result) == len(expected) and all(equivalent(x, y) for x, y in zip(result, expected))
-    if isinstance(result, GF2BP):
-        # Unused bits must be zero
-        unpacked = np.unpackbits(result)
-        assert np.array_equal(np.packbits(unpacked.view(np.ndarray), axis=result._axis), result.view(np.ndarray))
-        result = unpacked
-    result, expected = np.asarray(result), np.asarray(expected)
-    return result.shape == expected.shape and np.array_equal(result, expected)
+@pytest.mark.parametrize("axis", [0, 1])
+def test_indexing_read_only(axis):
+    a = GF2.Random((10, 20), seed=1)
+    x = np.packbits(a, axis=axis)
+
+    # Results are read-only exactly when GF2 returns a view
+    for index in [1, np.int64(1), slice(1, 3), ..., None, (slice(None), 3), (slice(None), None), (..., slice(2, 9))]:
+        assert np.shares_memory(a[index], a)
+        assert not x[index].flags.writeable
+        assert x[index].copy().flags.writeable
+    for index in [(1, 3), [1, 2], (slice(None), [1, 2]), MASK, np.ix_([1, 2], [3, 4]), (1, [2, 3])]:
+        assert not np.shares_memory(a[index], a)
+        assert x[index].flags.writeable
+
+    # Writes that would be lost raise an error
+    with pytest.raises(ValueError, match="read-only"):
+        x[1][3] = 1
+    with pytest.raises(ValueError, match="read-only"):
+        x[1][2:5] += GF2.Ones(3)
+    with pytest.raises(ValueError, match="read-only"):
+        np.add(x[1], x[2], out=x[1])
+    with pytest.raises(ValueError, match="read-only"):
+        for row in x:
+            row[:] = 0
+    assert_equivalent(x, a)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+@pytest.mark.parametrize(
+    "operator", [ops.iadd, ops.isub, ops.imul, ops.itruediv, ops.ifloordiv, ops.iand, ops.ior, ops.ixor, ops.ipow]
+)
+@pytest.mark.parametrize("index", [1, slice(1, 4), (slice(None), 3), (2, slice(3, 15)), [1, 3], (2, 3)], ids=str)
+def test_indexing_in_place_operators(index, operator, axis):
+    a = GF2.Random((10, 20), seed=1)
+    x = np.packbits(a, axis=axis)
+    other = GF2.Ones(a[index].shape) if operator in (ops.itruediv, ops.ifloordiv) else a[::-1][index].copy()
+    if operator is ops.ipow:
+        other = 2
+
+    # Equivalent to `x[index] += other`
+    x[index] = operator(x[index], other)
+    a[index] = operator(a[index], other)
+    assert_equivalent(x, a)
+
+    # Selections stay read-only, including after an error
+    selected = x[index]
+    if not selected.flags.writeable:
+        assert operator(selected, other) is selected
+        assert not selected.flags.writeable
+        with pytest.raises((TypeError, ValueError)):
+            operator(selected, "invalid")
+        assert not selected.flags.writeable
+    assert_equivalent(x, a)
+
+
+def test_row_reduction_in_place():
+    a = GF2.Random((12, 20), seed=1)
+    x = np.packbits(a)
+    row = 0
+    for column in range(20):
+        pivots = np.flatnonzero(x[row:, column])
+        if pivots.size == 0:
+            continue
+        pivot = row + pivots[0]
+        x[[row, pivot]] = x[[pivot, row]]
+        for i in range(12):
+            if i != row and x[i, column]:
+                x[i] += x[row]
+        row += 1
+        if row == 12:
+            break
+    assert_equivalent(x, a.row_reduce())
+
+
+###############################################################################
+# NumPy functions and methods
+###############################################################################
 
 
 MASK = np.random.default_rng(1).integers(0, 2, (10, 20)).astype(bool)
+
 
 # Each operation must give the same elements for packed and unpacked arrays
 OPERATIONS = {
@@ -702,8 +940,8 @@ OPERATIONS = {
 def test_operations_match_gf2(name, axis):
     a = GF2.Random((10, 20), seed=1)
     x = np.packbits(a, axis=axis)
-    assert equivalent(OPERATIONS[name](x), OPERATIONS[name](a.copy()))
-    assert equivalent(x, a)
+    assert_equivalent(OPERATIONS[name](x), OPERATIONS[name](a.copy()))
+    assert_equivalent(x, a)
 
 
 MUTATIONS = {
@@ -727,7 +965,7 @@ def test_mutations_match_gf2(name, axis):
     x = np.packbits(a, axis=axis)
     MUTATIONS[name](x)
     MUTATIONS[name](a)
-    assert equivalent(x, a)
+    assert_equivalent(x, a)
 
 
 @pytest.mark.parametrize("axis", [0, 1])
@@ -735,11 +973,14 @@ def test_mixed_packed_and_unpacked(axis):
     a, b = GF2.Random((10, 20), seed=1), GF2.Random((10, 20), seed=2)
     x = np.packbits(b, axis=axis)
     for join in (0, 1):
-        assert equivalent(np.concatenate([a, x], axis=join), np.concatenate([a, b], axis=join))
-        assert equivalent(np.concatenate([x, a], axis=join), np.concatenate([b, a], axis=join))
-    assert equivalent(np.where(MASK, a, x), np.where(MASK, a, b))
-    assert equivalent(a == x, a == b)
+        assert_equivalent(np.concatenate([a, x], axis=join), np.concatenate([a, b], axis=join))
+        assert_equivalent(np.concatenate([x, a], axis=join), np.concatenate([b, a], axis=join))
+    assert_equivalent(np.where(MASK, a, x), np.where(MASK, a, b))
+    assert_equivalent(a == x, a == b)
     assert not np.array_equal(a, x)
+    unpacked = np.zeros((10, 20), dtype=np.uint8)
+    np.copyto(unpacked, x)
+    assert np.array_equal(unpacked, b)
     a[:] = x
     assert np.array_equal(a, b)
 
@@ -751,20 +992,19 @@ def test_scalar_conversions(value):
     assert bool(x) == bool(value)
 
 
-@pytest.mark.parametrize("axis", [0, 1, 2, -1, -2])
-def test_transpose_axes(axis):
-    a = GF2.Random((3, 10, 17), seed=1)
-    x = np.packbits(a, axis=axis)
-    for axes in itertools.permutations(range(3)):
-        assert equivalent(x.transpose(axes), a.transpose(axes))
-        assert equivalent(np.packbits(a, axis=axis).transpose(axes).copy() + x.transpose(axes), a.transpose(axes) * 0)
-
-
-def test_views():
-    x = np.packbits(GF2.Random((16, 24), seed=1))
-    assert np.shares_memory(x, x.T)
-    assert np.shares_memory(x, x.reshape(8, 48))
-    assert not np.shares_memory(x, x.reshape(32, 12))
+def test_results_that_are_not_elements():
+    # NumPy returns these indices and counts as GF2 arrays
+    a = GF2.Random((9, 17), seed=1)
+    x = np.packbits(a)
+    for function in (np.argmax, np.argsort, np.nanargmax):
+        assert np.array_equal(function(x, axis=1), function(a, axis=1))
+    for result, expected in zip(np.unique(x, return_index=True), np.unique(a, return_index=True)):
+        assert np.array_equal(result, expected)
+    counts = np.correlate(x[0], x[1], mode="full")
+    assert np.array_equal(counts, np.correlate(a[0], a[1], mode="full"))
+    y, b = np.packbits(GF2.Ones(9)), GF2.Ones(9)
+    assert np.correlate(b, b).tolist() == [9]
+    assert np.array_equal(np.correlate(y, y), np.correlate(b, b))
 
 
 def test_operations_unsupported():
@@ -802,75 +1042,254 @@ def test_every_ndarray_method_is_considered():
     assert inherited <= storage
 
 
-@pytest.mark.parametrize("axis", [0, 1])
-def test_indexing_read_only(axis):
-    a = GF2.Random((10, 20), seed=1)
-    x = np.packbits(a, axis=axis)
-
-    # Results are read-only exactly when GF2 returns a view
-    for index in [1, np.int64(1), slice(1, 3), ..., None, (slice(None), 3), (slice(None), None), (..., slice(2, 9))]:
-        assert np.shares_memory(a[index], a)
-        assert not x[index].flags.writeable
-        assert x[index].copy().flags.writeable
-    for index in [(1, 3), [1, 2], (slice(None), [1, 2]), MASK, np.ix_([1, 2], [3, 4]), (1, [2, 3])]:
-        assert not np.shares_memory(a[index], a)
-        assert x[index].flags.writeable
-
-    # Writes that would be lost raise an error
-    with pytest.raises(ValueError, match="read-only"):
-        x[1][3] = 1
-    with pytest.raises(ValueError, match="read-only"):
-        x[1][2:5] += GF2.Ones(3)
-    with pytest.raises(ValueError, match="read-only"):
-        np.add(x[1], x[2], out=x[1])
-    with pytest.raises(ValueError, match="read-only"):
-        for row in x:
-            row[:] = 0
-    assert equivalent(x, a)
+# Functions whose results describe the memory, are not deterministic, or intentionally differ
+EXCLUDED = {
+    "array2string",
+    "array_repr",
+    "array_str",
+    "empty_like",
+    "errstate",
+    "histogramdd",  # Very slow for many dimensions
+    "packbits",
+    "printoptions",
+    "save",
+    "savetxt",
+    "savez",
+    "savez_compressed",
+    "unpackbits",
+}
 
 
-@pytest.mark.parametrize("axis", [0, 1])
-@pytest.mark.parametrize(
-    "operator", [ops.iadd, ops.isub, ops.imul, ops.itruediv, ops.ifloordiv, ops.iand, ops.ior, ops.ixor, ops.ipow]
-)
-@pytest.mark.parametrize("index", [1, slice(1, 4), (slice(None), 3), (2, slice(3, 15)), [1, 3], (2, 3)], ids=str)
-def test_indexing_in_place_operators(index, operator, axis):
-    a = GF2.Random((10, 20), seed=1)
-    x = np.packbits(a, axis=axis)
-    other = GF2.Ones(a[index].shape) if operator in (ops.itruediv, ops.ifloordiv) else a[::-1][index].copy()
-    if operator is ops.ipow:
-        other = 2
+def public_functions():
+    """
+    Return the public NumPy functions that arrays can override, except ufuncs.
+    """
+    try:
+        from numpy.testing.overrides import get_overridable_numpy_array_functions
 
-    # Equivalent to `x[index] += other`
-    x[index] = operator(x[index], other)
-    a[index] = operator(a[index], other)
-    assert equivalent(x, a)
+        overridable = get_overridable_numpy_array_functions()
+    except ImportError:  # NumPy 1.24
+        overridable = None
 
-    # Selections stay read-only, including after an error
-    selected = x[index]
-    if not selected.flags.writeable:
-        assert operator(selected, other) is selected
-        assert not selected.flags.writeable
-        with pytest.raises((TypeError, ValueError)):
-            operator(selected, "invalid")
-        assert not selected.flags.writeable
-    assert equivalent(x, a)
+    functions = {}
+    for module in (np, np.linalg, np.fft):
+        for name in dir(module):
+            function = getattr(module, name, None)
+            if name.startswith("_") or name in EXCLUDED or not callable(function):
+                continue
+            if function in overridable if overridable is not None else hasattr(function, "__wrapped__"):
+                functions.setdefault(function, f"{module.__name__}.{name}")
+    return {name: function for function, name in functions.items()}
 
 
-def test_row_reduction_in_place():
-    a = GF2.Random((12, 20), seed=1)
-    x = np.packbits(a)
-    row = 0
-    for column in range(20):
-        pivots = np.flatnonzero(x[row:, column])
-        if pivots.size == 0:
-            continue
-        pivot = row + pivots[0]
-        x[[row, pivot]] = x[[pivot, row]]
-        for i in range(12):
-            if i != row and x[i, column]:
-                x[i] += x[row]
-        row += 1
-        if row == 12:
-            break
-    assert np.array_equal(np.unpackbits(x), a.row_reduce())
+FUNCTIONS = public_functions()
+
+
+UFUNCS = sorted({f.__name__: f for f in vars(np).values() if isinstance(f, np.ufunc)}.items())
+
+
+SHAPES = [(9,), (16,), (8, 8), (9, 17), (16, 3), (2, 9, 8)]
+
+
+def assert_function(function, arguments, matched):
+    """
+    Verify a function if GF2 arrays support these arguments. Otherwise, any error is acceptable.
+    """
+    for shape in SHAPES:
+        for axis in range(-1, len(shape)):
+            a = GF2.Random(shape, seed=1)
+            x = np.packbits(a, axis=axis)
+            try:
+                expected = function(*arguments(a))
+            except Exception:
+                continue
+            context = f"{shape}, packed axis {axis}"
+            assert_equivalent(function(*arguments(x)), expected, context)
+            assert_equivalent(x, a, context)
+            matched.append(shape)
+
+
+# Combinations of arguments that at least some functions accept
+ARGUMENTS = {
+    "array": lambda x: (x,),
+    "arrays": lambda x: (x, x),
+    "integer": lambda x: (x, 1),
+    "integers": lambda x: (x, 0, 1),
+}
+
+
+def test_public_functions_are_found():
+    assert {np.concatenate, np.sum, np.linalg.inv, np.reshape} <= set(FUNCTIONS.values())
+    assert len(FUNCTIONS) > 150
+
+
+@pytest.mark.filterwarnings("ignore")
+@pytest.mark.parametrize("arguments", ARGUMENTS)
+def test_every_function(arguments):
+    """
+    New NumPy functions are tested automatically.
+    """
+    supported = 0
+    failures = []
+    for name, function in FUNCTIONS.items():
+        matched = []
+        try:
+            assert_function(function, ARGUMENTS[arguments], matched)
+        except Exception as error:
+            failures.append(f"{name}: {type(error).__name__}: {str(error)[:200]}")
+        except AssertionError as error:
+            failures.append(f"{name}: {str(error)[:200]}")
+        supported += bool(matched)
+    assert not failures, "\n".join(failures)
+    assert supported > 10
+
+
+# NumPy only looks for bit-packed arrays inside a sequence if the function joins arrays
+@pytest.mark.parametrize("name", ["block", "column_stack", "concatenate", "dstack", "hstack", "stack", "vstack"])
+def test_joining_functions(name):
+    matched = []
+    assert_function(getattr(np, name), lambda x: ([x, x],), matched)
+    assert len(matched) > 10
+
+
+@pytest.mark.filterwarnings("ignore")
+def test_every_ufunc():
+    supported = 0
+    for name, ufunc in UFUNCS:
+        matched = []
+        try:
+            assert_function(ufunc, ARGUMENTS["array" if ufunc.nin == 1 else "arrays"], matched)
+        except Exception as error:
+            pytest.fail(f"{name}: {error}")
+        supported += bool(matched)
+    assert supported > 30
+
+
+###############################################################################
+# Sequences of operations
+###############################################################################
+
+
+def ones_like(x):
+    return np.ones_like(x) if isinstance(x, GF2BP) else GF2.Ones(x.shape)
+
+
+def random_step(rng, a, others):
+    """
+    Return a random function of one array, or of the array and another one with a compatible shape.
+    """
+    ndim = a.ndim
+    axis = int(rng.integers(0, ndim))
+    axes = tuple(rng.permutation(ndim).tolist())
+    shape = random_factors(a.size, rng)
+    same = [i for i, b in enumerate(others) if b.shape == a.shape]
+    products = [i for i, b in enumerate(others) if ndim == b.ndim == 2 and a.shape[1] == b.shape[0]]
+    unary = {
+        "transpose": lambda x: x.transpose(axes),
+        "reshape": lambda x: x.reshape(shape).copy(),
+        "flip": lambda x: np.flip(x, axis).copy(),  # Only GF2 returns a view
+        "roll": lambda x: np.roll(x, 3, axis=axis),
+        "add 1": lambda x: x + ones_like(x),
+        "copy": lambda x: copy.deepcopy(x),
+        "pickle": lambda x: pickle.loads(pickle.dumps(x)),
+        "cumsum": lambda x: np.cumsum(x, axis=axis),
+        "sort": lambda x: np.sort(x, axis=axis),
+        "gram": lambda x: x @ x.T if ndim == 2 else x * x,
+    }
+    binary = {
+        "add": lambda x, y: x + y,
+        "multiply": lambda x, y: x * y,
+        "concatenate": lambda x, y: np.concatenate([x, y], axis=axis),
+        "where": lambda x, y: np.where(x == y, x, y),
+    }
+    if products and rng.random() < 0.3:
+        return "matmul", lambda x, y: x @ y, int(rng.choice(products))
+    if same and rng.random() < 0.5:
+        name = str(rng.choice(list(binary)))
+        return name, binary[name], int(rng.choice(same))
+    name = str(rng.choice(list(unary)))
+    return name, unary[name], None
+
+
+def random_write(rng, a):
+    """
+    Return a random function that modifies an array in place.
+    """
+    index = tuple(
+        int(rng.integers(0, n)) if rng.random() < 0.4 else slice(*sorted(rng.integers(0, n + 1, 2).tolist()))
+        for n in a.shape
+    )
+    value = GF2.Random(a[index].shape, seed=rng)
+    mask = rng.integers(0, 2, a.shape).astype(bool)
+
+    def assign(x):
+        x[index] = value
+
+    def add(x):
+        x[index] += value
+
+    def fill(x):
+        x[mask] = 1
+
+    def negate(x):
+        x += ones_like(x)
+
+    def put(x):
+        np.putmask(x, mask, 0)
+
+    return [assign, add, fill, negate, put][int(rng.integers(0, 5))]
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_sequences(seed):
+    """
+    Results of earlier operations, including views, are the inputs of later ones. Errors that a single operation leaves
+    behind, such as stray bits or an incorrect packed axis, then affect the elements of another array.
+    """
+    rng = np.random.default_rng(seed)
+    n = int(rng.choice(LENGTHS[1:]))
+    pairs = [random_pair((n, n), rng), random_pair((n, int(rng.choice(LENGTHS))), rng)]
+    history = []
+    for _ in range(60):
+        i = int(rng.integers(0, len(pairs)))
+        a, x = pairs[i]
+        if rng.random() < 0.3:
+            write = random_write(rng, a)
+            history.append(f"{write.__name__} {i}")
+            write(a)
+            write(x)
+        else:
+            name, function, j = random_step(rng, a, [pair[0] for pair in pairs])
+            history.append(f"{name} {i} {j}")
+            others = [] if j is None else [pairs[j]]
+            a = function(a, *[pair[0] for pair in others])
+            x = function(x, *[pair[1] for pair in others])
+            # GF2 functions such as np.where() may return ndarrays
+            pair = a.view(GF2) if a.dtype == np.uint8 else GF2(a.astype(np.uint8)), x
+            if not isinstance(x, GF2BP):
+                pair = pair[0], random_pack(GF2(np.asarray(x).astype(np.uint8)), rng)
+            if 0 < a.size < 2000:
+                pairs.append(pair)
+        # A write through a view also changes the array that it views
+        for a, x in pairs:
+            assert_equivalent(x, a, "; ".join(history))
+        if len(pairs) > 8:
+            # The remaining arrays may be views of the removed one
+            del pairs[int(rng.integers(0, len(pairs)))]
+
+
+###############################################################################
+# Documentation
+###############################################################################
+
+
+def test_documented_examples():
+    x = GF2([[1, 0, 1, 1], [0, 1, 1, 0]])
+    y = GF2([[1, 1, 0, 1], [0, 1, 0, 1]])
+    x_packed = np.packbits(x)
+    y_packed = np.packbits(y)
+    assert x_packed.shape == (2, 4)
+    assert np.array_equal(np.unpackbits(x_packed + y_packed), x + y)
+    assert np.array_equal(np.unpackbits(x_packed @ y_packed.T), x @ y.T)
+    # np.sum([x_packed, y_packed]) can't be supported, since NumPy converts the list without notifying the arrays
+    assert np.array_equal(np.unpackbits(np.sum(np.stack([x_packed, y_packed]), axis=0)), x + y)
