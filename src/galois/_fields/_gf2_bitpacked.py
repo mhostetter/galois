@@ -486,8 +486,9 @@ class BitpackedConcatenate(BitpackedFunction):
 ###############################################################################
 # Indexing
 #
-# Only the packed axis differs between an array and its packed bytes, so NumPy can apply
-# the other parts of an index directly to the bytes.
+# Helpers for reading and assigning elements of a bit-packed array, i.e. x[index] and x[index] = value.
+# Only the packed axis has a different size in the packed bytes. The part of the index for that axis is
+# converted to bytes and bits, and NumPy applies the other parts directly to the bytes.
 ###############################################################################
 
 
