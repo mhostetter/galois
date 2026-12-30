@@ -4,6 +4,8 @@ A module that defines the GF(2) array class.
 
 from __future__ import annotations
 
+import functools
+
 from .._helper import export
 from ._array import FieldArray
 
@@ -56,5 +58,32 @@ class GF2(
         galois-fields
     """
 
+    # Whether this is a read-only copy of elements selected from a bit-packed array
+    _is_packed_selection = False
+
+
+def _inplace_operator(name: str):
+    """
+    Allow `x[i] += y` for a bit-packed array `x`. Python evaluates it as `z = x[i]; z += y; x[i] = z`, where `z` is
+    read-only. Only the operator may modify `z`, since Python then assigns it to `x[i]`.
+    """
+    operator = getattr(FieldArray, name)
+
+    @functools.wraps(operator)
+    def method(self, other):
+        if not self._is_packed_selection:
+            return operator(self, other)
+        self.setflags(write=True)
+        try:
+            return operator(self, other)
+        finally:
+            self.setflags(write=False)
+
+    return method
+
+
+for _name in "add and floordiv lshift matmul mod mul or pow rshift sub truediv xor".split():
+    if hasattr(FieldArray, f"__i{_name}__"):  # NumPy 1.24 does not support in-place matmul
+        setattr(GF2, f"__i{_name}__", _inplace_operator(f"__i{_name}__"))
 
 GF2.compile("auto")

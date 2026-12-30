@@ -939,6 +939,12 @@ class GF2BP(
     def __getitem__(self, index) -> GF2:
         """
         Select elements using any NumPy index. The result is always an unpacked copy, never a view.
+
+        The copy is read-only if the same index would return a view of a GF2 array. Otherwise, assigning to it
+        would silently leave this array unchanged. Use `x[index].copy()` for a writable array.
+
+        In-place operators such as `x[index] += y` modify this array. However, `z = x[index]; z += y` only
+        modifies `z`, and Python provides no way to tell the two apart.
         """
         packed = self.view(np.ndarray)
         index, position = _expand_index(index, self.shape, self._axis % self.ndim)
@@ -952,7 +958,11 @@ class GF2BP(
             index[position], shift = _locate_bits(index, position, self.shape, self._axis % self.ndim)
             bits = (packed[tuple(index)] >> shift) & np.uint8(1)
 
-        return GF2._view(np.asarray(bits))
+        output = GF2._view(np.asarray(bits))
+        if output.ndim > 0 and np.ndarray not in map(type, index):
+            output.setflags(write=False)
+            output._is_packed_selection = True
+        return output
 
     def __setitem__(self, index, value):
         """

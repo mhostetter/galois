@@ -611,7 +611,7 @@ def test_indexing_values():
     assert np.array_equal(np.unpackbits(x), a)
 
     # Results are copies
-    y = x[0]
+    y = x[0].copy()
     y[:] = 0
     assert np.array_equal(np.unpackbits(x), a)
 
@@ -800,3 +800,77 @@ def test_every_ndarray_method_is_considered():
     overridden = {name for cls in GF2BP.__mro__[:-2] for name in cls.__dict__}
     inherited = {name for name in dir(np.ndarray) if not name.startswith("_")} - overridden
     assert inherited <= storage
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_indexing_read_only(axis):
+    a = GF2.Random((10, 20), seed=1)
+    x = np.packbits(a, axis=axis)
+
+    # Results are read-only exactly when GF2 returns a view
+    for index in [1, np.int64(1), slice(1, 3), ..., None, (slice(None), 3), (slice(None), None), (..., slice(2, 9))]:
+        assert np.shares_memory(a[index], a)
+        assert not x[index].flags.writeable
+        assert x[index].copy().flags.writeable
+    for index in [(1, 3), [1, 2], (slice(None), [1, 2]), MASK, np.ix_([1, 2], [3, 4]), (1, [2, 3])]:
+        assert not np.shares_memory(a[index], a)
+        assert x[index].flags.writeable
+
+    # Writes that would be lost raise an error
+    with pytest.raises(ValueError, match="read-only"):
+        x[1][3] = 1
+    with pytest.raises(ValueError, match="read-only"):
+        x[1][2:5] += GF2.Ones(3)
+    with pytest.raises(ValueError, match="read-only"):
+        np.add(x[1], x[2], out=x[1])
+    with pytest.raises(ValueError, match="read-only"):
+        for row in x:
+            row[:] = 0
+    assert equivalent(x, a)
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+@pytest.mark.parametrize(
+    "operator", [ops.iadd, ops.isub, ops.imul, ops.itruediv, ops.ifloordiv, ops.iand, ops.ior, ops.ixor, ops.ipow]
+)
+@pytest.mark.parametrize("index", [1, slice(1, 4), (slice(None), 3), (2, slice(3, 15)), [1, 3], (2, 3)], ids=str)
+def test_indexing_in_place_operators(index, operator, axis):
+    a = GF2.Random((10, 20), seed=1)
+    x = np.packbits(a, axis=axis)
+    other = GF2.Ones(a[index].shape) if operator in (ops.itruediv, ops.ifloordiv) else a[::-1][index].copy()
+    if operator is ops.ipow:
+        other = 2
+
+    # Equivalent to `x[index] += other`
+    x[index] = operator(x[index], other)
+    a[index] = operator(a[index], other)
+    assert equivalent(x, a)
+
+    # Selections stay read-only, including after an error
+    selected = x[index]
+    if not selected.flags.writeable:
+        assert operator(selected, other) is selected
+        assert not selected.flags.writeable
+        with pytest.raises((TypeError, ValueError)):
+            operator(selected, "invalid")
+        assert not selected.flags.writeable
+    assert equivalent(x, a)
+
+
+def test_row_reduction_in_place():
+    a = GF2.Random((12, 20), seed=1)
+    x = np.packbits(a)
+    row = 0
+    for column in range(20):
+        pivots = np.flatnonzero(x[row:, column])
+        if pivots.size == 0:
+            continue
+        pivot = row + pivots[0]
+        x[[row, pivot]] = x[[pivot, row]]
+        for i in range(12):
+            if i != row and x[i, column]:
+                x[i] += x[row]
+        row += 1
+        if row == 12:
+            break
+    assert np.array_equal(np.unpackbits(x), a.row_reduce())
