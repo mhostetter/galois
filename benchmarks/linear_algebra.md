@@ -37,6 +37,27 @@ calculation uses serial forward elimination to avoid parallel launch overhead.
 LU and PLU share a serial packed factorization kernel. Determinants above size three
 use its diagonal and swap parity. Solve reduces the augmented system directly.
 
+## Inverses over GF(2)
+
+Inversion over GF(2) packs 64 elements into each word, so adding two rows is one XOR per
+word. These warm times compare develop (be1d23d1f) with the packed kernel and include
+packing and unpacking. They were measured separately from the results above, on Windows
+with 12 Numba threads, Python 3.9, NumPy 2.0.0 and Numba 0.60.0. Each time is the median
+of five rounds that alternated between the two versions, using the median call per round.
+
+| Size | develop | Packed | Speedup |
+| --- | ---: | ---: | ---: |
+| 64 × 64 | 0.340 ms | 0.028 ms | 12× |
+| 256 × 256 | 15.889 ms | 0.485 ms | 33× |
+| 1024 × 1024 | 793.369 ms | 11.481 ms | 69× |
+| 1000 stacked 8 × 8 | 0.485 ms | 0.422 ms | 1.1× |
+| 100 stacked 64 × 64 | 8.420 ms | 2.613 ms | 3.2× |
+| 32 stacked 256 × 256 | 99.747 ms | 14.904 ms | 6.7× |
+
+The packed kernel is serial, including for stacks, while develop distributes stacks across
+threads. The times for 1000 stacked 8 × 8 matrices overlapped between rounds, so treat them
+as equal.
+
 ## Reproducing the comparison
 
 Run the same script from the branch with each source tree on the Python import path.
