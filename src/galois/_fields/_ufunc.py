@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from .._domains._linalg import _lapack_result_dtype, matmul_jit
 from .._domains._ufunc import ScalarUFunc, UFunc
 
 
@@ -141,8 +140,8 @@ class Matmul(UFunc):
     def _result_dtype(self, inputs, kwargs, meta):
         if kwargs.get("dtype") is not None:
             return self.domain._get_dtype(kwargs["dtype"])
-        if self.domain._is_prime_field and all(isinstance(x, self.domain) for x in inputs):
-            return _lapack_result_dtype(*inputs)
+        if not meta["non_domain_operands"]:
+            return self._product.result_dtype(*inputs)
         return meta["dtype"]
 
     def _normalize_kwargs(self, ufunc, method, inputs, kwargs, meta):
@@ -161,9 +160,9 @@ class Matmul(UFunc):
                 raise NotImplementedError(f"np.matmul() does not support axes={axes!r} on finite-field arrays.")
         super()._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
 
-    def __init__(self, field):
-        super().__init__(field)
-        self._product = matmul_jit(field)
+    def __init__(self, domain, *, product):
+        super().__init__(domain)
+        self._product = product
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)

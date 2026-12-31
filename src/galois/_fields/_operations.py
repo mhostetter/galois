@@ -14,6 +14,7 @@ from .._domains import _linalg as _domain_linalg
 from .._domains._operations import initialize_operations
 from . import _gf2_linalg
 from . import _linalg as _field_linalg
+from ._arithmetic import product_modulus
 
 if TYPE_CHECKING:
     from ._array import FieldArray
@@ -43,14 +44,15 @@ def register_operations(field: Type[FieldArray]) -> None:
     field._convolve = _function.convolve_jit(field)
     field._fft = _function.fft_jit(field)
     field._ifft = _function.ifft_jit(field)
+    modulus = product_modulus(field)
     functions = {
         np.convolve: field._convolve,
         np.fft.fft: field._fft,
         np.fft.ifft: field._ifft,
-        np.dot: _domain_linalg.dot_jit(field),
-        np.vdot: _domain_linalg.vdot_jit(field),
-        np.inner: _domain_linalg.inner_jit(field),
-        np.outer: _domain_linalg.outer_jit(field),
+        np.dot: _domain_linalg.dot_jit(field, modulus=modulus),
+        np.vdot: _domain_linalg.vdot_jit(field, modulus=modulus),
+        np.inner: _domain_linalg.inner_jit(field, modulus=modulus),
+        np.outer: _domain_linalg.outer_jit(field, modulus=modulus),
         np.kron: _domain_linalg.kron_jit(field),
         np.linalg.det: _field_linalg.det_jit(field),
         np.linalg.matrix_rank: _field_linalg.matrix_rank_jit(field),
