@@ -1,10 +1,10 @@
 """
-Convolution on algebraic arrays.
+Generic convolution with explicitly configured modular integer acceleration.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Type
 
 import numba
 import numpy as np
@@ -22,6 +22,15 @@ class convolve_jit(Function):
     Function dispatcher to convolve two 1-D arrays.
     """
 
+    def __init__(self, domain: Type[Array], *, modulus: int | None = None):
+        super().__init__(domain)
+        # Use Python integers for the coefficient bound even if given a NumPy scalar.
+        self.modulus = None if modulus is None else int(modulus)
+
+    def _cache_key(self, mode):
+        # Unlike matrix products, nested convolution captures the modulus too.
+        return type(self), mode, self.modulus
+
     def __call__(self, a: Array, b: Array, mode="full") -> Array:
         verify_isinstance(a, self.field)
         verify_isinstance(b, self.field)
@@ -33,8 +42,9 @@ class convolve_jit(Function):
 
         # Skip specialization altogether when native integer convolution is exact.
         # Nested compiled callers still need the general kernel below.
-        p = self.field.characteristic
-        if self.field._is_prime_field and min(a.size, b.size) * (p - 1) ** 2 <= np.iinfo(np.int64).max:
+        # For canonical residues each coefficient sums at most min(a.size, b.size) products.
+        p = self.modulus
+        if p is not None and min(a.size, b.size) * (p - 1) ** 2 <= np.iinfo(np.int64).max:
             c = np.convolve(np.asarray(a, dtype=np.int64), np.asarray(b, dtype=np.int64))
             c %= p
         else:
@@ -49,31 +59,21 @@ class convolve_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        IS_PRIME_FIELD = self.field._is_prime_field
-        CHARACTERISTIC = self.field.characteristic
+        # Compiled callers retain these dependencies even if the domain later changes modes.
+        MODULUS = self.modulus
+        MAX_PRODUCT = (MODULUS - 1) ** 2 if MODULUS is not None else 0
         ADD = self.field._add.kernel.call_only(mode)
         MULTIPLY = self.field._multiply.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype
 
-            if IS_PRIME_FIELD:
-                try:
-                    max_sum = np.iinfo(dtype).max // (CHARACTERISTIC - 1) ** 2
-                    n_sum = min(a.size, b.size)
-                    overflow = n_sum > max_sum
-                except:  # noqa: E722
-                    # This happens when the dtype is np.object_
-                    overflow = False
+            if MODULUS is not None:
+                # Nested callers keep their input dtype. Object arrays accumulate in Python integers.
+                if dtype.kind == "O" or min(a.size, b.size) <= np.iinfo(dtype).max // MAX_PRODUCT:
+                    return np.convolve(a, b) % MODULUS
 
-                if not overflow:
-                    # Compute the result using native NumPy LAPACK/BLAS implementation since it is guaranteed to not
-                    # overflow. Then reduce the result mod p.
-                    c = np.convolve(a, b)
-                    c = c % CHARACTERISTIC
-                    return c
-
-            # Fall-back brute force method
+            # Accumulate with domain operations when integer reduction is unavailable or unsafe.
             c = np.zeros(a.size + b.size - 1, dtype=dtype)
             for i in range(a.size):
                 for j in range(b.size - 1, -1, -1):

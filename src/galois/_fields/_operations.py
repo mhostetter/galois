@@ -14,7 +14,7 @@ from .._domains import _linalg as _domain_linalg
 from .._domains._operations import initialize_operations
 from . import _fft, _gf2_linalg
 from . import _linalg as _field_linalg
-from ._arithmetic import product_modulus
+from ._arithmetic import integer_modulus
 
 if TYPE_CHECKING:
     from ._array import FieldArray
@@ -41,10 +41,10 @@ def register_operations(field: Type[FieldArray]) -> None:
         np.matmul: field._matmul,
     }
 
-    field._convolve = _convolution.convolve_jit(field)
+    modulus = integer_modulus(field)
+    field._convolve = _convolution.convolve_jit(field, modulus=modulus)
     field._fft = _fft.fft_jit(field)
     field._ifft = _fft.ifft_jit(field)
-    modulus = product_modulus(field)
     functions = {
         np.convolve: field._convolve,
         np.fft.fft: field._fft,
