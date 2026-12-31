@@ -11,7 +11,7 @@ import numba
 import numpy as np
 from typing_extensions import Literal
 
-from ._dispatch import Dispatcher, ExecutionMode
+from ._dispatch import ExecutionMode, KernelDispatcher
 
 
 def _cacheable(factory):
@@ -55,15 +55,15 @@ class _Specialization:
         return "int64(int64)" if self.arity == 1 else "int64(int64, int64)"
 
 
-class _ScalarCallable(Dispatcher):
+class _ScalarCallable(KernelDispatcher):
     """
     Build scalar dependencies independently of vectorized ufuncs. Numba can
     discard exceptions raised inside a nested ufunc, but direct calls to an
     njit function propagate them to the enclosing kernel.
     """
 
-    def __init__(self, field, keys):
-        super().__init__(field)
+    def __init__(self, domain, keys):
+        super().__init__(domain)
         self._keys = keys
 
     def _cache_key(self, mode):
@@ -71,23 +71,23 @@ class _ScalarCallable(Dispatcher):
 
     def _make_kernel(self, mode):
         spec = self._keys[mode]
-        scalar = spec.factory(self.field, mode)
+        scalar = spec.factory(self.domain, mode)
         if mode == "python-calculate":
             return scalar
         # Compile before publication. Only the vectorized form uses the disk cache.
         return numba.njit(spec.signature)(scalar)
 
 
-class ScalarKernel(Dispatcher):
+class ScalarKernel(KernelDispatcher):
     """
     Resolve native arithmetic or build a scalar ufunc with mode-bound dependencies.
-    The owning domain fixes the arithmetic and isolates field-specific lookup tables.
+    The owning domain fixes the arithmetic and isolates lookup tables.
     Within that cache only the factory, arity and effective mode affect the generated
     code. NumPy operation semantics are independent of this specialization.
     """
 
-    def __init__(self, field, *, arity: Literal[1, 2], native=None, calculate=None, lookup=None):
-        super().__init__(field)
+    def __init__(self, domain, *, arity: Literal[1, 2], native=None, calculate=None, lookup=None):
+        super().__init__(domain)
         if type(arity) is not int or arity not in (1, 2):
             raise ValueError("Scalar arithmetic requires an arity of one or two.")
         if native is not None and (calculate is not None or lookup is not None):
@@ -110,7 +110,7 @@ class ScalarKernel(Dispatcher):
                 self._keys[mode] = _Specialization(calculate, arity, mode)
             if lookup is not None:
                 self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup")
-            self._scalar = _ScalarCallable(field, self._keys)
+            self._scalar = _ScalarCallable(domain, self._keys)
 
     @property
     def arity(self):
@@ -134,18 +134,18 @@ class ScalarKernel(Dispatcher):
 
     def resolve(self, mode: ExecutionMode) -> Callable:
         """
-        Resolve an explicit execution mode without changing the field's active mode.
+        Resolve an explicit execution mode without changing the domain's active mode.
         Native ufuncs serve every mode. Without a lookup factory, jit-lookup uses
         jit-calculate. For a lookup factory, the caller must first initialize the
-        field's lookup tables through field.compile("jit-lookup").
+        domain's lookup tables through domain.compile("jit-lookup").
         """
         if self._native is not None:
             return self._native
-        # Normalize before Dispatcher selects both the cache owner and the key.
+        # Normalize before KernelDispatcher selects both the cache owner and the key.
         if mode == "jit-lookup" and mode not in self._keys:
             mode = "jit-calculate"
         # Avoid super() binding overhead on every warm scalar kernel lookup.
-        return Dispatcher.resolve(self, mode)
+        return KernelDispatcher.resolve(self, mode)
 
     def resolve_scalar(self, mode: ExecutionMode) -> Callable:
         """
@@ -171,7 +171,7 @@ class ScalarKernel(Dispatcher):
 
     def _make_kernel(self, mode: ExecutionMode) -> Callable:
         spec = self._keys[mode]
-        scalar = spec.factory(self.field, mode)
+        scalar = spec.factory(self.domain, mode)
         if mode == "python-calculate":
             return np.frompyfunc(scalar, spec.arity, 1)
 

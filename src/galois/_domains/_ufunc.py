@@ -460,3 +460,44 @@ class Square(UFunc):
         output = getattr(self.domain._power.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_domain(output, meta)
         return output
+
+
+class Matmul(UFunc):
+    """
+    Validate NumPy matrix product options before dispatching to the configured product.
+    """
+
+    _MASKED_FALLBACK = False
+
+    _CALL_KWARGS = frozenset(("out", "dtype"))
+
+    def _result_dtype(self, inputs, kwargs, meta):
+        if kwargs.get("dtype") is not None:
+            return self.domain._get_dtype(kwargs["dtype"])
+        if len(inputs) == 2 and not meta["non_domain_operands"]:
+            return self._product.result_dtype(*inputs)
+        return meta["dtype"]
+
+    def _normalize_kwargs(self, ufunc, method, inputs, kwargs, meta):
+        if "axes" in kwargs:
+            # NumPy passes explicit trailing core dimensions for ndarray.__imatmul__.
+            axes = kwargs.pop("axes")
+            left = (-1,) if np.ndim(inputs[0]) == 1 else (-2, -1)
+            right = (-1,) if np.ndim(inputs[1]) == 1 else (-2, -1)
+            core_dims = int(len(left) == 2) + int(len(right) == 2)
+            result = tuple(range(-core_dims, 0))
+            if not (
+                isinstance(axes, list)
+                and all(isinstance(axis, tuple) and all(isinstance(i, int) for i in axis) for axis in axes)
+                and axes == [left, right, result]
+            ):
+                raise NotImplementedError(f"np.matmul() does not support axes={axes!r} on {self.domain.name} arrays.")
+        super()._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
+
+    def __init__(self, domain, *, product):
+        super().__init__(domain)
+        self._product = product
+
+    def __call__(self, ufunc, method, inputs, kwargs, meta):
+        self._verify_method_only_call(ufunc, method)
+        return self._product(*inputs, **kwargs)

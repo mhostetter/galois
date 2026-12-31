@@ -6,7 +6,11 @@ import numpy as np
 import pytest
 
 import galois
+from galois._domains import _convolution
+from galois._domains import _linalg as _domain_linalg
 from galois._domains import _ufunc as _domain_ufunc
+from galois._fields import _fft, _gf2_linalg
+from galois._fields import _linalg as _field_linalg
 from galois._fields import _ufunc as _field_ufunc
 
 
@@ -154,7 +158,7 @@ def test_domain_registration():
             np.square: _domain_ufunc.Square,
             np.log: _field_ufunc.Log,
             np.sqrt: _field_ufunc.Sqrt,
-            np.matmul: _field_ufunc.Matmul,
+            np.matmul: _domain_ufunc.Matmul,
         }
         assert field._functions.keys() == {
             np.convolve,
@@ -170,6 +174,24 @@ def test_domain_registration():
             np.linalg.solve,
             np.linalg.inv,
         }
+        assert field._matmul._product.domain is field
+        matrix_product = _gf2_linalg.GF2MatrixProduct if field is galois.GF2 else _domain_linalg.MatrixProduct
+        assert type(field._matmul._product) is matrix_product
+        for operation, implementation in {
+            np.convolve: _convolution.Convolve,
+            np.fft.fft: _fft.FFT,
+            np.fft.ifft: _fft.IFFT,
+            np.dot: _domain_linalg.Dot,
+            np.vdot: _domain_linalg.VDot,
+            np.inner: _domain_linalg.Inner,
+            np.outer: _domain_linalg.Outer,
+            np.kron: _domain_linalg.Kron,
+            np.linalg.det: _field_linalg.Determinant,
+            np.linalg.matrix_rank: _field_linalg.MatrixRank,
+            np.linalg.solve: _field_linalg.Solve,
+            np.linalg.inv: _gf2_linalg.GF2Inverse if field is galois.GF2 else _field_linalg.Inverse,
+        }.items():
+            assert type(field._functions[operation]) is implementation
         assert field._native.domain is field
         assert field._ufuncs[np.divide] is field._divide
         assert field._ufuncs[np.mod] is field._remainder
@@ -178,7 +200,7 @@ def test_domain_registration():
         for operation in field._ufuncs.values():
             assert operation.domain is field
         for operation in field._functions.values():
-            assert operation.field is field
+            assert operation.domain is field
         assert field._ufuncs[np.multiply] is field._multiply
         assert field._ufuncs[np.floor_divide] is field._ufuncs[np.true_divide]
         assert field._functions[np.convolve] is field._convolve
@@ -202,3 +224,15 @@ def test_registration_across_modes():
             assert field._ufuncs is ufuncs and ufuncs[np.multiply] is multiply
     finally:
         field.compile(previous)
+
+
+@pytest.mark.parametrize("order", [2, 7, 257, 16, 27, 2**100, 36893488147419103183])
+def test_product_arithmetic(order):
+    field = galois.GF(order)
+    modulus = order if field.is_prime_field else None
+    assert field._convolve.modulus == modulus
+    a = field([[field.characteristic if modulus is None else order - 1]])
+    for operation in (np.dot, np.vdot, np.inner, np.outer, np.matmul):
+        product = field._matmul._product if operation is np.matmul else field._functions[operation]
+        assert product.modulus == modulus
+        assert operation(a, a).item() == (a * a).item()

@@ -11,16 +11,18 @@ from typing import Generator
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _function, _linalg
+from .._domains import Array, _convolution
 from .._domains._kernel import ScalarKernel
 from .._domains._ufunc import ScalarUFunc, UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
 from .._math import egcd
+from .._options import get_printoptions
 from .._polys import Poly
-from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
+from .._polys._conversions import _to_latex, integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
-from . import _lookup
+from . import _fft as _field_fft
+from . import _linalg, _lookup
 from ._meta import FieldArrayMeta
 
 # from ._normal_element import is_normal_element
@@ -89,9 +91,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     _remainder: UFunc
     _square: UFunc
     _matmul: UFunc
-    _convolve: _function.convolve_jit
-    _fft: _function.fft_jit
-    _ifft: _function.ifft_jit
+    _convolve: _convolution.Convolve
+    _fft: _field_fft.FFT
+    _ifft: _field_fft.IFFT
     _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
@@ -1544,7 +1546,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         verify_literal(eye, ["left", "right"])
 
         A = self[..., ::-1, ::-1] if eye == "right" and self.ndim >= 2 else self
-        A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
+        A_rre, _ = _linalg.RowReduce(type(A))(A, ncols=ncols)
         if eye == "right":
             A_rre = A_rre[..., ::-1, ::-1]
 
@@ -1582,7 +1584,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         field = type(self)
         A = self
-        L, U = _linalg.lu_decompose_jit(field)(A)
+        L, U = _linalg.LUDecompose(field)(A)
         return L, U
 
     def plu_decompose(self) -> tuple[Self, Self, Self]:
@@ -1621,7 +1623,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         field = type(self)
         A = self
-        P, L, U, _ = _linalg.plu_decompose_jit(field)(A)
+        P, L, U, _ = _linalg.PLUDecompose(field)(A)
         return P, L, U
 
     def row_space(self) -> Self:
@@ -1780,7 +1782,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         AI = np.concatenate((A, I), axis=-1)
 
         # Perform Gaussian elimination to get the reduced row echelon form AI_rre = [I | A^-1]
-        AI_rre, p = _linalg.row_reduce_jit(field)(AI, ncols=n)
+        AI_rre, p = _linalg.RowReduce(field)(AI, ncols=n)
 
         # Row reduce the left null space so that it begins with an I
         LN = AI_rre[p:, n:]
@@ -2376,6 +2378,36 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             return repr(self)
         else:
             return str(self)
+
+    def _repr_latex_(self) -> str | None:
+        """
+        Displays the array as LaTeX in Jupyter notebooks, if enabled with :func:`~galois.set_printoptions`.
+
+        Notes:
+            Returning `None` makes Jupyter fall back to the text representation. Arrays with more than two
+            dimensions are always displayed as text.
+        """
+        if not get_printoptions()["latex"] or self.ndim > 2 or self.size == 0:
+            return None
+
+        field = type(self)
+        if field.element_repr == "poly" and field.is_extension_field:
+            print_element = field._print_poly
+        elif field.element_repr == "power":
+            print_element = field._print_power
+        else:
+            print_element = field._print_int
+
+        def to_latex(element) -> str:
+            return _to_latex(print_element(element))
+
+        x = self.view(np.ndarray)
+        if x.ndim == 0:
+            return f"${to_latex(x[()])}$"
+
+        rows = np.atleast_2d(x)
+        body = r" \\ ".join(" & ".join(to_latex(element) for element in row) for row in rows)
+        return rf"$\begin{{bmatrix}} {body} \end{{bmatrix}}$"
 
     def _display(self, mode: Literal["repr", "str"], separator=", ") -> str:
         # View the array as an ndarray so that the scalar -> 0-D array conversion in __array_finalize__() for

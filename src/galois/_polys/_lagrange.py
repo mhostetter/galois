@@ -9,9 +9,9 @@ import numpy as np
 from numba import int64
 
 from .._domains import Array
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._helper import export, verify_isinstance
-from ._dense import add_jit
+from ._dense import Add
 from ._poly import Poly
 
 
@@ -68,13 +68,13 @@ def lagrange_poly(x: Array, y: Array) -> Poly:
     verify_isinstance(x, Array)
     verify_isinstance(y, Array)
 
-    coeffs = lagrange_poly_jit(type(x))(x, y)
+    coeffs = LagrangePoly(type(x))(x, y)
     poly = Poly(coeffs)
 
     return poly
 
 
-class lagrange_poly_jit(Function):
+class LagrangePoly(KernelFunction):
     """
     Finds the roots of the polynomial f(x).
     """
@@ -94,25 +94,25 @@ class lagrange_poly_jit(Function):
             raise ValueError(f"Argument 'x' must have unique entries, not {x}.")
         dtype = x.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             coeffs = self.resolve(mode)(x.astype(np.int64), y.astype(np.int64))
             coeffs = coeffs.astype(dtype)
         else:
             coeffs = self.resolve(mode)(x.view(np.ndarray), y.view(np.ndarray))
-        coeffs = self.field._view(coeffs)
+        coeffs = self.domain._view(coeffs)
 
         return coeffs
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        NEGATIVE = self.field._negative.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
-        POLY_ADD = add_jit(self.field).resolve(mode)
-        POLY_MULTIPLY = self.field._convolve.resolve(mode)
+        NEGATIVE = self.domain._negative.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
+        POLY_ADD = Add(self.domain).resolve(mode)
+        POLY_MULTIPLY = self.domain._convolve.resolve(mode)
 
         def implementation(x, y):  # pragma: no cover
             dtype = x.dtype

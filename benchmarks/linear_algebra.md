@@ -61,26 +61,26 @@ as equal.
 ## Matrix products over GF(2)
 
 Large products over GF(2) use a kernel that packs 64 elements into each word. These warm
-times compare develop (be1d23d1f), which uses BLAS, with the packed kernel. They include
+times compare develop (4ad101729), which uses BLAS, with the packed kernel. They include
 packing and unpacking and use the same environment as the inverses. Each time is the median
-of three rounds that alternated between the two versions, using the median call per round.
+of five rounds that alternated between the two versions, using the median call per round.
 The packed kernel is serial, while BLAS uses several threads by default.
 
 | Product | develop | Packed | Speedup | Speedup with one BLAS thread |
 | --- | ---: | ---: | ---: | ---: |
-| 128 × 128 @ 128 × 128 | 0.139 ms | 0.101 ms | 1.4× | 1.0× |
-| 256 × 256 @ 256 × 256 | 0.818 ms | 0.335 ms | 2.4× | 2.7× |
-| 1024 × 1024 @ 1024 × 1024 | 13.901 ms | 5.288 ms | 2.6× | 4.9× |
-| 4096 × 4096 @ 4096 × 4096 | 435.154 ms | 216.079 ms | 2.0× | 6.4× |
-| 16 × 1024 @ 1024 × 1024 | 1.518 ms | 0.251 ms | 6.0× | 8.6× |
-| 1024 × 16 @ 16 × 1024 | 8.087 ms | 0.563 ms | 14× | 14× |
-| 1024 × 1024 @ 1024 × 128 | 4.084 ms | 3.939 ms | 1.0× | 1.1× |
+| 128 × 128 @ 128 × 128 | 0.132 ms | 0.056 ms | 2.4× | 2.0× |
+| 256 × 256 @ 256 × 256 | 0.978 ms | 0.202 ms | 4.8× | 4.7× |
+| 1024 × 1024 @ 1024 × 1024 | 13.745 ms | 3.666 ms | 3.7× | 7.2× |
+| 4096 × 4096 @ 4096 × 4096 | 448.543 ms | 160.617 ms | 2.8× | 7.3× |
+| 16 × 1024 @ 1024 × 1024 | 1.472 ms | 0.141 ms | 10× | 13× |
+| 1024 × 16 @ 16 × 1024 | 8.474 ms | 0.308 ms | 28× | 23× |
+| 1024 × 1024 @ 1024 × 128 | 2.878 ms | 2.388 ms | 1.2× | 1.9× |
 
 The kernel is used if the product has at least 128 columns and needs at least 2^19
-multiplications of elements. Over a grid of 140 shapes, packing was slower than BLAS for
-most small products and for some products with fewer columns. Those products still use BLAS,
-as do vectors and stacks. The first product to use the kernel takes about 0.8 s to compile
-it.
+multiplications of elements. Other products still use BLAS, as do vectors and stacks. Over a
+grid of 140 shapes, packing was at least 1.17× faster for all 72 that use the kernel. These
+limits are conservative: packing was also faster for 41 of the 68 shapes that use BLAS. The
+first product to use the kernel takes about 0.5 s to compile it.
 
 ## Reproducing the comparison
 

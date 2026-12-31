@@ -11,15 +11,22 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 
 from .._domains import _calculate as _generic
-from .._domains import _modular
+from .._domains import _linalg, _modular
 from .._domains import _ufunc as _domain_ufunc
 from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
-from . import _calculate, _lookup
+from . import _calculate, _gf2_linalg, _lookup
 from . import _ufunc as _field_ufunc
 
 if TYPE_CHECKING:
     from ._array import FieldArray
+
+
+def integer_modulus(field: Type[FieldArray]) -> int | None:
+    """
+    Only prime fields use canonical integer residues for both addition and multiplication.
+    """
+    return field.characteristic if field.is_prime_field else None
 
 
 def configure_arithmetic(field: Type[FieldArray]) -> None:
@@ -30,7 +37,9 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     field._divmod = _field_ufunc.Divmod(field)
     field._remainder = _field_ufunc.Remainder(field)
     field._square = _domain_ufunc.Square(field)
-    field._matmul = _field_ufunc.Matmul(field)
+    matrix_product = _gf2_linalg.GF2MatrixProduct if field.order == 2 else _linalg.MatrixProduct
+    product = matrix_product(field, modulus=integer_modulus(field))
+    field._matmul = _domain_ufunc.Matmul(field, product=product)
 
     if field.order == 2:
         _configure_gf2(field)

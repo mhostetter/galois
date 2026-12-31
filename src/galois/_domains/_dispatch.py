@@ -30,7 +30,7 @@ def synchronized_build(func):
     return wrapper
 
 
-class Dispatcher:
+class KernelDispatcher:
     """
     Synchronize kernel construction and publication within the owning domain.
     Every captured value affecting arithmetic must be determined by the cache owner,
@@ -45,14 +45,14 @@ class Dispatcher:
     caches are independent of optional Numba disk caching for self-contained kernels.
     """
 
-    def __init__(self, field):
-        self.field = field
+    def __init__(self, domain):
+        self.domain = domain
 
     def _cache_key(self, mode: ExecutionMode) -> Hashable:
         return type(self), mode
 
     def resolve(self, mode: ExecutionMode) -> Callable:
-        cache = self.field._lookup_kernel_cache if mode == "jit-lookup" else self.field._calculate_kernel_cache
+        cache = self.domain._lookup_kernel_cache if mode == "jit-lookup" else self.domain._calculate_kernel_cache
         key = self._cache_key(mode)
         kernel = cache.get(key)
         if kernel is None:

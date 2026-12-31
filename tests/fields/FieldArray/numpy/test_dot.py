@@ -124,3 +124,18 @@ def test_product_output_validation(order):
             np.dot(a, a, out=out)
     with pytest.raises(TypeError):
         np.matmul(a, a, out=galois.GF(11).Identity(2))
+
+
+@pytest.mark.parametrize("operation", [np.dot, np.inner, np.vdot, np.matmul])
+def test_empty_product_large_prime(operation):
+    field = galois.GF(36893488147419103183)
+    for shape in [(0,), (0, 0)]:
+        a = field.Zeros(shape)
+        result = operation(a, a)
+        assert type(result) is field
+        assert result.dtype == np.object_
+        if shape == (0,) or operation is np.vdot:
+            assert result.shape == ()
+            assert result.item() == 0
+        else:
+            assert result.shape == (0, 0)

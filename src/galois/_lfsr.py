@@ -12,7 +12,7 @@ import numpy as np
 from numba import int64
 from typing_extensions import Literal, Self
 
-from ._domains._function import Function
+from ._domains._function import KernelFunction
 from ._fields import FieldArray
 from ._helper import export, verify_isinstance
 from ._options import printoptions
@@ -114,9 +114,9 @@ class _LFSR:
         assert steps > 0
 
         if self._type == "fibonacci":
-            y, state = fibonacci_lfsr_step_forward_jit(self.field)(self.taps, self.state, steps)
+            y, state = FibonacciLFSRStepForward(self.field)(self.taps, self.state, steps)
         else:
-            y, state = galois_lfsr_step_forward_jit(self.field)(self.taps, self.state, steps)
+            y, state = GaloisLFSRStepForward(self.field)(self.taps, self.state, steps)
 
         self._state[:] = state[:]
         if y.size == 1:
@@ -134,9 +134,9 @@ class _LFSR:
             )
 
         if self._type == "fibonacci":
-            y, state = fibonacci_lfsr_step_backward_jit(self.field)(self.taps, self.state, steps)
+            y, state = FibonacciLFSRStepBackward(self.field)(self.taps, self.state, steps)
         else:
-            y, state = galois_lfsr_step_backward_jit(self.field)(self.taps, self.state, steps)
+            y, state = GaloisLFSRStepBackward(self.field)(self.taps, self.state, steps)
 
         self._state[:] = state[:]
         if y.size == 1:
@@ -708,7 +708,7 @@ class FLFSR(_LFSR):
         return super().state
 
 
-class fibonacci_lfsr_step_forward_jit(Function):
+class FibonacciLFSRStepForward(KernelFunction):
     """
     Steps the Fibonacci LFSR `steps` forward.
 
@@ -735,7 +735,7 @@ class fibonacci_lfsr_step_forward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -743,15 +743,15 @@ class fibonacci_lfsr_step_forward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -771,7 +771,7 @@ class fibonacci_lfsr_step_forward_jit(Function):
         return implementation
 
 
-class fibonacci_lfsr_step_backward_jit(Function):
+class FibonacciLFSRStepBackward(KernelFunction):
     """
     Steps the Fibonacci LFSR `steps` backward.
 
@@ -798,7 +798,7 @@ class fibonacci_lfsr_step_backward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -806,16 +806,16 @@ class fibonacci_lfsr_step_backward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1339,7 +1339,7 @@ class GLFSR(_LFSR):
         return super().state
 
 
-class galois_lfsr_step_forward_jit(Function):
+class GaloisLFSRStepForward(KernelFunction):
     """
     Steps the Galois LFSR `steps` forward.
 
@@ -1365,7 +1365,7 @@ class galois_lfsr_step_forward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -1373,15 +1373,15 @@ class galois_lfsr_step_forward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1404,7 +1404,7 @@ class galois_lfsr_step_forward_jit(Function):
         return implementation
 
 
-class galois_lfsr_step_backward_jit(Function):
+class GaloisLFSRStepBackward(KernelFunction):
     """
     Steps the Galois LFSR `steps` backward.
 
@@ -1430,7 +1430,7 @@ class galois_lfsr_step_backward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -1438,16 +1438,16 @@ class galois_lfsr_step_backward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1592,7 +1592,7 @@ def berlekamp_massey(sequence, output="characteristic"):
         )
 
     field = type(sequence)
-    coeffs = berlekamp_massey_jit(field)(sequence)  # Connection polynomial coefficients, degree-descending
+    coeffs = BerlekampMassey(field)(sequence)  # Connection polynomial coefficients, degree-descending
     connection_poly = Poly(coeffs, field=field)
     L = coeffs.size - 1  # The linear complexity, which may exceed deg C(x)
 
@@ -1617,30 +1617,30 @@ def berlekamp_massey(sequence, output="characteristic"):
         return fibonacci_lfsr.to_galois_lfsr()
 
 
-class berlekamp_massey_jit(Function):
+class BerlekampMassey(KernelFunction):
     """
     Finds the connection polynomial C(x) (in degree-descending order) of the input linear recurrent sequence
     using the Berlekamp-Massey algorithm.
     """
 
     def __call__(self, sequence):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             coeffs = self.resolve(mode)(sequence.astype(np.int64))
             coeffs = coeffs.astype(sequence.dtype)
         else:
             coeffs = self.resolve(mode)(sequence.view(np.ndarray))
-        coeffs = self.field._view(coeffs)
+        coeffs = self.domain._view(coeffs)
 
         return coeffs
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:]))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(sequence):  # pragma: no cover
             S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...
