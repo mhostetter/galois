@@ -48,7 +48,10 @@ def product(a: Array, b: Array, function, modulus: int, n_sum: int | None = None
         # Integer reduction is faster, and both exact floating-point ranges fit in int64.
         c = c.astype(np.int64)
 
-    c = c % modulus
+    # Empty sums are already zero. Reducing their int64 zeros would force a potentially
+    # object-sized modulus into int64 on NumPy 2.x.
+    if n_sum != 0:
+        c = c % modulus
     if np.isscalar(c):
         return domain._view(np.asarray(int(c), dtype=return_dtype))
     return domain._view(c.astype(return_dtype))
