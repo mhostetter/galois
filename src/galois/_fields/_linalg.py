@@ -34,14 +34,14 @@ class row_reduce_jit(Function):
 
     def __call__(self, A: FieldArray, ncols: int | None = None) -> tuple[FieldArray, int | np.ndarray]:
         R, ranks = self.eliminate(A, ncols, reduced=True)
-        R = self.field._view(R.reshape(A.shape).astype(A.dtype, copy=False))
+        R = self.domain._view(R.reshape(A.shape).astype(A.dtype, copy=False))
         return R, ranks
 
     def eliminate(self, A: FieldArray, ncols: int | None, *, reduced: bool) -> tuple[np.ndarray, int | np.ndarray]:
         """
         Return the working array and pivot counts, optionally clearing entries above pivots.
         """
-        verify_isinstance(A, self.field)
+        verify_isinstance(A, self.domain)
         if A.ndim < 2:
             raise ValueError(f"Row reduction requires at least 2 dimensions, got {A.ndim}.")
 
@@ -52,7 +52,7 @@ class row_reduce_jit(Function):
 
         # Treat a single matrix as a batch of one. Elimination modifies the copy in place.
         ranks = np.empty(A.shape[:-2], dtype=np.int64)
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         dtype = object if mode == "python-calculate" else np.int64
         R = A.view(np.ndarray).astype(dtype, order="C").reshape(ranks.size, m, n)
         self.resolve(mode)(R, ncols, ranks.ravel(), reduced)
@@ -62,9 +62,9 @@ class row_reduce_jit(Function):
     _PARALLEL = True
 
     def _make_implementation(self, mode):
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
 
         def implementation(A, ncols, ranks, reduced):
             batch, m, n = A.shape
@@ -107,25 +107,25 @@ class lu_factor_jit(Function):
     """
 
     def __call__(self, A: FieldArray, pivot: bool):
-        verify_isinstance(A, self.field)
+        verify_isinstance(A, self.domain)
         if A.ndim < 2:
             raise ValueError(f"Expected a matrix or stack of matrices, got {A.shape}.")
         m, n = A.shape[-2:]
         swaps = np.zeros(A.shape[:-2], dtype=np.int64)
         indices = np.broadcast_to(np.arange(m, dtype=np.int64), (swaps.size, m)).copy()
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         dtype = object if mode == "python-calculate" else np.int64
         packed = A.view(np.ndarray).astype(dtype, order="C").reshape(swaps.size, m, n)
         self.resolve(mode)(packed, indices, swaps.ravel(), pivot)
-        packed = self.field._view(packed.reshape(A.shape).astype(A.dtype, copy=False))
+        packed = self.domain._view(packed.reshape(A.shape).astype(A.dtype, copy=False))
         return packed, indices, swaps
 
     _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64[:, ::1], int64[::1], numba.boolean))
 
     def _make_implementation(self, mode):
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
 
         def implementation(A, indices, swaps, pivot):
             batch, m, n = A.shape
@@ -177,7 +177,7 @@ class lu_decompose_jit(Function):
     """
 
     def __call__(self, A: FieldArray) -> tuple[FieldArray, FieldArray]:
-        packed, _, _ = lu_factor_jit(self.field)(A, pivot=False)
+        packed, _, _ = lu_factor_jit(self.domain)(A, pivot=False)
         return _unpack_lu(packed)
 
 
@@ -187,10 +187,10 @@ class plu_decompose_jit(Function):
     """
 
     def __call__(self, A: FieldArray) -> tuple[FieldArray, FieldArray, FieldArray, int | np.ndarray]:
-        packed, indices, swaps = lu_factor_jit(self.field)(A, pivot=True)
+        packed, indices, swaps = lu_factor_jit(self.domain)(A, pivot=True)
         L, U = _unpack_lu(packed)
         m = A.shape[-2]
-        P = self.field.Zeros((swaps.size, m, m), dtype=A.dtype)
+        P = self.domain.Zeros((swaps.size, m, m), dtype=A.dtype)
         P[np.arange(swaps.size)[:, None], indices, np.arange(m)] = 1
         return P.reshape(L.shape), L, U, swaps if A.ndim > 2 else swaps.item()
 
@@ -206,10 +206,10 @@ class det_jit(Function):
     """
 
     def __call__(self, A: FieldArray) -> FieldArray:
-        verify_isinstance(A, self.field)
+        verify_isinstance(A, self.domain)
         n = _check_square(A)
         if n == 0:
-            return self.field.Ones(A.shape[:-2], dtype=A.dtype)
+            return self.domain.Ones(A.shape[:-2], dtype=A.dtype)
         if n == 1:
             return A[..., 0, 0].copy()
         if n == 2:
@@ -221,9 +221,9 @@ class det_jit(Function):
                 + A[..., 0, 2] * (A[..., 1, 0] * A[..., 2, 1] - A[..., 1, 1] * A[..., 2, 0])
             )
 
-        packed, _, swaps = lu_factor_jit(self.field)(A, pivot=True)
+        packed, _, swaps = lu_factor_jit(self.domain)(A, pivot=True)
         det = np.multiply.reduce(packed.diagonal(axis1=-2, axis2=-1), axis=-1)
-        if self.field.characteristic != 2:
+        if self.domain.characteristic != 2:
             odd = swaps % 2 != 0
             det[odd] = -det[odd]
         return det
@@ -243,11 +243,11 @@ class matrix_rank_jit(Function):
     """
 
     def __call__(self, A: FieldArray) -> int | np.ndarray:
-        verify_isinstance(A, self.field)
+        verify_isinstance(A, self.domain)
         if A.ndim < 2:
             return int(np.any(A != 0))
         kernel = _single_rank_jit if A.ndim == 2 else row_reduce_jit
-        _, rank = kernel(self.field).eliminate(A, None, reduced=False)
+        _, rank = kernel(self.domain).eliminate(A, None, reduced=False)
         return rank
 
 
@@ -272,9 +272,9 @@ class inv_jit(Function):
     """
 
     def __call__(self, A: FieldArray) -> FieldArray:
-        verify_isinstance(A, self.field)
+        verify_isinstance(A, self.domain)
         n = _check_square(A)
-        return _solve(A, self.field.Identity(n, dtype=A.dtype))
+        return _solve(A, self.domain.Identity(n, dtype=A.dtype))
 
 
 class solve_jit(Function):
@@ -283,8 +283,8 @@ class solve_jit(Function):
     """
 
     def __call__(self, A: FieldArray, b: FieldArray) -> FieldArray:
-        verify_isinstance(A, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(A, self.domain)
+        verify_isinstance(b, self.domain)
         n = _check_square(A)
 
         # NumPy 2.0 treats only a 1-D right-hand side as a vector.

@@ -29,7 +29,7 @@ class inv_gf2_jit(Function):
     """
 
     def __call__(self, A: FieldArray) -> FieldArray:
-        verify_isinstance(A, self.field)
+        verify_isinstance(A, self.domain)
         n = _check_square(A)
         if A.size == 0:
             return A.copy()
@@ -47,7 +47,7 @@ class inv_gf2_jit(Function):
             raise np.linalg.LinAlgError("Singular matrix")
 
         inverse = np.unpackbits(right, axis=-1, count=n)
-        return self.field._view(inverse.reshape(A.shape).astype(A.dtype, copy=False))
+        return self.domain._view(inverse.reshape(A.shape).astype(A.dtype, copy=False))
 
     _SIGNATURE = numba.types.FunctionType(numba.boolean(uint64[:, :, ::1]))
 

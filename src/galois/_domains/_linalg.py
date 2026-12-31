@@ -63,8 +63,8 @@ class dot_jit(_Product):
     """
 
     def __call__(self, a: Array, b: Array, out=None) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         if self.modulus is not None:
             dot = _modular_linalg.product(a, b, np.dot, self.modulus)
@@ -88,8 +88,8 @@ class vdot_jit(_Product):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         if self.modulus is not None:
             return _modular_linalg.product(a, b, np.vdot, self.modulus, n_sum=a.size)
@@ -109,8 +109,8 @@ class inner_jit(_Product):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         if self.modulus is not None:
             return _modular_linalg.product(a, b, np.inner, self.modulus)
@@ -140,8 +140,8 @@ class outer_jit(_Product):
     """
 
     def __call__(self, a: Array, b: Array, out=None) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         if self.modulus is not None:
             result = _modular_linalg.product(a, b, np.outer, self.modulus, n_sum=1)
@@ -159,8 +159,8 @@ class kron_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         nd = max(a.ndim, b.ndim)
         a_shape = (1,) * (nd - a.ndim) + a.shape
@@ -190,14 +190,14 @@ class matmul_jit(_Product):
         return a.dtype
 
     def __call__(self, A: Array, B: Array, out=None, dtype=None, casting="same_kind") -> Array:
-        verify_isinstance(A, self.field)
-        verify_isinstance(B, self.field)
+        verify_isinstance(A, self.domain)
+        verify_isinstance(B, self.domain)
         if not (A.ndim >= 1 and B.ndim >= 1):
             raise ValueError(
                 f"Operation 'matmul' requires both arrays have dimension at least 1, not {A.ndim}-D and {B.ndim}-D."
             )
         core_dims = int(A.ndim > 1) + int(B.ndim > 1)
-        result_dtype = A.dtype if dtype is None else self.field._get_dtype(dtype)
+        result_dtype = A.dtype if dtype is None else self.domain._get_dtype(dtype)
 
         if self.modulus is not None:
             result = _modular_linalg.product(A, B, np.matmul, self.modulus)
@@ -249,7 +249,7 @@ class matmul_jit(_Product):
         A_flat = A_b.reshape(BATCH, M, K)
         B_flat = B_b.reshape(BATCH, K, N)
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             C_flat = self.resolve(mode)(A_flat.astype(np.int64), B_flat.astype(np.int64))
             C_flat = C_flat.astype(result_dtype)
@@ -258,7 +258,7 @@ class matmul_jit(_Product):
                 result_dtype, copy=False
             )
         C = C_flat.reshape(batch_shape + (M, N))
-        C = self.field._view(C)
+        C = self.domain._view(C)
 
         # Apply np.matmul-style 1-D squeezing rules
         if A_was_vec and B_was_vec:
@@ -281,8 +281,8 @@ class matmul_jit(_Product):
     _PARALLEL = True
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(A, B):
             # A: (BATCH, M, K)

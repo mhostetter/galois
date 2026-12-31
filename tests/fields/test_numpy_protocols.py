@@ -174,6 +174,7 @@ def test_domain_registration():
             np.linalg.solve,
             np.linalg.inv,
         }
+        assert field._matmul._product.domain is field
         assert isinstance(field._matmul._product, _domain_linalg.matmul_jit)
         for operation, implementation in {
             np.convolve: _convolution.convolve_jit,
@@ -198,7 +199,7 @@ def test_domain_registration():
         for operation in field._ufuncs.values():
             assert operation.domain is field
         for operation in field._functions.values():
-            assert operation.field is field
+            assert operation.domain is field
         assert field._ufuncs[np.multiply] is field._multiply
         assert field._ufuncs[np.floor_divide] is field._ufuncs[np.true_divide]
         assert field._functions[np.convolve] is field._convolve

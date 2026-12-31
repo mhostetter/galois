@@ -32,8 +32,8 @@ class convolve_jit(Function):
         return type(self), mode, self.modulus
 
     def __call__(self, a: Array, b: Array, mode="full") -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
         if not mode == "full":
             raise ValueError(f"Operation 'convolve' currently only supports mode of 'full', not {mode!r}.")
         if a.size == 0 or b.size == 0:
@@ -48,13 +48,13 @@ class convolve_jit(Function):
             c = np.convolve(np.asarray(a, dtype=np.int64), np.asarray(b, dtype=np.int64))
             c %= p
         else:
-            ufunc_mode = self.field.ufunc_mode
+            ufunc_mode = self.domain.ufunc_mode
             if ufunc_mode == "python-calculate":
                 c = self.resolve(ufunc_mode)(a.view(np.ndarray), b.view(np.ndarray))
             else:
                 c = self.resolve(ufunc_mode)(a.astype(np.int64), b.astype(np.int64))
 
-        return self.field._view(c.astype(dtype, copy=False))
+        return self.domain._view(c.astype(dtype, copy=False))
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
@@ -62,8 +62,8 @@ class convolve_jit(Function):
         # Compiled callers retain these dependencies even if the domain later changes modes.
         MODULUS = self.modulus
         MAX_PRODUCT = (MODULUS - 1) ** 2 if MODULUS is not None else 0
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype

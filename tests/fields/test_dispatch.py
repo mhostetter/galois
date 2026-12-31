@@ -480,6 +480,8 @@ def test_decoder_modes(family):
         else:
             code = galois.ReedSolomon(15, 11, field=extension)
             decoder = reed_solomon_decode_jit(code.field, extension)
+        assert decoder.domain is code.field
+        assert decoder.extension_field is extension
         codes.append((extension, code, decoder))
     saved = []
     for mode in ("python-calculate", "jit-lookup", "jit-calculate"):
@@ -788,7 +790,10 @@ def test_operation_kernel_ownership():
     for op in (field._add, field._negative, field._multiply, field._power, field._log):
         assert isinstance(op, _ufunc.ScalarUFunc)
         assert isinstance(op.kernel, ScalarKernel)
+        assert op.kernel.domain is op.domain is field
     assert isinstance(field._positive_power, ScalarKernel)
+    assert field._positive_power.domain is field
+    assert field._positive_power._scalar.domain is field
     for op in (field._square, field._sqrt, field._divmod, field._remainder, field._matmul):
         assert isinstance(op, _ufunc.UFunc)
         for attr in ("kernel", "resolve", "call_only", "ufunc"):

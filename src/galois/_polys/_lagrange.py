@@ -94,25 +94,25 @@ class lagrange_poly_jit(Function):
             raise ValueError(f"Argument 'x' must have unique entries, not {x}.")
         dtype = x.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             coeffs = self.resolve(mode)(x.astype(np.int64), y.astype(np.int64))
             coeffs = coeffs.astype(dtype)
         else:
             coeffs = self.resolve(mode)(x.view(np.ndarray), y.view(np.ndarray))
-        coeffs = self.field._view(coeffs)
+        coeffs = self.domain._view(coeffs)
 
         return coeffs
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
     def _make_implementation(self, mode):
-        NEGATIVE = self.field._negative.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
-        POLY_ADD = add_jit(self.field).resolve(mode)
-        POLY_MULTIPLY = self.field._convolve.resolve(mode)
+        NEGATIVE = self.domain._negative.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
+        POLY_ADD = add_jit(self.domain).resolve(mode)
+        POLY_MULTIPLY = self.domain._convolve.resolve(mode)
 
         def implementation(x, y):  # pragma: no cover
             dtype = x.dtype

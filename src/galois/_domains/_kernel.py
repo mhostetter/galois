@@ -62,8 +62,8 @@ class _ScalarCallable(KernelDispatcher):
     njit function propagate them to the enclosing kernel.
     """
 
-    def __init__(self, field, keys):
-        super().__init__(field)
+    def __init__(self, domain, keys):
+        super().__init__(domain)
         self._keys = keys
 
     def _cache_key(self, mode):
@@ -71,7 +71,7 @@ class _ScalarCallable(KernelDispatcher):
 
     def _make_kernel(self, mode):
         spec = self._keys[mode]
-        scalar = spec.factory(self.field, mode)
+        scalar = spec.factory(self.domain, mode)
         if mode == "python-calculate":
             return scalar
         # Compile before publication. Only the vectorized form uses the disk cache.
@@ -81,13 +81,13 @@ class _ScalarCallable(KernelDispatcher):
 class ScalarKernel(KernelDispatcher):
     """
     Resolve native arithmetic or build a scalar ufunc with mode-bound dependencies.
-    The owning domain fixes the arithmetic and isolates field-specific lookup tables.
+    The owning domain fixes the arithmetic and isolates lookup tables.
     Within that cache only the factory, arity and effective mode affect the generated
     code. NumPy operation semantics are independent of this specialization.
     """
 
-    def __init__(self, field, *, arity: Literal[1, 2], native=None, calculate=None, lookup=None):
-        super().__init__(field)
+    def __init__(self, domain, *, arity: Literal[1, 2], native=None, calculate=None, lookup=None):
+        super().__init__(domain)
         if type(arity) is not int or arity not in (1, 2):
             raise ValueError("Scalar arithmetic requires an arity of one or two.")
         if native is not None and (calculate is not None or lookup is not None):
@@ -110,7 +110,7 @@ class ScalarKernel(KernelDispatcher):
                 self._keys[mode] = _Specialization(calculate, arity, mode)
             if lookup is not None:
                 self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup")
-            self._scalar = _ScalarCallable(field, self._keys)
+            self._scalar = _ScalarCallable(domain, self._keys)
 
     @property
     def arity(self):
@@ -134,10 +134,10 @@ class ScalarKernel(KernelDispatcher):
 
     def resolve(self, mode: ExecutionMode) -> Callable:
         """
-        Resolve an explicit execution mode without changing the field's active mode.
+        Resolve an explicit execution mode without changing the domain's active mode.
         Native ufuncs serve every mode. Without a lookup factory, jit-lookup uses
         jit-calculate. For a lookup factory, the caller must first initialize the
-        field's lookup tables through field.compile("jit-lookup").
+        domain's lookup tables through domain.compile("jit-lookup").
         """
         if self._native is not None:
             return self._native
@@ -171,7 +171,7 @@ class ScalarKernel(KernelDispatcher):
 
     def _make_kernel(self, mode: ExecutionMode) -> Callable:
         spec = self._keys[mode]
-        scalar = spec.factory(self.field, mode)
+        scalar = spec.factory(self.domain, mode)
         if mode == "python-calculate":
             return np.frompyfunc(scalar, spec.arity, 1)
 
