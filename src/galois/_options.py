@@ -2,8 +2,11 @@
 A module to get or set package-wide options.
 """
 
+from __future__ import annotations
+
 import contextlib
-from typing import Any, Dict, Generator
+from collections.abc import Generator
+from typing import Any
 
 from typing_extensions import Literal
 
@@ -77,7 +80,7 @@ set_printoptions()
 
 
 @export
-def get_printoptions() -> Dict[str, Any]:
+def get_printoptions() -> dict[str, Any]:
     """
     Returns the current print options for the package. This function is the :mod:`galois` equivalent of
     :func:`numpy.get_printoptions`.

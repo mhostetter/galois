@@ -4,8 +4,8 @@ Lazy scalar arithmetic for NumPy operations and numerical functions.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 import numba
 import numpy as np

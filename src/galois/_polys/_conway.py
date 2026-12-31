@@ -5,7 +5,7 @@ A module containing functions to find and test Conway polynomials.
 from __future__ import annotations
 
 import functools
-from typing import Iterator, Sequence
+from collections.abc import Iterator, Sequence
 
 from .._databases import ConwayPolyDatabase
 from .._helper import export, verify_isinstance

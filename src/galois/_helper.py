@@ -7,7 +7,8 @@ from __future__ import annotations
 import builtins
 import inspect
 import sys
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt

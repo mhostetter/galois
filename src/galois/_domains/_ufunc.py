@@ -6,7 +6,7 @@ Kernels resolve scalar arithmetic lazily for the execution mode captured at disp
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numpy as np
 from typing_extensions import Literal
@@ -29,7 +29,7 @@ class UFunc:
     _MASKED_FALLBACK = True
     _supports_native_masking = False
 
-    def __init__(self, domain: Type[Array]):
+    def __init__(self, domain: type[Array]):
         self.domain = domain
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
@@ -301,7 +301,7 @@ class ScalarUFunc(UFunc):
 
     arity: Literal[1, 2]
 
-    def __init__(self, domain: Type[Array], *, native=None, calculate=None, lookup=None):
+    def __init__(self, domain: type[Array], *, native=None, calculate=None, lookup=None):
         super().__init__(domain)
         self.kernel = ScalarKernel(domain, arity=self.arity, native=native, calculate=calculate, lookup=lookup)
 
@@ -315,7 +315,7 @@ class _AdditiveUFunc(ScalarUFunc):
     Coefficient-vector arithmetic needs the original array shapes and storage dtype.
     """
 
-    def __init__(self, domain: Type[Array], *, array_call=None, **kwargs):
+    def __init__(self, domain: type[Array], *, array_call=None, **kwargs):
         super().__init__(domain, **kwargs)
         self.array_call = array_call
 

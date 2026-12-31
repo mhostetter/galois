@@ -7,8 +7,8 @@ from __future__ import annotations
 import abc
 import contextlib
 import random
+from collections.abc import Callable, Generator
 from contextvars import ContextVar
-from typing import Callable, Generator
 
 import numpy as np
 import numpy.typing as npt

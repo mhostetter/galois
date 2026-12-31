@@ -4,7 +4,7 @@ A module that defines the metaclass for the abstract base class FieldArray.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numpy as np
 from typing_extensions import Literal
@@ -531,7 +531,7 @@ class FieldArrayMeta(ArrayMeta):
         return cls._degree > 1
 
     @property
-    def prime_subfield(cls) -> Type[FieldArray]:
+    def prime_subfield(cls) -> type[FieldArray]:
         r"""
         The prime subfield $\mathrm{GF}(p)$ of the extension field $\mathrm{GF}(p^m)$.
 
@@ -742,7 +742,7 @@ class FieldArrayMeta(ArrayMeta):
         return super().default_ufunc_mode
 
 
-def _initialize_field_arithmetic(field: Type[FieldArray]) -> None:
+def _initialize_field_arithmetic(field: type[FieldArray]) -> None:
     """
     Apply arithmetic constraints and bind operations for a concrete field.
     """
@@ -758,7 +758,7 @@ def _initialize_field_arithmetic(field: Type[FieldArray]) -> None:
     register_operations(field)
 
 
-def _set_field_names(field: Type[FieldArray]) -> None:
+def _set_field_names(field: type[FieldArray]) -> None:
     """
     Format the defining parameters independently of the active element representation.
     """

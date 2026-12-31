@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools
 import math
-from typing import Generator
+from collections.abc import Generator
 
 import numpy as np
 from typing_extensions import Literal, Self

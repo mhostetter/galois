@@ -5,7 +5,7 @@ field owns its maps and operation instances for the lifetime of the class.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from ._array import FieldArray
 
 
-def register_operations(field: Type[FieldArray]) -> None:
+def register_operations(field: type[FieldArray]) -> None:
     """
     Bind the configured arithmetic and numerical functions before polynomial construction.
     """

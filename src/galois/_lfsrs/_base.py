@@ -4,8 +4,6 @@ Shared behavior for linear feedback shift registers.
 
 from __future__ import annotations
 
-from typing import Type
-
 import numpy as np
 
 from .._domains._function import KernelFunction
@@ -83,7 +81,7 @@ class _LFSR:
         return y[0] if y.size == 1 else y
 
     @property
-    def field(self) -> Type[FieldArray]:
+    def field(self) -> type[FieldArray]:
         return self._field
 
     @property
