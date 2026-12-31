@@ -22,9 +22,9 @@ if TYPE_CHECKING:
     from ._array import FieldArray
 
 
-def product_modulus(field: Type[FieldArray]) -> int | None:
+def integer_modulus(field: Type[FieldArray]) -> int | None:
     """
-    Only prime fields represent multiplication as integer multiplication modulo the characteristic.
+    Only prime fields use canonical integer residues for both addition and multiplication.
     """
     return field.characteristic if field.is_prime_field else None
 
@@ -37,7 +37,7 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     field._divmod = _field_ufunc.Divmod(field)
     field._remainder = _field_ufunc.Remainder(field)
     field._square = _domain_ufunc.Square(field)
-    product = _linalg.matmul_jit(field, modulus=product_modulus(field))
+    product = _linalg.matmul_jit(field, modulus=integer_modulus(field))
     field._matmul = _domain_ufunc.Matmul(field, product=product)
 
     if field.order == 2:
