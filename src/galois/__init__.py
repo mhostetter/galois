@@ -21,10 +21,10 @@ except ModuleNotFoundError:  # pragma: no cover
 from ._domains import *
 from ._polys import *  # Field metaclasses construct Poly during initialization.
 from ._fields import *
+from ._lfsrs import *
 from ._codes import *
 
 # Import class/functions from private modules
-from ._lfsr import *
 from ._math import *
 from ._modular import *
 from ._primitive_root import *
