@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import functools
 import random
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 
 import numpy as np
 
@@ -56,7 +56,7 @@ def _deterministic_search_fixed_terms(
     field = get_field(order)
 
     # A wrapper function around range to iterate forwards or backwards.
-    def direction(x):
+    def direction(x: range) -> Iterable[int]:
         if reverse:
             return reversed(x)
         return x

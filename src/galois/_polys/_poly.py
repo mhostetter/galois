@@ -2018,7 +2018,7 @@ def _evaluate_poly(f: Poly, g: Poly) -> Poly:
     return h
 
 
-def _check_input_is_poly(a: Poly | Array, field: type[Array]):
+def _check_input_is_poly(a: Poly | Array, field: type[Array]) -> None:
     """
     Verify polynomial arithmetic operands are either galois.Poly or scalars in a finite field.
     """
@@ -2040,7 +2040,7 @@ def _check_input_is_poly(a: Poly | Array, field: type[Array]):
         raise TypeError(f"Both polynomial operands must be over the same field, not {a_field.name} and {field.name}.")
 
 
-def _check_input_is_poly_or_int(a: Poly | Array | int, field: type[Array]):
+def _check_input_is_poly_or_int(a: Poly | Array | int, field: type[Array]) -> None:
     """
     Verify polynomial arithmetic operands are either galois.Poly, scalars in a finite field, or an integer scalar.
     """
@@ -2049,7 +2049,7 @@ def _check_input_is_poly_or_int(a: Poly | Array | int, field: type[Array]):
     _check_input_is_poly(a, field)
 
 
-def _check_input_is_poly_or_none(a: Poly | Array | None, field: type[Array]):
+def _check_input_is_poly_or_none(a: Poly | Array | None, field: type[Array]) -> None:
     """
     Verify polynomial arithmetic operands are either galois.Poly, scalars in a finite field, or None.
     """

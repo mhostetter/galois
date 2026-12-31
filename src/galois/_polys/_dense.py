@@ -4,6 +4,8 @@ A module containing polynomial arithmetic for polynomials with dense coefficient
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numba
 import numpy as np
 from numba import int64
@@ -11,6 +13,11 @@ from numba import int64
 from .._domains import Array
 from .._domains._function import KernelFunction
 from .._helper import verify_isinstance
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .._domains._dispatch import ExecutionMode
 
 
 class Add(KernelFunction):
@@ -39,7 +46,7 @@ class Add(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ADD = self.domain._add.kernel.call_only(mode)
 
         def implementation(a, b):
@@ -100,7 +107,7 @@ class Subtract(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
 
         def implementation(a, b):
@@ -176,7 +183,7 @@ class Divmod(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:, :](int64[:, :], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
         RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
@@ -228,7 +235,7 @@ class FloorDivide(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
         RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
@@ -283,7 +290,7 @@ class Remainder(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         PYTHON_CALCULATE = mode == "python-calculate"
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
@@ -384,7 +391,7 @@ class Power(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         POLY_MULTIPLY = self.domain._convolve.resolve(mode)
         POLY_MOD = Remainder(self.domain).resolve(mode)
 
@@ -451,7 +458,7 @@ class EvaluateElementwise(KernelFunction):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
     _PARALLEL = True
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ADD = self.domain._add.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
@@ -494,7 +501,7 @@ class Roots(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:, :](int64[:], int64[:], int64))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ORDER = self.domain.order
         ADD = self.domain._add.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)

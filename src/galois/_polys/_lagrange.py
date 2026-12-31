@@ -4,6 +4,8 @@ A module containing functions for interpolation polynomials over finite fields.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numba
 import numpy as np
 from numba import int64
@@ -13,6 +15,11 @@ from .._domains._function import KernelFunction
 from .._helper import export, verify_isinstance
 from ._dense import Add
 from ._poly import Poly
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .._domains._dispatch import ExecutionMode
 
 
 @export
@@ -106,7 +113,7 @@ class LagrangePoly(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         NEGATIVE = self.domain._negative.kernel.call_only(mode)
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)

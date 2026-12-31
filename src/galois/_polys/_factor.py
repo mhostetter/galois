@@ -11,7 +11,7 @@ from ._poly import Poly
 __all__ = []
 
 
-def is_square_free(f) -> bool:
+def is_square_free(f: Poly) -> bool:
     # Constant polynomials are square-free
     if f.degree == 0:
         return True
@@ -175,7 +175,7 @@ def equal_degree_factors(f: Poly, degree: int, max_tries: int = 1_000) -> list[P
     return factors_
 
 
-def factors(f) -> tuple[list[Poly], list[int]]:
+def factors(f: Poly) -> tuple[list[Poly], list[int]]:
     if not f.degree >= 1:
         raise ValueError(f"The polynomial must be non-constant, not {f}.")
     if not f.is_monic:

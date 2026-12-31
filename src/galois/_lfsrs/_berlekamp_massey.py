@@ -4,7 +4,7 @@ The Berlekamp-Massey algorithm.
 
 from __future__ import annotations
 
-from typing import overload
+from typing import TYPE_CHECKING, overload
 
 import numba
 import numpy as np
@@ -17,6 +17,11 @@ from .._helper import export, verify_isinstance
 from .._polys import Poly
 from ._fibonacci import FLFSR
 from ._galois import GLFSR
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .._domains._dispatch import ExecutionMode
 
 
 @overload
@@ -170,7 +175,7 @@ class BerlekampMassey(KernelFunction):
     using the Berlekamp-Massey algorithm.
     """
 
-    def __call__(self, sequence):
+    def __call__(self, sequence: FieldArray) -> FieldArray:
         mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             coeffs = self.resolve(mode)(sequence.astype(np.int64))
@@ -183,7 +188,7 @@ class BerlekampMassey(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ADD = self.domain._add.kernel.call_only(mode)
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)

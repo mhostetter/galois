@@ -1261,7 +1261,7 @@ def pollard_rho(n: int, c: int = 1) -> int:
         raise ValueError("Argument 'c' cannot be -2 or 0.")
     n = abs(n)
 
-    def f(x):
+    def f(x: int) -> int:
         return (x**2 + c) % n
 
     a, b, d = 2, 2, 1
