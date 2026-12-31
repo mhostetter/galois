@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev93</span>
+  <span class="galois-version-fallback">v0.5.2.dev94</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev93</span>
+  <span class="galois-version-fallback">v0.5.2.dev94</span>
 
     </a>
     galois
@@ -13068,6 +13068,7 @@ You're not viewing the latest version.
 <h3 class="release-category release-performance" id="performance">Performance<a class="headerlink" href="#performance" title="Link to this heading">¶</a></h3>
 <ul class="simple">
 <li><p>Reduced overhead for repeated finite-field arithmetic by caching kernels and coordinating concurrent initialization.</p></li>
+<li><p>Sped up <code class="code highlight docutils literal highlight-ipython"><span class="nn">np</span><span class="o">.</span><span class="na">linalg</span><span class="o">.</span><span class="nf">inv</span><span class="p">()</span></code> over GF(2) by packing 64 elements into each word during elimination.</p></li>
 </ul>
 <h3 class="release-category release-changes" id="changes">Changes<a class="headerlink" href="#changes" title="Link to this heading">¶</a></h3>
 <ul>
