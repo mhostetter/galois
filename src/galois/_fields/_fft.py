@@ -5,6 +5,7 @@ Finite-field discrete Fourier transforms.
 from __future__ import annotations
 
 import functools
+from collections.abc import Callable, Hashable
 from typing import TYPE_CHECKING
 
 import numba
@@ -17,6 +18,7 @@ from .._helper import verify_isinstance
 from .._prime import factors as _factors
 
 if TYPE_CHECKING:
+    from .._domains._dispatch import ExecutionMode
     from ._array import FieldArray
 
 
@@ -27,7 +29,7 @@ class FFT(KernelFunction):
 
     _direction = "forward"
 
-    def __call__(self, x: FieldArray, n=None, axis=-1, norm=None) -> FieldArray:
+    def __call__(self, x: FieldArray, n: int | None = None, axis: int = -1, norm: str | None = None) -> FieldArray:
         verify_isinstance(x, self.domain)
         norm = "backward" if norm is None else norm
         if not axis == -1:
@@ -89,7 +91,7 @@ class FFT(KernelFunction):
         )
     )
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ADD = self.domain._add.kernel.call_only(mode)
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
@@ -244,6 +246,6 @@ class IFFT(FFT):
 
     _direction = "backward"
 
-    def _cache_key(self, mode):
+    def _cache_key(self, mode: ExecutionMode) -> Hashable:
         # Direction only changes the root supplied by the Python wrapper.
         return FFT, mode

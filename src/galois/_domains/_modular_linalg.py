@@ -5,6 +5,7 @@ the results into the original domain. The modulus need not be prime.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -19,7 +20,7 @@ def result_dtype(a: Array, b: Array) -> np.dtype:
     return a.dtype if np.iinfo(a.dtype).max < np.iinfo(b.dtype).max else b.dtype
 
 
-def product(a: Array, b: Array, function, modulus: int, n_sum: int | None = None) -> Array:
+def product(a: Array, b: Array, function: Callable, modulus: int, n_sum: int | None = None) -> Array:
     domain = type(a)
     return_dtype = result_dtype(a, b)
     a = a.view(np.ndarray)

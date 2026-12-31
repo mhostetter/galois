@@ -4,6 +4,7 @@ Generic convolution with explicitly configured modular integer acceleration.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable
 from typing import TYPE_CHECKING
 
 import numba
@@ -15,6 +16,7 @@ from ._function import KernelFunction
 
 if TYPE_CHECKING:
     from ._array import Array
+    from ._dispatch import ExecutionMode
 
 
 class Convolve(KernelFunction):
@@ -22,16 +24,16 @@ class Convolve(KernelFunction):
     Convolve two 1-D arrays using domain arithmetic or exact integer reduction.
     """
 
-    def __init__(self, domain: type[Array], *, modulus: int | None = None):
+    def __init__(self, domain: type[Array], *, modulus: int | None = None) -> None:
         super().__init__(domain)
         # Use Python integers for the coefficient bound even if given a NumPy scalar.
         self.modulus = None if modulus is None else int(modulus)
 
-    def _cache_key(self, mode):
+    def _cache_key(self, mode: ExecutionMode) -> Hashable:
         # Unlike matrix products, nested convolution captures the modulus too.
         return type(self), mode, self.modulus
 
-    def __call__(self, a: Array, b: Array, mode="full") -> Array:
+    def __call__(self, a: Array, b: Array, mode: str = "full") -> Array:
         verify_isinstance(a, self.domain)
         verify_isinstance(b, self.domain)
         if not mode == "full":
@@ -58,7 +60,7 @@ class Convolve(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         # Compiled callers retain these dependencies even if the domain later changes modes.
         MODULUS = self.modulus
         MAX_PRODUCT = (MODULUS - 1) ** 2 if MODULUS is not None else 0

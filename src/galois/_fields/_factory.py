@@ -8,6 +8,7 @@ import copyreg
 import functools
 import sys
 import types
+from collections.abc import Callable
 from typing import Any, overload
 
 from typing_extensions import Literal
@@ -484,7 +485,7 @@ def _GF_extension(
 _GF_extension._classes = {}
 
 
-def _reconstruct_field_class(args: tuple, kwargs: dict[str, Any]):
+def _reconstruct_field_class(args: tuple[int, int], kwargs: dict[str, Any]) -> type[FieldArray]:
     """
     Reconstruct a field class via `galois.GF(...)`.
 
@@ -494,7 +495,7 @@ def _reconstruct_field_class(args: tuple, kwargs: dict[str, Any]):
     return GF(*args, **kwargs)
 
 
-def _reduce_field_class(field_cls) -> tuple[object, tuple[dict[str, Any]]]:
+def _reduce_field_class(field_cls: type[FieldArray]) -> tuple[Callable, tuple[tuple[int, int], dict[str, Any]]]:
     """
     Pickle reducer for dynamically-created field classes (FieldArray subclasses).
 

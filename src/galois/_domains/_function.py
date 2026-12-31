@@ -5,10 +5,14 @@ Shared numerical function dispatch and compilation.
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numba
 
 from ._dispatch import ExecutionMode, KernelDispatcher
+
+if TYPE_CHECKING:
+    from ._array import Array
 
 
 class Function:
@@ -17,7 +21,7 @@ class Function:
     directly or delegate to other operations without building their own kernel.
     """
 
-    def __init__(self, domain):
+    def __init__(self, domain: type[Array]) -> None:
         self.domain = domain
 
 

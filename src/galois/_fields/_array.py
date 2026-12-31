@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import functools
 import math
+from collections.abc import Callable
 from contextlib import AbstractContextManager
+from typing import TYPE_CHECKING
 
 import numpy as np
 from typing_extensions import Literal, Self
@@ -24,6 +26,9 @@ from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
 from . import _fft as _field_fft
 from . import _linalg, _lookup, _polynomials
 from ._meta import FieldArrayMeta
+
+if TYPE_CHECKING:
+    from .._domains._dispatch import ExecutionMode
 
 # from ._normal_element import is_normal_element
 
@@ -217,12 +222,12 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         return np.frompyfunc(cls._convert_to_element, 1, 1)(array.view(np.ndarray), out=values)
 
     @classmethod
-    def _verify_scalar_value(cls, scalar: int):
+    def _verify_scalar_value(cls, scalar: int) -> None:
         if not 0 <= scalar < cls.order:
             raise ValueError(f"{cls.name} scalars must be in `0 <= x < {cls.order}`, not {scalar}.")
 
     @classmethod
-    def _verify_array_values(cls, array: np.ndarray):
+    def _verify_array_values(cls, array: np.ndarray) -> None:
         if array.size == 0:
             return
 
@@ -881,7 +886,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         return super().compile(mode)
 
     @classmethod
-    def _prepare_ufunc_mode(cls, mode):
+    def _prepare_ufunc_mode(cls, mode: ExecutionMode) -> None:
         """
         Publish a complete, validated set of tables on first use of lookup mode.
         """
@@ -2409,7 +2414,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         body = r" \\ ".join(" & ".join(to_latex(element) for element in row) for row in rows)
         return rf"$\begin{{bmatrix}} {body} \end{{bmatrix}}$"
 
-    def _display(self, mode: Literal["repr", "str"], separator=", ") -> str:
+    def _display(self, mode: Literal["repr", "str"], separator: str = ", ") -> str:
         # View the array as an ndarray so that the scalar -> 0-D array conversion in __array_finalize__() for
         # Galois field arrays isn't continually invoked. This improves performance slightly.
         x = self.view(np.ndarray)
@@ -2450,7 +2455,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         return output
 
     @classmethod
-    def _formatter(cls, array):
+    def _formatter(cls, array: FieldArray) -> dict[str, Callable]:
         """
         Returns a NumPy printoptions "formatter" dictionary.
         """
