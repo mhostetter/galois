@@ -18,7 +18,7 @@ from galois._codes._reed_solomon import reed_solomon_decode_jit
 from galois._domains import _modular, _ufunc
 from galois._domains._dispatch import Dispatcher
 from galois._domains._kernel import ScalarKernel
-from galois._fields import _calculate, _factory, _lookup
+from galois._fields import _calculate, _factory, _linalg, _lookup
 
 
 @pytest.fixture(autouse=True)
@@ -79,6 +79,41 @@ def test_saved_python_function():
     assert second._convolve.function(a, a).tolist() == [10, 8, 12]
     assert convolve(a, a).tolist() == [5, 2, 9]
     assert convolve is first._convolve.function
+
+
+def test_numerical_kernel_resolution(monkeypatch):
+    field = galois.GF(16, compile="python-calculate")
+    binary = galois.GF(2, compile="python-calculate")
+    for domain in (field, binary):
+        monkeypatch.setattr(domain, "_calculate_kernel_cache", {})
+
+    inverse = binary._functions[np.linalg.inv]
+    operations = (
+        field._convolve,
+        field._matmul._product,
+        field._fft,
+        _linalg.row_reduce_jit(field),
+        _linalg._single_rank_jit(field),
+        _linalg.lu_factor_jit(field),
+        inverse,
+    )
+    assert not field._calculate_kernel_cache and not binary._calculate_kernel_cache
+    mode = "python-calculate"
+    kernels = {op: op.resolve(mode) for op in operations}
+    assert len(set(kernels.values())) == len(operations)
+    assert field._ifft.resolve(mode) is field._fft.resolve(mode)
+
+    field.compile("jit-calculate")
+    binary.compile("jit-calculate")
+    for op, kernel in kernels.items():
+        assert op.resolve(mode) is kernel
+    a = np.array([8, 2], dtype=object)
+    assert kernels[field._convolve](a, a).tolist() == [12, 0, 4]
+    assert kernels[field._matmul._product](a.reshape(1, 1, 2), a.reshape(1, 2, 1)).item() == 8
+    compiled = inverse.resolve(binary.ufunc_mode)
+    assert compiled is not kernels[inverse]
+    assert np.linalg.inv(binary([[1, 1], [0, 1]])).tolist() == [[1, 1], [0, 1]]
+    assert inverse.resolve(binary.ufunc_mode) is compiled
 
 
 def test_concurrent_kernel_build(monkeypatch):
@@ -460,6 +495,7 @@ def test_decoder_modes(family):
             assert code.decode(received, erasures=erasures).tolist() == [1] * code.k
             assert code.decode(received, output="codeword").tolist() == [1] * 15
             saved.append((decoder, mode, decoder.resolve(mode)))
+    assert len({kernel for _, _, kernel in saved}) == len(saved)
     for decoder, mode, kernel in saved:
         assert decoder.resolve(mode) is kernel
 
