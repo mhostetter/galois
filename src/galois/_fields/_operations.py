@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Type
 
 import numpy as np
 
-from .._domains import _function
+from .._domains import _convolution
 from .._domains import _linalg as _domain_linalg
 from .._domains._operations import initialize_operations
 from . import _fft, _gf2_linalg
@@ -41,7 +41,7 @@ def register_operations(field: Type[FieldArray]) -> None:
         np.matmul: field._matmul,
     }
 
-    field._convolve = _function.convolve_jit(field)
+    field._convolve = _convolution.convolve_jit(field)
     field._fft = _fft.fft_jit(field)
     field._ifft = _fft.ifft_jit(field)
     modulus = product_modulus(field)
