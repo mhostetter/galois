@@ -29,3 +29,28 @@ def test_convolve(field_convolve):
         assert np.array_equal(z, z_truth)
         assert type(z) is GF
         assert z.dtype == dtype
+
+
+@pytest.mark.parametrize("order", [2, 7, 257, 16, 27, 36893488147419103183, 2**100])
+def test_resolved_convolution(order):
+    field = galois.GF(order)
+    previous = field.ufunc_mode
+    a = field([order - 1, 1, order - 1])
+    b = field([order - 1, 1])
+    x = field(order - 1)
+    expected = field([x * x, x + x, x * x + field(1), x])
+    kernels = []
+    try:
+        for mode in field.ufunc_modes:
+            field.compile(mode)
+            kernels.append((mode, field._convolve.resolve(mode)))
+            assert np.array_equal(np.convolve(a, b), expected)
+            p = galois.Poly(a)
+            assert p**3 == p * p * p
+    finally:
+        field.compile(previous)
+
+    for mode, kernel in kernels:
+        dtype = object if mode == "python-calculate" else np.int64
+        actual = kernel(np.asarray(a, dtype=dtype), np.asarray(b, dtype=dtype))
+        assert np.array_equal(actual, expected)
