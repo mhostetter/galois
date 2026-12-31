@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 import galois
+from galois._fields import _calculate
 
 
 def test_exceptions(field):
@@ -117,3 +118,42 @@ def test_pollard_rho(ufunc_mode):
     beta = GF.primitive_elements[-1]
     z = x.log(beta)
     assert np.array_equal(beta**z, x)
+
+
+@pytest.mark.parametrize("order", [2**36, 2**48, 2**60, 3**19])
+def test_large_fields(order):
+    """
+    The order of the multiplicative group is large but smooth, so combining the residues must not overflow int64.
+    """
+    GF = galois.GF(order, compile="jit-calculate")
+    alpha = GF.primitive_element
+    x = GF.Random(20, low=1, seed=1)
+    assert np.array_equal(alpha ** np.log(x), x)
+    assert np.array_equal(alpha ** x.log(), x)
+    beta = alpha**7  # Not necessarily primitive
+    y = beta ** np.array([0, 5, 9])
+    assert np.array_equal(beta ** y.log(beta), y)
+
+
+@pytest.mark.parametrize("modulus", [2, 3037000500, 3037000501, 2**61 - 1, 2**63 - 1])
+def test_multiply_mod(modulus):
+    for a in (0, 1, modulus // 2, modulus - 1):
+        for b in (0, 1, modulus // 3, modulus - 1):
+            assert _calculate.multiply_mod(a, b, modulus) == a * b % modulus
+
+
+@pytest.mark.parametrize("crt", [_calculate.crt, _calculate.crt_python])
+@pytest.mark.parametrize("moduli", [[3**2, 5, 7, 2**20], [2**31 - 1, 2**31], [4, 6, 10], [2**62 // 3, 2]])
+def test_crt(crt, moduli):
+    dtype = np.int64 if crt is _calculate.crt else object
+    m = np.array(moduli, dtype=dtype)
+    lcm = galois.lcm(*moduli)
+    for x in (0, 1, lcm // 2, lcm - 1):
+        assert crt(np.array([x % mi for mi in moduli], dtype=dtype), m) == x
+
+
+@pytest.mark.parametrize("crt", [_calculate.crt, _calculate.crt_python])
+def test_crt_inconsistent(crt):
+    dtype = np.int64 if crt is _calculate.crt else object
+    with pytest.raises(ArithmeticError):
+        crt(np.array([0, 1], dtype=dtype), np.array([4, 6], dtype=dtype))

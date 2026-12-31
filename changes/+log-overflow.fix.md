@@ -1,0 +1,1 @@
+Fixed `np.log()` and `FieldArray.log()` silently returning wrong values in some large fields, such as $\mathrm{GF}(2^{48})$, that use the `"jit-calculate"` mode. Combining the partial logarithms overflowed 64-bit integers.
