@@ -34,7 +34,7 @@ class Function(KernelDispatcher):
 
     @property
     def function(self):
-        return self.resolve(self.field.ufunc_mode)
+        return self.resolve(self.domain.ufunc_mode)
 
     def _make_kernel(self, mode: ExecutionMode) -> Callable:
         kernel = self._make_implementation(mode)

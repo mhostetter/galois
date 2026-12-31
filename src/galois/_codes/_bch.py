@@ -1188,8 +1188,8 @@ class bch_decode_jit(Function):
         - Lin, S. and Costello, D. Error Control Coding. Section 7.4.
     """
 
-    def __init__(self, field: Type[FieldArray], extension_field: Type[FieldArray]):
-        super().__init__(field)
+    def __init__(self, domain: Type[FieldArray], extension_field: Type[FieldArray]):
+        super().__init__(domain)
         self.extension_field = extension_field
 
     def _cache_key(self, mode):
@@ -1219,7 +1219,7 @@ class bch_decode_jit(Function):
             )
 
         dec_codeword = dec_codeword.astype(codeword.dtype)
-        dec_codeword = dec_codeword.view(self.field)
+        dec_codeword = dec_codeword.view(self.domain)
 
         return dec_codeword, n_errors
 
@@ -1238,7 +1238,7 @@ class bch_decode_jit(Function):
     def _make_implementation(self, mode):
         # Base field operations
         base_mode = "python-calculate" if mode == "python-calculate" else "jit-calculate"
-        SUBTRACT_BASE = self.field._subtract.kernel.call_only(base_mode)
+        SUBTRACT_BASE = self.domain._subtract.kernel.call_only(base_mode)
 
         # Extension field operations
         CHARACTERISTIC = self.extension_field.characteristic

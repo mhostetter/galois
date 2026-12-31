@@ -735,7 +735,7 @@ class fibonacci_lfsr_step_forward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -743,15 +743,15 @@ class fibonacci_lfsr_step_forward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -798,7 +798,7 @@ class fibonacci_lfsr_step_backward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -806,16 +806,16 @@ class fibonacci_lfsr_step_backward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1365,7 +1365,7 @@ class galois_lfsr_step_forward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -1373,15 +1373,15 @@ class galois_lfsr_step_forward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1430,7 +1430,7 @@ class galois_lfsr_step_backward_jit(Function):
     """
 
     def __call__(self, taps, state, steps):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
@@ -1438,16 +1438,16 @@ class galois_lfsr_step_backward_jit(Function):
         else:
             state_ = state.view(np.ndarray)  # NOTE: This will be modified
             y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         return y, state_
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
     def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(taps, state, steps):
             n = taps.size
@@ -1624,23 +1624,23 @@ class berlekamp_massey_jit(Function):
     """
 
     def __call__(self, sequence):
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             coeffs = self.resolve(mode)(sequence.astype(np.int64))
             coeffs = coeffs.astype(sequence.dtype)
         else:
             coeffs = self.resolve(mode)(sequence.view(np.ndarray))
-        coeffs = self.field._view(coeffs)
+        coeffs = self.domain._view(coeffs)
 
         return coeffs
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:]))
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(sequence):  # pragma: no cover
             S = sequence  # The input sequence, S = S0 + S1*x + S2*x^2 + ...

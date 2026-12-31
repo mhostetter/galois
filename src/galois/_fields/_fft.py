@@ -28,7 +28,7 @@ class fft_jit(Function):
     _direction = "forward"
 
     def __call__(self, x: FieldArray, n=None, axis=-1, norm=None) -> FieldArray:
-        verify_isinstance(x, self.field)
+        verify_isinstance(x, self.domain)
         norm = "backward" if norm is None else norm
         if not axis == -1:
             raise ValueError("The FFT is only implemented on 1-D arrays.")
@@ -41,26 +41,26 @@ class fft_jit(Function):
         elif n < x.size:
             x = x[:n]
         elif n > x.size:
-            x = np.append(x, self.field.Zeros(n - x.size))
+            x = np.append(x, self.domain.Zeros(n - x.size))
 
         # The inverse uses the reciprocal root and shares the forward kernel.
-        omega = self.field.primitive_root_of_unity(n)
+        omega = self.domain.primitive_root_of_unity(n)
         if self._direction == "backward":
             omega = omega**-1
         factors = self._prime_factors(n)
 
         # Both branches copy the input because the mixed-radix stages reuse it as a work buffer.
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             y = self.resolve(mode)(x.astype(np.int64), np.int64(omega), factors)
             y = y.astype(dtype)
         else:
             y = self.resolve(mode)(x.view(np.ndarray).copy(), int(omega), factors)
-        y = self.field._view(y)
+        y = self.domain._view(y)
 
         # Divide by n in the selected direction so that IDFT(DFT(x)) = x.
         if self._direction == norm:
-            y /= self.field(n % self.field.characteristic)
+            y /= self.domain(n % self.domain.characteristic)
 
         return y
 
@@ -90,10 +90,10 @@ class fft_jit(Function):
     )
 
     def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        POWER = self.field._power.kernel.call_only(mode)
+        ADD = self.domain._add.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        POWER = self.domain._power.kernel.call_only(mode)
 
         def implementation(array, omega, factors):
             """
