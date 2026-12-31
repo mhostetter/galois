@@ -131,9 +131,12 @@ def packed_calls(monkeypatch):
     galois.GF2.compile(previous)
 
 
-# Rows are packed into bytes and padded to 64-bit words. Include sizes on both sides of each boundary.
-@pytest.mark.parametrize("inner", [1, 7, 8, 9, 63, 64, 65, 129])
-@pytest.mark.parametrize("n", [128, 129, 135, 191, 192, 193])
+# Rows are packed into bytes and padded to 64-bit words. Include sizes on both sides of each boundary. The rows of A and
+# B are packed separately, so vary one size at a time.
+@pytest.mark.parametrize(
+    "inner, n",
+    [(inner, 128) for inner in (1, 7, 8, 9, 63, 64, 65, 129)] + [(65, n) for n in (129, 135, 191, 192, 193)],
+)
 def test_gf2_packed(packed_calls, inner, n):
     m = -(-(2**19) // (inner * n))  # The fewest rows that use the kernel
     A = galois.GF2.Random((m, inner), seed=1)
@@ -213,6 +216,25 @@ def test_gf2_packed_out(packed_calls):
     assert np.matmul(A, B, out=A) is A
     assert np.array_equal(A, expected)
     assert len(packed_calls) == 3
+
+
+def test_gf2_packed_out_not_broadcast(packed_calls):
+    # NumPy could broadcast a product with one row to more rows
+    A = galois.GF2.Random((1, 4096), seed=1)
+    B = galois.GF2.Random((4096, 128), seed=2)
+    with pytest.raises(ValueError):
+        np.matmul(A, B, out=galois.GF2.Zeros((2, 128)))
+    assert len(packed_calls) == 1
+
+
+def test_gf2_packed_out_casting(packed_calls):
+    A = galois.GF2.Random((129, 129), seed=1, dtype=np.int64)
+    out = galois.GF2.Zeros((129, 129), dtype=np.uint8)
+    with pytest.raises(TypeError):
+        np.matmul(A, A, out=out)
+    assert np.matmul(A, A, out=out, casting="unsafe") is out
+    assert np.array_equal(out, integer_product(A, A))
+    assert len(packed_calls) == 2
 
 
 def test_gf2_packed_shape_mismatch():
