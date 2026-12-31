@@ -119,7 +119,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-header__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev94</span>
+  <span class="galois-version-fallback">v0.5.2.dev99</span>
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -370,7 +370,7 @@ You're not viewing the latest version.
     <a href="../../" title="galois" class="md-nav__button md-logo" aria-label="galois" data-md-component="logo">
       <img src="../../_static/galois-logo-white.svg" alt="logo">
 
-  <span class="galois-version-fallback">v0.5.2.dev94</span>
+  <span class="galois-version-fallback">v0.5.2.dev99</span>
 
     </a>
     galois
@@ -13204,10 +13204,10 @@ Power</label></div>
 <span class="gh">Out[2]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">3</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [3]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[3]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">79</span><span class="go">, </span><span class="go go-Number">140</span><span class="go">,  </span><span class="go go-Number">52</span><span class="go">, </span><span class="go go-Number">139</span><span class="go">, </span><span class="go go-Number">213</span><span class="go">, </span><span class="go go-Number">125</span><span class="go">, </span><span class="go go-Number">198</span><span class="go">, </span><span class="go go-Number">224</span><span class="go">,  </span><span class="go go-Number">64</span><span class="go">, </span><span class="go go-Number">164</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="gh">Out[3]: </span><span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Number">88</span><span class="go">, </span><span class="go go-Number">166</span><span class="go">,  </span><span class="go go-Number">27</span><span class="go">, </span><span class="go go-Number">132</span><span class="go">, </span><span class="go go-Number">173</span><span class="go">,  </span><span class="go go-Number">77</span><span class="go">, </span><span class="go go-Number">132</span><span class="go">, </span><span class="go go-Number">146</span><span class="go">, </span><span class="go go-Number">163</span><span class="go">, </span><span class="go go-Number">161</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [4]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[4]: </span><span class="go">array([ 95, 212,  79,  59, 183,  65, 103, 155, 157,  68])</span>
+<span class="gh">Out[4]: </span><span class="go">array([130,  45,   3, 144, 213, 151, 144, 219, 241, 203])</span>
 
 <span class="gp">In [5]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13221,14 +13221,14 @@ Power</label></div>
 
 <span class="gp">In [8]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[8]: </span>
-<span class="go go-Label">GF</span><span class="go">([    </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,                   </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go">,</span>
-<span class="go">         </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">,</span>
-<span class="go">      </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">,     </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,</span>
-<span class="go">                  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">,   </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">,</span>
-<span class="go">        </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">,      </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="go go-Label">GF</span><span class="go">([                      </span><span class="go go-Symbol">α</span><span class="go">,          </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,</span>
+<span class="go">         </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,      </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go">,</span>
+<span class="go">       </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,   </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">,</span>
+<span class="go">    </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">,           </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">,</span>
+<span class="go">            </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">,                </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">], </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [9]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[9]: </span><span class="go">array([200, 125,  13, 239,  62,  51,  16, 179, 159,  90])</span>
+<span class="gh">Out[9]: </span><span class="go">array([  1,  85, 212, 133,  21, 173,  64, 194,  27, 195])</span>
 
 <span class="gp">In [10]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13242,11 +13242,11 @@ Power</label></div>
 
 <span class="gp">In [13]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
 <span class="gh">Out[13]: </span>
-<span class="go go-Label">GF</span><span class="go">([</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">221</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">88</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">129</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">182</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">110</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">29</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">70</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">150</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">112</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">34</span><span class="go">],</span>
+<span class="go go-Label">GF</span><span class="go">([ </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">74</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">172</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">38</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">55</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">111</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">219</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">195</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">158</span><span class="go">,  </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">43</span><span class="go">, </span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">210</span><span class="go">],</span>
 <span class="go">   </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [14]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">();</span> <span class="n">i</span>
-<span class="gh">Out[14]: </span><span class="go">array([221,  88, 129, 182, 110,  29,  70, 150, 112,  34])</span>
+<span class="gh">Out[14]: </span><span class="go">array([ 74, 172,  38,  55, 111, 219, 195, 158,  43, 210])</span>
 
 <span class="gp">In [15]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">alpha</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13271,7 +13271,7 @@ Power</label></div>
 <span class="gh">Out[17]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">242</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [18]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[18]: </span><span class="go">array([115, 198, 227,  52,  66, 233,  20, 112,  32, 148])</span>
+<span class="gh">Out[18]: </span><span class="go">array([194, 222,  80,  33,  49, 149,  73, 218, 237,  60])</span>
 
 <span class="gp">In [19]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13282,7 +13282,7 @@ Power</label></div>
 <span class="gh">Out[20]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">2</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [21]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[21]: </span><span class="go">array([115, 198, 227,  52,  66, 233,  20, 112,  32, 148])</span>
+<span class="gh">Out[21]: </span><span class="go">array([194, 222,  80,  33,  49, 149,  73, 218, 237,  60])</span>
 
 <span class="gp">In [22]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13293,7 +13293,7 @@ Power</label></div>
 <span class="gh">Out[23]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">185</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [24]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">(</span><span class="n">beta</span><span class="p">);</span> <span class="n">i</span>
-<span class="gh">Out[24]: </span><span class="go">array([115, 198, 227,  52,  66, 233,  20, 112,  32, 148])</span>
+<span class="gh">Out[24]: </span><span class="go">array([194, 222,  80,  33,  49, 149,  73, 218, 237,  60])</span>
 
 <span class="gp">In [25]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">array_equal</span><span class="p">(</span><span class="n">beta</span> <span class="o">**</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13310,21 +13310,21 @@ Power</label></div>
 <div class="tabbed-content docutils">
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [26]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[26]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">211</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="gh">Out[26]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">42</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [27]: </span><span class="n">bases</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="na">primitive_elements</span>
 
 <span class="gp">In [28]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[28]: </span>
-<span class="go">array([178, 206,  84, 210,  58, 188,  70, 100, 224,   6,  42, 140, 230,</span>
-<span class="go">        28, 184, 216,  54, 136,  40, 214, 172,  60, 104, 114, 236, 118,</span>
-<span class="go">       232, 106,  52,  34,  48,  86,   2,  14, 170,  56, 222,  82,  92,</span>
-<span class="go">        98,  62,  12, 190,  24, 128, 182,   4,  32, 144, 180,  16,  80,</span>
-<span class="go">       146, 174, 166, 162,  76,  46,   8, 204, 116,  74, 108, 122, 218,</span>
-<span class="go">        78, 192, 194, 226,  64, 238,  90, 208, 130, 152,  94, 148, 200,</span>
-<span class="go">       160,  30, 150, 202,  20, 234,  72, 142, 228, 138, 168,  96, 124,</span>
-<span class="go">        36, 186,  38, 240, 196,  26, 126,  18, 212, 112, 134,  10,  50,</span>
-<span class="go">       164,  68, 156, 102, 158, 120])</span>
+<span class="go">array([210, 224,  42, 226, 150,  94, 156,  50, 112, 124, 142,  70, 236,</span>
+<span class="go">        14,  92, 108, 148,  68,  20, 228,  86,  30,  52, 178, 118, 180,</span>
+<span class="go">       116, 174,  26, 138,  24, 164, 122, 128, 206,  28, 232, 162,  46,</span>
+<span class="go">       170, 152,   6, 216,  12,  64, 212,   2,  16,  72,  90,   8,  40,</span>
+<span class="go">       194, 208, 204, 202,  38, 144,   4, 102,  58, 158,  54, 182, 230,</span>
+<span class="go">       160,  96, 218, 234,  32, 240, 166, 104, 186,  76, 168,  74, 100,</span>
+<span class="go">        80, 136, 196, 222,  10, 238,  36, 192, 114, 190,  84,  48,  62,</span>
+<span class="go">        18, 214, 140, 120,  98, 134, 184, 130, 106,  56, 188, 126, 146,</span>
+<span class="go">        82,  34,  78, 172, 200,  60])</span>
 
 <span class="gp">In [29]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13332,21 +13332,21 @@ Power</label></div>
 </div>
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [30]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[30]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">1</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="gh">Out[30]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">4</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">3</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go go-Symbol">α</span><span class="go"> + </span><span class="go go-Number">2</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [31]: </span><span class="n">bases</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="na">primitive_elements</span>
 
 <span class="gp">In [32]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[32]: </span>
-<span class="go">array([130,  58,  26, 186, 162, 208,  62,  54, 150, 192, 134, 124, 100,</span>
-<span class="go">       170,  80, 136,  34, 238,  70,  72, 180, 226, 182,  18,  50, 146,</span>
-<span class="go">       164,   4, 212, 120,  84,  90,  64, 206, 116,  98,  86, 204,  40,</span>
-<span class="go">       232,  48, 142,  30,  42, 224,  16, 128,  56,  10, 194,  28, 140,</span>
-<span class="go">        74,   2, 230, 102,  12,  20,  14, 236,  82, 190,  68,  32, 200,</span>
-<span class="go">        76,  94, 158, 214, 112, 114, 218, 122,  46,  24, 104, 138, 108,</span>
-<span class="go">        38, 234, 202, 172, 156, 228, 126, 188,  36,  60,  52, 168,  96,</span>
-<span class="go">       184, 144,   6, 178, 222, 106, 160,  92,   8, 196, 174,  78, 148,</span>
-<span class="go">       166, 240, 152, 118, 216, 210])</span>
+<span class="go">array([155, 125,  31,  17,   7, 127, 167,  83, 123, 201, 197, 213, 203,</span>
+<span class="go">        91, 235,  97, 115,  79,   9, 151,  75, 195, 217, 189,  41,  81,</span>
+<span class="go">       149, 163, 169, 171,  35, 219,  67, 227, 129,  61, 177,  85,  57,</span>
+<span class="go">       137, 141,  39,  73, 199,  53,  47,  13, 225, 105, 101, 173, 139,</span>
+<span class="go">        51,  21, 237, 103,   5,  89, 147, 179, 135,  59, 109, 215,  43,</span>
+<span class="go">       193,  19, 207,  69,  87, 229, 111,  71, 241, 131,   3, 239,  45,</span>
+<span class="go">       157,  37, 185, 233,  65,  95, 113, 159,  15,  25, 183, 191, 161,</span>
+<span class="go">       117, 181,  63, 175, 153, 145, 107, 119, 205,   1, 133,  93, 223,</span>
+<span class="go">        49, 221,  23,  29, 211,  27])</span>
 
 <span class="gp">In [33]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
@@ -13354,21 +13354,21 @@ Power</label></div>
 </div>
 <div class="tabbed-block docutils">
 <div class="highlight-ipython notranslate"><div class="highlight"><pre><span></span><code><span class="gp">In [34]: </span><span class="n">x</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="nf">Random</span><span class="p">(</span><span class="n">low</span><span class="o">=</span><span class="mi">1</span><span class="p">);</span> <span class="n">x</span>
-<span class="gh">Out[34]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">136</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
+<span class="gh">Out[34]: </span><span class="go go-Label">GF</span><span class="go">(</span><span class="go go-Symbol">α</span><span class="go">^</span><span class="go go-Number">8</span><span class="go">, </span><span class="go go-Label">order</span><span class="go">=</span><span class="go go-Number">3</span><span class="go">^</span><span class="go go-Number">5</span><span class="go">)</span>
 
 <span class="gp">In [35]: </span><span class="n">bases</span> <span class="o">=</span> <span class="nc">GF</span><span class="o">.</span><span class="na">primitive_elements</span>
 
 <span class="gp">In [36]: </span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="nf">log</span><span class="p">(</span><span class="n">bases</span><span class="p">);</span> <span class="n">i</span>
 <span class="gh">Out[36]: </span>
-<span class="go">array([136,  16, 124,  68,  28,  24, 184,  90,   8,  78,  62, 126,  86,</span>
-<span class="go">       122, 214, 146, 218,  74,  36, 120,  58,  54, 142,  30, 164,  82,</span>
-<span class="go">       112, 168, 192, 200, 140, 150,  26, 182,  32,   2, 224,  98, 228,</span>
-<span class="go">        64,  80, 156,  50,  70, 212, 188,  52, 174, 178, 162, 208,  72,</span>
-<span class="go">       204,  84, 222, 170,  20, 114, 104, 232,  56, 236, 194, 134, 172,</span>
-<span class="go">        46,  76, 102,  34, 106, 190, 202,  42, 238,  40,  12, 230, 180,</span>
-<span class="go">       144, 148,  14, 206,  18, 138, 210, 152,  60, 100,   6,  38, 160,</span>
-<span class="go">       226, 240,  10, 216, 128,  96, 186, 234,  94,   4,  48, 130, 166,</span>
-<span class="go">       196, 158,  92, 116, 118, 108])</span>
+<span class="go">array([  8, 186,  50,   4, 144, 158,  82,  48, 214,  90, 146, 164,  62,</span>
+<span class="go">       178,  98,  94,  84, 104, 116,  64, 160, 174, 108,  16, 152,  76,</span>
+<span class="go">        92, 138,  54,  26, 236,  80,  30, 210, 130, 114, 184,  20, 170,</span>
+<span class="go">        18, 204, 180, 188, 118, 226,  68,  60, 238, 224,  38, 240, 232,</span>
+<span class="go">        12, 190,  70,  10, 172, 206, 120, 156,  46, 142, 168, 136, 124,</span>
+<span class="go">       202, 218,   6,   2, 234, 182, 140, 216,  14, 102, 200,  42,  96,</span>
+<span class="go">       222, 208,  72, 126,  58, 122, 112, 194,  32, 134, 100, 230, 166,</span>
+<span class="go">        56, 128,  86, 212,  36, 148, 196,  28,  34, 228,  74, 150,  24,</span>
+<span class="go">        40,  52, 162,  78, 192, 106])</span>
 
 <span class="gp">In [37]: </span><span class="k">assert</span> <span class="nn">np</span><span class="o">.</span><span class="nf">all</span><span class="p">(</span><span class="n">bases</span> <span class="o">**</span> <span class="n">i</span> <span class="o">==</span> <span class="n">x</span><span class="p">)</span>
 </code></pre></div>
