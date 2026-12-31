@@ -11,8 +11,6 @@ import functools
 import random
 from collections.abc import Iterable, Iterator, Sequence
 
-import numpy as np
-
 from .._domains import Array
 from ._fields import get_field
 from ._poly import Poly
@@ -132,8 +130,8 @@ def _random_search_fixed_terms(
         while True:
             # The x^m term is always 1 and the x^0 term is always non-zero.
             mid_degrees = random.sample(range(1, degree), terms - 2)
-            mid_coeffs = np.random.randint(1, field.order, terms - 2)
-            x0_coeff = np.random.randint(1, field.order)
+            mid_coeffs = [random.randint(1, field.order - 1) for _ in range(terms - 2)]
+            x0_coeff = random.randint(1, field.order - 1)
             degrees = (degree, *mid_degrees, 0)
             coeffs = (1, *mid_coeffs, x0_coeff)
             poly = Poly.Degrees(degrees, coeffs, field=field)
