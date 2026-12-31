@@ -29,7 +29,8 @@ class _LFSR:
     A linear-feedback shift register base object.
     """
 
-    _type = "fibonacci"
+    _forward_kernel: type[KernelFunction]
+    _backward_kernel: type[KernelFunction]
 
     def __init__(
         self,
@@ -44,15 +45,7 @@ class _LFSR:
         self._feedback_poly = feedback_poly
         self._characteristic_poly = feedback_poly.reverse()
         self._order = feedback_poly.degree
-
-        if self._type == "fibonacci":
-            # T = [-a_1, -a_2, ..., -a_n]
-            # c(x) = x^{n} + a_{1}x^{n-1} + a_{2}x^{n-2} + \dots + a_{n}
-            self._taps = -self.characteristic_poly.coeffs[1:]
-        else:
-            # T = [-a_n, -a_{n-1}, ..., -a_2, -a_1]
-            # c(x) = x^{n} + a_{1}x^{n-1} + a_{2}x^{n-2} + \dots + a_{n}
-            self._taps = -self.characteristic_poly.coeffs[1:][::-1]
+        self._taps = self._taps_from_characteristic_poly(self.characteristic_poly)
 
         if state is None:
             state = self.field.Ones(self.order)
@@ -60,26 +53,9 @@ class _LFSR:
         self._initial_state = self._verify_and_convert_state(state)
         self._state = self.initial_state.copy()
 
-    @classmethod
-    def Taps(cls, taps: FieldArray, state: ArrayLike | None = None) -> Self:
-        verify_isinstance(taps, FieldArray)
-
-        if cls._type == "fibonacci":
-            # T = [-a_1, -a_2, ..., -a_n]
-            # f(x) = 1 + a_{1}x + a_{2}x^{2} + \dots + a_{n}x^{n}
-            coeffs = -taps
-            coeffs = np.append(1, coeffs)  # Add x^0 term
-            feedback_poly = Poly(coeffs[::-1])  # Make degree descending
-        else:
-            # T = [-a_n, -a_{n-1}, ..., -a_2, -a_1]
-            # c(x) = x^{n} + a_{1}x^{n-1} + a_{2}x^{n-2} + \dots + a_{n}
-            # f(x) = 1 + a_{1}x + a_{2}x^{2} + \dots + a_{n}x^{n}
-            coeffs = -taps
-            coeffs = np.append(1, coeffs)  # Add x^n term
-            characteristic_poly = Poly(coeffs)
-            feedback_poly = characteristic_poly.reverse()
-
-        return cls(feedback_poly, state=state)
+    @staticmethod
+    def _taps_from_characteristic_poly(characteristic_poly: Poly) -> FieldArray:
+        raise NotImplementedError
 
     def _verify_and_convert_state(self, state: ArrayLike):
         verify_isinstance(state, (tuple, list, np.ndarray, FieldArray))
@@ -102,47 +78,18 @@ class _LFSR:
         verify_isinstance(steps, int)
 
         if steps == 0:
-            y = self.field([])
-        elif steps > 0:
-            y = self._step_forward(steps)
-        else:
-            y = self._step_backward(abs(steps))
+            return self.field([])
 
-        return y
-
-    def _step_forward(self, steps):
-        assert steps > 0
-
-        if self._type == "fibonacci":
-            y, state = FibonacciLFSRStepForward(self.field)(self.taps, self.state, steps)
-        else:
-            y, state = GaloisLFSRStepForward(self.field)(self.taps, self.state, steps)
-
-        self._state[:] = state[:]
-        if y.size == 1:
-            y = y[0]
-
-        return y
-
-    def _step_backward(self, steps):
-        assert steps > 0
-
-        if self.characteristic_poly.coeffs[-1] == 0:
+        if steps < 0 and self.characteristic_poly.coeffs[-1] == 0:
             raise ValueError(
                 "Can only step the shift register backwards if the a_n tap is non-zero, "
                 f"not c(x) = {self.characteristic_poly}."
             )
 
-        if self._type == "fibonacci":
-            y, state = FibonacciLFSRStepBackward(self.field)(self.taps, self.state, steps)
-        else:
-            y, state = GaloisLFSRStepBackward(self.field)(self.taps, self.state, steps)
-
+        kernel = self._forward_kernel if steps > 0 else self._backward_kernel
+        y, state = kernel(self.field)(self.taps, self.state, abs(steps))
         self._state[:] = state[:]
-        if y.size == 1:
-            y = y[0]
-
-        return y
+        return y[0] if y.size == 1 else y
 
     @property
     def field(self) -> Type[FieldArray]:
@@ -176,6 +123,136 @@ class _LFSR:
 ###############################################################################
 # Fibonacci LFSR
 ###############################################################################
+
+
+class FibonacciLFSRStepForward(KernelFunction):
+    """
+    Steps the Fibonacci LFSR `steps` forward.
+
+    .. code-block:: text
+        :caption: Fibonacci LFSR Configuration
+
+           y[t]
+            +--------------+<-------------+<-------------+<-------------+
+            |              ^              ^              ^              |
+            |              | -a_1         | -a_2         | -a_{n-1}     | -a_n
+            |              | T[0]         | T[1]         | T[n-2]       | T[n-1]
+            |  +--------+  |  +--------+  |              |  +--------+  |
+            +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t-n]
+               +--------+     +--------+                    +--------+
+                 y[t-1]         y[t-2]                        y[t-n]
+
+    Arguments:
+        taps: The set of taps T = [-a_1, -a_2, ..., -a_{n-1}, -a_n].
+        state: The state vector [S_0, S_1, ..., S_{n-2}, S_{n-1}]. State will be modified in-place.
+        steps: The number of output symbols to produce.
+
+    Returns:
+        The output sequence of size `steps`.
+    """
+
+    def __call__(self, taps, state, steps):
+        mode = self.domain.ufunc_mode
+        if mode != "python-calculate":
+            state_ = state.astype(np.int64)  # NOTE: This will be modified
+            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
+            y = y.astype(state.dtype)
+        else:
+            state_ = state.view(np.ndarray)  # NOTE: This will be modified
+            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
+        y = self.domain._view(y)
+
+        return y, state_
+
+    _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
+
+    def _make_implementation(self, mode):
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+
+        def implementation(taps, state, steps):
+            n = taps.size
+            y = np.zeros(steps, dtype=state.dtype)  # The output array
+
+            for i in range(steps):
+                f = 0  # The feedback value
+                for j in range(n):
+                    f = ADD(f, MULTIPLY(state[j], taps[j]))
+
+                y[i] = state[-1]  # Output is popped off the shift register
+                state[1:] = state[0:-1]  # Shift state rightward
+                state[0] = f  # Insert feedback value at leftmost position
+
+            return y
+
+        return implementation
+
+
+class FibonacciLFSRStepBackward(KernelFunction):
+    """
+    Steps the Fibonacci LFSR `steps` backward.
+
+    .. code-block:: text
+        :caption: Fibonacci LFSR Configuration
+
+           y[t]
+            +--------------+<-------------+<-------------+<-------------+
+            |              ^              ^              ^              |
+            |              | -a_1         | -a_2         | -a_{n-1}     | -a_n
+            |              | T[0]         | T[1]         | T[n-2]       | T[n-1]
+            |  +--------+  |  +--------+  |              |  +--------+  |
+            +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t-n]
+               +--------+     +--------+                    +--------+
+                 y[t-1]         y[t-2]                        y[t-n]
+
+    Arguments:
+        taps: The set of taps T = [-a_1, -a_2, ..., -a_{n-1}, -a_n].
+        state: The state vector [S_0, S_1, ..., S_{n-2}, S_{n-1}]. State will be modified in-place.
+        steps: The number of output symbols to produce.
+
+    Returns:
+        The output sequence of size `steps`.
+    """
+
+    def __call__(self, taps, state, steps):
+        mode = self.domain.ufunc_mode
+        if mode != "python-calculate":
+            state_ = state.astype(np.int64)  # NOTE: This will be modified
+            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
+            y = y.astype(state.dtype)
+        else:
+            state_ = state.view(np.ndarray)  # NOTE: This will be modified
+            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
+        y = self.domain._view(y)
+
+        return y, state_
+
+    _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
+
+    def _make_implementation(self, mode):
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
+
+        def implementation(taps, state, steps):
+            n = taps.size
+            y = np.zeros(steps, dtype=state.dtype)  # The output array
+
+            for i in range(steps):
+                f = state[0]  # The feedback value
+                state[0:-1] = state[1:]  # Shift state leftward
+
+                s = f  # The unknown previous state value
+                for j in range(n - 1):
+                    s = SUBTRACT(s, MULTIPLY(state[j], taps[j]))
+                s = MULTIPLY(s, RECIPROCAL(taps[n - 1]))
+
+                y[i] = s  # The previous output was the last value in the shift register
+                state[-1] = s  # Assign recovered state to the leftmost position
+
+            return y
+
+        return implementation
 
 
 @export
@@ -305,7 +382,12 @@ class FLFSR(_LFSR):
         linear-sequences
     """
 
-    _type = "fibonacci"
+    _forward_kernel = FibonacciLFSRStepForward
+    _backward_kernel = FibonacciLFSRStepBackward
+
+    @staticmethod
+    def _taps_from_characteristic_poly(characteristic_poly: Poly) -> FieldArray:
+        return -characteristic_poly.coeffs[1:]
 
     def __init__(
         self,
@@ -350,7 +432,9 @@ class FLFSR(_LFSR):
                 lfsr = galois.FLFSR.Taps(taps)
                 print(lfsr)
         """
-        return super().Taps(taps, state=state)
+        verify_isinstance(taps, FieldArray)
+        feedback_poly = Poly(np.append(1, -taps)[::-1])
+        return cls(feedback_poly, state=state)
 
     def __repr__(self) -> str:
         """
@@ -708,25 +792,29 @@ class FLFSR(_LFSR):
         return super().state
 
 
-class FibonacciLFSRStepForward(KernelFunction):
+###############################################################################
+# Galois LFSR
+###############################################################################
+
+
+class GaloisLFSRStepForward(KernelFunction):
     """
-    Steps the Fibonacci LFSR `steps` forward.
+    Steps the Galois LFSR `steps` forward.
 
     .. code-block:: text
-        :caption: Fibonacci LFSR Configuration
+        :caption: Galois LFSR Configuration
 
-           y[t]
-            +--------------+<-------------+<-------------+<-------------+
-            |              ^              ^              ^              |
-            |              | -a_1         | -a_2         | -a_{n-1}     | -a_n
-            |              | T[0]         | T[1]         | T[n-2]       | T[n-1]
-            |  +--------+  |  +--------+  |              |  +--------+  |
-            +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t-n]
-               +--------+     +--------+                    +--------+
-                 y[t-1]         y[t-2]                        y[t-n]
+        +--------------+<-------------+<-------------+<-------------+
+        |              |              |              |              |
+        | -a_n         | -a_{n-1}     | -a_{n-2}     | -a_1         |
+        | T[0]         | T[1]         | T[2]         | T[n-1]       |
+        |  +--------+  v  +--------+  v              v  +--------+  |
+        +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t]
+           +--------+     +--------+                    +--------+
+                                                          y[t+1]
 
     Arguments:
-        taps: The set of taps T = [-a_1, -a_2, ..., -a_{n-1}, -a_n].
+        taps: The set of taps T = [-a_n, -a_{n-1}, ..., -a_2, -a_1].
         state: The state vector [S_0, S_1, ..., S_{n-2}, S_{n-1}]. State will be modified in-place.
         steps: The number of output symbols to produce.
 
@@ -758,38 +846,40 @@ class FibonacciLFSRStepForward(KernelFunction):
             y = np.zeros(steps, dtype=state.dtype)  # The output array
 
             for i in range(steps):
-                f = 0  # The feedback value
-                for j in range(n):
-                    f = ADD(f, MULTIPLY(state[j], taps[j]))
+                f = state[n - 1]  # The feedback value
+                y[i] = f  # The output
 
-                y[i] = state[-1]  # Output is popped off the shift register
-                state[1:] = state[0:-1]  # Shift state rightward
-                state[0] = f  # Insert feedback value at leftmost position
+                if f == 0:
+                    state[1:] = state[0:-1]
+                    state[0] = 0
+                else:
+                    for j in range(n - 1, 0, -1):
+                        state[j] = ADD(state[j - 1], MULTIPLY(f, taps[j]))
+                    state[0] = MULTIPLY(f, taps[0])
 
             return y
 
         return implementation
 
 
-class FibonacciLFSRStepBackward(KernelFunction):
+class GaloisLFSRStepBackward(KernelFunction):
     """
-    Steps the Fibonacci LFSR `steps` backward.
+    Steps the Galois LFSR `steps` backward.
 
     .. code-block:: text
-        :caption: Fibonacci LFSR Configuration
+        :caption: Galois LFSR Configuration
 
-           y[t]
-            +--------------+<-------------+<-------------+<-------------+
-            |              ^              ^              ^              |
-            |              | -a_1         | -a_2         | -a_{n-1}     | -a_n
-            |              | T[0]         | T[1]         | T[n-2]       | T[n-1]
-            |  +--------+  |  +--------+  |              |  +--------+  |
-            +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t-n]
-               +--------+     +--------+                    +--------+
-                 y[t-1]         y[t-2]                        y[t-n]
+        +--------------+<-------------+<-------------+<-------------+
+        |              |              |              |              |
+        | -a_n         | -a_{n-1}     | -a_{n-2}     | -a_1         |
+        | T[0]         | T[1]         | T[2]         | T[n-1]       |
+        |  +--------+  v  +--------+  v              v  +--------+  |
+        +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t]
+           +--------+     +--------+                    +--------+
+                                                          y[t+1]
 
     Arguments:
-        taps: The set of taps T = [-a_1, -a_2, ..., -a_{n-1}, -a_n].
+        taps: The set of taps T = [-a_n, -a_{n-1}, ..., -a_2, -a_1].
         state: The state vector [S_0, S_1, ..., S_{n-2}, S_{n-1}]. State will be modified in-place.
         steps: The number of output symbols to produce.
 
@@ -822,25 +912,17 @@ class FibonacciLFSRStepBackward(KernelFunction):
             y = np.zeros(steps, dtype=state.dtype)  # The output array
 
             for i in range(steps):
-                f = state[0]  # The feedback value
-                state[0:-1] = state[1:]  # Shift state leftward
+                f = MULTIPLY(state[0], RECIPROCAL(taps[0]))  # The feedback value
 
-                s = f  # The unknown previous state value
-                for j in range(n - 1):
-                    s = SUBTRACT(s, MULTIPLY(state[j], taps[j]))
-                s = MULTIPLY(s, RECIPROCAL(taps[n - 1]))
+                for j in range(0, n - 1):
+                    state[j] = SUBTRACT(state[j + 1], MULTIPLY(f, taps[j + 1]))
 
-                y[i] = s  # The previous output was the last value in the shift register
-                state[-1] = s  # Assign recovered state to the leftmost position
+                state[n - 1] = f
+                y[i] = f  # The output
 
             return y
 
         return implementation
-
-
-###############################################################################
-# Galois LFSR
-###############################################################################
 
 
 @export
@@ -970,7 +1052,12 @@ class GLFSR(_LFSR):
         linear-sequences
     """
 
-    _type = "galois"
+    _forward_kernel = GaloisLFSRStepForward
+    _backward_kernel = GaloisLFSRStepBackward
+
+    @staticmethod
+    def _taps_from_characteristic_poly(characteristic_poly: Poly) -> FieldArray:
+        return -characteristic_poly.coeffs[1:][::-1]
 
     def __init__(
         self,
@@ -1015,7 +1102,9 @@ class GLFSR(_LFSR):
                 lfsr = galois.GLFSR.Taps(taps)
                 print(lfsr)
         """
-        return super().Taps(taps, state=state)
+        verify_isinstance(taps, FieldArray)
+        feedback_poly = Poly(np.append(1, -taps)).reverse()
+        return cls(feedback_poly, state=state)
 
     def __repr__(self) -> str:
         """
@@ -1337,134 +1426,6 @@ class GLFSR(_LFSR):
             62
         """
         return super().state
-
-
-class GaloisLFSRStepForward(KernelFunction):
-    """
-    Steps the Galois LFSR `steps` forward.
-
-    .. code-block:: text
-        :caption: Galois LFSR Configuration
-
-        +--------------+<-------------+<-------------+<-------------+
-        |              |              |              |              |
-        | -a_n         | -a_{n-1}     | -a_{n-2}     | -a_1         |
-        | T[0]         | T[1]         | T[2]         | T[n-1]       |
-        |  +--------+  v  +--------+  v              v  +--------+  |
-        +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t]
-           +--------+     +--------+                    +--------+
-                                                          y[t+1]
-
-    Arguments:
-        taps: The set of taps T = [-a_n, -a_{n-1}, ..., -a_2, -a_1].
-        state: The state vector [S_0, S_1, ..., S_{n-2}, S_{n-1}]. State will be modified in-place.
-        steps: The number of output symbols to produce.
-
-    Returns:
-        The output sequence of size `steps`.
-    """
-
-    def __call__(self, taps, state, steps):
-        mode = self.domain.ufunc_mode
-        if mode != "python-calculate":
-            state_ = state.astype(np.int64)  # NOTE: This will be modified
-            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
-            y = y.astype(state.dtype)
-        else:
-            state_ = state.view(np.ndarray)  # NOTE: This will be modified
-            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.domain._view(y)
-
-        return y, state_
-
-    _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
-
-    def _make_implementation(self, mode):
-        ADD = self.domain._add.kernel.call_only(mode)
-        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
-
-        def implementation(taps, state, steps):
-            n = taps.size
-            y = np.zeros(steps, dtype=state.dtype)  # The output array
-
-            for i in range(steps):
-                f = state[n - 1]  # The feedback value
-                y[i] = f  # The output
-
-                if f == 0:
-                    state[1:] = state[0:-1]
-                    state[0] = 0
-                else:
-                    for j in range(n - 1, 0, -1):
-                        state[j] = ADD(state[j - 1], MULTIPLY(f, taps[j]))
-                    state[0] = MULTIPLY(f, taps[0])
-
-            return y
-
-        return implementation
-
-
-class GaloisLFSRStepBackward(KernelFunction):
-    """
-    Steps the Galois LFSR `steps` backward.
-
-    .. code-block:: text
-        :caption: Galois LFSR Configuration
-
-        +--------------+<-------------+<-------------+<-------------+
-        |              |              |              |              |
-        | -a_n         | -a_{n-1}     | -a_{n-2}     | -a_1         |
-        | T[0]         | T[1]         | T[2]         | T[n-1]       |
-        |  +--------+  v  +--------+  v              v  +--------+  |
-        +->|  S[0]  |--+->|  S[1]  |--+---  ...   ---+->| S[n-1] |--+--> y[t]
-           +--------+     +--------+                    +--------+
-                                                          y[t+1]
-
-    Arguments:
-        taps: The set of taps T = [-a_n, -a_{n-1}, ..., -a_2, -a_1].
-        state: The state vector [S_0, S_1, ..., S_{n-2}, S_{n-1}]. State will be modified in-place.
-        steps: The number of output symbols to produce.
-
-    Returns:
-        The output sequence of size `steps`.
-    """
-
-    def __call__(self, taps, state, steps):
-        mode = self.domain.ufunc_mode
-        if mode != "python-calculate":
-            state_ = state.astype(np.int64)  # NOTE: This will be modified
-            y = self.resolve(mode)(taps.astype(np.int64), state_, steps)
-            y = y.astype(state.dtype)
-        else:
-            state_ = state.view(np.ndarray)  # NOTE: This will be modified
-            y = self.resolve(mode)(taps.view(np.ndarray), state_, steps)
-        y = self.domain._view(y)
-
-        return y, state_
-
-    _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
-
-    def _make_implementation(self, mode):
-        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
-        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
-
-        def implementation(taps, state, steps):
-            n = taps.size
-            y = np.zeros(steps, dtype=state.dtype)  # The output array
-
-            for i in range(steps):
-                f = MULTIPLY(state[0], RECIPROCAL(taps[0]))  # The feedback value
-
-                for j in range(0, n - 1):
-                    state[j] = SUBTRACT(state[j + 1], MULTIPLY(f, taps[j + 1]))
-
-                state[n - 1] = f
-                y[i] = f  # The output
-
-            return y
-
-        return implementation
 
 
 ###############################################################################
