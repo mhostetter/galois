@@ -4,6 +4,7 @@ Shared matrix products using domain arithmetic or explicitly configured modular 
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import numba
@@ -16,7 +17,9 @@ from ._function import Function, KernelFunction
 from ._meta import ArrayMeta
 
 if TYPE_CHECKING:
+    from ..typing import DTypeLike
     from ._array import Array
+    from ._dispatch import ExecutionMode
 
 
 def _check_square(A: Array) -> int:
@@ -25,7 +28,14 @@ def _check_square(A: Array) -> int:
     return A.shape[-1]
 
 
-def _write_product(result: Array, out, *, strict=False, core_dims=0, casting="same_kind") -> Array:
+def _write_product(
+    result: Array,
+    out: np.ndarray | tuple[np.ndarray | None] | None,
+    *,
+    strict: bool = False,
+    core_dims: int = 0,
+    casting: str = "same_kind",
+) -> np.ndarray:
     """
     Write the result only after all input reads are complete.
     """
@@ -49,7 +59,7 @@ class _Product(Function):
     Use domain arithmetic unless the domain explicitly selects integer reduction.
     """
 
-    def __init__(self, domain: type[Array], *, modulus: int | None = None):
+    def __init__(self, domain: type[Array], *, modulus: int | None = None) -> None:
         super().__init__(domain)
         self.modulus = modulus
 
@@ -62,7 +72,7 @@ class Dot(_Product):
         - https://numpy.org/doc/stable/reference/generated/numpy.dot.html
     """
 
-    def __call__(self, a: Array, b: Array, out=None) -> Array:
+    def __call__(self, a: Array, b: Array, out: np.ndarray | None = None) -> np.ndarray:
         verify_isinstance(a, self.domain)
         verify_isinstance(b, self.domain)
 
@@ -139,7 +149,7 @@ class Outer(_Product):
         - https://numpy.org/doc/stable/reference/generated/numpy.outer.html#numpy.outer
     """
 
-    def __call__(self, a: Array, b: Array, out=None) -> Array:
+    def __call__(self, a: Array, b: Array, out: np.ndarray | None = None) -> np.ndarray:
         verify_isinstance(a, self.domain)
         verify_isinstance(b, self.domain)
 
@@ -184,7 +194,7 @@ class MatrixProduct(KernelFunction):
         - https://numpy.org/doc/stable/reference/generated/numpy.matmul.html#numpy.matmul
     """
 
-    def __init__(self, domain: type[Array], *, modulus: int | None = None):
+    def __init__(self, domain: type[Array], *, modulus: int | None = None) -> None:
         super().__init__(domain)
         self.modulus = modulus
 
@@ -193,7 +203,14 @@ class MatrixProduct(KernelFunction):
             return _modular_linalg.result_dtype(a, b)
         return a.dtype
 
-    def __call__(self, A: Array, B: Array, out=None, dtype=None, casting="same_kind") -> Array:
+    def __call__(
+        self,
+        A: Array,
+        B: Array,
+        out: np.ndarray | tuple[np.ndarray | None] | None = None,
+        dtype: DTypeLike | None = None,
+        casting: str = "same_kind",
+    ) -> np.ndarray:
         verify_isinstance(A, self.domain)
         verify_isinstance(B, self.domain)
         if not (A.ndim >= 1 and B.ndim >= 1):
@@ -284,7 +301,7 @@ class MatrixProduct(KernelFunction):
     _SIGNATURE = numba.types.FunctionType(int64[:, :, :](int64[:, :, :], int64[:, :, :]))
     _PARALLEL = True
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ADD = self.domain._add.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 

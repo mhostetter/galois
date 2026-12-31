@@ -5,9 +5,15 @@ Field arithmetic configuration selects the logarithm kernel and square root algo
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from .._domains._ufunc import ScalarUFunc, UFunc
+
+if TYPE_CHECKING:
+    from ._array import FieldArray
 
 
 class Divmod(UFunc):
@@ -17,7 +23,7 @@ class Divmod(UFunc):
 
     _MASKED_FALLBACK = False
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_operands_in_same_domain(ufunc, inputs, meta)
         outputs = kwargs.pop("out", (None, None))
         quotient, remainder = outputs
@@ -44,13 +50,13 @@ class Remainder(UFunc):
 
     _MASKED_FALLBACK = False
 
-    def zeros(self, shape, dtype, out, where):
+    def zeros(self, shape: tuple[int, ...], dtype: np.dtype, out: np.ndarray | None, where) -> np.ndarray:
         if out is None:
             return self.domain.Zeros(shape, dtype=dtype)
         np.copyto(out.view(np.ndarray), 0, where=where, casting="unsafe")
         return out
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_operands_in_same_domain(ufunc, inputs, meta)
         if method in ("__call__", "outer"):
             where = kwargs.get("where", True)
@@ -78,7 +84,7 @@ class Log(ScalarUFunc):
         # The multiplicative group has order q - 1, so exponents range from 0 to q - 2.
         return self.domain.order - 2
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_method_only_call(ufunc, method)
         inputs = list(inputs) + [int(self.domain.primitive_element)]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
@@ -99,17 +105,17 @@ class Sqrt(UFunc):
 
     _MASKED_FALLBACK = False
 
-    def _result_dtype(self, inputs, kwargs, meta):
+    def _result_dtype(self, inputs: tuple | list, kwargs: dict, meta: dict) -> np.dtype:
         # Odd fields with q = 1 mod 4 collect roots in a default-dtype field.Zeros array.
         if self.domain.order % 4 == 1:
             return np.dtype(self.domain.dtypes[0])
         return meta["dtype"]
 
-    def __init__(self, field, *, implementation):
+    def __init__(self, field: type[FieldArray], *, implementation: Callable) -> None:
         super().__init__(field)
         self.implementation = implementation
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_method_only_call(ufunc, method)
         a = inputs[0]
         if "where" in kwargs:

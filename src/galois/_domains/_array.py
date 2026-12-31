@@ -10,6 +10,7 @@ import random
 from collections.abc import Callable, Generator
 from contextlib import AbstractContextManager
 from contextvars import ContextVar
+from typing import TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
@@ -21,6 +22,9 @@ from . import _operations
 from ._dispatch import synchronized_build
 from ._meta import ArrayMeta
 from ._ufunc import UFunc
+
+if TYPE_CHECKING:
+    from ._dispatch import ExecutionMode
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
@@ -50,7 +54,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     _ufuncs: dict[np.ufunc, UFunc]
     _functions: dict[Callable, Callable]
 
-    def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
+    def __array_ufunc__(self, ufunc: np.ufunc, method: str, *inputs, **kwargs):
         """
         Dispatch registered domain ufuncs and delegate native operations to NumPy.
         """
@@ -121,7 +125,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
         return self._native_ufunc(ufunc, method, inputs, kwargs)
 
-    def _native_ufunc(self, ufunc, method, inputs, kwargs):
+    def _native_ufunc(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict):
         """
         Delegate to NumPy on ndarray views and validate writes that could leave the domain.
         """
@@ -167,7 +171,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
         return output
 
-    def __array_function__(self, func, types, args, kwargs):
+    def __array_function__(self, func: Callable, types: tuple[type, ...], args: tuple, kwargs: dict):
         """
         Dispatch registered domain functions and delegate native operations to NumPy.
         """
@@ -210,7 +214,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
         return output
 
-    def dot(self, b, out=None):
+    def dot(self, b: Array, out: np.ndarray | None = None) -> np.ndarray:
         """
         Compute the dot product over this domain, equivalent to np.dot(self, b, out=out).
         """
@@ -263,7 +267,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         return cls._view(array)
 
     @classmethod
-    def _get_dtype(cls, dtype: DTypeLike) -> np.dtype:
+    def _get_dtype(cls, dtype: DTypeLike | None) -> np.dtype | type[np.generic]:
         if dtype is None:
             return cls._dtypes[0]
 
@@ -297,14 +301,14 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     @classmethod
     @abc.abstractmethod
-    def _verify_scalar_value(cls, scalar: int):
+    def _verify_scalar_value(cls, scalar: int) -> None:
         """
         Verify the single integer element is within the valid range [0, order).
         """
 
     @classmethod
     @abc.abstractmethod
-    def _verify_array_values(cls, array: np.ndarray):
+    def _verify_array_values(cls, array: np.ndarray) -> None:
         """
         Verify all the elements of the integer array are within the valid range [0, order).
         """
@@ -548,7 +552,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         cls._ufunc_mode = mode
 
     @classmethod
-    def _prepare_ufunc_mode(cls, mode):
+    def _prepare_ufunc_mode(cls, mode: ExecutionMode) -> None:
         """
         Prepare domain-specific resources under the build lock before publishing the mode.
         """
@@ -738,6 +742,6 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     #     return super().__rrshift__(other)
 
 
-def _has_foreign_ufunc(value):
+def _has_foreign_ufunc(value: object) -> bool:
     override = getattr(type(value), "__array_ufunc__", None)
     return override is not None and override is not np.ndarray.__array_ufunc__ and not isinstance(value, Array)

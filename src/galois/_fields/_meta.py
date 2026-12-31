@@ -4,6 +4,7 @@ A module that defines the metaclass for the abstract base class FieldArray.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -29,9 +30,9 @@ class FieldArrayMeta(ArrayMeta):
     A metaclass that provides documented class properties for `FieldArray` subclasses.
     """
 
-    _calculation_caches = {}
+    _calculation_caches: dict[tuple[int, int, int], dict[Hashable, Callable]] = {}
 
-    def __init__(cls, name, bases, namespace, **kwargs):
+    def __init__(cls, name: str, bases: tuple[type, ...], namespace: dict[str, object], **kwargs) -> None:
         super().__init__(name, bases, namespace, **kwargs)
         cls._degree: int = kwargs.get("degree", 1)
         cls._irreducible_poly_int: int = kwargs.get("irreducible_poly_int", 0)
@@ -49,7 +50,7 @@ class FieldArrayMeta(ArrayMeta):
         cls._irreducible_poly = Poly(cls._irreducible_poly_int, field=cls._prime_subfield)
         _set_field_names(cls)
 
-    def __hash__(cls):
+    def __hash__(cls) -> int:
         t = (cls.characteristic, cls.degree, cls._irreducible_poly_int, int(cls._primitive_element))
         return hash(t)
 

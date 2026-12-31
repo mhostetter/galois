@@ -5,6 +5,7 @@ Linear algebra over GF(2) with 64 elements packed into each word.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import numba
@@ -16,6 +17,7 @@ from .._domains._linalg import _check_square
 from .._helper import verify_isinstance
 
 if TYPE_CHECKING:
+    from .._domains._dispatch import ExecutionMode
     from ._array import FieldArray
 
 # np.packbits() stores the first element in the most significant bit of each byte. The position of each byte within a
@@ -52,7 +54,7 @@ class GF2Inverse(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(numba.boolean(uint64[:, :, ::1]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         BIT_INDEX_MASK = _BIT_INDEX_MASK
 
         def implementation(AI):

@@ -6,10 +6,12 @@ GF(2) has a separate packed implementation of matrix inversion in _gf2_linalg.
 from __future__ import annotations
 
 import operator
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
+import numpy.typing as npt
 from numba import int64
 
 from .._domains._function import Function, KernelFunction
@@ -17,6 +19,7 @@ from .._domains._linalg import _check_square
 from .._helper import verify_isinstance
 
 if TYPE_CHECKING:
+    from .._domains._dispatch import ExecutionMode
     from ._array import FieldArray
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
@@ -61,7 +64,7 @@ class RowReduce(KernelFunction):
     _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64, int64[::1], numba.boolean))
     _PARALLEL = True
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
         RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
@@ -106,7 +109,7 @@ class LUFactor(KernelFunction):
     Store L below the diagonal of U and track the row permutation by index.
     """
 
-    def __call__(self, A: FieldArray, pivot: bool):
+    def __call__(self, A: FieldArray, pivot: bool) -> tuple[FieldArray, npt.NDArray[np.int64], npt.NDArray[np.int64]]:
         verify_isinstance(A, self.domain)
         if A.ndim < 2:
             raise ValueError(f"Expected a matrix or stack of matrices, got {A.shape}.")
@@ -122,7 +125,7 @@ class LUFactor(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64[:, ::1], int64[::1], numba.boolean))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
         RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)

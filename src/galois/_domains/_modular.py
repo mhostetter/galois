@@ -4,11 +4,21 @@ is the modulus n. This representation works for prime fields and integer residue
 rings. Extension field elements require different arithmetic.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from ._kernel import _cacheable
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from ._array import Array
+    from ._dispatch import ExecutionMode
 
 
 @_cacheable
-def add(domain, mode):
+def add(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for addition modulo n.
     """
@@ -24,7 +34,7 @@ def add(domain, mode):
 
 
 @_cacheable
-def negative(domain, mode):
+def negative(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for additive inverse modulo n.
     """
@@ -41,7 +51,7 @@ def negative(domain, mode):
 
 
 @_cacheable
-def subtract(domain, mode):
+def subtract(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for subtraction modulo n.
     """
@@ -59,7 +69,7 @@ def subtract(domain, mode):
 
 
 @_cacheable
-def multiply(domain, mode):
+def multiply(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for multiplication modulo n.
     """
@@ -74,7 +84,7 @@ def multiply(domain, mode):
 
 
 @_cacheable
-def reciprocal(domain, mode):
+def reciprocal(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for the multiplicative inverse modulo n.
     """

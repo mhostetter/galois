@@ -4,6 +4,10 @@ They bind constants and dependencies once for Python or JIT calculation.
 Coefficient-vector arithmetic and square roots operate directly on arrays.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numba
 import numpy as np
 
@@ -11,12 +15,18 @@ from .._domains import Array
 from .._domains._kernel import ScalarKernel, _cacheable
 from .._prime import factors
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .._domains._dispatch import ExecutionMode
+    from ._array import FieldArray
+
 ###############################################################################
 # Helper JIT functions
 ###############################################################################
 
 
-def _make_int_to_vector(DTYPE):
+def _make_int_to_vector(DTYPE: type[np.generic]) -> Callable:
     def int_to_vector(a: int, characteristic: int, degree: int) -> np.ndarray:
         """
         Converts the integer representation to vector/polynomial representation.
@@ -53,7 +63,7 @@ vector_to_int_python = vector_to_int
 vector_to_int = numba.njit(cache=True)(vector_to_int)
 
 
-def _make_egcd(DTYPE):
+def _make_egcd(DTYPE: type[np.generic]) -> Callable:
     def egcd(a: int, b: int) -> np.ndarray:  # pragma: no cover
         """
         Computes the Extended Euclidean Algorithm. Returns (d, s, t).
@@ -86,7 +96,7 @@ egcd_python = _make_egcd(np.object_)
 egcd = numba.njit(cache=True)(_make_egcd(np.int64))
 
 
-def _make_crt(EGCD):
+def _make_crt(EGCD: Callable) -> Callable:
     def crt(remainders: np.ndarray, moduli: np.ndarray) -> int:  # pragma: no cover
         """
         Computes the simultaneous solution to the system of congruences xi == ai (mod mi).
@@ -129,7 +139,9 @@ crt = numba.njit(cache=True)(_make_crt(egcd))
 ###############################################################################
 
 
-def vector_arithmetic(field, ufunc, inputs, kwargs, dtype):
+def vector_arithmetic(
+    field: type[FieldArray], ufunc: np.ufunc, inputs: tuple, kwargs: dict, dtype: np.dtype
+) -> FieldArray:
     """
     Apply an additive operation to coefficient vectors over the prime subfield.
     """
@@ -137,7 +149,7 @@ def vector_arithmetic(field, ufunc, inputs, kwargs, dtype):
     return field.Vector(ufunc(*vectors, **kwargs), dtype=dtype)
 
 
-def add_vector(field, mode):
+def add_vector(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for addition for extensions.
     """
@@ -158,7 +170,7 @@ def add_vector(field, mode):
     return calculate
 
 
-def negative_vector(field, mode):
+def negative_vector(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for additive inverse for extensions.
     """
@@ -178,7 +190,7 @@ def negative_vector(field, mode):
     return calculate
 
 
-def subtract_vector(field, mode):
+def subtract_vector(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for subtraction for extensions.
     """
@@ -200,7 +212,7 @@ def subtract_vector(field, mode):
 
 
 @_cacheable
-def multiply_binary(field, mode):
+def multiply_binary(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for multiplication modulo 2.
 
@@ -237,7 +249,7 @@ def multiply_binary(field, mode):
     return calculate
 
 
-def multiply_vector(field, mode):
+def multiply_vector(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for multiplication for extensions.
     """
@@ -281,7 +293,7 @@ def multiply_vector(field, mode):
     return calculate
 
 
-def reciprocal_itoh_tsujii(field, mode):
+def reciprocal_itoh_tsujii(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for the multiplicative inverse using the Itoh-Tsujii inversion algorithm.
 
@@ -324,7 +336,7 @@ def reciprocal_itoh_tsujii(field, mode):
     return calculate
 
 
-def log_brute_force(field, mode):
+def log_brute_force(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for logarithm calculation using a brute-force search.
     """
@@ -353,7 +365,7 @@ def log_brute_force(field, mode):
     return calculate
 
 
-def log_pollard_rho(field, mode):
+def log_pollard_rho(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for logarithm calculation using the Pollard ρ algorithm.
     """
@@ -426,7 +438,7 @@ def log_pollard_rho(field, mode):
     return calculate
 
 
-def log_pohlig_hellman(field, mode):
+def log_pohlig_hellman(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for logarithm calculation using the Pohlig-Hellman algorithm.
     """
@@ -480,14 +492,14 @@ def log_pohlig_hellman(field, mode):
     return calculate
 
 
-def sqrt_binary(field, a: Array) -> Array:
+def sqrt_binary(field: type[FieldArray], a: Array) -> Array:
     """
     Fact 3.42 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
     """
     return a ** (field.characteristic ** (field.degree - 1))
 
 
-def sqrt(field, a: Array) -> Array:
+def sqrt(field: type[FieldArray], a: Array) -> Array:
     """
     Algorithm 3.34 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
     Algorithm 3.36 from https://cacr.uwaterloo.ca/hac/about/chap3.pdf.
@@ -546,7 +558,7 @@ def sqrt(field, a: Array) -> Array:
 
 
 @_cacheable
-def reciprocal_gf2(field, mode):
+def reciprocal_gf2(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for the multiplicative inverse in GF(2).
     """
@@ -560,7 +572,7 @@ def reciprocal_gf2(field, mode):
 
 
 @_cacheable
-def divide_gf2(field, mode):
+def divide_gf2(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for division in GF(2).
     """
@@ -574,7 +586,7 @@ def divide_gf2(field, mode):
 
 
 @_cacheable
-def power_gf2(field, mode):
+def power_gf2(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for exponentiation in GF(2).
     """
@@ -590,7 +602,7 @@ def power_gf2(field, mode):
 
 
 @_cacheable
-def log_gf2(field, mode):
+def log_gf2(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for the logarithm in GF(2).
     """
@@ -605,7 +617,7 @@ def log_gf2(field, mode):
     return calculate
 
 
-def sqrt_gf2(field, a: Array) -> Array:
+def sqrt_gf2(field: type[FieldArray], a: Array) -> Array:
     """
     Every element of GF(2) is its own square root.
     """

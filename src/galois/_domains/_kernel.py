@@ -4,8 +4,9 @@ Lazy scalar arithmetic for NumPy operations and numerical functions.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
@@ -13,8 +14,11 @@ from typing_extensions import Literal
 
 from ._dispatch import ExecutionMode, KernelDispatcher
 
+if TYPE_CHECKING:
+    from ._array import Array
 
-def _cacheable(factory):
+
+def _cacheable(factory: Callable) -> Callable:
     """
     Mark self-contained scalar factories without wrapping them. Numba hashes
     closure values but cannot track all transitive dependencies.
@@ -35,14 +39,14 @@ class _Specialization:
     mode: ExecutionMode
     _hash: int = field(init=False, repr=False)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # Avoid constructing and hashing a new tuple on every warm resolution.
         object.__setattr__(self, "_hash", hash((id(self.factory), self.arity, self.mode)))
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return self._hash
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, _Specialization)
             and self.factory is other.factory
@@ -51,7 +55,7 @@ class _Specialization:
         )
 
     @property
-    def signature(self):
+    def signature(self) -> str:
         return "int64(int64)" if self.arity == 1 else "int64(int64, int64)"
 
 
@@ -62,14 +66,14 @@ class _ScalarCallable(KernelDispatcher):
     njit function propagate them to the enclosing kernel.
     """
 
-    def __init__(self, domain, keys):
+    def __init__(self, domain: type[Array], keys: dict[ExecutionMode, _Specialization]) -> None:
         super().__init__(domain)
         self._keys = keys
 
-    def _cache_key(self, mode):
+    def _cache_key(self, mode: ExecutionMode) -> Hashable:
         return type(self), self._keys[mode]
 
-    def _make_kernel(self, mode):
+    def _make_kernel(self, mode: ExecutionMode) -> Callable:
         spec = self._keys[mode]
         scalar = spec.factory(self.domain, mode)
         if mode == "python-calculate":
@@ -86,7 +90,15 @@ class ScalarKernel(KernelDispatcher):
     code. NumPy operation semantics are independent of this specialization.
     """
 
-    def __init__(self, domain, *, arity: Literal[1, 2], native=None, calculate=None, lookup=None):
+    def __init__(
+        self,
+        domain: type[Array],
+        *,
+        arity: Literal[1, 2],
+        native: np.ufunc | None = None,
+        calculate: Callable | None = None,
+        lookup: Callable | None = None,
+    ) -> None:
         super().__init__(domain)
         if type(arity) is not int or arity not in (1, 2):
             raise ValueError("Scalar arithmetic requires an arity of one or two.")
@@ -104,7 +116,7 @@ class ScalarKernel(KernelDispatcher):
             raise TypeError("Scalar factories must be callable.")
 
         self._native = native
-        self._keys = {}
+        self._keys: dict[ExecutionMode, _Specialization] = {}
         if calculate is not None:
             for mode in ("python-calculate", "jit-calculate"):
                 self._keys[mode] = _Specialization(calculate, arity, mode)
@@ -113,21 +125,21 @@ class ScalarKernel(KernelDispatcher):
             self._scalar = _ScalarCallable(domain, self._keys)
 
     @property
-    def arity(self):
+    def arity(self) -> Literal[1, 2]:
         return self._native.nin if self._native is not None else self._keys["jit-calculate"].arity
 
     @property
-    def native(self):
+    def native(self) -> np.ufunc | None:
         return self._native
 
     @property
-    def calculate(self):
+    def calculate(self) -> Callable | None:
         if self._native is None:
             return self._keys["jit-calculate"].factory
         return None
 
     @property
-    def lookup(self):
+    def lookup(self) -> Callable | None:
         if "jit-lookup" in self._keys:
             return self._keys["jit-lookup"].factory
         return None

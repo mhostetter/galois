@@ -3,8 +3,18 @@ Compose domain arithmetic using the requested execution mode. Powers assume
 that the integer 1 represents the multiplicative identity.
 """
 
+from __future__ import annotations
 
-def divide(domain, mode):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from ._array import Array
+    from ._dispatch import ExecutionMode
+
+
+def divide(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for division.
     """
@@ -18,7 +28,7 @@ def divide(domain, mode):
     return calculate
 
 
-def positive_power_square_and_multiply(domain, mode):
+def positive_power_square_and_multiply(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for exponentiation (nonnegative exponents) using the Square and Multiply algorithm.
 
@@ -56,7 +66,7 @@ def positive_power_square_and_multiply(domain, mode):
     return calculate
 
 
-def power_square_and_multiply(domain, mode):
+def power_square_and_multiply(domain: type[Array], mode: ExecutionMode) -> Callable:
     """
     Return a scalar function for exponentiation using the Square and Multiply algorithm.
 
