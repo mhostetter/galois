@@ -414,7 +414,7 @@ class FieldArrayMeta(ArrayMeta):
                 normal_elements = cls([])
             else:
                 betas = get_normal_elements(cls.irreducible_poly)
-                normal_elements = [cls.Vector(beta.coefficients(cls.degree)) for beta in betas]
+                normal_elements = cls([int(beta) for beta in betas])
             cls._normal_elements = normal_elements
         return cls._normal_elements.copy()
 
