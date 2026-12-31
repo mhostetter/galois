@@ -9,7 +9,7 @@ from typing import Sequence, Type, overload
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _factory
+from .._domains import Array
 from .._helper import export, verify_isinstance, verify_issubclass
 from .._options import get_printoptions
 from ..typing import ArrayLike, ElementLike, PolyLike
@@ -24,10 +24,16 @@ from ._conversions import (
     sparse_poly_to_str,
     str_to_sparse_poly,
 )
+from ._fields import default_field
 
 # Values were obtained by running scripts/sparse_poly_performance_test.py
 SPARSE_VS_DENSE_POLY_FACTOR = 0.00_125  # 1.25% density
 SPARSE_VS_DENSE_POLY_MIN_COEFFS = int(1 / SPARSE_VS_DENSE_POLY_FACTOR)
+
+
+def _is_gf2(field: type[Array]) -> bool:
+    # Only GF2 itself opts into binary polynomials, not subclasses inheriting the marker.
+    return vars(field).get("_is_gf2", False)
 
 
 @export
@@ -114,8 +120,8 @@ class Poly:
             if poly_like < 0:
                 raise ValueError(f"The integer representation must be non-negative, not {poly_like}.")
             self._integer = poly_like
-            self._field = _factory.DEFAULT_ARRAY if field is None else field
-            self._type = "binary" if self._field is _factory.DEFAULT_ARRAY else "dense"
+            self._field = default_field() if field is None else field
+            self._type = "binary" if _is_gf2(self._field) else "dense"
             return
 
         if isinstance(poly_like, str):
@@ -147,7 +153,7 @@ class Poly:
         if self._coeffs.size == 0:
             self._coeffs = self._field([0])
 
-        if self._field == _factory.DEFAULT_ARRAY:
+        if _is_gf2(self._field):
             # Binary arithmetic is always faster than dense arithmetic
             self._type = "binary"
             # Compute the integer value so we're ready for arithmetic computations
@@ -208,7 +214,7 @@ class Poly:
         verify_isinstance(seed, (int, np.integer, np.random.Generator), optional=True)
         verify_issubclass(field, Array, optional=True)
 
-        field = _factory.DEFAULT_ARRAY if field is None else field
+        field = default_field() if field is None else field
         if seed is not None:
             if isinstance(seed, int) and not seed >= 0:
                 raise ValueError(f"Argument 'seed' must be non-negative, not {seed}.")
@@ -310,7 +316,7 @@ class Poly:
         self._nonzero_coeffs = coeffs
         self._field = field
 
-        if self._field == _factory.DEFAULT_ARRAY:
+        if _is_gf2(self._field):
             # Binary arithmetic is always faster than dense arithmetic
             self._type = "binary"
             # Compute the integer value so we're ready for arithmetic computations
@@ -1945,7 +1951,7 @@ def _convert_coeffs(coeffs: ArrayLike, field: Type[Array] | None = None) -> tupl
     else:
         # Convert coefficients into the specified field (or GF2 if unspecified)
         if field is None:
-            field = _factory.DEFAULT_ARRAY
+            field = default_field()
         coeffs = np.array(coeffs, dtype=field.dtypes[-1])
         sign = np.sign(coeffs)
         coeffs = sign * field(np.abs(coeffs))
