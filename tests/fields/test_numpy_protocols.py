@@ -175,7 +175,8 @@ def test_domain_registration():
             np.linalg.inv,
         }
         assert field._matmul._product.domain is field
-        assert isinstance(field._matmul._product, _domain_linalg.MatrixProduct)
+        matrix_product = _gf2_linalg.GF2MatrixProduct if field is galois.GF2 else _domain_linalg.MatrixProduct
+        assert type(field._matmul._product) is matrix_product
         for operation, implementation in {
             np.convolve: _convolution.Convolve,
             np.fft.fft: _fft.FFT,
