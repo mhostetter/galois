@@ -56,5 +56,8 @@ class GF2(
         galois-fields
     """
 
+    # Available when the metaclass constructs our defining polynomial, before GF2 is bound.
+    _is_gf2 = True
+
 
 GF2.compile("auto")
