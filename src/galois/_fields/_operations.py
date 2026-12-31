@@ -9,9 +9,11 @@ from typing import TYPE_CHECKING, Type
 
 import numpy as np
 
-from .._domains import _function, _linalg
+from .._domains import _function
+from .._domains import _linalg as _domain_linalg
 from .._domains._operations import initialize_operations
 from . import _gf2_linalg
+from . import _linalg as _field_linalg
 
 if TYPE_CHECKING:
     from ._array import FieldArray
@@ -45,14 +47,14 @@ def register_operations(field: Type[FieldArray]) -> None:
         np.convolve: field._convolve,
         np.fft.fft: field._fft,
         np.fft.ifft: field._ifft,
-        np.dot: _linalg.dot_jit(field),
-        np.vdot: _linalg.vdot_jit(field),
-        np.inner: _linalg.inner_jit(field),
-        np.outer: _linalg.outer_jit(field),
-        np.kron: _linalg.kron_jit(field),
-        np.linalg.det: _linalg.det_jit(field),
-        np.linalg.matrix_rank: _linalg.matrix_rank_jit(field),
-        np.linalg.solve: _linalg.solve_jit(field),
-        np.linalg.inv: _gf2_linalg.inv_gf2_jit(field) if field.order == 2 else _linalg.inv_jit(field),
+        np.dot: _domain_linalg.dot_jit(field),
+        np.vdot: _domain_linalg.vdot_jit(field),
+        np.inner: _domain_linalg.inner_jit(field),
+        np.outer: _domain_linalg.outer_jit(field),
+        np.kron: _domain_linalg.kron_jit(field),
+        np.linalg.det: _field_linalg.det_jit(field),
+        np.linalg.matrix_rank: _field_linalg.matrix_rank_jit(field),
+        np.linalg.solve: _field_linalg.solve_jit(field),
+        np.linalg.inv: _gf2_linalg.inv_gf2_jit(field) if field.order == 2 else _field_linalg.inv_jit(field),
     }
     initialize_operations(field, ufuncs, functions)

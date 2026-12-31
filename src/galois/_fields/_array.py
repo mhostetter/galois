@@ -11,7 +11,7 @@ from typing import Generator
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _function, _linalg
+from .._domains import Array, _function
 from .._domains._kernel import ScalarKernel
 from .._domains._ufunc import ScalarUFunc, UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
@@ -21,7 +21,7 @@ from .._polys import Poly
 from .._polys._conversions import _to_latex, integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
-from . import _lookup
+from . import _linalg, _lookup
 from ._meta import FieldArrayMeta
 
 # from ._normal_element import is_normal_element
