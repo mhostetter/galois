@@ -26,6 +26,12 @@ def test_exceptions():
         f.equal_degree_factors(4)
 
 
+def test_max_tries():
+    f = galois.Poly([1, 1, 0])
+    with pytest.raises(RuntimeError):
+        f.equal_degree_factors(1, max_tries=0)
+
+
 def test_random_polynomials():
     GF = galois.GF(2)
     f, d, factors = create_equal_degree_poly(GF, [5, 8], [2, 4])

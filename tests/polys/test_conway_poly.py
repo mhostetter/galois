@@ -39,6 +39,17 @@ def test_known_values():
     assert f.field == galois.GF(5)
 
 
+def test_conway_checks():
+    f = galois.conway_poly(2, 3)
+    assert f.is_conway(search=True)
+    assert f.is_conway_consistent(search=True)
+
+    with pytest.raises(TypeError):
+        f.is_conway(search=None)
+    with pytest.raises(TypeError):
+        f.is_conway_consistent(search=None)
+
+
 def test_manual_search():
     characteristic = 7
     for degree in range(1, 4):
