@@ -1,0 +1,1 @@
+`BCH.decode()` and `ReedSolomon.decode()` now reject codewords with out-of-range or non-integer symbols, as `encode()` and `detect()` do. Previously, the symbols were silently wrapped or truncated to the smallest data type, and the altered codeword was decoded.

@@ -116,3 +116,16 @@ def test_errors_and_erasures_shortened(q_m):
         decoded_message, n_corrected = bch.decode(c, erasures=erasures, return_errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors
+
+
+def test_invalid_symbols():
+    bch = galois.BCH(15, 7)
+    codeword = np.zeros(15, dtype=np.int64)
+    for value in (-1, bch.field.order, 256):
+        codeword[0] = value
+        with pytest.raises(ValueError):
+            bch.decode(codeword)
+        with pytest.raises(ValueError):
+            bch.decode(codeword.tolist())
+    with pytest.raises(TypeError):
+        bch.decode(np.full(15, 0.9))

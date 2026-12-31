@@ -162,7 +162,7 @@ class _LinearCode:
             - If `return_errors=True`, returns the number of corrected symbol errors as either a scalar or $N$-length
               array. Each count is in $[0, t]$, or `-1` if the decoder detects a decoding failure for that codeword.
         """
-        codeword = verify_arraylike(codeword, dtype=self.field.dtypes[0])
+        codeword = self.field(codeword)  # Validate the symbols before any dtype conversion
         erasures = verify_arraylike(erasures, optional=True, dtype=bool, shape=codeword.shape)
         verify_literal(output, ["message", "codeword"])
 
