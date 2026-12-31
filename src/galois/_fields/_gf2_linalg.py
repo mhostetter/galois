@@ -152,10 +152,12 @@ class GF2MatrixProduct(MatrixProduct):
             C = np.zeros((M, N), dtype=np.uint64)
             for i in range(M):
                 for j in range(K):
-                    # The mask is all ones if A[i, j] is 1, else zero. Unlike a branch, it can't be mispredicted.
+                    # Equivalent to "if A[i, j]: C[i] ^= B[j]". The mask is all ones if A[i, j] is 1, else zero, which
+                    # avoids branching on each element of A.
                     bit = np.uint64((j % 64) ^ BIT_INDEX_MASK)
                     mask = np.uint64(0) - ((A[i, j // 64] >> bit) & np.uint64(1))
-                    # Index directly, since creating a slice of each row takes longer than adding a short row
+                    # Equivalent to "C[i] ^= B[j] & mask". Indexing each word avoids creating slices, which is slow for
+                    # short rows.
                     for k in range(N):
                         C[i, k] ^= B[j, k] & mask
             return C
