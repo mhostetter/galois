@@ -15,7 +15,7 @@ from typing_extensions import Literal
 from .._domains._function import KernelFunction
 from .._fields import GF, GF2, FieldArray
 from .._helper import export, extend_docstring, verify_isinstance, verify_issubclass
-from .._lfsr import BerlekampMassey
+from .._lfsrs._berlekamp_massey import BerlekampMassey
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
 from .._polys._dense import EvaluateElementwise
