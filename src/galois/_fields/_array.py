@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import functools
 import math
-from collections.abc import Generator
+from contextlib import AbstractContextManager
 
 import numpy as np
 from typing_extensions import Literal, Self
@@ -123,7 +123,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         order: Literal["K", "A", "C", "F"] = "K",
         ndmin: int = 0,
         verify: bool = True,
-    ):
+    ) -> None:
         r"""
         Creates an array over $\mathrm{GF}(p^m)$.
 
@@ -433,7 +433,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     ###############################################################################
 
     @classmethod
-    def Vector(cls, array: ArrayLike, dtype: DTypeLike | None = None) -> FieldArray:
+    def Vector(cls, array: ArrayLike, dtype: DTypeLike | None = None) -> Self:
         r"""
         Converts length-$m$ vectors over the prime subfield $\mathrm{GF}(p)$ to an array
         over $\mathrm{GF}(p^m)$.
@@ -840,7 +840,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     ###############################################################################
 
     @classmethod
-    def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]):
+    def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]) -> None:
         """
         Select the arithmetic mode for all arrays of this class.
 
@@ -889,7 +889,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             cls._tables = _lookup.build_lookup_tables(cls)
 
     @classmethod
-    def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
+    def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> AbstractContextManager[None]:
         r"""
         Sets the element representation for all arrays from this :class:`~galois.FieldArray` subclass.
 

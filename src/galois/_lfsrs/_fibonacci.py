@@ -291,7 +291,7 @@ class FLFSR(_LFSR):
         self,
         feedback_poly: Poly,
         state: ArrayLike | None = None,
-    ):
+    ) -> None:
         r"""
         Constructs a Fibonacci LFSR from its feedback polynomial $f(x)$.
 
@@ -371,7 +371,7 @@ class FLFSR(_LFSR):
 
         return string
 
-    def reset(self, state: ArrayLike | None = None):
+    def reset(self, state: ArrayLike | None = None) -> None:
         r"""
         Resets the Fibonacci LFSR state to the specified state.
 

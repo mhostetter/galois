@@ -17,7 +17,7 @@ PRINTOPTIONS = {}
 
 
 @export
-def set_printoptions(coeffs: Literal["desc", "asc"] = "desc", latex: bool = False):
+def set_printoptions(coeffs: Literal["desc", "asc"] = "desc", latex: bool = False) -> None:
     """
     Modifies the print options for the package. This function is the :mod:`galois` equivalent of
     :func:`numpy.set_printoptions`.

@@ -8,6 +8,7 @@ import abc
 import contextlib
 import random
 from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager
 from contextvars import ContextVar
 
 import numpy as np
@@ -510,7 +511,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     @classmethod
     @synchronized_build
-    def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]):
+    def compile(cls, mode: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"]) -> None:
         """
         Select the arithmetic mode for all arrays of this class.
 
@@ -557,7 +558,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     ###############################################################################
 
     @classmethod
-    def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> Generator[None, None, None]:
+    def repr(cls, element_repr: Literal["int", "poly", "power"] = "int") -> AbstractContextManager[None]:
         r"""
         Sets the element representation for all arrays of this class.
 
@@ -593,7 +594,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     @classmethod
     @contextlib.contextmanager
-    def _repr_context_manager(cls, element_repr: Literal["int", "poly", "power"]):
+    def _repr_context_manager(cls, element_repr: Literal["int", "poly", "power"]) -> Generator[None, None, None]:
         yield
         cls._element_repr = element_repr
 
@@ -601,7 +602,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     # Override getters/setters and type conversion functions
     ###############################################################################
 
-    def __getitem__(self, key):
+    def __getitem__(self, key) -> Self:
         """
         Return scalar elements as 0-D arrays to preserve the domain's arithmetic.
         """
@@ -610,14 +611,14 @@ class Array(np.ndarray, metaclass=ArrayMeta):
             item = self.__class__(item, dtype=self.dtype)
         return item
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key, value: ElementLike | ArrayLike) -> None:
         """
         Validate and convert new elements before assignment.
         """
         value = self._convert_array_like(value)
         super().__setitem__(key, value)
 
-    def __array_finalize__(self, obj):
+    def __array_finalize__(self, obj: np.ndarray | None) -> None:
         """
         Check the storage dtype and element range when viewing an array as a domain array.
         """
@@ -631,7 +632,9 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                     )
                 self._verify_array_values(obj)
 
-    def astype(self, dtype, order="K", casting="unsafe", subok=True, copy=True):
+    def astype(
+        self, dtype: DTypeLike, order: str = "K", casting: str = "unsafe", subok: bool = True, copy: bool = True
+    ) -> np.ndarray:
         # Before changing the array's data type, ensure it is a supported data type for this Array class.
         if dtype not in type(self)._dtypes:
             raise TypeError(
