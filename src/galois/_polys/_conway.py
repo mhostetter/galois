@@ -8,9 +8,9 @@ import functools
 from typing import Iterator, Sequence
 
 from .._databases import ConwayPolyDatabase
-from .._domains import _factory
 from .._helper import export, verify_isinstance
 from .._prime import divisors, is_prime
+from ._fields import get_field
 from ._poly import Poly
 from ._primitive import is_primitive
 
@@ -165,7 +165,7 @@ def _conway_poly_database(characteristic: int, degree: int) -> Poly:
     """
     db = ConwayPolyDatabase()
     degrees, coeffs = db.fetch(characteristic, degree)
-    field = _factory.FIELD_FACTORY(characteristic)
+    field = get_field(characteristic)
     poly = Poly.Degrees(degrees, coeffs, field=field)
     return poly
 
@@ -193,7 +193,7 @@ def _conway_lexicographic_order(
     Yields all monic polynomials of degree $m$ over $\mathrm{GF}(p)$ in the lexicographic order
     defined for Conway polynomials.
     """
-    field = _factory.FIELD_FACTORY(characteristic)
+    field = get_field(characteristic)
 
     def recursive(
         degrees: Sequence[int],

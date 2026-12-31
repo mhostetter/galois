@@ -9,9 +9,9 @@ from typing import Iterator
 
 from typing_extensions import Literal
 
-from .._domains import _factory
 from .._helper import export, verify_isinstance
 from .._prime import factors, is_prime, is_prime_power
+from ._fields import get_field
 from ._irreducible import is_irreducible
 from ._poly import Poly
 from ._search import (
@@ -301,7 +301,7 @@ def primitive_polys(
         step = 1
         if reverse:
             start, stop, step = stop - 1, start - 1, -1
-        field = _factory.FIELD_FACTORY(order)
+        field = get_field(order)
 
         while True:
             poly = _deterministic_search(field, start, stop, step, "is_primitive")
