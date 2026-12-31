@@ -10,7 +10,7 @@ import pytest
 def test_exceptions(field):
     with pytest.raises(ValueError):
         field.Ones(5).characteristic_poly()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r"shape \(2, 3\)"):
         field.Ones((2, 3)).characteristic_poly()
 
 
