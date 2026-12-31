@@ -11,7 +11,7 @@ from typing import Generator
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _function
+from .._domains import Array, _convolution
 from .._domains._kernel import ScalarKernel
 from .._domains._ufunc import ScalarUFunc, UFunc
 from .._helper import export, extend_docstring, verify_isinstance, verify_literal
@@ -90,7 +90,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     _remainder: UFunc
     _square: UFunc
     _matmul: UFunc
-    _convolve: _function.convolve_jit
+    _convolve: _convolution.convolve_jit
     _fft: _fft.fft_jit
     _ifft: _fft.ifft_jit
     _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
