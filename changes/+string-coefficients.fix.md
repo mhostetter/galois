@@ -1,0 +1,1 @@
+Finite-field arrays now reject polynomial strings with repeated degrees or with coefficients outside the prime subfield. For example, `galois.GF(2**8)("3x")` raises `ValueError` instead of returning the element 6. Pass an integer rather than a string to use the integer representation.

@@ -500,3 +500,11 @@ def test_report_both_bounds():
     values = np.array([0, -1, 1, 2], dtype=np.int8)
     with pytest.raises(ValueError, match=r"not \[-1\s+2\]"):
         galois.GF2(values)
+
+
+def test_invalid_string_coefficients():
+    GF = galois.GF(2**8)
+    for x in ("3x", ["x", "3x"], "x^2 + x^2"):
+        with pytest.raises(ValueError):
+            GF(x)
+    assert galois.GF(3**2)("-2x + 2") == 5

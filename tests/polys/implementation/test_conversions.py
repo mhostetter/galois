@@ -106,3 +106,9 @@ def test_str_to_integer():
         galois._polys._conversions.str_to_integer("x^2 + y + 1", GF)
     with pytest.raises(ValueError):
         galois._polys._conversions.str_to_integer("x^2 + x^-1 + 1", GF)
+
+
+@pytest.mark.parametrize("string", ["3x", "2", "x^2 + 2", "-2x", "x^2 + x^2"])
+def test_str_to_integer_invalid_terms(string):
+    with pytest.raises(ValueError, match="polynomial string"):
+        galois._polys._conversions.str_to_integer(string, galois.GF2)
