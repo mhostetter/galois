@@ -215,6 +215,13 @@ def str_to_integer(poly_str: str, prime_subfield: type[FieldArray]) -> int:
     Converts the polynomial string to its integer representation.
     """
     degrees, coeffs = str_to_sparse_poly(poly_str)
+    if len(set(degrees)) != len(degrees):
+        raise ValueError(f"The polynomial string {poly_str!r} must have unique degrees.")
+    if any(abs(coeff) >= prime_subfield.order for coeff in coeffs):
+        raise ValueError(
+            f"The polynomial string {poly_str!r} must have coefficients in {prime_subfield.name}, "
+            f"with magnitude less than {prime_subfield.order}."
+        )
 
     integer = 0
     for degree, coeff in zip(degrees, coeffs):

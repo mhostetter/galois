@@ -4,6 +4,7 @@ A module containing a class for univariate polynomials over finite fields.
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Sequence
 from typing import NoReturn, overload
 
@@ -1305,8 +1306,15 @@ class Poly:
         return self.__index__()
 
     def __hash__(self) -> int:
-        t = (hash(self.field), hash(tuple(self.nonzero_degrees.tolist())), hash(tuple(self.nonzero_coeffs.tolist())))
-        return hash(t)
+        # A polynomial equals its integer representation, so both must have the same hash. Python hashes
+        # integers modulo a prime, which avoids constructing the huge integers of sparse polynomials.
+        if hasattr(self, "_integer"):
+            return hash(self._integer)
+
+        order = self.field.order
+        modulus = sys.hash_info.modulus
+        terms = zip(self.nonzero_degrees.tolist(), self.nonzero_coeffs.tolist())
+        return sum(coeff * pow(order, degree, modulus) for degree, coeff in terms) % modulus
 
     @overload
     def __call__(
@@ -1410,7 +1418,7 @@ class Poly:
         """
         return self.degree + 1
 
-    def __eq__(self, other: PolyLike) -> bool:
+    def __eq__(self, other: object) -> bool:
         r"""
         Determines if two polynomials are equal.
 
@@ -1452,7 +1460,14 @@ class Poly:
         """
         # Coerce to a polynomial object
         if not isinstance(other, Poly):
-            other = Poly(other, field=None if isinstance(other, Array) else self.field)
+            if isinstance(other, np.integer):
+                other = int(other)
+            if not isinstance(other, (int, str, list, tuple, np.ndarray)):
+                return NotImplemented
+            try:
+                other = Poly(other, field=None if isinstance(other, Array) else self.field)
+            except (TypeError, ValueError, OverflowError):
+                return False  # The value does not represent a polynomial over this field
 
         return (
             self.field is other.field
@@ -1935,7 +1950,8 @@ class Poly:
                 p = galois.Poly([3, 0, 4, 5], field=GF); p
                 assert not p.is_monic
         """
-        return bool(self.nonzero_coeffs[0] == 1)
+        coeffs = self.nonzero_coeffs
+        return coeffs.size > 0 and bool(coeffs[0] == 1)  # The zero polynomial has no leading coefficient
 
 
 def _convert_coeffs(coeffs: ArrayLike, field: type[Array] | None = None) -> tuple[Array, type[Array]]:

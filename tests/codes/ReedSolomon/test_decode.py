@@ -109,3 +109,16 @@ def test_errors_and_erasures_shortened(q):
         decoded_message, n_corrected = rs.decode(c, erasures=erasures, return_errors=True)
         assert np.array_equal(decoded_message, message)
         assert n_corrected == n_errors
+
+
+def test_invalid_symbols():
+    rs = galois.ReedSolomon(15, 7)
+    codeword = np.zeros(15, dtype=np.int64)
+    for value in (-1, rs.field.order, 256):
+        codeword[0] = value
+        with pytest.raises(ValueError):
+            rs.decode(codeword)
+        with pytest.raises(ValueError):
+            rs.decode(codeword.tolist())
+    with pytest.raises(TypeError):
+        rs.decode(np.full(15, 0.9))

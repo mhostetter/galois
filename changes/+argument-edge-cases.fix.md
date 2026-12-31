@@ -1,0 +1,1 @@
+`galois.fermat_primality_test(3)` now returns `True`, and invalid values of `n` raise an error that names the argument. `Poly.equal_degree_factors(0)` now raises `ValueError` instead of `ZeroDivisionError`.

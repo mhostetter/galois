@@ -1,0 +1,1 @@
+`galois.irreducible_poly()` and `galois.primitive_poly()` now support `method="random"` with a fixed number of `terms` over fields whose order exceeds the default NumPy integer. Previously, they raised `ValueError`.

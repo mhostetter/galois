@@ -95,7 +95,7 @@ def primes(n: int) -> list[int]:
     MAX_K = len(PRIMES)
     MAX_N = n
 
-    return p
+    return p.copy()  # Callers may modify the list, so do not expose the lookup table
 
 
 # TODO: Don't build a large lookup table at import time. Instead, use the progressively growing nature of PRIMES.
@@ -274,9 +274,9 @@ def random_prime(bits: int, seed: int | None = None) -> int:
     if not bits > 0:
         raise ValueError(f"Argument 'bits' must be positive, not {bits}.")
 
-    random.seed(seed)
+    rng = random.Random(seed)  # A private instance leaves the global state untouched
     while True:
-        p = random.randint(2**bits, 2 ** (bits + 1) - 1)
+        p = rng.randint(2**bits, 2 ** (bits + 1) - 1)
         if is_prime(p):
             break
 
@@ -374,7 +374,7 @@ def mersenne_exponents(n: int | None = None) -> list[int]:
         primes-generation
     """
     if n is None:
-        return MERSENNE_EXPONENTS
+        return MERSENNE_EXPONENTS.copy()
 
     verify_isinstance(n, int)
     if not n > 0:
@@ -497,9 +497,13 @@ def fermat_primality_test(n: int, a: int | None = None, rounds: int = 1) -> bool
     verify_isinstance(a, int, optional=True)
     verify_isinstance(rounds, int)
 
-    a = random.randint(2, n - 2) if a is None else a
+    # Need this check since there is no a in the range 2 <= a <= n - 2
+    if n == 3 and a is None:
+        return True
+
     if not (n > 2 and n % 2 == 1):
         raise ValueError(f"Argument 'n' must be odd and greater than 2, not {n}.")
+    a = random.randint(2, n - 2) if a is None else a
     if not 2 <= a <= n - 2:
         raise ValueError(f"Argument 'a' must satisfy 2 <= a <= {n - 2}, not {a}.")
     if not rounds >= 1:

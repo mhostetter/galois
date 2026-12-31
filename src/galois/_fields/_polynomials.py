@@ -69,7 +69,7 @@ def characteristic_poly_matrix(A: FieldArray) -> Poly:
     """
     if A.ndim != 2 or A.shape[0] != A.shape[1]:
         raise ValueError(
-            "The 2-D array must be square to compute its characteristic polynomial, not have shape {A.shape}."
+            f"The 2-D array must be square to compute its characteristic polynomial, not have shape {A.shape}."
         )
 
     field = type(A)

@@ -57,3 +57,12 @@ def test_minimum_terms_from_database(order, degree, polys):
     db_coeffs = p.nonzero_coeffs.tolist()
     exp_degrees, exp_coeffs = polys
     assert db_degrees == exp_degrees and db_coeffs == exp_coeffs
+
+
+@pytest.mark.parametrize("order", [2**32, 2147483647, 36893488147419103183])
+def test_random_terms_large_order(order):
+    p = galois.irreducible_poly(order, 3, terms=3, method="random")
+    assert p.field is galois.GF(order)
+    assert p.degree == 3
+    assert p.nonzero_coeffs.size == 3
+    assert p.is_irreducible()

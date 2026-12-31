@@ -96,31 +96,55 @@ egcd_python = _make_egcd(np.object_)
 egcd = numba.njit(cache=True)(_make_egcd(np.int64))
 
 
-def _make_crt(EGCD: Callable) -> Callable:
+def multiply_mod_python(a: int, b: int, modulus: int) -> int:
+    """
+    Computes a * b modulo the modulus using arbitrary-precision integers.
+    """
+    return a * b % modulus
+
+
+@numba.njit(cache=True)
+def multiply_mod(a: int, b: int, modulus: int) -> int:  # pragma: no cover
+    """
+    Computes a * b modulo the modulus without overflowing int64. The operands must be in [0, modulus).
+    """
+    if modulus <= 3037000500:  # (modulus - 1)**2 fits in int64
+        return a * b % modulus
+
+    # Double and add, reducing before each sum could exceed the modulus.
+    c = 0
+    while b > 0:
+        if b & 1:
+            c = c - (modulus - a) if c >= modulus - a else c + a
+        a = a - (modulus - a) if a >= modulus - a else a + a
+        b >>= 1
+
+    return c
+
+
+def _make_crt(EGCD: Callable, MULTIPLY_MOD: Callable) -> Callable:
     def crt(remainders: np.ndarray, moduli: np.ndarray) -> int:  # pragma: no cover
         """
         Computes the simultaneous solution to the system of congruences xi == ai (mod mi).
+
+        Every intermediate value is bounded by the least common multiple of the moduli.
         """
         # Iterate through the system of congruences reducing a pair of congruences into a
         # single one. The answer to the final congruence solves all the congruences.
-        a1, m1 = remainders[0], moduli[0]
+        a1, m1 = remainders[0] % moduli[0], moduli[0]
         for a2, m2 in zip(remainders[1:], moduli[1:]):
             # Use the Extended Euclidean Algorithm to determine: b1*m1 + b2*m2 = gcd(m1, m2).
-            d, b1, b2 = EGCD(m1, m2)
+            d, b1, _ = EGCD(m1, m2)
 
-            if d == 1:
-                # The moduli (m1, m2) are coprime
-                x = (a1 * b2 * m2) + (a2 * b1 * m1)  # Compute x through explicit construction
-                m1 = m1 * m2  # The new modulus
-            else:
-                # The moduli (m1, m2) are not coprime, however if a1 == b2 (mod d)
-                # then a unique solution still exists.
-                if not (a1 % d) == (a2 % d):
-                    raise ArithmeticError
-                x = ((a1 * b2 * m2) + (a2 * b1 * m1)) // d  # Compute x through explicit construction
-                m1 = (m1 * m2) // d  # The new modulus
+            # A solution exists only if a1 == a2 (mod d), which always holds for coprime moduli.
+            if (a2 - a1) % d != 0:
+                raise ArithmeticError
 
-            a1 = x % m1  # The new equivalent remainder
+            # Solve a1 + m1*k == a2 (mod m2) for k, where b1 is the inverse of m1/d modulo m2/d.
+            m2 = m2 // d
+            k = MULTIPLY_MOD((a2 - a1) // d % m2, b1 % m2, m2)
+            a1 = a1 + m1 * k  # The new equivalent remainder
+            m1 = m1 * m2  # The new modulus
 
         # At the end of the process x == a1 (mod m1) where a1 and m1 are the new/modified residual
         # and remainder.
@@ -130,8 +154,8 @@ def _make_crt(EGCD: Callable) -> Callable:
     return crt
 
 
-crt_python = _make_crt(egcd_python)
-crt = numba.njit(cache=True)(_make_crt(egcd))
+crt_python = _make_crt(egcd_python, multiply_mod_python)
+crt = numba.njit(cache=True)(_make_crt(egcd, multiply_mod))
 
 
 ###############################################################################
@@ -373,6 +397,7 @@ def log_pollard_rho(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     ORDER = field.order
     MULTIPLY = field._multiply.kernel.resolve(mode)
     EGCD = egcd_python if python else egcd
+    MULTIPLY_MOD = multiply_mod_python if python else multiply_mod
 
     def calculate(beta: int, alpha: int) -> int:  # pragma: no cover
         """
@@ -425,7 +450,7 @@ def log_pollard_rho(field: type[FieldArray], mode: ExecutionMode) -> Callable:
                 if r != 0:
                     d, r_inv = EGCD(r, n)[0:2]
                     assert d == 1
-                    return (r_inv * (a2i - ai)) % n
+                    return MULTIPLY_MOD(r_inv % n, (a2i - ai) % n, n)
 
                 # Re-try with different x0, a0, and b0
                 a0 += 1

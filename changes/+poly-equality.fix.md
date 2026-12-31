@@ -1,0 +1,1 @@
+Comparing a `Poly` with `==` no longer raises an error for unrelated objects, such as `None`, or for values that are not polynomials over its field. These comparisons are now `False`. A `Poly` also has the same hash as its integer representation, since the two compare equal.

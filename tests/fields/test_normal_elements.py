@@ -91,3 +91,17 @@ def test_is_not_normal_element(characteristic, degree, elements):
         if e not in elements:
             break
     assert not galois.is_normal_element(e, p)
+
+
+@pytest.mark.parametrize("characteristic,degree,elements", NORMAL_ELEMENTS)
+def test_field_normal_elements(characteristic, degree, elements):
+    GF = galois.GF(characteristic**degree)
+    assert type(GF.normal_elements) is GF
+    assert GF.normal_elements.tolist() == [int(galois.Poly(e, field=GF.prime_subfield)) for e in elements]
+    assert GF.normal_element == GF.normal_elements[0]
+
+
+def test_field_normal_elements_prime_field():
+    GF = galois.GF(5)
+    assert type(GF.normal_elements) is GF
+    assert GF.normal_elements.size == 0
