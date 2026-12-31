@@ -54,7 +54,7 @@ class _Product(Function):
         self.modulus = modulus
 
 
-class dot_jit(_Product):
+class Dot(_Product):
     """
     Computes the dot product of two arrays.
 
@@ -79,7 +79,7 @@ class dot_jit(_Product):
         return _write_product(dot, out, strict=True)
 
 
-class vdot_jit(_Product):
+class VDot(_Product):
     """
     Computes the vector dot product of two arrays.
 
@@ -100,7 +100,7 @@ class vdot_jit(_Product):
         return np.sum(a * b, initial=0)
 
 
-class inner_jit(_Product):
+class Inner(_Product):
     """
     Computes the inner product of two arrays.
 
@@ -131,7 +131,7 @@ class inner_jit(_Product):
         return (a_rows @ b_rows.T).reshape(a.shape[:-1] + b.shape[:-1])
 
 
-class outer_jit(_Product):
+class Outer(_Product):
     """
     Computes the outer product of two arrays.
 
@@ -150,7 +150,7 @@ class outer_jit(_Product):
         return _write_product(result, out)
 
 
-class kron_jit(Function):
+class Kron(Function):
     """
     Computes the Kronecker product of two arrays.
 
@@ -174,7 +174,7 @@ class kron_jit(Function):
         return (a * b).reshape(tuple(x * y for x, y in zip(a_shape, b_shape)))
 
 
-class matmul_jit(KernelFunction):
+class MatrixProduct(KernelFunction):
     """
     Computes the matrix multiplication of two matrices.
 

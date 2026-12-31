@@ -23,7 +23,7 @@ def residues():
 
 @pytest.mark.parametrize("modulus", [None, 12])
 def test_convolution(residues, modulus):
-    operation = _convolution.convolve_jit(residues, modulus=modulus)
+    operation = _convolution.Convolve(residues, modulus=modulus)
     _operations.initialize_operations(residues, {}, {np.convolve: operation})
     a = residues._view(np.array([5, 0, 8, 0, 7], dtype=np.uint8))[::2]
     b = residues._view(np.array([4, 3], dtype=np.int16))
@@ -41,7 +41,7 @@ def test_convolution(residues, modulus):
 
 def test_convolution_cache(residues):
     def resolve(modulus):
-        return _convolution.convolve_jit(residues, modulus=modulus).resolve("python-calculate")
+        return _convolution.Convolve(residues, modulus=modulus).resolve("python-calculate")
 
     generic = resolve(None)
     modular = resolve(12)

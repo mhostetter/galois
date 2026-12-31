@@ -62,16 +62,16 @@ def test_products_without_field_metadata(modulus):
     Domain.compile("python-calculate")
     Domain._add = _ufunc.Add(Domain, calculate=_modular.add)
     Domain._multiply = _ufunc.Multiply(Domain, calculate=_modular.multiply)
-    product = _linalg.matmul_jit(Domain, modulus=modulus)
+    product = _linalg.MatrixProduct(Domain, modulus=modulus)
     _operations.initialize_operations(
         Domain,
         {np.add: Domain._add, np.multiply: Domain._multiply, np.matmul: _ufunc.Matmul(Domain, product=product)},
         {
-            np.dot: _linalg.dot_jit(Domain, modulus=modulus),
-            np.vdot: _linalg.vdot_jit(Domain, modulus=modulus),
-            np.inner: _linalg.inner_jit(Domain, modulus=modulus),
-            np.outer: _linalg.outer_jit(Domain, modulus=modulus),
-            np.kron: _linalg.kron_jit(Domain),
+            np.dot: _linalg.Dot(Domain, modulus=modulus),
+            np.vdot: _linalg.VDot(Domain, modulus=modulus),
+            np.inner: _linalg.Inner(Domain, modulus=modulus),
+            np.outer: _linalg.Outer(Domain, modulus=modulus),
+            np.kron: _linalg.Kron(Domain),
         },
     )
 

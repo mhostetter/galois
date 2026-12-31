@@ -91,9 +91,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     _remainder: UFunc
     _square: UFunc
     _matmul: UFunc
-    _convolve: _convolution.convolve_jit
-    _fft: _field_fft.fft_jit
-    _ifft: _field_fft.ifft_jit
+    _convolve: _convolution.Convolve
+    _fft: _field_fft.FFT
+    _ifft: _field_fft.IFFT
     _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
@@ -1546,7 +1546,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         verify_literal(eye, ["left", "right"])
 
         A = self[..., ::-1, ::-1] if eye == "right" and self.ndim >= 2 else self
-        A_rre, _ = _linalg.row_reduce_jit(type(A))(A, ncols=ncols)
+        A_rre, _ = _linalg.RowReduce(type(A))(A, ncols=ncols)
         if eye == "right":
             A_rre = A_rre[..., ::-1, ::-1]
 
@@ -1584,7 +1584,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         field = type(self)
         A = self
-        L, U = _linalg.lu_decompose_jit(field)(A)
+        L, U = _linalg.LUDecompose(field)(A)
         return L, U
 
     def plu_decompose(self) -> tuple[Self, Self, Self]:
@@ -1623,7 +1623,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         """
         field = type(self)
         A = self
-        P, L, U, _ = _linalg.plu_decompose_jit(field)(A)
+        P, L, U, _ = _linalg.PLUDecompose(field)(A)
         return P, L, U
 
     def row_space(self) -> Self:
@@ -1782,7 +1782,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         AI = np.concatenate((A, I), axis=-1)
 
         # Perform Gaussian elimination to get the reduced row echelon form AI_rre = [I | A^-1]
-        AI_rre, p = _linalg.row_reduce_jit(field)(AI, ncols=n)
+        AI_rre, p = _linalg.RowReduce(field)(AI, ncols=n)
 
         # Row reduce the left null space so that it begins with an I
         LN = AI_rre[p:, n:]

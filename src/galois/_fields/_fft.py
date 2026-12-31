@@ -20,9 +20,9 @@ if TYPE_CHECKING:
     from ._array import FieldArray
 
 
-class fft_jit(KernelFunction):
+class FFT(KernelFunction):
     """
-    Function dispatcher to compute the Discrete Fourier Transform of the input array.
+    Compute the discrete Fourier transform over the field.
     """
 
     _direction = "forward"
@@ -237,13 +237,13 @@ class fft_jit(KernelFunction):
         return implementation
 
 
-class ifft_jit(fft_jit):
+class IFFT(FFT):
     """
-    Function dispatcher to compute the Inverse Discrete Fourier Transform of the input array.
+    Compute the inverse discrete Fourier transform over the field.
     """
 
     _direction = "backward"
 
     def _cache_key(self, mode):
         # Direction only changes the root supplied by the Python wrapper.
-        return fft_jit, mode
+        return FFT, mode

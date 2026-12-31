@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 _BIT_INDEX_MASK = 7 if sys.byteorder == "little" else 63
 
 
-class inv_gf2_jit(KernelFunction):
+class GF2Inverse(KernelFunction):
     """
     Invert square matrices by reducing [A | I] to [I | A^-1]. Rows are packed, so one XOR adds 64 elements.
     """

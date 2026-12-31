@@ -17,9 +17,9 @@ if TYPE_CHECKING:
     from ._array import Array
 
 
-class convolve_jit(KernelFunction):
+class Convolve(KernelFunction):
     """
-    Function dispatcher to convolve two 1-D arrays.
+    Convolve two 1-D arrays using domain arithmetic or exact integer reduction.
     """
 
     def __init__(self, domain: Type[Array], *, modulus: int | None = None):
