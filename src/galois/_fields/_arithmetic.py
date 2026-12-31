@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Type
 import numpy as np
 
 from .._domains import _calculate as _generic
-from .._domains import _modular
+from .._domains import _linalg, _modular
 from .._domains import _ufunc as _domain_ufunc
 from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
@@ -22,6 +22,13 @@ if TYPE_CHECKING:
     from ._array import FieldArray
 
 
+def product_modulus(field: Type[FieldArray]) -> int | None:
+    """
+    Only prime fields represent multiplication as integer multiplication modulo the characteristic.
+    """
+    return field.characteristic if field.is_prime_field else None
+
+
 def configure_arithmetic(field: Type[FieldArray]) -> None:
     """
     Bind arithmetic for the field family without resolving any kernels.
@@ -30,7 +37,8 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     field._divmod = _field_ufunc.Divmod(field)
     field._remainder = _field_ufunc.Remainder(field)
     field._square = _domain_ufunc.Square(field)
-    field._matmul = _field_ufunc.Matmul(field)
+    product = _linalg.matmul_jit(field, modulus=product_modulus(field))
+    field._matmul = _field_ufunc.Matmul(field, product=product)
 
     if field.order == 2:
         _configure_gf2(field)
