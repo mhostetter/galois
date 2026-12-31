@@ -459,19 +459,15 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         else:
             array = np.empty(shape, dtype=dtype)
             iterator = np.nditer(array, flags=["multi_index", "refs_ok"])
-            _seed = None
-            if seed is not None:
-                if isinstance(seed, np.integer):
-                    # np.integers not supported by random and seeding based on hashing deprecated since Python 3.9
-                    _seed = seed.item()
-                elif isinstance(seed, np.random.Generator):
-                    _seed = seed.bit_generator.state["state"]["state"]
-                    seed.bit_generator.advance(1)
-                else:  # int
-                    _seed = seed
-            random.seed(_seed)
+            if isinstance(seed, np.integer):
+                # np.integers not supported by random and seeding based on hashing deprecated since Python 3.9
+                seed = seed.item()
+            elif isinstance(seed, np.random.Generator):
+                # Draw from the generator, which works for every bit generator and advances its state.
+                seed = int.from_bytes(seed.bytes(32), "little")
+            rng = random.Random(seed)  # A private instance leaves the global state untouched
             for _ in iterator:
-                array[iterator.multi_index] = random.randint(low, high - 1)
+                array[iterator.multi_index] = rng.randint(low, high - 1)
 
         return cls._view(array)
 

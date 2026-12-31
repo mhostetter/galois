@@ -2,6 +2,8 @@
 Test FieldArray Random().
 """
 
+import random
+
 import numpy as np
 import pytest
 
@@ -143,3 +145,23 @@ def test_valid_dtype(field, shape):
     assert type(a) is field
     assert a.dtype == dtype
     assert a.shape == shape
+
+
+@pytest.mark.parametrize("seed", [None, 42])
+def test_global_state_is_preserved(field, seed):
+    state = random.getstate()
+    field.Random(4, seed=seed)
+    galois.Poly.Random(4, seed=seed, field=field)
+    assert random.getstate() == state
+
+
+@pytest.mark.parametrize("bit_generator", ["PCG64", "MT19937", "Philox", "SFC64"])
+def test_bit_generators(field, bit_generator):
+    def generator():
+        return np.random.Generator(getattr(np.random, bit_generator)(42))
+
+    rng = generator()
+    a = field.Random(100, seed=rng)
+    b = field.Random(100, seed=rng)
+    assert np.array_equal(a, field.Random(100, seed=generator()))
+    assert not np.array_equal(a, b)  # The generator advances between calls

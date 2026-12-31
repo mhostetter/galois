@@ -274,9 +274,9 @@ def random_prime(bits: int, seed: int | None = None) -> int:
     if not bits > 0:
         raise ValueError(f"Argument 'bits' must be positive, not {bits}.")
 
-    random.seed(seed)
+    rng = random.Random(seed)  # A private instance leaves the global state untouched
     while True:
-        p = random.randint(2**bits, 2 ** (bits + 1) - 1)
+        p = rng.randint(2**bits, 2 ** (bits + 1) - 1)
         if is_prime(p):
             break
 
