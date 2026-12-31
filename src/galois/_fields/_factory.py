@@ -8,10 +8,12 @@ import copyreg
 import functools
 import sys
 import types
-from typing import Any, Dict, Tuple, Type, overload
+from collections.abc import Callable
+from typing import Any, overload
 
 from typing_extensions import Literal
 
+from .._domains._dispatch import synchronized_build
 from .._helper import export, verify_isinstance
 from .._polys import Poly, conway_poly
 from .._prime import factors
@@ -21,7 +23,6 @@ from ._array import FieldArray
 from ._gf2 import GF2
 from ._meta import FieldArrayMeta
 from ._primitive_element import is_primitive_element, primitive_element
-from ._ufunc import UFuncMixin_2_m, UFuncMixin_p_1, UFuncMixin_p_m
 
 
 @overload
@@ -33,7 +34,7 @@ def GF(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
+) -> type[FieldArray]: ...
 
 
 @overload
@@ -46,7 +47,7 @@ def GF(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
+) -> type[FieldArray]: ...
 
 
 @export
@@ -94,9 +95,9 @@ def GF(
             - `None` (default): For a newly created :class:`~galois.FieldArray` subclass, `None` corresponds to
               `"auto"`. If the :class:`~galois.FieldArray` subclass already exists, `None` does not modify its current
               compilation mode.
-            - `"auto"`: Selects `"jit-lookup"` for fields with order less than $2^{20}$, `"jit-calculate"` for
-              larger fields, and `"python-calculate"` for fields whose elements cannot be represented with
-              :attr:`numpy.int64`.
+            - `"auto"`: Uses `"python-calculate"` for object storage and `"jit-calculate"` for
+              :class:`~galois.GF2`. Other fields use `"jit-lookup"` for orders up to and including $2^{20}$
+              and `"jit-calculate"` for larger orders.
             - `"jit-lookup"`: JIT compiles arithmetic ufuncs to use Zech log, log, and anti-log lookup tables for
               efficient computation. In the few cases where explicit calculation is faster than table lookup, explicit
               calculation is used.
@@ -311,18 +312,19 @@ def _default_primitive_root(p: int) -> int:
 
 
 @functools.lru_cache(maxsize=256)
-def _default_primitive_element(prime_subfield: Type[FieldArray], poly_int: int) -> Poly:
+def _default_primitive_element(prime_subfield: type[FieldArray], poly_int: int) -> Poly:
     # The coefficients in base p also determine the degree.
     return primitive_element(Poly(poly_int, field=prime_subfield))
 
 
+@synchronized_build
 def _GF_prime(
     p: int,
     alpha: int | None = None,
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]:
+) -> type[FieldArray]:
     """
     Class factory for prime fields GF(p).
     """
@@ -353,10 +355,8 @@ def _GF_prime(
     else:
         field = types.new_class(
             name,
-            bases=(FieldArray, UFuncMixin_p_1),
+            bases=(FieldArray,),
             kwds={
-                "p": p,
-                "m": 1,
                 "characteristic": p,
                 "degree": 1,
                 "order": p,
@@ -365,9 +365,7 @@ def _GF_prime(
             },
         )
 
-    # Add the class to this module's namespace
     field.__module__ = __name__
-    setattr(sys.modules[__name__], name, field)
 
     # Since this is a new class, compile the ufuncs and set the element representation
     field.compile("auto" if compile is None else compile)
@@ -375,7 +373,8 @@ def _GF_prime(
 
     field._is_primitive_poly = field._irreducible_poly(field._primitive_element, field=field) == 0
 
-    # Add class to dictionary of flyweights
+    # Publish only after all initialization has succeeded.
+    setattr(sys.modules[__name__], name, field)
     _GF_prime._classes[key] = field
 
     return field
@@ -384,6 +383,7 @@ def _GF_prime(
 _GF_prime._classes = {}
 
 
+@synchronized_build
 def _GF_extension(
     p: int,
     m: int,
@@ -392,7 +392,7 @@ def _GF_extension(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]:
+) -> type[FieldArray]:
     """
     Class factory for extension fields GF(p^m).
     """
@@ -451,14 +451,10 @@ def _GF_extension(
     if verify_element and not is_primitive_element(alpha, irreducible_poly_):
         raise ValueError(f"Argument 'primitive_element' must be a multiplicative generator of {name}, {alpha} is not.")
 
-    ufunc_mixin = UFuncMixin_2_m if p == 2 else UFuncMixin_p_m
-
     field = types.new_class(
         name,
-        bases=(FieldArray, ufunc_mixin),
+        bases=(FieldArray,),
         kwds={
-            "p": p,
-            "m": m,
             "characteristic": p,
             "degree": m,
             "order": p**m,
@@ -468,9 +464,7 @@ def _GF_extension(
         },
     )
 
-    # Add the class to this module's namespace
     field.__module__ = __name__
-    setattr(sys.modules[__name__], name, field)
 
     # Since this is a new class, compile the ufuncs and set the element representation
     field.compile("auto" if compile is None else compile)
@@ -481,7 +475,8 @@ def _GF_extension(
     else:
         field._is_primitive_poly = bool(field._irreducible_poly(field._primitive_element, field=field) == 0)
 
-    # Add class to dictionary of flyweights
+    # Publish only after all initialization has succeeded.
+    setattr(sys.modules[__name__], name, field)
     _GF_extension._classes[key] = field
 
     return field
@@ -490,7 +485,7 @@ def _GF_extension(
 _GF_extension._classes = {}
 
 
-def _reconstruct_field_class(args: Tuple, kwargs: Dict[str, Any]):
+def _reconstruct_field_class(args: tuple[int, int], kwargs: dict[str, Any]) -> type[FieldArray]:
     """
     Reconstruct a field class via `galois.GF(...)`.
 
@@ -500,7 +495,7 @@ def _reconstruct_field_class(args: Tuple, kwargs: Dict[str, Any]):
     return GF(*args, **kwargs)
 
 
-def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
+def _reduce_field_class(field_cls: type[FieldArray]) -> tuple[Callable, tuple[tuple[int, int], dict[str, Any]]]:
     """
     Pickle reducer for dynamically-created field classes (FieldArray subclasses).
 
@@ -512,7 +507,7 @@ def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
         int(field_cls.degree),
     )
 
-    kwargs: Dict[str, Any] = {
+    kwargs: dict[str, Any] = {
         "primitive_element": int(field_cls.primitive_element),
         "verify": False,
         "compile": field_cls.ufunc_mode,  # Restore the field's current ufunc mode on reconstruction
@@ -529,5 +524,4 @@ def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
 
 
 # Register pickling for the metaclass used by field classes.
-# FieldArrayMeta is your metaclass (import it appropriately here).
 copyreg.pickle(FieldArrayMeta, _reduce_field_class)

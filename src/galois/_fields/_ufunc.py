@@ -1,111 +1,133 @@
 """
-A module that defines a mixin classes for Galois field arithmetic.
+Finite-field ufuncs reuse the domain layer's NumPy validation and output handling.
+Field arithmetic configuration selects the logarithm kernel and square root algorithm.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
 import numpy as np
 
-from .._domains import _calculate, _lookup
-from .._domains._meta import DTYPES
-from .._domains._ufunc import UFuncMixin
-from .._prime import is_prime
+from .._domains._ufunc import ScalarUFunc, UFunc
+
+if TYPE_CHECKING:
+    from ._array import FieldArray
 
 
-class UFuncMixin_p_1(UFuncMixin):
+class Divmod(UFunc):
     """
-    A mixin class that provides explicit calculation arithmetic for all GF(p) classes.
-    """
-
-    @classmethod
-    def _assign_ufuncs(cls):
-        super()._assign_ufuncs()
-        cls._add = _calculate.add_modular(cls, always_calculate=True)
-        cls._negative = _calculate.negative_modular(cls, always_calculate=True)
-        cls._subtract = _calculate.subtract_modular(cls, always_calculate=True)
-        cls._multiply = _calculate.multiply_modular(cls)
-        cls._reciprocal = _calculate.reciprocal_modular_egcd(cls)
-        cls._divide = _calculate.divide(cls)
-        cls._power = _calculate.power_square_and_multiply(cls)
-        cls._log = _calculate.log_pohlig_hellman(cls)
-        cls._sqrt = _calculate.sqrt(cls)
-
-        cls._positive_power = _calculate.positive_power_square_and_multiply(cls)
-
-    @classmethod
-    def _determine_dtypes(cls) -> list[np.dtype]:
-        """
-        The only valid dtypes are ones that can hold x*x for x in [0, order).
-        """
-        max_dtype = DTYPES[-1]
-        dtypes = [
-            dtype
-            for dtype in DTYPES
-            if np.iinfo(dtype).max >= cls.order - 1 and np.iinfo(max_dtype).max >= (cls.order - 1) ** 2
-        ]
-        if len(dtypes) == 0:
-            dtypes = [np.object_]
-        return dtypes
-
-
-class UFuncMixin_2_m(UFuncMixin):
-    """
-    A mixin class that provides explicit calculation arithmetic for all GF(2^m) classes.
+    Compute the field quotient and a zero remainder.
     """
 
-    @classmethod
-    def _assign_ufuncs(cls):
-        super()._assign_ufuncs()
-        cls._add = _lookup.add_ufunc(cls, override=np.bitwise_xor)
-        cls._negative = _lookup.negative_ufunc(cls, override=np.positive)
-        cls._subtract = _lookup.subtract_ufunc(cls, override=np.bitwise_xor)
-        cls._multiply = _calculate.multiply_binary(cls)
-        cls._reciprocal = _calculate.reciprocal_itoh_tsujii(cls)
-        cls._divide = _calculate.divide(cls)
-        cls._power = _calculate.power_square_and_multiply(cls)
-        if is_prime(cls.order - 1):
-            # When the order of the multiplicative group GF(p^m)* is prime, then the Pollard-rho discrete logarithm
-            # algorithm is most efficient.
-            cls._log = _calculate.log_pollard_rho(cls)
+    _MASKED_FALLBACK = False
+
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
+        outputs = kwargs.pop("out", (None, None))
+        quotient, remainder = outputs
+        where = kwargs.get("where", True)
+        shape = self._broadcast_shape(method, inputs, where, outputs)
+        if quotient is None:
+            quotient = self.domain.Zeros(shape, dtype=meta["dtype"])
+        kwargs["out"] = (quotient,)
+        meta["out"] = quotient
+        # Read both operands before clearing the remainder, which may alias either one.
+        divide = self.domain._divide
+        if "where" in kwargs:
+            q = divide._call_masked(np.divide, method, inputs, kwargs, meta)
         else:
-            cls._log = _calculate.log_pohlig_hellman(cls)
-        cls._sqrt = _calculate.sqrt_binary(cls)
+            q = divide(np.divide, method, inputs, kwargs, meta)
+        r = self.domain._remainder.zeros(shape, meta["dtype"], remainder, where)
+        return q, r
 
-        cls._positive_power = _calculate.positive_power_square_and_multiply(cls)
 
-
-class UFuncMixin_p_m(UFuncMixin):
+class Remainder(UFunc):
     """
-    A mixin class that provides explicit calculation arithmetic for all GF(p^m) classes.
+    A field division has remainder zero.
     """
 
-    @classmethod
-    def _assign_ufuncs(cls):
-        super()._assign_ufuncs()
-        cls._add = _calculate.add_vector(cls)
-        cls._negative = _calculate.negative_vector(cls)
-        cls._subtract = _calculate.subtract_vector(cls)
-        cls._multiply = _calculate.multiply_vector(cls)
-        cls._reciprocal = _calculate.reciprocal_itoh_tsujii(cls)
-        cls._divide = _calculate.divide(cls)
-        cls._power = _calculate.power_square_and_multiply(cls)
-        cls._log = _calculate.log_pohlig_hellman(cls)
-        cls._sqrt = _calculate.sqrt(cls)
+    _MASKED_FALLBACK = False
 
-        cls._positive_power = _calculate.positive_power_square_and_multiply(cls)
+    def zeros(self, shape: tuple[int, ...], dtype: np.dtype, out: np.ndarray | None, where) -> np.ndarray:
+        if out is None:
+            return self.domain.Zeros(shape, dtype=dtype)
+        np.copyto(out.view(np.ndarray), 0, where=where, casting="unsafe")
+        return out
 
-    @classmethod
-    def _determine_dtypes(cls) -> list[np.dtype]:
-        """
-        The only valid dtypes are ones that can hold x*x for x in [0, order).
-        """
-        # TODO: Is this correct?
-        max_dtype = DTYPES[-1]
-        dtypes = [
-            dtype
-            for dtype in DTYPES
-            if np.iinfo(dtype).max >= cls.order - 1 and np.iinfo(max_dtype).max >= (cls.order - 1) ** 2
-        ]
-        if len(dtypes) == 0:
-            dtypes = [np.object_]
-        return dtypes
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
+        self._verify_operands_in_same_domain(ufunc, inputs, meta)
+        if method in ("__call__", "outer"):
+            where = kwargs.get("where", True)
+            shape = self._broadcast_shape(method, inputs, where, kwargs.get("out", ()))
+            return self.zeros(shape, meta["dtype"], meta.get("out"), where)
+        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        # frompyfunc has only an object loop. NumPy 1.21 otherwise looks for the storage dtype.
+        if method != "at":
+            kwargs["dtype"] = np.object_
+        output = getattr(self._zero, method)(*inputs, **kwargs)
+        return self._view_output_as_domain(output, meta)
+
+    _zero = np.frompyfunc(lambda a, b: 0, 2, 1)
+
+
+class Log(ScalarUFunc):
+    """
+    Return integer exponents relative to the field's primitive element.
+    """
+
+    arity = 2
+    _INTEGER_OUTPUT = True
+
+    def _output_maximum(self) -> int:
+        # The multiplicative group has order q - 1, so exponents range from 0 to q - 2.
+        return self.domain.order - 2
+
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
+        self._verify_method_only_call(ufunc, method)
+        inputs = list(inputs) + [int(self.domain.primitive_element)]
+        inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
+        output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
+        # A 0-D input with the object dtype returns a Python int, which has no dtype. NumPy scalars from the
+        # JIT-compiled ufuncs are returned unchanged.
+        if "out" in meta:
+            return meta["out"]
+        if isinstance(output, np.ndarray) and output.dtype == np.object_ and meta["dtype"] != np.object_:
+            output = output.astype(int)
+        return output
+
+
+class Sqrt(UFunc):
+    """
+    Apply the configured square root algorithm to selected field elements.
+    """
+
+    _MASKED_FALLBACK = False
+
+    def _result_dtype(self, inputs: tuple | list, kwargs: dict, meta: dict) -> np.dtype:
+        # Odd fields with q = 1 mod 4 collect roots in a default-dtype field.Zeros array.
+        if self.domain.order % 4 == 1:
+            return np.dtype(self.domain.dtypes[0])
+        return meta["dtype"]
+
+    def __init__(self, field: type[FieldArray], *, implementation: Callable) -> None:
+        super().__init__(field)
+        self.implementation = implementation
+
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
+        self._verify_method_only_call(ufunc, method)
+        a = inputs[0]
+        if "where" in kwargs:
+            # Masked non-squares must not trigger an arithmetic error.
+            a = self.domain._view(np.where(kwargs["where"], a.view(np.ndarray), 0))
+        if a.ndim == 0:
+            # The implementations use fancy indexing, which 0-D arrays do not support
+            roots = self.implementation(self.domain, a.reshape(1))[0]
+        else:
+            roots = self.implementation(self.domain, a)
+        out = meta.get("out")
+        if out is None:
+            return roots
+        np.copyto(out.view(np.ndarray), roots.view(np.ndarray), where=kwargs.get("where", True), casting="unsafe")
+        return out

@@ -1,6 +1,8 @@
 <p align="center">
-  <img alt="Galois wordmark with a cube and orbit" src="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-small.png#gh-light-mode-only" width="480">
-  <img alt="Galois wordmark with a cube and orbit" src="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-white.svg#gh-dark-mode-only" width="480">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-white.svg">
+    <img alt="Galois wordmark with a cube and orbit" src="https://raw.githubusercontent.com/mhostetter/galois/develop/logo/galois-logo-small.png" width="480">
+  </picture>
 </p>
 
 <div align=center>

@@ -1,102 +1,70 @@
 """
-A module that contains Array mixin classes that override NumPy linear algebra functions. Additional functions not
-included in NumPy are also included.
+Shared matrix products using domain arithmetic or explicitly configured modular products.
 """
 
 from __future__ import annotations
 
-import operator
-from typing import TYPE_CHECKING, Type
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
 from numba import int64
 
 from .._helper import verify_isinstance
-from ._function import Function, FunctionMixin
-
-_NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
+from . import _modular_linalg
+from ._function import Function, KernelFunction
+from ._meta import ArrayMeta
 
 if TYPE_CHECKING:
+    from ..typing import DTypeLike
     from ._array import Array
+    from ._dispatch import ExecutionMode
 
 
-def _write_product(result: Array, out, *, strict=False, core_dims=0) -> Array:
-    """Write the reduced field result only after all input reads are complete."""
+def _check_square(A: Array) -> int:
+    if A.ndim < 2 or A.shape[-2] != A.shape[-1]:
+        raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
+    return A.shape[-1]
+
+
+def _write_product(
+    result: Array,
+    out: np.ndarray | tuple[np.ndarray | None] | None,
+    *,
+    strict: bool = False,
+    core_dims: int = 0,
+    casting: str = "same_kind",
+) -> np.ndarray:
+    """
+    Write the result only after all input reads are complete.
+    """
     if isinstance(out, tuple):
         (out,) = out
     if out is None:
         return result
     verify_isinstance(out, np.ndarray)
-    if isinstance(out, LinalgFunctionMixin) and type(out) is not type(result):
-        raise TypeError("The output must belong to the same field as the inputs.")
+    if isinstance(type(out), ArrayMeta) and type(out) is not type(result):
+        raise TypeError("The output must belong to the same domain as the inputs.")
     if strict and (out.shape != result.shape or out.dtype != result.dtype or not out.flags.c_contiguous):
         raise ValueError("The dot output must have the result shape and dtype and be C-contiguous.")
     if core_dims and out.shape[-core_dims:] != result.shape[-core_dims:]:
         raise ValueError("The output matrix dimensions do not match the product.")
-    np.copyto(out.view(np.ndarray), result.view(np.ndarray), casting="same_kind")
+    np.copyto(out.view(np.ndarray), result.view(np.ndarray), casting=casting)
     return out
 
 
-def _lapack_linalg(field: Type[Array], a: Array, b: Array, function, n_sum=None) -> Array:
+class _Product(Function):
     """
-    In prime fields GF(p), it's much more efficient to use LAPACK/BLAS implementations of linear algebra
-    and then reduce modulo p rather than compute manually.
+    Use domain arithmetic unless the domain explicitly selects integer reduction.
     """
-    assert field._is_prime_field
 
-    # Determine the return data-type which is the minimum of the two inputs' data-types
-    if np.object_ in [a.dtype, b.dtype]:
-        return_dtype = np.object_
-    else:
-        return_dtype = a.dtype if np.iinfo(a.dtype).max < np.iinfo(b.dtype).max else b.dtype
-
-    a = a.view(np.ndarray)
-    b = b.view(np.ndarray)
-
-    # Determine the maximum possible integer summation. Find the smallest floating-point data type that can hold that
-    # integer value. This enables the linear algebra to be computed using BLAS, which is faster than integer arithmetic.
-    # The maximum integer that can be represented in a float64 is 2**(np.finfo(np.float64).nmant + 1). If
-    # floating-point arithmetic is not possible, then np.int64 or np.object_ is used.
-    if n_sum is None:
-        n_sum = 1 if len(a.shape) == 0 else max(a.shape)
-    max_value = n_sum * (field.characteristic - 1) ** 2
-    if max_value <= 2 ** (np.finfo(np.float32).nmant + 1):
-        dtype = np.float32
-    elif max_value <= 2 ** (np.finfo(np.float64).nmant + 1):
-        dtype = np.float64
-    elif max_value <= np.iinfo(np.int64).max:
-        dtype = np.int64
-    else:
-        dtype = np.object_
-    a = a.astype(dtype)
-    b = b.astype(dtype)
-
-    # Compute result using native NumPy LAPACK/BLAS implementation
-    c = function(a, b)
-
-    if dtype in [np.float32, np.float64]:
-        # Performing the modulo operation on an int is faster than a float. Convert back to int64 for the time
-        # savings, if possible.
-        c = c.astype(np.int64)
-
-    c = c % field.characteristic  # Reduce the result mod p
-
-    if np.isscalar(c):
-        # TODO: Sometimes the scalar c is a float?
-        c = field(int(c), dtype=return_dtype)
-    else:
-        c = field._view(c.astype(return_dtype))
-
-    return c
+    def __init__(self, domain: type[Array], *, modulus: int | None = None) -> None:
+        super().__init__(domain)
+        self.modulus = modulus
 
 
-###############################################################################
-# Matrix products
-###############################################################################
-
-
-class dot_jit(Function):
+class Dot(_Product):
     """
     Computes the dot product of two arrays.
 
@@ -104,12 +72,12 @@ class dot_jit(Function):
         - https://numpy.org/doc/stable/reference/generated/numpy.dot.html
     """
 
-    def __call__(self, a: Array, b: Array, out=None) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+    def __call__(self, a: Array, b: Array, out: np.ndarray | None = None) -> np.ndarray:
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
-        if self.field._is_prime_field:
-            dot = _lapack_linalg(self.field, a, b, np.dot)
+        if self.modulus is not None:
+            dot = _modular_linalg.product(a, b, np.dot, self.modulus)
         elif a.ndim == 0 or b.ndim <= 1:
             dot = np.inner(a, b)
         elif a.ndim == b.ndim == 2:
@@ -121,7 +89,7 @@ class dot_jit(Function):
         return _write_product(dot, out, strict=True)
 
 
-class vdot_jit(Function):
+class VDot(_Product):
     """
     Computes the vector dot product of two arrays.
 
@@ -130,11 +98,11 @@ class vdot_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
-        if self.field._is_prime_field:
-            return _lapack_linalg(self.field, a, b, np.vdot, n_sum=a.size)
+        if self.modulus is not None:
+            return _modular_linalg.product(a, b, np.vdot, self.modulus, n_sum=a.size)
 
         a = a.flatten()
         b = b.flatten().reshape(a.shape)  # This is done to mimic NumPy's error scenarios
@@ -142,7 +110,7 @@ class vdot_jit(Function):
         return np.sum(a * b, initial=0)
 
 
-class inner_jit(Function):
+class Inner(_Product):
     """
     Computes the inner product of two arrays.
 
@@ -151,11 +119,11 @@ class inner_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
-        if self.field._is_prime_field:
-            return _lapack_linalg(self.field, a, b, np.inner)
+        if self.modulus is not None:
+            return _modular_linalg.product(a, b, np.inner, self.modulus)
 
         if a.ndim == 0 or b.ndim == 0:
             return a * b
@@ -173,7 +141,7 @@ class inner_jit(Function):
         return (a_rows @ b_rows.T).reshape(a.shape[:-1] + b.shape[:-1])
 
 
-class outer_jit(Function):
+class Outer(_Product):
     """
     Computes the outer product of two arrays.
 
@@ -181,18 +149,18 @@ class outer_jit(Function):
         - https://numpy.org/doc/stable/reference/generated/numpy.outer.html#numpy.outer
     """
 
-    def __call__(self, a: Array, b: Array, out=None) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+    def __call__(self, a: Array, b: Array, out: np.ndarray | None = None) -> np.ndarray:
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
-        if self.field._is_prime_field:
-            result = _lapack_linalg(self.field, a, b, np.outer, n_sum=1)
+        if self.modulus is not None:
+            result = _modular_linalg.product(a, b, np.outer, self.modulus, n_sum=1)
         else:
             result = np.multiply.outer(a.ravel(), b.ravel())
         return _write_product(result, out)
 
 
-class kron_jit(Function):
+class Kron(Function):
     """
     Computes the Kronecker product of two arrays.
 
@@ -201,8 +169,8 @@ class kron_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         nd = max(a.ndim, b.ndim)
         a_shape = (1,) * (nd - a.ndim) + a.shape
@@ -216,31 +184,47 @@ class kron_jit(Function):
         return (a * b).reshape(tuple(x * y for x, y in zip(a_shape, b_shape)))
 
 
-class matmul_jit(Function):
+class MatrixProduct(KernelFunction):
     """
     Computes the matrix multiplication of two matrices.
 
-    np.matmul is technically a NumPy ufunc, so this JIT function will be called from matmul_ufunc.
+    The Matmul ufunc delegates here after validating the NumPy call.
 
     References:
         - https://numpy.org/doc/stable/reference/generated/numpy.matmul.html#numpy.matmul
     """
 
-    def __call__(self, A: Array, B: Array, out=None, **kwargs) -> Array:
-        verify_isinstance(A, self.field)
-        verify_isinstance(B, self.field)
+    def __init__(self, domain: type[Array], *, modulus: int | None = None) -> None:
+        super().__init__(domain)
+        self.modulus = modulus
+
+    def result_dtype(self, a: Array, b: Array) -> np.dtype:
+        if self.modulus is not None:
+            return _modular_linalg.result_dtype(a, b)
+        return a.dtype
+
+    def __call__(
+        self,
+        A: Array,
+        B: Array,
+        out: np.ndarray | tuple[np.ndarray | None] | None = None,
+        dtype: DTypeLike | None = None,
+        casting: str = "same_kind",
+    ) -> np.ndarray:
+        verify_isinstance(A, self.domain)
+        verify_isinstance(B, self.domain)
         if not (A.ndim >= 1 and B.ndim >= 1):
             raise ValueError(
                 f"Operation 'matmul' requires both arrays have dimension at least 1, not {A.ndim}-D and {B.ndim}-D."
             )
         core_dims = int(A.ndim > 1) + int(B.ndim > 1)
-        dtype = A.dtype if kwargs.get("dtype") is None else self.field._get_dtype(kwargs["dtype"])
+        result_dtype = A.dtype if dtype is None else self.domain._get_dtype(dtype)
 
-        if self.field._is_prime_field:
-            result = _lapack_linalg(self.field, A, B, np.matmul)
-            if kwargs.get("dtype") is not None:
-                result = result.astype(dtype, copy=False)
-            return _write_product(result, out, core_dims=core_dims)
+        if self.modulus is not None:
+            result = _modular_linalg.product(A, B, np.matmul, self.modulus)
+            if dtype is not None:
+                result = result.astype(result_dtype, copy=False)
+            return _write_product(result, out, core_dims=core_dims, casting=casting)
 
         # Handle 1-D semantics like np.matmul
         A_was_vec = A.ndim == 1
@@ -286,13 +270,16 @@ class matmul_jit(Function):
         A_flat = A_b.reshape(BATCH, M, K)
         B_flat = B_b.reshape(BATCH, K, N)
 
-        if self.field.ufunc_mode != "python-calculate":
-            C_flat = self.jit(A_flat.astype(np.int64), B_flat.astype(np.int64))
-            C_flat = C_flat.astype(dtype)
+        mode = self.domain.ufunc_mode
+        if mode != "python-calculate":
+            C_flat = self.resolve(mode)(A_flat.astype(np.int64), B_flat.astype(np.int64))
+            C_flat = C_flat.astype(result_dtype)
         else:
-            C_flat = self.python(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(dtype, copy=False)
+            C_flat = self.resolve(mode)(A_flat.view(np.ndarray), B_flat.view(np.ndarray)).astype(
+                result_dtype, copy=False
+            )
         C = C_flat.reshape(batch_shape + (M, N))
-        C = self.field._view(C)
+        C = self.domain._view(C)
 
         # Apply np.matmul-style 1-D squeezing rules
         if A_was_vec and B_was_vec:
@@ -309,343 +296,36 @@ class matmul_jit(Function):
             final_shape = batch_shape + (M, N)
         C = C.reshape(final_shape)
 
-        return _write_product(C, out, core_dims=core_dims)
-
-    def set_globals(self):
-        global ADD, MULTIPLY
-        ADD = self.field._add.ufunc_call_only
-        MULTIPLY = self.field._multiply.ufunc_call_only
+        return _write_product(C, out, core_dims=core_dims, casting=casting)
 
     _SIGNATURE = numba.types.FunctionType(int64[:, :, :](int64[:, :, :], int64[:, :, :]))
     _PARALLEL = True
 
-    @staticmethod
-    def implementation(A, B):
-        # A: (BATCH, M, K)
-        # B: (BATCH, K, N)
-        assert A.ndim == 3 and B.ndim == 3
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
-        BATCH, M, K = A.shape
-        BATCH2, K2, N = B.shape
-        assert BATCH == BATCH2
-        assert K == K2
+        def implementation(A, B):
+            # A: (BATCH, M, K)
+            # B: (BATCH, K, N)
+            assert A.ndim == 3 and B.ndim == 3
 
-        C = np.zeros((BATCH, M, N), dtype=A.dtype)
+            BATCH, M, K = A.shape
+            BATCH2, K2, N = B.shape
+            assert BATCH == BATCH2
+            assert K == K2
 
-        # Parallelize across batch dimension (and optionally one of M/N if you want)
-        for b in numba.prange(BATCH):
-            for i in range(M):
-                for j in range(N):
-                    acc = 0
-                    for k in range(K):
-                        acc = ADD(acc, MULTIPLY(A[b, i, k], B[b, k, j]))
-                    C[b, i, j] = acc
+            C = np.zeros((BATCH, M, N), dtype=A.dtype)
 
-        return C
+            # Parallelize across batch dimension (and optionally one of M/N if you want)
+            for b in numba.prange(BATCH):
+                for i in range(M):
+                    for j in range(N):
+                        acc = 0
+                        for k in range(K):
+                            acc = ADD(acc, MULTIPLY(A[b, i, k], B[b, k, j]))
+                        C[b, i, j] = acc
 
+            return C
 
-###############################################################################
-# Matrix decomposition routines
-###############################################################################
-
-
-class row_reduce_jit(Function):
-    """
-    Converts the matrix into its row-reduced echelon form using Gaussian elimination.
-    """
-
-    def __call__(self, A: Array, ncols: int | None = None) -> tuple[Array, int | np.ndarray]:
-        R, ranks = self.eliminate(A, ncols, reduced=True)
-        R = self.field._view(R.reshape(A.shape).astype(A.dtype, copy=False))
-        return R, ranks
-
-    def eliminate(self, A: Array, ncols: int | None, *, reduced: bool) -> tuple[np.ndarray, int | np.ndarray]:
-        """Return the working array and pivot counts, optionally clearing entries above pivots."""
-        verify_isinstance(A, self.field)
-        if A.ndim < 2:
-            raise ValueError(f"Row reduction requires at least 2 dimensions, got {A.ndim}.")
-
-        m, n = A.shape[-2:]
-        ncols = n if ncols is None else operator.index(ncols)
-        if not 0 <= ncols <= n:
-            raise ValueError("The number of columns must be between zero and the matrix width.")
-
-        # Treat a single matrix as a batch of one. Elimination modifies the copy in place.
-        ranks = np.empty(A.shape[:-2], dtype=np.int64)
-        dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
-        R = A.view(np.ndarray).astype(dtype, order="C").reshape(ranks.size, m, n)
-        self.function(R, ncols, ranks.ravel(), reduced)
-        return R, ranks if A.ndim > 2 else ranks.item()
-
-    def set_globals(self):
-        global MULTIPLY, RECIPROCAL, SUBTRACT
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-        SUBTRACT = self.field._subtract.ufunc_call_only
-
-    _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64, int64[::1], numba.boolean))
-    _PARALLEL = True
-
-    @staticmethod
-    def implementation(A, ncols, ranks, reduced):
-        batch, m, n = A.shape
-        for b in numba.prange(batch):
-            p = 0
-            for j in range(ncols):
-                if p == m:
-                    break
-
-                # Find the first available pivot and swap it into row p.
-                i = p
-                while i < m and A[b, i, j] == 0:
-                    i += 1
-                if i == m:
-                    continue
-
-                # Earlier columns are already zero in both rows.
-                inverse = RECIPROCAL(A[b, i, j])
-                for k in range(j, n):
-                    value = A[b, i, k]
-                    A[b, i, k] = A[b, p, k]
-                    A[b, p, k] = MULTIPLY(value, inverse)
-
-                # Rank needs only forward elimination.
-                for i in range(0 if reduced else p + 1, m):
-                    factor = A[b, i, j]
-                    if i != p and factor != 0:
-                        A[b, i, j] = 0
-                        for k in range(j + 1, n):
-                            A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, p, k]))
-                p += 1
-            ranks[b] = p
-
-
-class lu_factor_jit(Function):
-    """Store L below the diagonal of U and track the row permutation by index."""
-
-    def __call__(self, A: Array, pivot: bool):
-        verify_isinstance(A, self.field)
-        if A.ndim < 2:
-            raise ValueError(f"Expected a matrix or stack of matrices, got {A.shape}.")
-        m, n = A.shape[-2:]
-        swaps = np.zeros(A.shape[:-2], dtype=np.int64)
-        indices = np.broadcast_to(np.arange(m, dtype=np.int64), (swaps.size, m)).copy()
-        dtype = object if self.field.ufunc_mode == "python-calculate" else np.int64
-        packed = A.view(np.ndarray).astype(dtype, order="C").reshape(swaps.size, m, n)
-        self.function(packed, indices, swaps.ravel(), pivot)
-        packed = self.field._view(packed.reshape(A.shape).astype(A.dtype, copy=False))
-        return packed, indices, swaps
-
-    def set_globals(self):
-        global MULTIPLY, RECIPROCAL, SUBTRACT
-        MULTIPLY = self.field._multiply.ufunc_call_only
-        RECIPROCAL = self.field._reciprocal.ufunc_call_only
-        SUBTRACT = self.field._subtract.ufunc_call_only
-
-    _SIGNATURE = numba.types.FunctionType(numba.void(int64[:, :, ::1], int64[:, ::1], int64[::1], numba.boolean))
-
-    @staticmethod
-    def implementation(A, indices, swaps, pivot):
-        batch, m, n = A.shape
-        for b in range(batch):
-            for j in range(min(m - 1, n)):
-                i = j
-                while i < m and A[b, i, j] == 0:
-                    i += 1
-                if i == m:
-                    continue
-                if i != j:
-                    if not pivot:
-                        raise ValueError(
-                            "The LU decomposition of 'A' does not exist. Use the PLU decomposition instead."
-                        )
-                    # Swap the entire packed row, including previously computed L entries.
-                    for k in range(n):
-                        A[b, j, k], A[b, i, k] = A[b, i, k], A[b, j, k]
-                    indices[b, j], indices[b, i] = indices[b, i], indices[b, j]
-                    swaps[b] += 1
-
-                inverse = RECIPROCAL(A[b, j, j])
-                for i in range(j + 1, m):
-                    if A[b, i, j] == 0:
-                        continue
-                    factor = MULTIPLY(A[b, i, j], inverse)
-                    A[b, i, j] = factor
-                    for k in range(j + 1, n):
-                        A[b, i, k] = SUBTRACT(A[b, i, k], MULTIPLY(factor, A[b, j, k]))
-
-
-def _unpack_lu(packed: Array) -> tuple[Array, Array]:
-    """Expand packed factors, including the trailing identity for tall matrices."""
-    m, n = packed.shape[-2:]
-    L = type(packed).Zeros(packed.shape[:-2] + (m, m), dtype=packed.dtype)
-    L[..., :, : min(m, n)] = np.tril(packed[..., :, :m], -1)
-    rows = np.arange(m)
-    L[..., rows, rows] = 1
-    return L, type(packed)._view(np.triu(packed))
-
-
-class lu_decompose_jit(Function):
-    """Decompose A = L U without pivoting."""
-
-    def __call__(self, A: Array) -> tuple[Array, Array]:
-        packed, _, _ = lu_factor_jit(self.field)(A, pivot=False)
-        return _unpack_lu(packed)
-
-
-class plu_decompose_jit(Function):
-    """Decompose A = P L U with partial pivoting."""
-
-    def __call__(self, A: Array) -> tuple[Array, Array, Array, int | np.ndarray]:
-        packed, indices, swaps = lu_factor_jit(self.field)(A, pivot=True)
-        L, U = _unpack_lu(packed)
-        m = A.shape[-2]
-        P = self.field.Zeros((swaps.size, m, m), dtype=A.dtype)
-        P[np.arange(swaps.size)[:, None], indices, np.arange(m)] = 1
-        return P.reshape(L.shape), L, U, swaps if A.ndim > 2 else swaps.item()
-
-
-###############################################################################
-# Matrix inversions, solutions, rank, etc
-###############################################################################
-
-
-class det_jit(Function):
-    """Compute determinants from the packed diagonal and row swap parity."""
-
-    def __call__(self, A: Array) -> Array:
-        verify_isinstance(A, self.field)
-        n = _check_square(A)
-        if n == 0:
-            return self.field.Ones(A.shape[:-2], dtype=A.dtype)
-        if n == 1:
-            return A[..., 0, 0].copy()
-        if n == 2:
-            return A[..., 0, 0] * A[..., 1, 1] - A[..., 0, 1] * A[..., 1, 0]
-        if n == 3:
-            return (
-                A[..., 0, 0] * (A[..., 1, 1] * A[..., 2, 2] - A[..., 1, 2] * A[..., 2, 1])
-                - A[..., 0, 1] * (A[..., 1, 0] * A[..., 2, 2] - A[..., 1, 2] * A[..., 2, 0])
-                + A[..., 0, 2] * (A[..., 1, 0] * A[..., 2, 1] - A[..., 1, 1] * A[..., 2, 0])
-            )
-
-        packed, _, swaps = lu_factor_jit(self.field)(A, pivot=True)
-        det = np.multiply.reduce(packed.diagonal(axis1=-2, axis2=-1), axis=-1)
-        if self.field.characteristic != 2:
-            odd = swaps % 2 != 0
-            det[odd] = -det[odd]
-        return det
-
-
-class _single_rank_jit(row_reduce_jit):
-    """Avoid launching a thread pool for a single rank computation."""
-
-    _PARALLEL = False
-
-
-class matrix_rank_jit(Function):
-    """
-    Computes the rank of each matrix from its pivot count.
-    """
-
-    def __call__(self, A: Array) -> int | np.ndarray:
-        verify_isinstance(A, self.field)
-        if A.ndim < 2:
-            return int(np.any(A != 0))
-        kernel = _single_rank_jit if A.ndim == 2 else row_reduce_jit
-        _, rank = kernel(self.field).eliminate(A, None, reduced=False)
-        return rank
-
-
-def _check_square(A: Array) -> int:
-    if A.ndim < 2 or A.shape[-2] != A.shape[-1]:
-        raise np.linalg.LinAlgError(f"Argument 'A' must be square, not {A.shape}.")
-    return A.shape[-1]
-
-
-def _solve(A: Array, B: Array) -> Array:
-    """Reduce [A | B] to [I | X] with one pivot per column of A."""
-    n = A.shape[-1]
-    batch = np.broadcast_shapes(A.shape[:-2], B.shape[:-2])
-    augmented = type(A).Zeros(batch + (n, n + B.shape[-1]), dtype=A.dtype)
-    augmented[..., :n] = A
-    augmented[..., n:] = B
-    reduced, rank = row_reduce_jit(type(A))(augmented, ncols=n)
-    if np.any(rank != n):
-        raise np.linalg.LinAlgError("Singular matrix")
-    return reduced[..., n:]
-
-
-class inv_jit(Function):
-    """Invert square matrices by augmenting each with the identity."""
-
-    def __call__(self, A: Array) -> Array:
-        verify_isinstance(A, self.field)
-        n = _check_square(A)
-        return _solve(A, self.field.Identity(n, dtype=A.dtype))
-
-
-class solve_jit(Function):
-    """Solve a broadcast stack of systems without forming inverses."""
-
-    def __call__(self, A: Array, b: Array) -> Array:
-        verify_isinstance(A, self.field)
-        verify_isinstance(b, self.field)
-        n = _check_square(A)
-
-        # NumPy 2.0 treats only a 1-D right-hand side as a vector.
-        vector = b.ndim == (A.ndim - 1 if _NUMPY_1 else 1)
-        if b.ndim < (1 if vector else 2) or b.shape[-1 if vector else -2] != n:
-            raise ValueError(f"Incompatible shapes for solve: {A.shape} and {b.shape}.")
-        X = _solve(A, b[..., None] if vector else b)
-        return X[..., 0] if vector else X
-
-
-###############################################################################
-# Array mixin class
-###############################################################################
-
-
-class LinalgFunctionMixin(FunctionMixin):
-    """
-    A mixin base class that overrides NumPy linear algebra functions to perform self.field arithmetic (+, -, *, /),
-    using *only* explicit calculation.
-    """
-
-    _OVERRIDDEN_FUNCTIONS = {
-        **FunctionMixin._OVERRIDDEN_FUNCTIONS,
-        **{
-            np.dot: "_dot",
-            np.vdot: "_vdot",
-            np.inner: "_inner",
-            np.outer: "_outer",
-            np.kron: "_kron",
-            # np.tensordot: "_tensordot",
-            np.linalg.det: "_det",
-            np.linalg.matrix_rank: "_matrix_rank",
-            np.linalg.solve: "_solve",
-            np.linalg.inv: "_inv",
-        },
-    }
-
-    _dot: Function
-    _vdot: Function
-    _inner: Function
-    _outer: Function
-    _kron: Function
-    _det: Function
-    _matrix_rank: Function
-    _solve: Function
-    _inv: Function
-
-    def __init_subclass__(cls) -> None:
-        super().__init_subclass__()
-        cls._dot = dot_jit(cls)
-        cls._vdot = vdot_jit(cls)
-        cls._inner = inner_jit(cls)
-        cls._outer = outer_jit(cls)
-        cls._kron = kron_jit(cls)
-        cls._det = det_jit(cls)
-        cls._matrix_rank = matrix_rank_jit(cls)
-        cls._solve = solve_jit(cls)
-        cls._inv = inv_jit(cls)
+        return implementation

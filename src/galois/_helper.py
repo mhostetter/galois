@@ -7,8 +7,8 @@ from __future__ import annotations
 import builtins
 import inspect
 import sys
-import textwrap
-from typing import Any, Callable
+from collections.abc import Callable, Container
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -16,7 +16,7 @@ import numpy.typing as npt
 SPHINX_BUILD = hasattr(builtins, "__sphinx_build__")
 
 
-def _argument_names():
+def _argument_names() -> tuple[str, ...]:
     """
     Finds the source code argument names from the function that called a verification function.
     """
@@ -29,7 +29,7 @@ def _argument_names():
     return tuple(args)
 
 
-def verify_isinstance(argument, types, optional=False):
+def verify_isinstance(argument: object, types: type | tuple[type, ...], optional: bool = False) -> None:
     """
     Verifies that the argument is an instance of the type(s).
     """
@@ -45,7 +45,7 @@ def verify_isinstance(argument, types, optional=False):
         raise TypeError(f"Argument {argument_name!r} must be an instance of {types}, not {type(argument)}.")
 
 
-def verify_issubclass(argument, types, optional=False):
+def verify_issubclass(argument: object, types: type | tuple[type, ...], optional: bool = False) -> None:
     """
     Verifies that the argument is a subclass of the type(s).
     """
@@ -68,7 +68,7 @@ def verify_issubclass(argument, types, optional=False):
         raise TypeError(f"Argument {argument_name!r} must be a subclass of {types}, not {type(type(argument))}.")
 
 
-def verify_literal(argument, literals):
+def verify_literal(argument: object, literals: Container[object]) -> None:
     if not argument in literals:
         frame = inspect.currentframe()
         frame = inspect.getouterframes(frame)[1]
@@ -105,7 +105,7 @@ def verify_arraylike(
     sizes: tuple | list | None = None,
     size_multiple: int | None = None,
     shape: tuple[int, ...] | None = None,
-) -> npt.NDArray:
+) -> npt.NDArray | None:
     """
     Converts the argument to a NumPy array and verifies the conditions.
     """
@@ -208,51 +208,24 @@ def export(obj):
     return obj
 
 
-def method_of(class_):
+def extend_docstring(method: Any, replace: dict[str, str] | None = None) -> Callable:
     """
-    Monkey-patches the decorated function into the class as a method. The class should already have a stub method
-    that raises `NotImplementedError`. The docstring of the stub method is replaced with the docstring of the
-    decorated function.
+    Prepends the parent method or property's documentation to the overriding method's docstring.
 
-    This is used to separate code into multiple files while still keeping the methods in the same class.
+    Replacements apply only to the parent docstring.
     """
-
-    def decorator(func):
-        setattr(class_, func.__name__, func)
-        getattr(class_, func.__name__).__doc__ = func.__doc__
-
-        return func
-
-    return decorator
-
-
-def extend_docstring(method: Any, replace: dict[str, str] | None = None, extra: str = "") -> Callable:
-    """
-    Decorator to extend the docstring of `method` with `extra`.
-
-    - Reads the parent docstring (cleaned/dedented).
-    - Applies string replacements.
-    - Appends a dedented version of `extra`.
-    """
-    replace = {} if replace is None else replace
-
-    # Get a nicely-cleaned parent docstring (works fine for functions *and* properties)
     parent_doc = inspect.getdoc(method) or ""
-    for from_str, to_str in replace.items():
+    for from_str, to_str in (replace or {}).items():
         parent_doc = parent_doc.replace(from_str, to_str)
 
-    # Clean up the extra text so section headers are at column 0
-    extra_doc = textwrap.dedent(extra).strip("\n")
-
-    if parent_doc and extra_doc:
-        combined = parent_doc.rstrip() + "\n\n" + extra_doc + "\n"
-    elif extra_doc:
-        combined = extra_doc + "\n"
-    else:
-        combined = parent_doc
-
     def decorator(obj: Any) -> Any:
-        obj.__doc__ = combined
+        extra = inspect.cleandoc(obj.__doc__ or "")
+        if parent_doc and extra:
+            obj.__doc__ = parent_doc.rstrip() + "\n\n" + extra + "\n"
+        elif extra:
+            obj.__doc__ = extra + "\n"
+        else:
+            obj.__doc__ = parent_doc
         return obj
 
     return decorator

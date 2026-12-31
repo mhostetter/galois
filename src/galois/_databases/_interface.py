@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 from threading import Lock
 
+from typing_extensions import Self
+
 
 class DatabaseInterface:
     """
@@ -19,7 +21,7 @@ class DatabaseInterface:
     _singleton = None
     file: Path
 
-    def __new__(cls):
+    def __new__(cls) -> Self:
         with cls._lock:
             if cls._singleton is None:
                 cls._singleton = super().__new__(cls)

@@ -418,7 +418,7 @@ def autodoc_skip_member(app, what, name, obj, skip, options):
     elif hasattr(obj, "__objclass__"):
         # This is a NumPy method, don't include docs
         return True
-    elif getattr(obj, "__qualname__", None) in ["FunctionMixin.dot", "Array.astype"]:
+    elif getattr(obj, "__qualname__", None) in ["Array.dot", "Array.astype"]:
         # NumPy methods that were overridden, don't include docs
         return True
     elif (

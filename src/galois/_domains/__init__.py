@@ -1,5 +1,5 @@
 """
-A subpackage containing abstract base classes for arrays over Galois fields or rings.
+A subpackage containing abstract base classes for arrays over mathematical domains.
 """
 
 from ._array import *
