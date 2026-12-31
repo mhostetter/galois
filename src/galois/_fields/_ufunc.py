@@ -10,6 +10,7 @@ import numpy as np
 
 from .._domains._linalg import _lapack_result_dtype, matmul_jit
 from .._domains._ufunc import ScalarUFunc, UFunc
+from ._gf2_linalg import matmul_gf2_jit
 
 
 class Divmod(UFunc):
@@ -163,7 +164,7 @@ class Matmul(UFunc):
 
     def __init__(self, field):
         super().__init__(field)
-        self._product = matmul_jit(field)
+        self._product = matmul_gf2_jit(field) if field.order == 2 else matmul_jit(field)
 
     def __call__(self, ufunc, method, inputs, kwargs, meta):
         self._verify_method_only_call(ufunc, method)

@@ -14,6 +14,18 @@ import numpy as np
 
 import galois
 
+# Rows, inner dimension and columns of products over GF(2)
+GF2_PRODUCTS = [
+    (64, 64, 64),
+    (128, 128, 128),
+    (256, 256, 256),
+    (1024, 1024, 1024),
+    (4096, 4096, 4096),
+    (16, 1024, 1024),
+    (1024, 1024, 16),
+    (1024, 16, 1024),
+]
+
 
 def measure(label, function, *args):
     timer = timeit.Timer(lambda: function(*args))
@@ -48,6 +60,10 @@ def main():
     measure("GF(2) row_reduce 2x5x8x8", loop_reduce if args.loop_stacks else type(stack).row_reduce, stack)
     for n in (64, 256, 1024):
         measure(f"GF(2) {n}x{n} inv", np.linalg.inv, random_nonsingular(galois.GF2, n))
+    for m, k, n in GF2_PRODUCTS:
+        A = galois.GF2.Random((m, k), seed=1)
+        B = galois.GF2.Random((k, n), seed=2)
+        measure(f"GF(2) {m}x{k} @ {k}x{n}", np.matmul, A, B)
     for order in (7, 8):
         GF = galois.GF(order)
         for n in (64, 256):
