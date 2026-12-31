@@ -629,7 +629,7 @@ class Poly:
         Order:
             51
         """
-        from ._factor import square_free_factors
+        from ._factor import square_free_factors  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return square_free_factors(self)
 
@@ -705,7 +705,7 @@ class Poly:
         Order:
             51
         """
-        from ._factor import distinct_degree_factors
+        from ._factor import distinct_degree_factors  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return distinct_degree_factors(self)
 
@@ -766,7 +766,7 @@ class Poly:
         Order:
             51
         """
-        from ._factor import equal_degree_factors
+        from ._factor import equal_degree_factors  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return equal_degree_factors(self, degree, max_tries)
 
@@ -828,7 +828,7 @@ class Poly:
         Order:
             51
         """
-        from ._factor import factors
+        from ._factor import factors  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return factors(self)
 
@@ -965,7 +965,7 @@ class Poly:
 
                 assert not f.is_irreducible()
         """
-        from ._irreducible import is_irreducible
+        from ._irreducible import is_irreducible  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return is_irreducible(self)
 
@@ -1011,7 +1011,7 @@ class Poly:
                 assert f.is_irreducible()
                 assert not f.is_primitive()
         """
-        from ._primitive import is_primitive
+        from ._primitive import is_primitive  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return is_primitive(self)
 
@@ -1089,7 +1089,7 @@ class Poly:
                 assert g.is_conway()
                 galois.conway_poly(7, 3)
         """
-        from ._conway import is_conway
+        from ._conway import is_conway  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return is_conway(self, search)
 
@@ -1163,7 +1163,7 @@ class Poly:
                 assert g.is_conway()
                 galois.conway_poly(7, 3)
         """
-        from ._conway import is_conway_consistent
+        from ._conway import is_conway_consistent  # noqa: PLC0415 - Avoid circular import with Poly.
 
         # Share the default cache key with the Conway polynomial search.
         if search is False:
@@ -1204,7 +1204,7 @@ class Poly:
                 assert (f1 * f2).is_square_free()
                 assert not (f1**2 * f2).is_square_free()
         """
-        from ._factor import is_square_free
+        from ._factor import is_square_free  # noqa: PLC0415 - Avoid circular import with Poly.
 
         return is_square_free(self)
 
