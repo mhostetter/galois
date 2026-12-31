@@ -5,10 +5,20 @@ representations.
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from .._math import ilog
 from .._options import get_printoptions
+
+
+def _to_latex(expression: str) -> str:
+    """
+    Formats exponents and the primitive element symbol for LaTeX.
+    """
+    expression = re.sub(r"\^(\d+)", r"^{\1}", expression)
+    return expression.replace("\u03b1", r"\alpha")
 
 
 def integer_to_degree(integer: int, order: int) -> int:

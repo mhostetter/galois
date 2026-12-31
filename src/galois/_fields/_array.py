@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import functools
 import math
-import re
 from typing import Generator
 
 import numpy as np
@@ -19,7 +18,7 @@ from .._helper import export, extend_docstring, verify_isinstance, verify_litera
 from .._math import egcd
 from .._options import get_printoptions
 from .._polys import Poly
-from .._polys._conversions import integer_to_poly, poly_to_str, str_to_integer
+from .._polys._conversions import _to_latex, integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
 from . import _lookup
@@ -2399,8 +2398,7 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
             print_element = field._print_int
 
         def to_latex(element) -> str:
-            s = re.sub(r"\^(\d+)", r"^{\1}", print_element(element))
-            return s.replace("α", r"\alpha")
+            return _to_latex(print_element(element))
 
         x = self.view(np.ndarray)
         if x.ndim == 0:

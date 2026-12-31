@@ -22,8 +22,8 @@ def set_printoptions(coeffs: Literal["desc", "asc"] = "desc", latex: bool = Fals
     Arguments:
         coeffs: The order in which to print the coefficients, either in descending degrees (default) or ascending
             degrees.
-        latex: Display :class:`~galois.FieldArray` instances as LaTeX in Jupyter notebooks. The default is `False`,
-            which displays them as text.
+        latex: Display :class:`~galois.FieldArray` and :class:`~galois.Poly` instances as LaTeX in Jupyter
+            notebooks. The default is `False`, which displays them as text.
 
     See Also:
         get_printoptions, printoptions

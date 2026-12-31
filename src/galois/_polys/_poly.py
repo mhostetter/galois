@@ -11,9 +11,11 @@ from typing_extensions import Literal, Self
 
 from .._domains import Array, _factory
 from .._helper import export, verify_isinstance, verify_issubclass
+from .._options import get_printoptions
 from ..typing import ArrayLike, ElementLike, PolyLike
 from . import _binary, _dense, _sparse
 from ._conversions import (
+    _to_latex,
     integer_to_degree,
     integer_to_poly,
     poly_to_integer,
@@ -761,6 +763,15 @@ class Poly:
         if self._type == "sparse":
             return sparse_poly_to_str(self._nonzero_degrees, self._nonzero_coeffs)
         return poly_to_str(self.coeffs)
+
+    def _repr_latex_(self) -> str | None:
+        """
+        Displays the polynomial as LaTeX in Jupyter when enabled by the print options.
+        """
+        if not get_printoptions()["latex"]:
+            return None
+
+        return f"${_to_latex(str(self))}$"
 
     def __index__(self) -> int:
         # Define __index__ to enable use of bin(), oct(), and hex()
