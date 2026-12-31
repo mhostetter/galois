@@ -1950,7 +1950,8 @@ class Poly:
                 p = galois.Poly([3, 0, 4, 5], field=GF); p
                 assert not p.is_monic
         """
-        return bool(self.nonzero_coeffs[0] == 1)
+        coeffs = self.nonzero_coeffs
+        return coeffs.size > 0 and bool(coeffs[0] == 1)  # The zero polynomial has no leading coefficient
 
 
 def _convert_coeffs(coeffs: ArrayLike, field: type[Array] | None = None) -> tuple[Array, type[Array]]:
