@@ -15,3 +15,10 @@ def default_field() -> type[FieldArray]:
     from .._fields._gf2 import GF2  # noqa: PLC0415
 
     return GF2
+
+
+def get_field(order: int) -> type[FieldArray]:
+    """Construct the coefficient field for a polynomial lookup or search."""
+    from .._fields._factory import GF  # noqa: PLC0415
+
+    return GF(order)

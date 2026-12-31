@@ -13,7 +13,8 @@ from typing import Iterator, Sequence, Type
 
 import numpy as np
 
-from .._domains import Array, _factory
+from .._domains import Array
+from ._fields import get_field
 from ._poly import Poly
 
 
@@ -52,7 +53,7 @@ def _deterministic_search_fixed_terms(
     the polynomial is irreducible.
     """
     assert test in ["is_irreducible", "is_primitive"]
-    field = _factory.FIELD_FACTORY(order)
+    field = get_field(order)
 
     # A wrapper function around range to iterate forwards or backwards.
     def direction(x):
@@ -96,7 +97,7 @@ def _random_search(order: int, degree: int, test: str) -> Iterator[Poly]:
     (either 'is_irreducible()' or 'is_primitive()').
     """
     assert test in ["is_irreducible", "is_primitive"]
-    field = _factory.FIELD_FACTORY(order)
+    field = get_field(order)
 
     # Only search monic polynomials of degree m over GF(q)
     start = order**degree
@@ -120,7 +121,7 @@ def _random_search_fixed_terms(
     pass the specified test (either 'is_irreducible()' or 'is_primitive()').
     """
     assert test in ["is_irreducible", "is_primitive"]
-    field = _factory.FIELD_FACTORY(order)
+    field = get_field(order)
 
     if terms == 1:
         # The x^m term is always 1. If there's only one term, then the x^m is the polynomial.

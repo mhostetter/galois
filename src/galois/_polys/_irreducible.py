@@ -10,9 +10,9 @@ from typing import Iterator
 from typing_extensions import Literal
 
 from .._databases import IrreduciblePolyDatabase
-from .._domains import _factory
 from .._helper import export, verify_isinstance
 from .._prime import factors, is_prime_power
+from ._fields import get_field
 from ._functions import gcd
 from ._poly import Poly
 from ._search import (
@@ -176,7 +176,7 @@ def irreducible_poly(
         try:
             db = IrreduciblePolyDatabase()
             degrees, coeffs = db.fetch(order, degree)
-            field = _factory.FIELD_FACTORY(order)
+            field = get_field(order)
             poly = Poly.Degrees(degrees, coeffs, field=field)
             return poly
         except LookupError:
@@ -308,7 +308,7 @@ def irreducible_polys(
         step = 1
         if reverse:
             start, stop, step = stop - 1, start - 1, -1
-        field = _factory.FIELD_FACTORY(order)
+        field = get_field(order)
 
         while True:
             poly = _deterministic_search(field, start, stop, step, "is_irreducible")
