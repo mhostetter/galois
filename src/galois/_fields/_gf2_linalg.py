@@ -100,8 +100,9 @@ class GF2MatrixProduct(MatrixProduct):
     Vectors, stacks, and small or narrow products use BLAS, as in other prime fields.
     """
 
-    # One XOR adds up to 64 columns, so BLAS is faster if the product has few columns. It's also faster if there are too
-    # few multiplications to make up for packing. See benchmarks/linear_algebra.md.
+    # One XOR adds up to 64 columns, so packing gains less if the product has few columns. It also needs enough
+    # multiplications to make up for packing. These limits are conservative, since packing is also faster for some
+    # products below them. See benchmarks/linear_algebra.md.
     _MIN_COLUMNS = 128
     _MIN_MULTIPLICATIONS = 2**19
 
