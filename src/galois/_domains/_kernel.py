@@ -11,7 +11,7 @@ import numba
 import numpy as np
 from typing_extensions import Literal
 
-from ._dispatch import Dispatcher, ExecutionMode
+from ._dispatch import ExecutionMode, KernelDispatcher
 
 
 def _cacheable(factory):
@@ -55,7 +55,7 @@ class _Specialization:
         return "int64(int64)" if self.arity == 1 else "int64(int64, int64)"
 
 
-class _ScalarCallable(Dispatcher):
+class _ScalarCallable(KernelDispatcher):
     """
     Build scalar dependencies independently of vectorized ufuncs. Numba can
     discard exceptions raised inside a nested ufunc, but direct calls to an
@@ -78,7 +78,7 @@ class _ScalarCallable(Dispatcher):
         return numba.njit(spec.signature)(scalar)
 
 
-class ScalarKernel(Dispatcher):
+class ScalarKernel(KernelDispatcher):
     """
     Resolve native arithmetic or build a scalar ufunc with mode-bound dependencies.
     The owning domain fixes the arithmetic and isolates field-specific lookup tables.
@@ -141,11 +141,11 @@ class ScalarKernel(Dispatcher):
         """
         if self._native is not None:
             return self._native
-        # Normalize before Dispatcher selects both the cache owner and the key.
+        # Normalize before KernelDispatcher selects both the cache owner and the key.
         if mode == "jit-lookup" and mode not in self._keys:
             mode = "jit-calculate"
         # Avoid super() binding overhead on every warm scalar kernel lookup.
-        return Dispatcher.resolve(self, mode)
+        return KernelDispatcher.resolve(self, mode)
 
     def resolve_scalar(self, mode: ExecutionMode) -> Callable:
         """

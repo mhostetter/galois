@@ -8,10 +8,10 @@ from typing import Callable
 
 import numba
 
-from ._dispatch import Dispatcher, ExecutionMode
+from ._dispatch import ExecutionMode, KernelDispatcher
 
 
-class Function(Dispatcher):
+class Function(KernelDispatcher):
     """
     Bind and compile general numerical functions with explicit mode-specific
     dependencies. Subclasses handle array conversion and invocation.
