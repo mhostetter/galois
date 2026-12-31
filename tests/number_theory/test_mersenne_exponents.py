@@ -27,3 +27,9 @@ def test_oeis_a000043():
 def test_largest_known_exponent():
     # https://www.mersenne.org/primes/
     assert galois.mersenne_exponents()[-1] == 136279841
+
+
+def test_returns_a_copy():
+    exponents = galois.mersenne_exponents()
+    exponents.append(0)
+    assert galois.mersenne_exponents()[-1] == 136279841

@@ -1,0 +1,1 @@
+`galois.primes()` and `galois.mersenne_exponents()` now always return a new list. Previously, modifying the list returned by `galois.mersenne_exponents()`, or by `galois.primes(n)` for `n` greater than 10,000,000, corrupted later results.

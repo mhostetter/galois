@@ -95,7 +95,7 @@ def primes(n: int) -> list[int]:
     MAX_K = len(PRIMES)
     MAX_N = n
 
-    return p
+    return p.copy()  # Callers may modify the list, so do not expose the lookup table
 
 
 # TODO: Don't build a large lookup table at import time. Instead, use the progressively growing nature of PRIMES.
@@ -374,7 +374,7 @@ def mersenne_exponents(n: int | None = None) -> list[int]:
         primes-generation
     """
     if n is None:
-        return MERSENNE_EXPONENTS
+        return MERSENNE_EXPONENTS.copy()
 
     verify_isinstance(n, int)
     if not n > 0:
