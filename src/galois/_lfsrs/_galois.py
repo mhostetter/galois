@@ -289,7 +289,7 @@ class GLFSR(_LFSR):
         self,
         feedback_poly: Poly,
         state: ArrayLike | None = None,
-    ):
+    ) -> None:
         r"""
         Constructs a Galois LFSR from its feedback polynomial $f(x)$.
 
@@ -369,7 +369,7 @@ class GLFSR(_LFSR):
 
         return string
 
-    def reset(self, state: ArrayLike | None = None):
+    def reset(self, state: ArrayLike | None = None) -> None:
         r"""
         Resets the Galois LFSR state to the specified state.
 

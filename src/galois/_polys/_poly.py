@@ -5,7 +5,7 @@ A module containing a class for univariate polynomials over finite fields.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import overload
+from typing import NoReturn, overload
 
 import numpy as np
 from typing_extensions import Literal, Self
@@ -85,7 +85,7 @@ class Poly:
         poly_like: PolyLike,
         field: type[Array] | None = None,
         order: Literal["desc", "asc"] = "desc",
-    ):
+    ) -> None:
         r"""
         Creates a polynomial $f(x)$ over $\mathrm{GF}(p^m)$.
 
@@ -1304,7 +1304,7 @@ class Poly:
         """
         return self.__index__()
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         t = (hash(self.field), hash(tuple(self.nonzero_degrees.tolist())), hash(tuple(self.nonzero_coeffs.tolist())))
         return hash(t)
 
@@ -1508,7 +1508,7 @@ class Poly:
 
         return output
 
-    def __neg__(self):
+    def __neg__(self) -> Poly:
         if self._type == "binary":
             a = _convert_to_integer(self, self.field)
             c = _binary.negative(a)
@@ -1646,13 +1646,13 @@ class Poly:
 
         return output
 
-    def __truediv__(self, other):
+    def __truediv__(self, other: object) -> NoReturn:
         raise NotImplementedError(
             "Polynomial true division is not supported because fractional polynomials are not yet supported. "
             "Use floor division //, modulo %, and/or divmod() instead."
         )
 
-    def __rtruediv__(self, other):
+    def __rtruediv__(self, other: object) -> NoReturn:
         raise NotImplementedError(
             "Polynomial true division is not supported because fractional polynomials are not yet supported. "
             "Use floor division //, modulo %, and/or divmod() instead."

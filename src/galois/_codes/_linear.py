@@ -28,7 +28,7 @@ class _LinearCode:
         G: FieldArray,
         H: FieldArray,
         systematic: bool,
-    ):
+    ) -> None:
         verify_isinstance(n, int)
         verify_isinstance(k, int)
         verify_isinstance(d, int)
@@ -92,7 +92,7 @@ class _LinearCode:
         parity = self._convert_codeword_to_parity(codeword)
         return parity
 
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+    def detect(self, codeword: ArrayLike) -> bool | npt.NDArray[np.bool_]:
         r"""
         Detects if errors are present in the codeword $\mathbf{c}$.
 

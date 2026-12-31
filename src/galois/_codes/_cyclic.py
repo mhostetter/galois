@@ -31,7 +31,7 @@ class _CyclicCode(_LinearCode):
         generator_poly: Poly,
         roots: FieldArray,
         systematic: bool,
-    ):
+    ) -> None:
         verify_isinstance(n, int)
         verify_isinstance(k, int)
         verify_isinstance(d, int)

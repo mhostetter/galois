@@ -25,7 +25,7 @@ class _LFSR:
         self,
         feedback_poly: Poly,
         state: ArrayLike | None = None,
-    ):
+    ) -> None:
         verify_isinstance(feedback_poly, Poly)
         if not feedback_poly.coeffs[-1] == 1:
             raise ValueError(f"Argument 'feedback_poly' must have a 0-th degree term of 1, not {feedback_poly}.")
@@ -59,7 +59,7 @@ class _LFSR:
 
         return state
 
-    def reset(self, state: ArrayLike | None = None):
+    def reset(self, state: ArrayLike | None = None) -> None:
         state = self.initial_state if state is None else state
         self._state = self._verify_and_convert_state(state)
 

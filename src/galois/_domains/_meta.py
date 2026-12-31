@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 DTYPES = [np.uint8, np.uint16, np.uint32, np.int8, np.int16, np.int32, np.int64]
 
 
-def _storage_dtypes(order: int) -> list[np.dtype]:
+def _storage_dtypes(order: int) -> list[type[np.generic]]:
     """
     Return storage types that can represent every integer in [0, order), in preference order.
     """
@@ -105,7 +105,7 @@ class ArrayMeta(abc.ABCMeta):
         return cls.Range(0, cls.order, step=1)
 
     @property
-    def dtypes(cls) -> list[np.dtype]:
+    def dtypes(cls) -> list[type[np.generic]]:
         """
         List of valid integer :class:`numpy.dtype` values that are compatible with this domain.
         """

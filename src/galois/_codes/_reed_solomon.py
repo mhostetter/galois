@@ -117,7 +117,7 @@ class ReedSolomon(_CyclicCode):
         alpha: ElementLike | None = None,
         c: int = 1,
         systematic: bool = True,
-    ):
+    ) -> None:
         r"""
         Constructs a general $\textrm{RS}(n, k)$ code over $\mathrm{GF}(q)$.
 
@@ -344,7 +344,7 @@ class ReedSolomon(_CyclicCode):
         return super().encode(message, output=output)
 
     @extend_docstring(_CyclicCode.detect)
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+    def detect(self, codeword: ArrayLike) -> bool | npt.NDArray[np.bool_]:
         r"""
         Examples:
             .. md-tab-set::

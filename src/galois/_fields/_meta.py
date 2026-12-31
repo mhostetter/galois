@@ -549,7 +549,7 @@ class FieldArrayMeta(ArrayMeta):
         return cls._prime_subfield
 
     @property
-    def dtypes(cls) -> list[np.dtype]:
+    def dtypes(cls) -> list[type[np.generic]]:
         r"""
         List of valid integer :class:`numpy.dtype` values that are compatible with this finite field.
 

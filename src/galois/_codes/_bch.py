@@ -113,7 +113,7 @@ class BCH(_CyclicCode):
         alpha: ElementLike | None = None,
         c: int = 1,
         systematic: bool = True,
-    ):
+    ) -> None:
         r"""
         Constructs a general $\textrm{BCH}(n, k)$ code over $\mathrm{GF}(q)$.
 
@@ -381,7 +381,7 @@ class BCH(_CyclicCode):
         return super().encode(message, output=output)
 
     @extend_docstring(_CyclicCode.detect)
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+    def detect(self, codeword: ArrayLike) -> bool | npt.NDArray[np.bool_]:
         r"""
         Examples:
             .. md-tab-set::
@@ -1188,7 +1188,7 @@ class BCHDecode(KernelFunction):
         - Lin, S. and Costello, D. Error Control Coding. Section 7.4.
     """
 
-    def __init__(self, domain: type[FieldArray], extension_field: type[FieldArray]):
+    def __init__(self, domain: type[FieldArray], extension_field: type[FieldArray]) -> None:
         super().__init__(domain)
         self.extension_field = extension_field
 
