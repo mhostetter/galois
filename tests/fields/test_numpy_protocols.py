@@ -154,7 +154,7 @@ def test_domain_registration():
             np.square: _domain_ufunc.Square,
             np.log: _field_ufunc.Log,
             np.sqrt: _field_ufunc.Sqrt,
-            np.matmul: _field_ufunc.Matmul,
+            np.matmul: _domain_ufunc.Matmul,
         }
         assert field._functions.keys() == {
             np.convolve,
