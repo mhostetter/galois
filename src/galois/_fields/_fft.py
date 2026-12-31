@@ -49,18 +49,16 @@ class fft_jit(Function):
             omega = omega**-1
         factors = self._prime_factors(n)
 
+        # Both branches copy the input because the mixed-radix stages reuse it as a work buffer.
         mode = self.field.ufunc_mode
         if mode != "python-calculate":
-            # NOTE: Performing x.astype() returns a copy of x, which is necessary to prevent modifying the original
-            #       array in-place
             y = self.resolve(mode)(x.astype(np.int64), np.int64(omega), factors)
             y = y.astype(dtype)
         else:
-            # NOTE: Make a copy of x to prevent modifying the original array in-place
             y = self.resolve(mode)(x.view(np.ndarray).copy(), int(omega), factors)
         y = self.field._view(y)
 
-        # Scale the transform such that x = IDFT(DFT(x))
+        # Divide by n in the selected direction so that IDFT(DFT(x)) = x.
         if self._direction == norm:
             y /= self.field(n % self.field.characteristic)
 
