@@ -688,32 +688,260 @@ class Poly:
     def is_irreducible(self) -> bool:
         r"""
         Determines whether the polynomial $f(x)$ over $\mathrm{GF}(p^m)$ is irreducible.
+
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Returns:
+            `True` if the polynomial is irreducible.
+
+        See Also:
+            irreducible_poly, irreducible_polys
+
+        Notes:
+            A polynomial $f(x) \in \mathrm{GF}(p^m)[x]$ is *reducible* over $\mathrm{GF}(p^m)$ if it can
+            be represented as $f(x) = g(x) h(x)$ for some $g(x), h(x) \in \mathrm{GF}(p^m)[x]$ of strictly
+            lower degree. If $f(x)$ is not reducible, it is said to be *irreducible*. Since Galois fields are not
+            algebraically closed, such irreducible polynomials exist.
+
+            This function implements Rabin's irreducibility test. It says a degree-$m$ polynomial $f(x)$
+            over $\mathrm{GF}(q)$ for prime power $q$ is irreducible if and only if
+            $f(x) \mid (x^{q^m} - x)$ and $\gcd(f(x),\ x^{q^{m_i}} - x) = 1$ for
+            $1 \le i \le k$, where $m_i = m/p_i$ for the $k$ prime divisors $p_i$ of $m$.
+
+        References:
+            - Rabin, M. Probabilistic algorithms in finite fields. SIAM Journal on Computing (1980), 273-280.
+              https://apps.dtic.mil/sti/pdfs/ADA078416.pdf
+            - Gao, S. and Panarino, D. Tests and constructions of irreducible polynomials over finite fields.
+              https://www.math.clemson.edu/~sgao/papers/GP97a.pdf
+            - Section 4.5.1 from https://cacr.uwaterloo.ca/hac/about/chap4.pdf
+            - https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields
+
+        Examples:
+            .. ipython:: python
+
+                # Conway polynomials are always irreducible (and primitive)
+                f = galois.conway_poly(2, 5); f
+
+                # f(x) has no roots in GF(2), a necessary but not sufficient condition of being irreducible
+                f.roots()
+
+                assert f.is_irreducible()
+
+            .. ipython:: python
+
+                g = galois.irreducible_poly(2**4, 2, method="random"); g
+                h = galois.irreducible_poly(2**4, 3, method="random"); h
+                f = g * h; f
+
+                assert not f.is_irreducible()
         """
-        # Will be monkey-patched in `_irreducible.py`
-        raise NotImplementedError
+        from ._irreducible import is_irreducible
+
+        return is_irreducible(self)
 
     def is_primitive(self) -> bool:
         r"""
         Determines whether the polynomial $f(x)$ over $\mathrm{GF}(q)$ is primitive.
-        """
-        # Will be monkey-patched in `_primitive.py`
-        raise NotImplementedError
 
-    def is_conway(self) -> bool:
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Returns:
+            `True` if the polynomial is primitive.
+
+        See Also:
+            primitive_poly, primitive_polys, conway_poly, matlab_primitive_poly
+
+        Notes:
+            A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(q)$ is *primitive* if it is
+            irreducible and $f(x) \mid (x^k - 1)$ for $k = q^m - 1$ and no $k$ less than
+            $q^m - 1$.
+
+        References:
+            - Algorithm 4.77 from https://cacr.uwaterloo.ca/hac/about/chap4.pdf
+
+        Examples:
+            All Conway polynomials are primitive.
+
+            .. ipython:: python
+
+                f = galois.conway_poly(2, 8); f
+                assert f.is_primitive()
+
+                f = galois.conway_poly(3, 5); f
+                assert f.is_primitive()
+
+            The irreducible polynomial of $\mathrm{GF}(2^8)$ for AES is not primitive.
+
+            .. ipython:: python
+
+                f = galois.Poly.Degrees([8, 4, 3, 1, 0]); f
+                assert f.is_irreducible()
+                assert not f.is_primitive()
+        """
+        from ._primitive import is_primitive
+
+        return is_primitive(self)
+
+    def is_conway(self, search: bool = False) -> bool:
         r"""
         Checks whether the degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is the
         Conway polynomial $C_{p,m}(x)$.
-        """
-        # Will be monkey-patched in `_conway.py`
-        raise NotImplementedError
 
-    def is_conway_consistent(self) -> bool:
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Arguments:
+            search: Manually search for Conway polynomials if they are not included in `Frank Luebeck's database
+                <http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/index.html>`_. The default is `False`.
+
+                .. slow-performance::
+
+                    Manually searching for a Conway polynomial is *very* computationally expensive.
+
+        Returns:
+            `True` if the polynomial $f(x)$ is the Conway polynomial $C_{p,m}(x)$.
+
+        Raises:
+            LookupError: If `search=False` and the Conway polynomial $C_{p,m}$ is not found in Frank Luebeck's
+                database.
+
+        See Also:
+            conway_poly, Poly.is_conway_consistent, Poly.is_primitive
+
+        Notes:
+            A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is the *Conway polynomial*
+            $C_{p,m}(x)$ if it is monic, primitive, compatible with Conway polynomials $C_{p,n}(x)$ for all
+            $n \mid m$, and is lexicographically first according to a special ordering.
+
+            A Conway polynomial $C_{p,m}(x)$ is *compatible* with Conway polynomials $C_{p,n}(x)$ for
+            $n \mid m$ if $C_{p,n}(x^r)$ divides $C_{p,m}(x)$, where $r = \frac{p^m - 1}{p^n - 1}$.
+
+            The Conway lexicographic ordering is defined as follows. Given two degree-$m$ polynomials
+            $g(x) = \sum_{i=0}^m g_i x^i$ and $h(x) = \sum_{i=0}^m h_i x^i$, then $g < h$ if and only if
+            there exists $i$ such that $g_j = h_j$ for all $j > i$ and
+            $(-1)^{m-i} g_i < (-1)^{m-i} h_i$.
+
+        References:
+            - http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/CP7.html
+            - Lenwood S. Heath, Nicholas A. Loehr, New algorithms for generating Conway polynomials over finite fields,
+              Journal of Symbolic Computation, Volume 38, Issue 2, 2004, Pages 1003-1024,
+              https://www.sciencedirect.com/science/article/pii/S0747717104000331.
+
+        Examples:
+            All Conway polynomials are primitive.
+
+            .. ipython:: python
+
+                GF = galois.GF(7)
+                f = galois.Poly([1, 1, 2, 4], field=GF); f
+                g = galois.Poly([1, 6, 0, 4], field=GF); g
+                assert f.is_primitive()
+                assert g.is_primitive()
+
+            They are also consistent with all smaller Conway polynomials.
+
+            .. ipython:: python
+
+                assert f.is_conway_consistent()
+                assert g.is_conway_consistent()
+
+            Among the multiple candidate Conway polynomials, the lexicographically first (accordingly to a special
+            lexicographical order) is the Conway polynomial.
+
+            .. ipython:: python
+
+                assert not f.is_conway()
+                assert g.is_conway()
+                galois.conway_poly(7, 3)
+        """
+        from ._conway import is_conway
+
+        return is_conway(self, search)
+
+    def is_conway_consistent(self, search: bool = False) -> bool:
         r"""
         Determines whether the degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is consistent
         with smaller Conway polynomials $C_{p,n}(x)$ for all $n \mid m$.
+
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Arguments:
+            search: Manually search for Conway polynomials if they are not included in `Frank Luebeck's database
+                <http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/index.html>`_. The default is `False`.
+
+                .. slow-performance::
+
+                    Manually searching for a Conway polynomial is *very* computationally expensive.
+
+        Returns:
+            `True` if the polynomial $f(x)$ is primitive and consistent with smaller Conway polynomials
+            $C_{p,n}(x)$ for all $n \mid m$.
+
+        Raises:
+            LookupError: If `search=False` and a smaller Conway polynomial $C_{p,n}$ is not found in Frank Luebeck's
+                database.
+
+        See Also:
+            conway_poly, Poly.is_conway, Poly.is_primitive
+
+        Notes:
+            A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is *compatible* with Conway polynomials
+            $C_{p,n}(x)$ for $n \mid m$ if $C_{p,n}(x^r)$ divides $f(x)$, where
+            $r = \frac{p^m - 1}{p^n - 1}$.
+
+            A Conway-consistent polynomial has all the properties of a Conway polynomial except that it is not
+            necessarily lexicographically first (according to a special ordering).
+
+        References:
+            - http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/CP7.html
+            - Lenwood S. Heath, Nicholas A. Loehr, New algorithms for generating Conway polynomials over finite fields,
+              Journal of Symbolic Computation, Volume 38, Issue 2, 2004, Pages 1003-1024,
+              https://www.sciencedirect.com/science/article/pii/S0747717104000331.
+
+        Examples:
+            All Conway polynomials are primitive.
+
+            .. ipython:: python
+
+                GF = galois.GF(7)
+                f = galois.Poly([1, 1, 2, 4], field=GF); f
+                g = galois.Poly([1, 6, 0, 4], field=GF); g
+                assert f.is_primitive()
+                assert g.is_primitive()
+
+            They are also consistent with all smaller Conway polynomials.
+
+            .. ipython:: python
+
+                assert f.is_conway_consistent()
+                assert g.is_conway_consistent()
+
+            Among the multiple candidate Conway polynomials, the lexicographically first (accordingly to a special
+            lexicographical order) is the Conway polynomial.
+
+            .. ipython:: python
+
+                assert not f.is_conway()
+                assert g.is_conway()
+                galois.conway_poly(7, 3)
         """
-        # Will be monkey-patched in `_conway.py`
-        raise NotImplementedError
+        from ._conway import is_conway_consistent
+
+        # Share the default cache key with the Conway polynomial search.
+        if search is False:
+            return is_conway_consistent(self)
+        return is_conway_consistent(self, search)
 
     def is_square_free(self) -> bool:
         r"""
