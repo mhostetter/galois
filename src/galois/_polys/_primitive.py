@@ -10,7 +10,7 @@ from typing import Iterator
 from typing_extensions import Literal
 
 from .._domains import _factory
-from .._helper import export, method_of, verify_isinstance
+from .._helper import export, verify_isinstance
 from .._prime import factors, is_prime, is_prime_power
 from ._irreducible import is_irreducible
 from ._poly import Poly
@@ -23,50 +23,8 @@ from ._search import (
 )
 
 
-@method_of(Poly)
 @functools.lru_cache(maxsize=8192)
 def is_primitive(f: Poly) -> bool:
-    r"""
-    Determines whether the polynomial $f(x)$ over $\mathrm{GF}(q)$ is primitive.
-
-    .. question:: Why is this a method and not a property?
-        :collapsible:
-
-        This is a method to indicate it is a computationally expensive task.
-
-    Returns:
-        `True` if the polynomial is primitive.
-
-    See Also:
-        primitive_poly, primitive_polys, conway_poly, matlab_primitive_poly
-
-    Notes:
-        A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(q)$ is *primitive* if it is
-        irreducible and $f(x) \mid (x^k - 1)$ for $k = q^m - 1$ and no $k$ less than
-        $q^m - 1$.
-
-    References:
-        - Algorithm 4.77 from https://cacr.uwaterloo.ca/hac/about/chap4.pdf
-
-    Examples:
-        All Conway polynomials are primitive.
-
-        .. ipython:: python
-
-            f = galois.conway_poly(2, 8); f
-            assert f.is_primitive()
-
-            f = galois.conway_poly(3, 5); f
-            assert f.is_primitive()
-
-        The irreducible polynomial of $\mathrm{GF}(2^8)$ for AES is not primitive.
-
-        .. ipython:: python
-
-            f = galois.Poly.Degrees([8, 4, 3, 1, 0]); f
-            assert f.is_irreducible()
-            assert not f.is_primitive()
-    """
     if f.degree == 0:
         # Over fields, f(x) = 0 is the zero element of GF(p^m)[x] and f(x) = c are the units of GF(p^m)[x].
         # Both the zero element and the units are not irreducible over the polynomial ring GF(p^m)[x], and
