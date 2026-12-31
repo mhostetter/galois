@@ -11,7 +11,7 @@ from numba import int64
 from .._domains import Array
 from .._domains._function import KernelFunction
 from .._helper import export, verify_isinstance
-from ._dense import add_jit
+from ._dense import Add
 from ._poly import Poly
 
 
@@ -68,13 +68,13 @@ def lagrange_poly(x: Array, y: Array) -> Poly:
     verify_isinstance(x, Array)
     verify_isinstance(y, Array)
 
-    coeffs = lagrange_poly_jit(type(x))(x, y)
+    coeffs = LagrangePoly(type(x))(x, y)
     poly = Poly(coeffs)
 
     return poly
 
 
-class lagrange_poly_jit(KernelFunction):
+class LagrangePoly(KernelFunction):
     """
     Finds the roots of the polynomial f(x).
     """
@@ -111,7 +111,7 @@ class lagrange_poly_jit(KernelFunction):
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
         RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
-        POLY_ADD = add_jit(self.domain).resolve(mode)
+        POLY_ADD = Add(self.domain).resolve(mode)
         POLY_MULTIPLY = self.domain._convolve.resolve(mode)
 
         def implementation(x, y):  # pragma: no cover

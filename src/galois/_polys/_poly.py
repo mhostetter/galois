@@ -567,7 +567,7 @@ class Poly:
         """
         verify_isinstance(return_multiplicities, bool)
 
-        roots = _dense.roots_jit(self.field)(self.nonzero_degrees, self.nonzero_coeffs)
+        roots = _dense.Roots(self.field)(self.nonzero_degrees, self.nonzero_coeffs)
 
         if not return_multiplicities:
             return roots
@@ -888,7 +888,7 @@ class Poly:
         x = field(at)  # An array of finite field elements
 
         if elementwise:
-            output = _dense.evaluate_elementwise_jit(field)(coeffs, x)
+            output = _dense.EvaluateElementwise(field)(coeffs, x)
         else:
             if not (x.ndim == 2 and x.shape[0] == x.shape[1]):
                 raise ValueError(
@@ -988,7 +988,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            c = _dense.add_jit(self.field)(a, b)
+            c = _dense.Add(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -1010,7 +1010,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            c = _dense.add_jit(self.field)(a, b)
+            c = _dense.Add(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -1048,7 +1048,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            c = _dense.subtract_jit(self.field)(a, b)
+            c = _dense.Subtract(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -1070,7 +1070,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            c = _dense.subtract_jit(self.field)(a, b)
+            c = _dense.Subtract(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -1131,7 +1131,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            q, r = _dense.divmod_jit(self.field)(a, b)
+            q, r = _dense.Divmod(self.field)(a, b)
             output = Poly(q, field=self.field), Poly(r, field=self.field)
 
         return output
@@ -1148,7 +1148,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            q, r = _dense.divmod_jit(self.field)(a, b)
+            q, r = _dense.Divmod(self.field)(a, b)
             output = Poly(q, field=self.field), Poly(r, field=self.field)
 
         return output
@@ -1177,7 +1177,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            q = _dense.floordiv_jit(self.field)(a, b)
+            q = _dense.FloorDivide(self.field)(a, b)
             output = Poly(q, field=self.field)
 
         return output
@@ -1194,7 +1194,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            q = _dense.floordiv_jit(self.field)(a, b)
+            q = _dense.FloorDivide(self.field)(a, b)
             output = Poly(q, field=self.field)
 
         return output
@@ -1211,7 +1211,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            r = _dense.mod_jit(self.field)(a, b)
+            r = _dense.Remainder(self.field)(a, b)
             output = Poly(r, field=self.field)
 
         return output
@@ -1228,7 +1228,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            r = _dense.mod_jit(self.field)(a, b)
+            r = _dense.Remainder(self.field)(a, b)
             output = Poly(r, field=self.field)
 
         return output
@@ -1252,7 +1252,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(modulus, self.field) if modulus is not None else None
-            q = _dense.pow_jit(self.field)(a, exponent, b)
+            q = _dense.Power(self.field)(a, exponent, b)
             output = Poly(q, field=self.field)
 
         return output

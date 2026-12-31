@@ -18,7 +18,7 @@ from .._helper import export, extend_docstring, verify_isinstance, verify_issubc
 from .._lfsr import berlekamp_massey_jit
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
-from .._polys._dense import evaluate_elementwise_jit
+from .._polys._dense import EvaluateElementwise
 from ..typing import ArrayLike, ElementLike
 from ._cyclic import _CyclicCode
 
@@ -1247,7 +1247,7 @@ class bch_decode_jit(KernelFunction):
         RECIPROCAL = self.extension_field._reciprocal.kernel.call_only(mode)
         POWER = self.extension_field._power.kernel.call_only(mode)
         CONVOLVE = self.extension_field._convolve.resolve(mode)
-        POLY_EVALUATE = evaluate_elementwise_jit(self.extension_field).resolve(mode)
+        POLY_EVALUATE = EvaluateElementwise(self.extension_field).resolve(mode)
         BERLEKAMP_MASSEY = berlekamp_massey_jit(self.extension_field).resolve(mode)
 
         def implementation(codewords, erasures, design_n, alpha, c, roots):  # pragma: no cover
