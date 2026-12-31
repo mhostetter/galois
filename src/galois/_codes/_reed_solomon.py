@@ -15,7 +15,7 @@ from .._helper import export, extend_docstring, verify_isinstance, verify_issubc
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
 from ..typing import ArrayLike, ElementLike
-from ._bch import bch_decode_jit
+from ._bch import BCHDecode
 from ._cyclic import _CyclicCode
 
 
@@ -671,7 +671,7 @@ class ReedSolomon(_CyclicCode):
         return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
     def _decode_codeword(self, codeword: FieldArray, erasures: npt.NDArray | None) -> tuple[FieldArray, np.ndarray]:
-        func = reed_solomon_decode_jit(self.field, self.field)
+        func = ReedSolomonDecode(self.field, self.field)
         dec_codeword, N_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)
         return dec_codeword, N_errors
@@ -1060,7 +1060,7 @@ class ReedSolomon(_CyclicCode):
         return super().is_systematic
 
 
-class reed_solomon_decode_jit(bch_decode_jit):
+class ReedSolomonDecode(BCHDecode):
     """
     Performs general BCH and Reed-Solomon decoding.
 

@@ -114,9 +114,9 @@ class _LFSR:
         assert steps > 0
 
         if self._type == "fibonacci":
-            y, state = fibonacci_lfsr_step_forward_jit(self.field)(self.taps, self.state, steps)
+            y, state = FibonacciLFSRStepForward(self.field)(self.taps, self.state, steps)
         else:
-            y, state = galois_lfsr_step_forward_jit(self.field)(self.taps, self.state, steps)
+            y, state = GaloisLFSRStepForward(self.field)(self.taps, self.state, steps)
 
         self._state[:] = state[:]
         if y.size == 1:
@@ -134,9 +134,9 @@ class _LFSR:
             )
 
         if self._type == "fibonacci":
-            y, state = fibonacci_lfsr_step_backward_jit(self.field)(self.taps, self.state, steps)
+            y, state = FibonacciLFSRStepBackward(self.field)(self.taps, self.state, steps)
         else:
-            y, state = galois_lfsr_step_backward_jit(self.field)(self.taps, self.state, steps)
+            y, state = GaloisLFSRStepBackward(self.field)(self.taps, self.state, steps)
 
         self._state[:] = state[:]
         if y.size == 1:
@@ -708,7 +708,7 @@ class FLFSR(_LFSR):
         return super().state
 
 
-class fibonacci_lfsr_step_forward_jit(KernelFunction):
+class FibonacciLFSRStepForward(KernelFunction):
     """
     Steps the Fibonacci LFSR `steps` forward.
 
@@ -771,7 +771,7 @@ class fibonacci_lfsr_step_forward_jit(KernelFunction):
         return implementation
 
 
-class fibonacci_lfsr_step_backward_jit(KernelFunction):
+class FibonacciLFSRStepBackward(KernelFunction):
     """
     Steps the Fibonacci LFSR `steps` backward.
 
@@ -1339,7 +1339,7 @@ class GLFSR(_LFSR):
         return super().state
 
 
-class galois_lfsr_step_forward_jit(KernelFunction):
+class GaloisLFSRStepForward(KernelFunction):
     """
     Steps the Galois LFSR `steps` forward.
 
@@ -1404,7 +1404,7 @@ class galois_lfsr_step_forward_jit(KernelFunction):
         return implementation
 
 
-class galois_lfsr_step_backward_jit(KernelFunction):
+class GaloisLFSRStepBackward(KernelFunction):
     """
     Steps the Galois LFSR `steps` backward.
 
@@ -1592,7 +1592,7 @@ def berlekamp_massey(sequence, output="characteristic"):
         )
 
     field = type(sequence)
-    coeffs = berlekamp_massey_jit(field)(sequence)  # Connection polynomial coefficients, degree-descending
+    coeffs = BerlekampMassey(field)(sequence)  # Connection polynomial coefficients, degree-descending
     connection_poly = Poly(coeffs, field=field)
     L = coeffs.size - 1  # The linear complexity, which may exceed deg C(x)
 
@@ -1617,7 +1617,7 @@ def berlekamp_massey(sequence, output="characteristic"):
         return fibonacci_lfsr.to_galois_lfsr()
 
 
-class berlekamp_massey_jit(KernelFunction):
+class BerlekampMassey(KernelFunction):
     """
     Finds the connection polynomial C(x) (in degree-descending order) of the input linear recurrent sequence
     using the Berlekamp-Massey algorithm.

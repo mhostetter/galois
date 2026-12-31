@@ -15,7 +15,7 @@ from typing_extensions import Literal
 from .._domains._function import KernelFunction
 from .._fields import GF, GF2, FieldArray
 from .._helper import export, extend_docstring, verify_isinstance, verify_issubclass
-from .._lfsr import berlekamp_massey_jit
+from .._lfsr import BerlekampMassey
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
 from .._polys._dense import EvaluateElementwise
@@ -712,7 +712,7 @@ class BCH(_CyclicCode):
     def _decode_codeword(
         self, codeword: FieldArray, erasures: npt.NDArray | None = None
     ) -> tuple[FieldArray, np.ndarray]:
-        func = bch_decode_jit(self.field, self.extension_field)
+        func = BCHDecode(self.field, self.extension_field)
         dec_codeword, n_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)
         return dec_codeword, n_errors
@@ -1180,7 +1180,7 @@ def _generator_poly_from_k(
     raise ValueError(f"The BCH({n}, {k}) code over {field.name} with alpha={alpha} and c={c} does not exist.")
 
 
-class bch_decode_jit(KernelFunction):
+class BCHDecode(KernelFunction):
     """
     Performs general BCH and Reed-Solomon decoding.
 
@@ -1248,7 +1248,7 @@ class bch_decode_jit(KernelFunction):
         POWER = self.extension_field._power.kernel.call_only(mode)
         CONVOLVE = self.extension_field._convolve.resolve(mode)
         POLY_EVALUATE = EvaluateElementwise(self.extension_field).resolve(mode)
-        BERLEKAMP_MASSEY = berlekamp_massey_jit(self.extension_field).resolve(mode)
+        BERLEKAMP_MASSEY = BerlekampMassey(self.extension_field).resolve(mode)
 
         def implementation(codewords, erasures, design_n, alpha, c, roots):  # pragma: no cover
             assert codewords.shape == erasures.shape
