@@ -12,7 +12,7 @@ from numba import int64
 
 from .._helper import verify_isinstance
 from . import _modular_linalg
-from ._function import Function
+from ._function import Function, KernelFunction
 from ._meta import ArrayMeta
 
 if TYPE_CHECKING:
@@ -174,15 +174,19 @@ class kron_jit(Function):
         return (a * b).reshape(tuple(x * y for x, y in zip(a_shape, b_shape)))
 
 
-class matmul_jit(_Product):
+class matmul_jit(KernelFunction):
     """
     Computes the matrix multiplication of two matrices.
 
-    np.matmul is technically a NumPy ufunc, so this JIT function will be called from the Matmul operation.
+    The Matmul ufunc delegates here after validating the NumPy call.
 
     References:
         - https://numpy.org/doc/stable/reference/generated/numpy.matmul.html#numpy.matmul
     """
+
+    def __init__(self, domain: Type[Array], *, modulus: int | None = None):
+        super().__init__(domain)
+        self.modulus = modulus
 
     def result_dtype(self, a: Array, b: Array) -> np.dtype:
         if self.modulus is not None:

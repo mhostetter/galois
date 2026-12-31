@@ -12,7 +12,7 @@ import numpy as np
 import numpy.typing as npt
 from numba import int64
 
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._helper import verify_isinstance
 from .._prime import factors as _factors
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from ._array import FieldArray
 
 
-class fft_jit(Function):
+class fft_jit(KernelFunction):
     """
     Function dispatcher to compute the Discrete Fourier Transform of the input array.
     """

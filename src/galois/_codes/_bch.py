@@ -12,7 +12,7 @@ from numba import bool_, int64
 from numba import types as nb_types
 from typing_extensions import Literal
 
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._fields import GF, GF2, FieldArray
 from .._helper import export, extend_docstring, verify_isinstance, verify_issubclass
 from .._lfsr import berlekamp_massey_jit
@@ -1180,7 +1180,7 @@ def _generator_poly_from_k(
     raise ValueError(f"The BCH({n}, {k}) code over {field.name} with alpha={alpha} and c={c} does not exist.")
 
 
-class bch_decode_jit(Function):
+class bch_decode_jit(KernelFunction):
     """
     Performs general BCH and Reed-Solomon decoding.
 

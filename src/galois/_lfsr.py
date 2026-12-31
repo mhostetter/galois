@@ -12,7 +12,7 @@ import numpy as np
 from numba import int64
 from typing_extensions import Literal, Self
 
-from ._domains._function import Function
+from ._domains._function import KernelFunction
 from ._fields import FieldArray
 from ._helper import export, verify_isinstance
 from ._options import printoptions
@@ -708,7 +708,7 @@ class FLFSR(_LFSR):
         return super().state
 
 
-class fibonacci_lfsr_step_forward_jit(Function):
+class fibonacci_lfsr_step_forward_jit(KernelFunction):
     """
     Steps the Fibonacci LFSR `steps` forward.
 
@@ -771,7 +771,7 @@ class fibonacci_lfsr_step_forward_jit(Function):
         return implementation
 
 
-class fibonacci_lfsr_step_backward_jit(Function):
+class fibonacci_lfsr_step_backward_jit(KernelFunction):
     """
     Steps the Fibonacci LFSR `steps` backward.
 
@@ -1339,7 +1339,7 @@ class GLFSR(_LFSR):
         return super().state
 
 
-class galois_lfsr_step_forward_jit(Function):
+class galois_lfsr_step_forward_jit(KernelFunction):
     """
     Steps the Galois LFSR `steps` forward.
 
@@ -1404,7 +1404,7 @@ class galois_lfsr_step_forward_jit(Function):
         return implementation
 
 
-class galois_lfsr_step_backward_jit(Function):
+class galois_lfsr_step_backward_jit(KernelFunction):
     """
     Steps the Galois LFSR `steps` backward.
 
@@ -1617,7 +1617,7 @@ def berlekamp_massey(sequence, output="characteristic"):
         return fibonacci_lfsr.to_galois_lfsr()
 
 
-class berlekamp_massey_jit(Function):
+class berlekamp_massey_jit(KernelFunction):
     """
     Finds the connection polynomial C(x) (in degree-descending order) of the input linear recurrent sequence
     using the Berlekamp-Massey algorithm.
