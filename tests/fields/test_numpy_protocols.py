@@ -175,20 +175,20 @@ def test_domain_registration():
             np.linalg.inv,
         }
         assert field._matmul._product.domain is field
-        assert isinstance(field._matmul._product, _domain_linalg.matmul_jit)
+        assert isinstance(field._matmul._product, _domain_linalg.MatrixProduct)
         for operation, implementation in {
-            np.convolve: _convolution.convolve_jit,
-            np.fft.fft: _fft.fft_jit,
-            np.fft.ifft: _fft.ifft_jit,
-            np.dot: _domain_linalg.dot_jit,
-            np.vdot: _domain_linalg.vdot_jit,
-            np.inner: _domain_linalg.inner_jit,
-            np.outer: _domain_linalg.outer_jit,
-            np.kron: _domain_linalg.kron_jit,
-            np.linalg.det: _field_linalg.det_jit,
-            np.linalg.matrix_rank: _field_linalg.matrix_rank_jit,
-            np.linalg.solve: _field_linalg.solve_jit,
-            np.linalg.inv: _gf2_linalg.inv_gf2_jit if field is galois.GF2 else _field_linalg.inv_jit,
+            np.convolve: _convolution.Convolve,
+            np.fft.fft: _fft.FFT,
+            np.fft.ifft: _fft.IFFT,
+            np.dot: _domain_linalg.Dot,
+            np.vdot: _domain_linalg.VDot,
+            np.inner: _domain_linalg.Inner,
+            np.outer: _domain_linalg.Outer,
+            np.kron: _domain_linalg.Kron,
+            np.linalg.det: _field_linalg.Determinant,
+            np.linalg.matrix_rank: _field_linalg.MatrixRank,
+            np.linalg.solve: _field_linalg.Solve,
+            np.linalg.inv: _gf2_linalg.GF2Inverse if field is galois.GF2 else _field_linalg.Inverse,
         }.items():
             assert type(field._functions[operation]) is implementation
         assert field._native.domain is field

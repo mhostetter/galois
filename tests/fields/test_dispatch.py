@@ -120,9 +120,9 @@ def test_numerical_kernel_resolution(monkeypatch):
         field._convolve,
         field._matmul._product,
         field._fft,
-        _linalg.row_reduce_jit(field),
-        _linalg._single_rank_jit(field),
-        _linalg.lu_factor_jit(field),
+        _linalg.RowReduce(field),
+        _linalg._SingleRank(field),
+        _linalg.LUFactor(field),
         inverse,
     )
     assert not field._calculate_kernel_cache and not binary._calculate_kernel_cache

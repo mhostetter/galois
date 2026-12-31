@@ -27,7 +27,7 @@ _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 ###############################################################################
 
 
-class row_reduce_jit(KernelFunction):
+class RowReduce(KernelFunction):
     """
     Converts the matrix into its row-reduced echelon form using Gaussian elimination.
     """
@@ -101,7 +101,7 @@ class row_reduce_jit(KernelFunction):
         return implementation
 
 
-class lu_factor_jit(KernelFunction):
+class LUFactor(KernelFunction):
     """
     Store L below the diagonal of U and track the row permutation by index.
     """
@@ -171,23 +171,23 @@ def _unpack_lu(packed: FieldArray) -> tuple[FieldArray, FieldArray]:
     return L, type(packed)._view(np.triu(packed))
 
 
-class lu_decompose_jit(Function):
+class LUDecompose(Function):
     """
     Decompose A = L U without pivoting.
     """
 
     def __call__(self, A: FieldArray) -> tuple[FieldArray, FieldArray]:
-        packed, _, _ = lu_factor_jit(self.domain)(A, pivot=False)
+        packed, _, _ = LUFactor(self.domain)(A, pivot=False)
         return _unpack_lu(packed)
 
 
-class plu_decompose_jit(Function):
+class PLUDecompose(Function):
     """
     Decompose A = P L U with partial pivoting.
     """
 
     def __call__(self, A: FieldArray) -> tuple[FieldArray, FieldArray, FieldArray, int | np.ndarray]:
-        packed, indices, swaps = lu_factor_jit(self.domain)(A, pivot=True)
+        packed, indices, swaps = LUFactor(self.domain)(A, pivot=True)
         L, U = _unpack_lu(packed)
         m = A.shape[-2]
         P = self.domain.Zeros((swaps.size, m, m), dtype=A.dtype)
@@ -200,7 +200,7 @@ class plu_decompose_jit(Function):
 ###############################################################################
 
 
-class det_jit(Function):
+class Determinant(Function):
     """
     Compute determinants from the packed diagonal and row swap parity.
     """
@@ -221,7 +221,7 @@ class det_jit(Function):
                 + A[..., 0, 2] * (A[..., 1, 0] * A[..., 2, 1] - A[..., 1, 1] * A[..., 2, 0])
             )
 
-        packed, _, swaps = lu_factor_jit(self.domain)(A, pivot=True)
+        packed, _, swaps = LUFactor(self.domain)(A, pivot=True)
         det = np.multiply.reduce(packed.diagonal(axis1=-2, axis2=-1), axis=-1)
         if self.domain.characteristic != 2:
             odd = swaps % 2 != 0
@@ -229,7 +229,7 @@ class det_jit(Function):
         return det
 
 
-class _single_rank_jit(row_reduce_jit):
+class _SingleRank(RowReduce):
     """
     Avoid launching a thread pool for a single rank computation.
     """
@@ -237,7 +237,7 @@ class _single_rank_jit(row_reduce_jit):
     _PARALLEL = False
 
 
-class matrix_rank_jit(Function):
+class MatrixRank(Function):
     """
     Computes the rank of each matrix from its pivot count.
     """
@@ -246,7 +246,7 @@ class matrix_rank_jit(Function):
         verify_isinstance(A, self.domain)
         if A.ndim < 2:
             return int(np.any(A != 0))
-        kernel = _single_rank_jit if A.ndim == 2 else row_reduce_jit
+        kernel = _SingleRank if A.ndim == 2 else RowReduce
         _, rank = kernel(self.domain).eliminate(A, None, reduced=False)
         return rank
 
@@ -260,13 +260,13 @@ def _solve(A: FieldArray, B: FieldArray) -> FieldArray:
     augmented = type(A).Zeros(batch + (n, n + B.shape[-1]), dtype=A.dtype)
     augmented[..., :n] = A
     augmented[..., n:] = B
-    reduced, rank = row_reduce_jit(type(A))(augmented, ncols=n)
+    reduced, rank = RowReduce(type(A))(augmented, ncols=n)
     if np.any(rank != n):
         raise np.linalg.LinAlgError("Singular matrix")
     return reduced[..., n:]
 
 
-class inv_jit(Function):
+class Inverse(Function):
     """
     Invert square matrices by augmenting each with the identity.
     """
@@ -277,7 +277,7 @@ class inv_jit(Function):
         return _solve(A, self.domain.Identity(n, dtype=A.dtype))
 
 
-class solve_jit(Function):
+class Solve(Function):
     """
     Solve a broadcast stack of systems without forming inverses.
     """

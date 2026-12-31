@@ -37,7 +37,7 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     field._divmod = _field_ufunc.Divmod(field)
     field._remainder = _field_ufunc.Remainder(field)
     field._square = _domain_ufunc.Square(field)
-    product = _linalg.matmul_jit(field, modulus=integer_modulus(field))
+    product = _linalg.MatrixProduct(field, modulus=integer_modulus(field))
     field._matmul = _domain_ufunc.Matmul(field, product=product)
 
     if field.order == 2:
