@@ -51,3 +51,13 @@ def test_oeis_a005936():
     pseudoprimes = [4, 124, 217, 561, 781, 1541, 1729, 1891, 2821, 4123, 5461, 5611, 5662, 5731, 6601, 7449, 7813, 8029, 8911, 9881, 11041, 11476, 12801, 13021, 13333, 13981, 14981, 15751, 15841, 16297, 17767, 21361, 22791, 23653, 24211, 25327, 25351, 29341, 29539]  # fmt: skip
     pseudoprimes = [p for p in pseudoprimes if p % 2 == 1]  # Only test odds
     assert [galois.fermat_primality_test(p, a=5) for p in pseudoprimes] == [True] * len(pseudoprimes)
+
+
+def test_smallest_odd_prime():
+    assert galois.fermat_primality_test(3) is True
+
+
+@pytest.mark.parametrize("n", [-3, 0, 1, 2, 4])
+def test_invalid_n(n):
+    with pytest.raises(ValueError, match="Argument 'n' must be odd"):
+        galois.fermat_primality_test(n)

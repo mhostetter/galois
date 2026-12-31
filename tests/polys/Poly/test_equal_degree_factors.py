@@ -24,6 +24,9 @@ def test_exceptions():
         galois.Poly([2, 0, 2, 4], field=GF).equal_degree_factors(2)
     with pytest.raises(ValueError):
         f.equal_degree_factors(4)
+    for degree in (0, -1):
+        with pytest.raises(ValueError, match="'degree' must be positive"):
+            f.equal_degree_factors(degree)
 
 
 def test_max_tries():

@@ -109,6 +109,8 @@ def distinct_degree_factors(f: Poly) -> tuple[list[Poly], list[int]]:
 
 def equal_degree_factors(f: Poly, degree: int, max_tries: int = 1_000) -> list[Poly]:
     verify_isinstance(degree, int)
+    if not degree >= 1:
+        raise ValueError(f"Argument 'degree' must be positive, not {degree}.")
     if not f.degree >= 1:
         raise ValueError(f"The polynomial must be non-constant, not {f}.")
     if not f.is_monic:
@@ -119,8 +121,6 @@ def equal_degree_factors(f: Poly, degree: int, max_tries: int = 1_000) -> list[P
         )
     if not f.is_square_free():
         raise ValueError(f"The polynomial must be square-free, not {f}.")
-    if not degree >= 1:
-        raise ValueError(f"Argument 'degree' must be positive, not {degree}.")
 
     field = f.field
     p = field.characteristic

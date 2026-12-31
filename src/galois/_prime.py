@@ -497,9 +497,13 @@ def fermat_primality_test(n: int, a: int | None = None, rounds: int = 1) -> bool
     verify_isinstance(a, int, optional=True)
     verify_isinstance(rounds, int)
 
-    a = random.randint(2, n - 2) if a is None else a
+    # Need this check since there is no a in the range 2 <= a <= n - 2
+    if n == 3 and a is None:
+        return True
+
     if not (n > 2 and n % 2 == 1):
         raise ValueError(f"Argument 'n' must be odd and greater than 2, not {n}.")
+    a = random.randint(2, n - 2) if a is None else a
     if not 2 <= a <= n - 2:
         raise ValueError(f"Argument 'a' must satisfy 2 <= a <= {n - 2}, not {a}.")
     if not rounds >= 1:
