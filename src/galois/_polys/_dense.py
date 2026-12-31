@@ -13,7 +13,7 @@ from .._domains._function import KernelFunction
 from .._helper import verify_isinstance
 
 
-class add_jit(KernelFunction):
+class Add(KernelFunction):
     """
     Computes polynomial addition of two polynomials.
 
@@ -74,7 +74,7 @@ def subtract(a: Array, b: Array) -> Array:
     return c
 
 
-class subtract_jit(KernelFunction):
+class Subtract(KernelFunction):
     """
     Computes polynomial subtraction of two polynomials.
 
@@ -125,7 +125,7 @@ def multiply(a: Array, b: Array) -> Array:
     return np.convolve(a, b)
 
 
-class divmod_jit(KernelFunction):
+class Divmod(KernelFunction):
     """
     Computes polynomial division with remainder of two polynomials.
 
@@ -202,7 +202,7 @@ class divmod_jit(KernelFunction):
         return implementation
 
 
-class floordiv_jit(KernelFunction):
+class FloorDivide(KernelFunction):
     """
     Computes polynomial division without remainder of two polynomials.
 
@@ -257,7 +257,7 @@ class floordiv_jit(KernelFunction):
         return implementation
 
 
-class mod_jit(KernelFunction):
+class Remainder(KernelFunction):
     """
     Computes the modular division of two polynomials.
 
@@ -339,7 +339,7 @@ class mod_jit(KernelFunction):
         return implementation
 
 
-class pow_jit(KernelFunction):
+class Power(KernelFunction):
     """
     Performs modular exponentiation on the polynomial f(x).
 
@@ -386,7 +386,7 @@ class pow_jit(KernelFunction):
 
     def _make_implementation(self, mode):
         POLY_MULTIPLY = self.domain._convolve.resolve(mode)
-        POLY_MOD = mod_jit(self.domain).resolve(mode)
+        POLY_MOD = Remainder(self.domain).resolve(mode)
 
         def implementation(a, b_vec, c):
             """
@@ -427,7 +427,7 @@ class pow_jit(KernelFunction):
         return implementation
 
 
-class evaluate_elementwise_jit(KernelFunction):
+class EvaluateElementwise(KernelFunction):
     """
     Evaluates the polynomial f(x) elementwise at xi.
     """
@@ -467,7 +467,7 @@ class evaluate_elementwise_jit(KernelFunction):
         return implementation
 
 
-class roots_jit(KernelFunction):
+class Roots(KernelFunction):
     """
     Finds the roots of the polynomial f(x).
     """
