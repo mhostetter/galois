@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 
 import galois
-from galois._codes._bch import bch_decode_jit
-from galois._codes._reed_solomon import reed_solomon_decode_jit
+from galois._codes._bch import BCHDecode
+from galois._codes._reed_solomon import ReedSolomonDecode
 from galois._domains import _modular, _ufunc
 from galois._domains._dispatch import KernelDispatcher
 from galois._domains._kernel import ScalarKernel
@@ -505,10 +505,10 @@ def test_decoder_modes(family):
     for extension in fields:
         if family == "BCH":
             code = galois.BCH(15, 7, extension_field=extension)
-            decoder = bch_decode_jit(code.field, extension)
+            decoder = BCHDecode(code.field, extension)
         else:
             code = galois.ReedSolomon(15, 11, field=extension)
-            decoder = reed_solomon_decode_jit(code.field, extension)
+            decoder = ReedSolomonDecode(code.field, extension)
         assert decoder.domain is code.field
         assert decoder.extension_field is extension
         codes.append((extension, code, decoder))
