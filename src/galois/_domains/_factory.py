@@ -13,9 +13,3 @@ def FIELD_FACTORY(*args, **kwargs) -> Type[Array]:  # pragma: no cover
     This will be monkey-patched to be `galois.GF()` in galois/__init__.py.
     """
     return Array
-
-
-DEFAULT_ARRAY = Array
-"""
-This will be monkey-patched to be `galois.GF2` in galois/__init__.py.
-"""
