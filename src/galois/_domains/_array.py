@@ -579,8 +579,10 @@ class Array(np.ndarray, metaclass=ArrayMeta):
     @classmethod
     @contextlib.contextmanager
     def _repr_context_manager(cls, element_repr: Literal["int", "poly", "power"]) -> Generator[None, None, None]:
-        yield
-        cls._element_repr = element_repr
+        try:
+            yield
+        finally:
+            cls._element_repr = element_repr
 
     ###############################################################################
     # Override getters/setters and type conversion functions

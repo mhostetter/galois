@@ -61,3 +61,12 @@ def test_context_manager():
 
     assert repr(a) == "GF([1, 0, 5, 2], order=2^3)"
     assert str(a) == "[1 0 5 2]"
+
+
+def test_context_manager_restores_after_exception():
+    GF = galois.GF(2**3)
+    with pytest.raises(RuntimeError):
+        with GF.repr("poly"):
+            assert GF.element_repr == "poly"
+            raise RuntimeError
+    assert GF.element_repr == "int"
