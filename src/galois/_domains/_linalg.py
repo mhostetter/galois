@@ -35,7 +35,7 @@ def _write_product(result: Array, out, *, strict=False, core_dims=0, casting="sa
         return result
     verify_isinstance(out, np.ndarray)
     if isinstance(type(out), ArrayMeta) and type(out) is not type(result):
-        raise TypeError("The output must belong to the same field as the inputs.")
+        raise TypeError("The output must belong to the same domain as the inputs.")
     if strict and (out.shape != result.shape or out.dtype != result.dtype or not out.flags.c_contiguous):
         raise ValueError("The dot output must have the result shape and dtype and be C-contiguous.")
     if core_dims and out.shape[-core_dims:] != result.shape[-core_dims:]:
