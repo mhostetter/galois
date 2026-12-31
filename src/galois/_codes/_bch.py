@@ -4,7 +4,7 @@ A module containing general Bose-Chaudhuri-Hocquenghem (BCH) codes over GF(q).
 
 from __future__ import annotations
 
-from typing import overload
+from typing import TYPE_CHECKING, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -21,6 +21,11 @@ from .._polys import Poly, matlab_primitive_poly
 from .._polys._dense import EvaluateElementwise
 from ..typing import ArrayLike, ElementLike
 from ._cyclic import _CyclicCode
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Hashable
+
+    from .._domains._dispatch import ExecutionMode
 
 
 @export
@@ -711,7 +716,7 @@ class BCH(_CyclicCode):
 
     def _decode_codeword(
         self, codeword: FieldArray, erasures: npt.NDArray | None = None
-    ) -> tuple[FieldArray, np.ndarray]:
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
         func = BCHDecode(self.field, self.extension_field)
         dec_codeword, n_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)
@@ -1192,12 +1197,20 @@ class BCHDecode(KernelFunction):
         super().__init__(domain)
         self.extension_field = extension_field
 
-    def _cache_key(self, mode):
+    def _cache_key(self, mode: ExecutionMode) -> Hashable:
         # The extension selects the execution mode. Base subtraction uses
         # explicit arithmetic and therefore needs no base lookup tables.
         return type(self), mode, self.extension_field
 
-    def __call__(self, codeword, erasures, design_n, alpha, c, roots):
+    def __call__(
+        self,
+        codeword: FieldArray,
+        erasures: npt.NDArray[np.bool_],
+        design_n: int,
+        alpha: int,
+        c: int,
+        roots: FieldArray,
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
         mode = self.extension_field.ufunc_mode
         if mode != "python-calculate":
             dec_codeword, n_errors = self.resolve(mode)(
@@ -1235,7 +1248,7 @@ class BCHDecode(KernelFunction):
         )
     )
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         # Base field operations
         base_mode = "python-calculate" if mode == "python-calculate" else "jit-calculate"
         SUBTRACT_BASE = self.domain._subtract.kernel.call_only(base_mode)

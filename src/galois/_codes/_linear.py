@@ -218,7 +218,7 @@ class _LinearCode:
 
         return message, is_message_1d
 
-    def _check_and_convert_codeword(self, codeword: FieldArray) -> FieldArray:
+    def _check_and_convert_codeword(self, codeword: ArrayLike) -> tuple[FieldArray, bool]:
         """
         Converts the array-like codeword into a 2-D FieldArray with shape (N, ns).
         """
@@ -237,7 +237,9 @@ class _LinearCode:
 
         return codeword, is_codeword_1d
 
-    def _check_and_convert_erasures(self, erasures: npt.NDArray | None, shape: tuple[int, ...]) -> npt.NDArray:
+    def _check_and_convert_erasures(
+        self, erasures: npt.NDArray | None, shape: tuple[int, ...]
+    ) -> npt.NDArray[np.bool_]:
         """
         Converts the erasures into a boolean array with the same shape as the codeword.
         """
@@ -281,7 +283,7 @@ class _LinearCode:
 
         return codeword
 
-    def _detect_errors(self, codeword: FieldArray) -> np.ndarray:
+    def _detect_errors(self, codeword: FieldArray) -> npt.NDArray[np.bool_]:
         """
         Returns a boolean array (N,) indicating if errors are present in the codeword.
         """
@@ -297,7 +299,7 @@ class _LinearCode:
 
     def _decode_codeword(
         self, codeword: FieldArray, erasures: npt.NDArray | None = None
-    ) -> tuple[FieldArray, np.ndarray]:
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
         """
         Decodes errors in the received codeword. Returns the corrected codeword (N, ns) and array of number of
         corrected errors (N,).

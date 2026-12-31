@@ -46,7 +46,7 @@ class _LFSR:
     def _taps_from_characteristic_poly(characteristic_poly: Poly) -> FieldArray:
         raise NotImplementedError
 
-    def _verify_and_convert_state(self, state: ArrayLike):
+    def _verify_and_convert_state(self, state: ArrayLike) -> FieldArray:
         verify_isinstance(state, (tuple, list, np.ndarray, FieldArray))
 
         state = self.field(state)  # Coerce array-like object to field array

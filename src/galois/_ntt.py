@@ -232,7 +232,9 @@ def intt(
     return _ntt(X, size=size, modulus=modulus, forward=False, scaled=scaled)
 
 
-def _ntt(x, size=None, modulus=None, forward=True, scaled=True):
+def _ntt(
+    x: ArrayLike, size: int | None = None, modulus: int | None = None, forward: bool = True, scaled: bool = True
+) -> FieldArray:
     verify_isinstance(size, int, optional=True)
     verify_isinstance(modulus, int, optional=True)
     verify_isinstance(forward, bool)

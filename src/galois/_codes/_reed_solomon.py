@@ -670,7 +670,9 @@ class ReedSolomon(_CyclicCode):
         """
         return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
-    def _decode_codeword(self, codeword: FieldArray, erasures: npt.NDArray | None) -> tuple[FieldArray, np.ndarray]:
+    def _decode_codeword(
+        self, codeword: FieldArray, erasures: npt.NDArray | None
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
         func = ReedSolomonDecode(self.field, self.field)
         dec_codeword, N_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)

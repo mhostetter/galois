@@ -6,11 +6,15 @@ representations.
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from .._math import ilog
 from .._options import get_printoptions
+
+if TYPE_CHECKING:
+    from .._fields._array import FieldArray
 
 
 def _to_latex(expression: str) -> str:
@@ -206,7 +210,7 @@ def str_to_sparse_poly(poly_str: str) -> tuple[list[int], list[int]]:
     return degrees, coeffs
 
 
-def str_to_integer(poly_str: str, prime_subfield) -> int:
+def str_to_integer(poly_str: str, prime_subfield: type[FieldArray]) -> int:
     """
     Converts the polynomial string to its integer representation.
     """

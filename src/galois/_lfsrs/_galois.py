@@ -20,6 +20,9 @@ from ..typing import ArrayLike
 from ._base import _LFSR
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .._domains._dispatch import ExecutionMode
     from ._fibonacci import FLFSR
 
 
@@ -48,7 +51,7 @@ class GaloisLFSRStepForward(KernelFunction):
         The output sequence of size `steps`.
     """
 
-    def __call__(self, taps, state, steps):
+    def __call__(self, taps: FieldArray, state: FieldArray, steps: int) -> tuple[FieldArray, np.ndarray]:
         mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
@@ -63,7 +66,7 @@ class GaloisLFSRStepForward(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         ADD = self.domain._add.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
@@ -113,7 +116,7 @@ class GaloisLFSRStepBackward(KernelFunction):
         The output sequence of size `steps`.
     """
 
-    def __call__(self, taps, state, steps):
+    def __call__(self, taps: FieldArray, state: FieldArray, steps: int) -> tuple[FieldArray, np.ndarray]:
         mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             state_ = state.astype(np.int64)  # NOTE: This will be modified
@@ -128,7 +131,7 @@ class GaloisLFSRStepBackward(KernelFunction):
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         SUBTRACT = self.domain._subtract.kernel.call_only(mode)
         MULTIPLY = self.domain._multiply.kernel.call_only(mode)
         RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)

@@ -7,7 +7,7 @@ from __future__ import annotations
 import builtins
 import inspect
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Container
 from typing import Any
 
 import numpy as np
@@ -16,7 +16,7 @@ import numpy.typing as npt
 SPHINX_BUILD = hasattr(builtins, "__sphinx_build__")
 
 
-def _argument_names():
+def _argument_names() -> tuple[str, ...]:
     """
     Finds the source code argument names from the function that called a verification function.
     """
@@ -29,7 +29,7 @@ def _argument_names():
     return tuple(args)
 
 
-def verify_isinstance(argument, types, optional=False):
+def verify_isinstance(argument: object, types: type | tuple[type, ...], optional: bool = False) -> None:
     """
     Verifies that the argument is an instance of the type(s).
     """
@@ -45,7 +45,7 @@ def verify_isinstance(argument, types, optional=False):
         raise TypeError(f"Argument {argument_name!r} must be an instance of {types}, not {type(argument)}.")
 
 
-def verify_issubclass(argument, types, optional=False):
+def verify_issubclass(argument: object, types: type | tuple[type, ...], optional: bool = False) -> None:
     """
     Verifies that the argument is a subclass of the type(s).
     """
@@ -68,7 +68,7 @@ def verify_issubclass(argument, types, optional=False):
         raise TypeError(f"Argument {argument_name!r} must be a subclass of {types}, not {type(type(argument))}.")
 
 
-def verify_literal(argument, literals):
+def verify_literal(argument: object, literals: Container[object]) -> None:
     if not argument in literals:
         frame = inspect.currentframe()
         frame = inspect.getouterframes(frame)[1]
@@ -105,7 +105,7 @@ def verify_arraylike(
     sizes: tuple | list | None = None,
     size_multiple: int | None = None,
     shape: tuple[int, ...] | None = None,
-) -> npt.NDArray:
+) -> npt.NDArray | None:
     """
     Converts the argument to a NumPy array and verifies the conditions.
     """
