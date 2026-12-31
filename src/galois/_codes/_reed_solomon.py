@@ -4,7 +4,7 @@ A module containing general Reed-Solomon (RS) codes.
 
 from __future__ import annotations
 
-from typing import Type, overload
+from typing import overload
 
 import numpy as np
 import numpy.typing as npt
@@ -113,7 +113,7 @@ class ReedSolomon(_CyclicCode):
         n: int,
         k: int | None = None,
         d: int | None = None,
-        field: Type[FieldArray] | None = None,
+        field: type[FieldArray] | None = None,
         alpha: ElementLike | None = None,
         c: int = 1,
         systematic: bool = True,
@@ -678,7 +678,7 @@ class ReedSolomon(_CyclicCode):
 
     @property
     @extend_docstring(_CyclicCode.field)
-    def field(self) -> Type[FieldArray]:
+    def field(self) -> type[FieldArray]:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.

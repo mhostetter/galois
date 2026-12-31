@@ -4,9 +4,9 @@ Synchronization shared by domain factories and kernel builders.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable
 from functools import wraps
 from threading import RLock
-from typing import Callable, Hashable
 
 from typing_extensions import Literal
 

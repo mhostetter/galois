@@ -8,7 +8,7 @@ import copyreg
 import functools
 import sys
 import types
-from typing import Any, Dict, Tuple, Type, overload
+from typing import Any, overload
 
 from typing_extensions import Literal
 
@@ -33,7 +33,7 @@ def GF(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
+) -> type[FieldArray]: ...
 
 
 @overload
@@ -46,7 +46,7 @@ def GF(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]: ...
+) -> type[FieldArray]: ...
 
 
 @export
@@ -311,7 +311,7 @@ def _default_primitive_root(p: int) -> int:
 
 
 @functools.lru_cache(maxsize=256)
-def _default_primitive_element(prime_subfield: Type[FieldArray], poly_int: int) -> Poly:
+def _default_primitive_element(prime_subfield: type[FieldArray], poly_int: int) -> Poly:
     # The coefficients in base p also determine the degree.
     return primitive_element(Poly(poly_int, field=prime_subfield))
 
@@ -323,7 +323,7 @@ def _GF_prime(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]:
+) -> type[FieldArray]:
     """
     Class factory for prime fields GF(p).
     """
@@ -391,7 +391,7 @@ def _GF_extension(
     verify: bool = True,
     compile: Literal["auto", "jit-lookup", "jit-calculate", "python-calculate"] | None = None,
     repr: Literal["int", "poly", "power"] | None = None,
-) -> Type[FieldArray]:
+) -> type[FieldArray]:
     """
     Class factory for extension fields GF(p^m).
     """
@@ -484,7 +484,7 @@ def _GF_extension(
 _GF_extension._classes = {}
 
 
-def _reconstruct_field_class(args: Tuple, kwargs: Dict[str, Any]):
+def _reconstruct_field_class(args: tuple, kwargs: dict[str, Any]):
     """
     Reconstruct a field class via `galois.GF(...)`.
 
@@ -494,7 +494,7 @@ def _reconstruct_field_class(args: Tuple, kwargs: Dict[str, Any]):
     return GF(*args, **kwargs)
 
 
-def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
+def _reduce_field_class(field_cls) -> tuple[object, tuple[dict[str, Any]]]:
     """
     Pickle reducer for dynamically-created field classes (FieldArray subclasses).
 
@@ -506,7 +506,7 @@ def _reduce_field_class(field_cls) -> Tuple[object, Tuple[Dict[str, Any]]]:
         int(field_cls.degree),
     )
 
-    kwargs: Dict[str, Any] = {
+    kwargs: dict[str, Any] = {
         "primitive_element": int(field_cls.primitive_element),
         "verify": False,
         "compile": field_cls.ufunc_mode,  # Restore the field's current ufunc mode on reconstruction

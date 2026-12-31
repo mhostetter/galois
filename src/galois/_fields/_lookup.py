@@ -8,7 +8,7 @@ the complex finite field arithmetic to a few table lookups and an integer additi
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -30,7 +30,7 @@ class LookupTables:
     zech_e: int
 
 
-def build_lookup_tables(field: Type[FieldArray]) -> LookupTables:
+def build_lookup_tables(field: type[FieldArray]) -> LookupTables:
     """
     Construct EXP, LOG, and ZECH_LOG lookup tables to be used in the "lookup" arithmetic functions
     """

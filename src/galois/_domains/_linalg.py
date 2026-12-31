@@ -4,7 +4,7 @@ Shared matrix products using domain arithmetic or explicitly configured modular 
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
@@ -49,7 +49,7 @@ class _Product(Function):
     Use domain arithmetic unless the domain explicitly selects integer reduction.
     """
 
-    def __init__(self, domain: Type[Array], *, modulus: int | None = None):
+    def __init__(self, domain: type[Array], *, modulus: int | None = None):
         super().__init__(domain)
         self.modulus = modulus
 
@@ -184,7 +184,7 @@ class MatrixProduct(KernelFunction):
         - https://numpy.org/doc/stable/reference/generated/numpy.matmul.html#numpy.matmul
     """
 
-    def __init__(self, domain: Type[Array], *, modulus: int | None = None):
+    def __init__(self, domain: type[Array], *, modulus: int | None = None):
         super().__init__(domain)
         self.modulus = modulus
 

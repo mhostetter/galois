@@ -4,7 +4,7 @@ A module containing general Bose-Chaudhuri-Hocquenghem (BCH) codes over GF(q).
 
 from __future__ import annotations
 
-from typing import Type, overload
+from typing import overload
 
 import numpy as np
 import numpy.typing as npt
@@ -108,8 +108,8 @@ class BCH(_CyclicCode):
         n: int,
         k: int | None = None,
         d: int | None = None,
-        field: Type[FieldArray] | None = None,
-        extension_field: Type[FieldArray] | None = None,
+        field: type[FieldArray] | None = None,
+        extension_field: type[FieldArray] | None = None,
         alpha: ElementLike | None = None,
         c: int = 1,
         systematic: bool = True,
@@ -719,7 +719,7 @@ class BCH(_CyclicCode):
 
     @property
     @extend_docstring(_CyclicCode.field)
-    def field(self) -> Type[FieldArray]:
+    def field(self) -> type[FieldArray]:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -741,7 +741,7 @@ class BCH(_CyclicCode):
         return super().field
 
     @property
-    def extension_field(self) -> Type[FieldArray]:
+    def extension_field(self) -> type[FieldArray]:
         r"""
         The Galois field $\mathrm{GF}(q^m)$ that defines the BCH syndrome arithmetic.
 
@@ -1135,7 +1135,7 @@ class BCH(_CyclicCode):
 
 def _generator_poly_from_d(
     d: int,
-    field: Type[FieldArray],
+    field: type[FieldArray],
     alpha: FieldArray,
     c: int,
     max_degree: int | None = None,
@@ -1162,7 +1162,7 @@ def _generator_poly_from_d(
 def _generator_poly_from_k(
     n: int,
     k: int,
-    field: Type[FieldArray],
+    field: type[FieldArray],
     alpha: FieldArray,
     c: int,
 ) -> tuple[Poly, FieldArray]:
@@ -1188,7 +1188,7 @@ class BCHDecode(KernelFunction):
         - Lin, S. and Costello, D. Error Control Coding. Section 7.4.
     """
 
-    def __init__(self, domain: Type[FieldArray], extension_field: Type[FieldArray]):
+    def __init__(self, domain: type[FieldArray], extension_field: type[FieldArray]):
         super().__init__(domain)
         self.extension_field = extension_field
 

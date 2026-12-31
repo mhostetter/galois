@@ -5,7 +5,8 @@ while explicitly unsupported operations must never run on integer representative
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, Type
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -132,7 +133,7 @@ FUNCTIONS_REQUIRING_VIEW = frozenset({np.concatenate, np.broadcast_to, np.trace}
 
 
 def initialize_operations(
-    domain: Type[Array], ufuncs: dict[np.ufunc, UFunc], functions: dict[Callable, Callable]
+    domain: type[Array], ufuncs: dict[np.ufunc, UFunc], functions: dict[Callable, Callable]
 ) -> None:
     """
     Install the domain's own operation maps and a helper for native NumPy calls.

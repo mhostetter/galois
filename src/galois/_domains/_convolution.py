@@ -4,7 +4,7 @@ Generic convolution with explicitly configured modular integer acceleration.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
@@ -22,7 +22,7 @@ class Convolve(KernelFunction):
     Convolve two 1-D arrays using domain arithmetic or exact integer reduction.
     """
 
-    def __init__(self, domain: Type[Array], *, modulus: int | None = None):
+    def __init__(self, domain: type[Array], *, modulus: int | None = None):
         super().__init__(domain)
         # Use Python integers for the coefficient bound even if given a NumPy scalar.
         self.modulus = None if modulus is None else int(modulus)

@@ -4,7 +4,7 @@ Galois linear feedback shift registers.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
@@ -516,7 +516,7 @@ class GLFSR(_LFSR):
         return FLFSR(self.feedback_poly, state=state)
 
     @property
-    def field(self) -> Type[FieldArray]:
+    def field(self) -> type[FieldArray]:
         """
         The :class:`~galois.FieldArray` subclass for the finite field that defines the linear arithmetic.
 

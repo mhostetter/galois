@@ -4,7 +4,8 @@ A module that contains polymorphic math functions that work on integers and poly
 
 from __future__ import annotations
 
-from typing import Sequence, overload
+from collections.abc import Sequence
+from typing import overload
 
 import numpy as np
 
