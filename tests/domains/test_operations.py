@@ -120,8 +120,91 @@ def test_modular_product_accumulator(modulus, terms, dtype):
 
 
 def test_policy_covers_fields():
-    assert galois.GF2._ufuncs.keys() <= _operations.DOMAIN_UFUNCS
-    assert galois.GF2._functions.keys() <= _operations.DOMAIN_FUNCTIONS
+    # Without a registration, each field operation must raise rather than run on the integers.
+    assert all(_operations.is_unsupported_ufunc(ufunc) for ufunc in galois.GF2._ufuncs)
+    assert all(_operations.is_unsupported_function(func) for func in galois.GF2._functions)
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda x, A: np.einsum("i,i", x, x),
+        lambda x, A: np.tensordot(x, x, 1),
+        lambda x, A: np.correlate(x, x),
+        lambda x, A: np.vander(x),
+        lambda x, A: np.polymul(x, x),
+        lambda x, A: np.mean(x),
+        lambda x, A: np.cov(x),
+        lambda x, A: np.ptp(x),
+        lambda x, A: np.fft.rfft(x),
+        lambda x, A: np.linalg.norm(x),
+        lambda x, A: np.linalg.qr(A),
+        lambda x, A: np.linalg.pinv(A),
+        lambda x, A: np.linalg.eigvals(A),
+        lambda x, A: np.cbrt(x),
+        lambda x, A: np.log1p(x),
+        lambda x, A: np.gcd(x, x),
+        lambda x, A: np.float_power(x, 2),
+        lambda x, A: np.sign(x),
+    ],
+)
+def test_integer_arithmetic_is_unsupported(operation):
+    field = galois.GF(7)
+    with pytest.raises(NotImplementedError, match=r"is not supported on GF\(7\) arrays"):
+        operation(field([3, 5]), field([[1, 2], [3, 4]]))
+
+
+@pytest.mark.parametrize("name", ["vecdot", "matvec", "vecmat", "linalg.vecdot"])
+def test_new_products_are_unsupported(name):
+    operation = np
+    for attribute in name.split("."):
+        operation = getattr(operation, attribute, None)
+    if operation is None:
+        pytest.skip(f"This NumPy version does not have {name}.")
+    a = galois.GF(7)([[1, 2], [3, 4]])
+    with pytest.raises(NotImplementedError, match=r"is not supported on GF\(7\) arrays"):
+        operation(a, a)
+
+
+def test_unknown_numpy_operations_are_unsupported():
+    def future(x):
+        """
+        Stand in for a function added by a later NumPy version.
+        """
+
+    future.__module__ = "numpy.linalg"
+    x = galois.GF(7)([3, 5])
+    with pytest.raises(NotImplementedError, match="future"):
+        x.__array_function__(future, (type(x),), (x,), {})
+
+
+def test_native_operations_remain_available():
+    field = galois.GF(7)
+    x = field([3, 5, 1, 6])
+    A = field([[1, 2], [3, 4]])
+    assert np.array_equal(np.linalg.matrix_power(A, 3), A @ A @ A)
+    assert np.array_equal(np.linalg.multi_dot([A, A, A]), A @ A @ A)
+    assert np.diff(x).tolist() == [2, 3, 5]
+    assert np.cumsum(x).tolist() == [3, 1, 2, 1]
+    assert np.bincount(x).tolist() == [0, 1, 0, 1, 0, 1, 1]
+    assert np.unique(x).tolist() == [1, 3, 5, 6]
+    assert np.max(x) == 6
+    assert np.clip(x, 2, 5).tolist() == [3, 5, 2, 5]
+    assert np.histogram(x, bins=[0, 4, 7])[0].tolist() == [2, 2]
+    assert np.isin(x, [1, 3]).tolist() == [True, False, True, False]
+
+
+def test_other_ufuncs_receive_integers():
+    x = galois.GF(7)([3, 5])
+    assert np.frompyfunc(lambda a: a + 100, 1, 1)(x).tolist() == [103, 105]
+    assert np.vectorize(lambda a: int(a) + 100)(x).tolist() == [103, 105]
+
+
+def test_numpy_testing_functions():
+    x = galois.GF(7)([3, 5])
+    np.testing.assert_array_equal(x, x)
+    with pytest.raises(AssertionError):
+        np.testing.assert_array_equal(x, x[::-1])
 
 
 def test_restricted_dispatch(restricted):

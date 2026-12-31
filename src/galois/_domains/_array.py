@@ -109,19 +109,12 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
             return dispatcher(ufunc, method, inputs, kwargs, meta)
 
-        if ufunc in _operations.DOMAIN_UFUNCS:
+        if _operations.is_unsupported_ufunc(ufunc):
             if any(_has_foreign_ufunc(x) for x in inputs) or any(_has_foreign_ufunc(x) for x in kwargs.get("out", ())):
                 return NotImplemented
             if _has_foreign_ufunc(kwargs.get("where")):
                 return NotImplemented
-            raise NotImplementedError(f"The NumPy ufunc {ufunc.__name__!r} is not supported on {domain.name} arrays.")
-
-        if ufunc in _operations.UNSUPPORTED_UFUNCS:
-            raise NotImplementedError(
-                f"The NumPy ufunc {ufunc.__name__!r} is not supported on {domain.name} arrays. "
-                "If you believe this ufunc should be supported, "
-                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues."
-            )
+            raise NotImplementedError(_unsupported_message("ufunc", ufunc.__name__, domain))
 
         return self._native_ufunc(ufunc, method, inputs, kwargs)
 
@@ -181,7 +174,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
         if operation is not None:
             return operation(*args, **kwargs)
 
-        if func in _operations.DOMAIN_FUNCTIONS:
+        if _operations.is_unsupported_function(func):
             # If foreign overrides decline, ndarray can still compute on the integer
             # representatives. Its default implementation declines non-ndarray types.
             foreign = [t for t in types if not issubclass(t, Array)]
@@ -190,16 +183,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
                 or all(t.__array_function__ is not np.ndarray.__array_function__ for t in foreign)
             ):
                 return NotImplemented
-            raise NotImplementedError(f"The NumPy function {func.__name__!r} is not supported on {field.name} arrays.")
-
-        if func in _operations.UNSUPPORTED_FUNCTIONS:
-            raise NotImplementedError(
-                f"The NumPy function {func.__name__!r} is not supported on FieldArray. "
-                "If you believe this function should be supported, "
-                "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
-                "If you'd like to perform this operation on the data, you should first call "
-                "`array = array.view(np.ndarray)` and then call the function."
-            )
+            raise NotImplementedError(_unsupported_message("function", func.__name__, field))
 
         if func is np.insert:
             if len(args) >= 3:
@@ -740,6 +724,16 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     # def __rrshift__(self, other) -> Self:
     #     return super().__rrshift__(other)
+
+
+def _unsupported_message(kind: Literal["ufunc", "function"], name: str, domain: type[Array]) -> str:
+    return (
+        f"The NumPy {kind} {name!r} is not supported on {domain.name} arrays. "
+        f"If you believe this {kind} should be supported, "
+        "please submit a GitHub issue at https://github.com/mhostetter/galois/issues.\n\n"
+        "If you'd like to perform this operation on the integer representation, first call "
+        f"`array = array.view(np.ndarray)` and then call the {kind}."
+    )
 
 
 def _has_foreign_ufunc(value: object) -> bool:
