@@ -140,6 +140,30 @@ def test_degree_zero(field):
     assert np.array_equal(p.coeffs, coeffs)
 
 
+def test_default_field_preserves_configuration():
+    field = galois.GF2
+    mode = field.ufunc_mode
+    try:
+        field.compile("python-calculate")
+        with field.repr("poly"):
+            f = galois.Poly(3)
+            for poly in (
+                f,
+                galois.Poly([1, 1]),
+                galois.Poly("x + 1"),
+                galois.Poly(f),
+                galois.Poly.Degrees([1, 0]),
+                galois.Poly.Roots([1]),
+            ):
+                assert poly.field is field
+                assert poly == f
+            assert galois.Poly.Random(2, seed=1).field is field
+            assert field.ufunc_mode == "python-calculate"
+            assert field.element_repr == "poly"
+    finally:
+        field.compile(mode)
+
+
 def test_field_override():
     coeffs = [1, 0, 1, 1]
     p = galois.Poly(galois.GF2(coeffs))
