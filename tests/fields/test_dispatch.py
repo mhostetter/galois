@@ -75,10 +75,38 @@ def test_saved_python_function():
     first = galois.GF(11, compile="python-calculate")
     second = galois.GF(13, compile="python-calculate")
     a = np.array([7, 8], dtype=object)
-    convolve = first._convolve.function
-    assert second._convolve.function(a, a).tolist() == [10, 8, 12]
+    convolve = first._convolve.resolve(first.ufunc_mode)
+    assert second._convolve.resolve(second.ufunc_mode)(a, a).tolist() == [10, 8, 12]
     assert convolve(a, a).tolist() == [5, 2, 9]
-    assert convolve is first._convolve.function
+    assert convolve is first._convolve.resolve(first.ufunc_mode)
+
+
+def test_ordinary_numerical_functions():
+    field = galois.GF(7, compile="python-calculate")
+    A = field([[1, 2], [0, 1]])
+    b = field([1, 2])
+    for func in (
+        np.dot,
+        np.vdot,
+        np.inner,
+        np.outer,
+        np.kron,
+        np.linalg.det,
+        np.linalg.matrix_rank,
+        np.linalg.inv,
+        np.linalg.solve,
+    ):
+        operation = field._functions[func]
+        assert operation.domain is field
+        assert callable(operation)
+        for attr in ("resolve", "_make_kernel", "_make_implementation", "function"):
+            assert not hasattr(operation, attr)
+
+    assert np.dot(A, b).tolist() == [5, 2]
+    assert np.inner(b, b).item() == 5
+    assert np.linalg.det(A).item() == 1
+    assert np.linalg.inv(A).tolist() == [[1, 5], [0, 1]]
+    assert np.linalg.solve(A, b).tolist() == [4, 2]
 
 
 def test_numerical_kernel_resolution(monkeypatch):
@@ -149,7 +177,8 @@ def test_mode_round_trip():
 
 def test_fft_shared_kernel():
     field = galois.GF(17, compile="jit-lookup")
-    assert field._fft.function is field._ifft.function
+    mode = field.ufunc_mode
+    assert field._fft.resolve(mode) is field._ifft.resolve(mode)
 
 
 @pytest.mark.parametrize("order", [17, 2147483647])

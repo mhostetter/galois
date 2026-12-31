@@ -11,7 +11,7 @@ import numba
 import numpy as np
 from numba import uint64
 
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._domains._linalg import _check_square
 from .._helper import verify_isinstance
 
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 _BIT_INDEX_MASK = 7 if sys.byteorder == "little" else 63
 
 
-class inv_gf2_jit(Function):
+class inv_gf2_jit(KernelFunction):
     """
     Invert square matrices by reducing [A | I] to [I | A^-1]. Rows are packed, so one XOR adds 64 elements.
     """
@@ -43,7 +43,8 @@ class inv_gf2_jit(Function):
         left[..., :n_bytes] = np.packbits(matrices, axis=-1)
         right[..., :n_bytes] = np.packbits(np.eye(n, dtype=np.uint8), axis=-1)
 
-        if not self.function(words):
+        mode = self.domain.ufunc_mode
+        if not self.resolve(mode)(words):
             raise np.linalg.LinAlgError("Singular matrix")
 
         inverse = np.unpackbits(right, axis=-1, count=n)

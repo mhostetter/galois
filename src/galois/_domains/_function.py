@@ -11,30 +11,30 @@ import numba
 from ._dispatch import ExecutionMode, KernelDispatcher
 
 
-class Function(KernelDispatcher):
+class Function:
     """
-    Bind and compile general numerical functions with explicit mode-specific
-    dependencies. Subclasses handle array conversion and invocation.
+    Bind a numerical operation to a domain. Subclasses implement the operation
+    directly or delegate to other operations without building their own kernel.
+    """
+
+    def __init__(self, domain):
+        self.domain = domain
+
+
+class KernelFunction(KernelDispatcher):
+    """
+    Build a numerical kernel with dependencies bound to one execution mode.
+    Subclasses handle array conversion and invoke the resolved Python or Numba kernel.
     """
 
     _SIGNATURE: numba.types.FunctionType
     _PARALLEL = False
-
-    def __call__(self):
-        """
-        Invokes the function, either JIT-compiled or pure-Python, performing necessary input/output conversion.
-        """
-        raise NotImplementedError
 
     def _make_implementation(self, mode: ExecutionMode) -> Callable:
         """
         Bind dependencies for a single mode before compiling or invoking a kernel.
         """
         raise NotImplementedError
-
-    @property
-    def function(self):
-        return self.resolve(self.domain.ufunc_mode)
 
     def _make_kernel(self, mode: ExecutionMode) -> Callable:
         kernel = self._make_implementation(mode)

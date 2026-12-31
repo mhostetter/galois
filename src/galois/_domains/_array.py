@@ -8,7 +8,7 @@ import abc
 import contextlib
 import random
 from contextvars import ContextVar
-from typing import TYPE_CHECKING, Callable, Generator
+from typing import Callable, Generator
 
 import numpy as np
 import numpy.typing as npt
@@ -20,9 +20,6 @@ from . import _operations
 from ._dispatch import synchronized_build
 from ._meta import ArrayMeta
 from ._ufunc import UFunc
-
-if TYPE_CHECKING:
-    from ._function import Function
 
 _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 _trusted_view = ContextVar("_trusted_view", default=None)
@@ -50,7 +47,7 @@ class Array(np.ndarray, metaclass=ArrayMeta):
 
     _native: UFunc
     _ufuncs: dict[np.ufunc, UFunc]
-    _functions: dict[Callable, Function]
+    _functions: dict[Callable, Callable]
 
     def __array_ufunc__(self, ufunc, method, *inputs, **kwargs):
         """

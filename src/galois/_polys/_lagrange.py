@@ -9,7 +9,7 @@ import numpy as np
 from numba import int64
 
 from .._domains import Array
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._helper import export, verify_isinstance
 from ._dense import add_jit
 from ._poly import Poly
@@ -74,7 +74,7 @@ def lagrange_poly(x: Array, y: Array) -> Poly:
     return poly
 
 
-class lagrange_poly_jit(Function):
+class lagrange_poly_jit(KernelFunction):
     """
     Finds the roots of the polynomial f(x).
     """

@@ -9,11 +9,11 @@ import numpy as np
 from numba import int64
 
 from .._domains import Array
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._helper import verify_isinstance
 
 
-class add_jit(Function):
+class add_jit(KernelFunction):
     """
     Computes polynomial addition of two polynomials.
 
@@ -74,7 +74,7 @@ def subtract(a: Array, b: Array) -> Array:
     return c
 
 
-class subtract_jit(Function):
+class subtract_jit(KernelFunction):
     """
     Computes polynomial subtraction of two polynomials.
 
@@ -125,7 +125,7 @@ def multiply(a: Array, b: Array) -> Array:
     return np.convolve(a, b)
 
 
-class divmod_jit(Function):
+class divmod_jit(KernelFunction):
     """
     Computes polynomial division with remainder of two polynomials.
 
@@ -202,7 +202,7 @@ class divmod_jit(Function):
         return implementation
 
 
-class floordiv_jit(Function):
+class floordiv_jit(KernelFunction):
     """
     Computes polynomial division without remainder of two polynomials.
 
@@ -257,7 +257,7 @@ class floordiv_jit(Function):
         return implementation
 
 
-class mod_jit(Function):
+class mod_jit(KernelFunction):
     """
     Computes the modular division of two polynomials.
 
@@ -339,7 +339,7 @@ class mod_jit(Function):
         return implementation
 
 
-class pow_jit(Function):
+class pow_jit(KernelFunction):
     """
     Performs modular exponentiation on the polynomial f(x).
 
@@ -427,7 +427,7 @@ class pow_jit(Function):
         return implementation
 
 
-class evaluate_elementwise_jit(Function):
+class evaluate_elementwise_jit(KernelFunction):
     """
     Evaluates the polynomial f(x) elementwise at xi.
     """
@@ -467,7 +467,7 @@ class evaluate_elementwise_jit(Function):
         return implementation
 
 
-class roots_jit(Function):
+class roots_jit(KernelFunction):
     """
     Finds the roots of the polynomial f(x).
     """

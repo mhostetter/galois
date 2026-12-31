@@ -12,7 +12,7 @@ import numba
 import numpy as np
 from numba import int64
 
-from .._domains._function import Function
+from .._domains._function import Function, KernelFunction
 from .._domains._linalg import _check_square
 from .._helper import verify_isinstance
 
@@ -27,7 +27,7 @@ _NUMPY_1 = np.lib.NumpyVersion(np.__version__) < "2.0.0"
 ###############################################################################
 
 
-class row_reduce_jit(Function):
+class row_reduce_jit(KernelFunction):
     """
     Converts the matrix into its row-reduced echelon form using Gaussian elimination.
     """
@@ -101,7 +101,7 @@ class row_reduce_jit(Function):
         return implementation
 
 
-class lu_factor_jit(Function):
+class lu_factor_jit(KernelFunction):
     """
     Store L below the diagonal of U and track the row permutation by index.
     """
