@@ -30,7 +30,7 @@ def synchronized_build(func):
     return wrapper
 
 
-class Dispatcher:
+class KernelDispatcher:
     """
     Synchronize kernel construction and publication within the owning domain.
     Every captured value affecting arithmetic must be determined by the cache owner,

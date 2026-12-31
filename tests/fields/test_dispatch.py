@@ -16,7 +16,7 @@ import galois
 from galois._codes._bch import bch_decode_jit
 from galois._codes._reed_solomon import reed_solomon_decode_jit
 from galois._domains import _modular, _ufunc
-from galois._domains._dispatch import Dispatcher
+from galois._domains._dispatch import KernelDispatcher
 from galois._domains._kernel import ScalarKernel
 from galois._fields import _calculate, _factory, _linalg, _lookup
 
@@ -783,8 +783,8 @@ def test_saved_division_dependencies(monkeypatch):
 
 def test_operation_kernel_ownership():
     field = galois.GF(11)
-    assert issubclass(ScalarKernel, Dispatcher)
-    assert not issubclass(_ufunc.UFunc, Dispatcher)
+    assert issubclass(ScalarKernel, KernelDispatcher)
+    assert not issubclass(_ufunc.UFunc, KernelDispatcher)
     for op in (field._add, field._negative, field._multiply, field._power, field._log):
         assert isinstance(op, _ufunc.ScalarUFunc)
         assert isinstance(op.kernel, ScalarKernel)
