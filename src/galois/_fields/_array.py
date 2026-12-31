@@ -21,7 +21,7 @@ from .._polys import Poly
 from .._polys._conversions import _to_latex, integer_to_poly, poly_to_str, str_to_integer
 from .._prime import divisors, factors
 from ..typing import ArrayLike, DTypeLike, ElementLike, IterableLike, ShapeLike
-from . import _linalg, _lookup
+from . import _fft, _linalg, _lookup
 from ._meta import FieldArrayMeta
 
 # from ._normal_element import is_normal_element
@@ -91,8 +91,8 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
     _square: UFunc
     _matmul: UFunc
     _convolve: _function.convolve_jit
-    _fft: _function.fft_jit
-    _ifft: _function.ifft_jit
+    _fft: _fft.fft_jit
+    _ifft: _fft.ifft_jit
     _positive_power: ScalarKernel  # Helper for square-and-multiply exponentiation outside GF(2).
 
     def __new__(
