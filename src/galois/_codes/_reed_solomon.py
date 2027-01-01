@@ -4,7 +4,7 @@ A module containing general Reed-Solomon (RS) codes.
 
 from __future__ import annotations
 
-from typing import Type, overload
+from typing import overload
 
 import numpy as np
 import numpy.typing as npt
@@ -15,7 +15,7 @@ from .._helper import export, extend_docstring, verify_isinstance, verify_issubc
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
 from ..typing import ArrayLike, ElementLike
-from ._bch import bch_decode_jit
+from ._bch import BCHDecode
 from ._cyclic import _CyclicCode
 
 
@@ -113,11 +113,11 @@ class ReedSolomon(_CyclicCode):
         n: int,
         k: int | None = None,
         d: int | None = None,
-        field: Type[FieldArray] | None = None,
+        field: type[FieldArray] | None = None,
         alpha: ElementLike | None = None,
         c: int = 1,
         systematic: bool = True,
-    ):
+    ) -> None:
         r"""
         Constructs a general $\textrm{RS}(n, k)$ code over $\mathrm{GF}(q)$.
 
@@ -344,7 +344,7 @@ class ReedSolomon(_CyclicCode):
         return super().encode(message, output=output)
 
     @extend_docstring(_CyclicCode.detect)
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+    def detect(self, codeword: ArrayLike) -> bool | npt.NDArray[np.bool_]:
         r"""
         Examples:
             .. md-tab-set::
@@ -670,15 +670,17 @@ class ReedSolomon(_CyclicCode):
         """
         return super().decode(codeword, erasures=erasures, output=output, return_errors=return_errors)
 
-    def _decode_codeword(self, codeword: FieldArray, erasures: npt.NDArray | None) -> tuple[FieldArray, np.ndarray]:
-        func = reed_solomon_decode_jit(self.field, self.field)
+    def _decode_codeword(
+        self, codeword: FieldArray, erasures: npt.NDArray | None
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
+        func = ReedSolomonDecode(self.field, self.field)
         dec_codeword, N_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)
         return dec_codeword, N_errors
 
     @property
     @extend_docstring(_CyclicCode.field)
-    def field(self) -> Type[FieldArray]:
+    def field(self) -> type[FieldArray]:
         r"""
         Examples:
             Construct a $\textrm{RS}(15, 9)$ code over $\mathrm{GF}(2^4)$.
@@ -1060,7 +1062,7 @@ class ReedSolomon(_CyclicCode):
         return super().is_systematic
 
 
-class reed_solomon_decode_jit(bch_decode_jit):
+class ReedSolomonDecode(BCHDecode):
     """
     Performs general BCH and Reed-Solomon decoding.
 

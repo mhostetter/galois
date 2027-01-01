@@ -13,7 +13,7 @@ from typing_extensions import Literal
 from .._fields import FieldArray
 from .._helper import extend_docstring, verify_isinstance
 from .._polys import Poly
-from .._polys._dense import divmod_jit
+from .._polys._dense import Divmod
 from ..typing import ArrayLike
 from ._linear import _LinearCode
 
@@ -31,7 +31,7 @@ class _CyclicCode(_LinearCode):
         generator_poly: Poly,
         roots: FieldArray,
         systematic: bool,
-    ):
+    ) -> None:
         verify_isinstance(n, int)
         verify_isinstance(k, int)
         verify_isinstance(d, int)
@@ -127,7 +127,7 @@ class _CyclicCode(_LinearCode):
         if self.is_systematic:
             message = codeword[..., 0:ks]
         else:
-            message, _ = divmod_jit(self.field)(codeword, self.generator_poly.coeffs)
+            message, _ = Divmod(self.field)(codeword, self.generator_poly.coeffs)
 
         return message
 
@@ -138,7 +138,7 @@ class _CyclicCode(_LinearCode):
         elif self.is_systematic:
             parity = codeword[..., -(self.n - self.k) :]
         else:
-            _, parity = divmod_jit(self.field)(codeword, self.generator_poly.coeffs)
+            _, parity = Divmod(self.field)(codeword, self.generator_poly.coeffs)
 
         return parity
 

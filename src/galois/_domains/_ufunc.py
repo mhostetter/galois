@@ -6,7 +6,8 @@ Kernels resolve scalar arithmetic lazily for the execution mode captured at disp
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numpy as np
 from typing_extensions import Literal
@@ -18,6 +19,7 @@ _NUMPY_121 = np.lib.NumpyVersion(np.__version__) < "1.22.0"
 
 if TYPE_CHECKING:
     from ._array import Array
+    from ._linalg import MatrixProduct
 
 
 class UFunc:
@@ -29,10 +31,10 @@ class UFunc:
     _MASKED_FALLBACK = True
     _supports_native_masking = False
 
-    def __init__(self, domain: Type[Array]):
+    def __init__(self, domain: type[Array]) -> None:
         self.domain = domain
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         """
         Invokes the ufunc, either JIT-compiled or pure-Python, performing necessary verification and conversions.
         """
@@ -50,7 +52,7 @@ class UFunc:
         "at": frozenset(),
     }
 
-    def _normalize_kwargs(self, ufunc, method, inputs, kwargs, meta):
+    def _normalize_kwargs(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict) -> None:
         """
         Validate public options before adding private loop arguments. NumPy gives
         us a private kwargs dict, so accepted defaults can be removed in place.
@@ -97,12 +99,12 @@ class UFunc:
         elif method == "reduce" and kwargs.get("initial") is np._NoValue:
             del kwargs["initial"]
 
-    def _result_dtype(self, inputs, kwargs, meta):
+    def _result_dtype(self, inputs: tuple | list, kwargs: dict, meta: dict) -> np.dtype:
         if self._INTEGER_OUTPUT and meta["dtype"] != np.object_:
             return np.dtype(np.int64)
         return meta["dtype"]
 
-    def _check_casting(self, ufunc, inputs, kwargs, meta):
+    def _check_casting(self, ufunc: np.ufunc, inputs: tuple | list, kwargs: dict, meta: dict) -> None:
         # Apply same_kind to visible storage, independent of the int64/object loop.
         dtype = self._result_dtype(inputs, kwargs, meta)
         for x in inputs:
@@ -112,34 +114,34 @@ class UFunc:
             if isinstance(out, np.ndarray) and not np.can_cast(dtype, out.dtype, casting="same_kind"):
                 raise TypeError(f"np.{ufunc.__name__}() cannot cast {dtype} to {out.dtype} with casting='same_kind'.")
 
-    def _verify_unary_method_not_reduction(self, ufunc, method):
+    def _verify_unary_method_not_reduction(self, ufunc: np.ufunc, method: str) -> None:
         if method in ["reduce", "accumulate", "reduceat", "outer"]:
             raise ValueError(
                 f"Ufunc method {method!r} is not supported on {ufunc.__name__!r}. "
                 "Reduction methods are only supported on binary functions."
             )
 
-    def _verify_binary_method_not_reduction(self, ufunc, method):
+    def _verify_binary_method_not_reduction(self, ufunc: np.ufunc, method: str) -> None:
         if method in ["reduce", "accumulate", "reduceat"]:
             raise ValueError(
                 f"Ufunc method {method!r} is not supported on {ufunc.__name__!r} because it takes inputs "
                 f"with type {self.domain!r} array and integer array. Different types do not support reduction."
             )
 
-    def _verify_method_only_call(self, ufunc, method):
+    def _verify_method_only_call(self, ufunc: np.ufunc, method: str) -> None:
         if not method == "__call__":
             raise ValueError(
                 f"Ufunc method {method!r} is not supported on {ufunc.__name__!r}. Only '__call__' is supported."
             )
 
-    def _verify_operands_in_same_domain(self, ufunc, inputs, meta):
+    def _verify_operands_in_same_domain(self, ufunc: np.ufunc, inputs: tuple | list, meta: dict) -> None:
         if len(meta["non_domain_operands"]) > 0:
             raise TypeError(
                 f"Operation {ufunc.__name__!r} requires both operands to be instances of {self.domain!r}, "
                 f"not {[type(inputs[i]) for i in meta['operands']]}."
             )
 
-    def _verify_operands_in_domain_or_int(self, ufunc, inputs, meta):
+    def _verify_operands_in_domain_or_int(self, ufunc: np.ufunc, inputs: tuple | list, meta: dict) -> None:
         for i in meta["non_domain_operands"]:
             if isinstance(inputs[i], (int, np.integer)):
                 pass
@@ -162,7 +164,7 @@ class UFunc:
                     f"integers or an integer np.ndarray, not {type(inputs[i])}."
                 )
 
-    def _verify_operands_first_domain_second_int(self, ufunc, inputs, meta):
+    def _verify_operands_first_domain_second_int(self, ufunc: np.ufunc, inputs: tuple | list, meta: dict) -> None:
         if len(meta["operands"]) == 1:
             return
 
@@ -205,7 +207,7 @@ class UFunc:
     ###############################################################################
 
     @staticmethod
-    def _broadcast_shape(method, inputs, where, outputs=()):
+    def _broadcast_shape(method: str, inputs: tuple | list, where, outputs: tuple = ()) -> tuple[int, ...]:
         shapes = [np.shape(x) for x in inputs]
         if method == "outer":
             shapes = [shapes[0] + shapes[1]]
@@ -216,7 +218,7 @@ class UFunc:
                 raise ValueError(f"Output shape {out.shape} does not match the broadcast shape {shape}.")
         return shape
 
-    def _call_masked(self, ufunc, method, inputs, kwargs, meta):
+    def _call_masked(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         # Numba vectorize rejects NumPy's masked iterator. Native overrides already support it.
         if not self._supports_native_masking:
             meta["mode"] = "python-calculate"
@@ -246,7 +248,9 @@ class UFunc:
         """
         return self.domain.order - 1
 
-    def _validate_outputs(self, ufunc, outputs, inputs, meta=None):
+    def _validate_outputs(
+        self, ufunc: np.ufunc, outputs: tuple, inputs: tuple | list, meta: dict | None = None
+    ) -> None:
         if not isinstance(inputs[0], self.domain) and not any(isinstance(x, self.domain) for x in inputs[1:]):
             raise TypeError(f"Operation {ufunc.__name__!r} requires a {self.domain!r} input.")
         for out in outputs:
@@ -269,7 +273,7 @@ class UFunc:
             if not out.flags.writeable:
                 raise ValueError("The output array is read-only.")
 
-    def _view_inputs_as_ndarray(self, inputs, kwargs):
+    def _view_inputs_as_ndarray(self, inputs: tuple | list, kwargs: dict) -> tuple[list, dict]:
         # Strip domain types to prevent recursive NumPy dispatch.
         inputs = [x.view(np.ndarray) if isinstance(x, self.domain) else x for x in inputs]
         if "out" in kwargs:
@@ -279,7 +283,7 @@ class UFunc:
                 kwargs["out"] = (out.view(np.ndarray),)
         return inputs, kwargs
 
-    def _view_output_as_domain(self, output, meta):
+    def _view_output_as_domain(self, output, meta: dict) -> np.ndarray | None:
         if output is None:
             return None
         if "out" in meta:
@@ -302,7 +306,14 @@ class ScalarUFunc(UFunc):
     arity: Literal[1, 2]
     _REORDERABLE = False  # Set for associative and commutative operations
 
-    def __init__(self, domain: Type[Array], *, native=None, calculate=None, lookup=None):
+    def __init__(
+        self,
+        domain: type[Array],
+        *,
+        native: np.ufunc | None = None,
+        calculate: Callable | None = None,
+        lookup: Callable | None = None,
+    ) -> None:
         super().__init__(domain)
         self.kernel = ScalarKernel(
             domain,
@@ -314,7 +325,7 @@ class ScalarUFunc(UFunc):
         )
 
     @property
-    def _supports_native_masking(self):
+    def _supports_native_masking(self) -> bool:
         return self.kernel.native is not None
 
 
@@ -323,11 +334,11 @@ class _AdditiveUFunc(ScalarUFunc):
     Coefficient-vector arithmetic needs the original array shapes and storage dtype.
     """
 
-    def __init__(self, domain: Type[Array], *, array_call=None, **kwargs):
+    def __init__(self, domain: type[Array], *, array_call: Callable | None = None, **kwargs) -> None:
         super().__init__(domain, **kwargs)
         self.array_call = array_call
 
-    def _call_additive(self, ufunc, method, inputs, kwargs, meta):
+    def _call_additive(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         # Coefficient-vector conversion copies out and adds an axis to mask shapes.
         if (
             self.array_call is not None
@@ -350,7 +361,7 @@ class Add(_AdditiveUFunc):
     arity = 2
     _REORDERABLE = True
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_operands_in_same_domain(ufunc, inputs, meta)
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
@@ -362,7 +373,7 @@ class Negative(_AdditiveUFunc):
 
     arity = 1
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_unary_method_not_reduction(ufunc, method)
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
@@ -374,7 +385,7 @@ class Subtract(_AdditiveUFunc):
 
     arity = 2
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_operands_in_same_domain(ufunc, inputs, meta)
         return self._call_additive(ufunc, method, inputs, kwargs, meta)
 
@@ -387,7 +398,7 @@ class Multiply(ScalarUFunc):
     arity = 2
     _REORDERABLE = True
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         if len(meta["non_domain_operands"]) > 0:
             # Scalar multiplication
             self._verify_operands_in_domain_or_int(ufunc, inputs, meta)
@@ -411,7 +422,7 @@ class Reciprocal(ScalarUFunc):
 
     arity = 1
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
@@ -426,7 +437,7 @@ class Divide(ScalarUFunc):
 
     arity = 2
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_operands_in_same_domain(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         if method == "__call__" and "where" not in kwargs:
@@ -447,7 +458,7 @@ class Power(ScalarUFunc):
 
     arity = 2
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_binary_method_not_reduction(ufunc, method)
         self._verify_operands_first_domain_second_int(ufunc, inputs, meta)
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
@@ -463,10 +474,51 @@ class Square(UFunc):
     NOTE: This does not need its own implementation. Instead, it invokes other ufuncs.
     """
 
-    def __call__(self, ufunc, method, inputs, kwargs, meta):
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_unary_method_not_reduction(ufunc, method)
         inputs = list(inputs) + [2]
         inputs, kwargs = self._view_inputs_as_ndarray(inputs, kwargs)
         output = getattr(self.domain._power.kernel.resolve(meta["mode"]), method)(*inputs, **kwargs)
         output = self._view_output_as_domain(output, meta)
         return output
+
+
+class Matmul(UFunc):
+    """
+    Validate NumPy matrix product options before dispatching to the configured product.
+    """
+
+    _MASKED_FALLBACK = False
+
+    _CALL_KWARGS = frozenset(("out", "dtype"))
+
+    def _result_dtype(self, inputs: tuple | list, kwargs: dict, meta: dict) -> np.dtype:
+        if kwargs.get("dtype") is not None:
+            return self.domain._get_dtype(kwargs["dtype"])
+        if len(inputs) == 2 and not meta["non_domain_operands"]:
+            return self._product.result_dtype(*inputs)
+        return meta["dtype"]
+
+    def _normalize_kwargs(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict) -> None:
+        if "axes" in kwargs:
+            # NumPy passes explicit trailing core dimensions for ndarray.__imatmul__.
+            axes = kwargs.pop("axes")
+            left = (-1,) if np.ndim(inputs[0]) == 1 else (-2, -1)
+            right = (-1,) if np.ndim(inputs[1]) == 1 else (-2, -1)
+            core_dims = int(len(left) == 2) + int(len(right) == 2)
+            result = tuple(range(-core_dims, 0))
+            if not (
+                isinstance(axes, list)
+                and all(isinstance(axis, tuple) and all(isinstance(i, int) for i in axis) for axis in axes)
+                and axes == [left, right, result]
+            ):
+                raise NotImplementedError(f"np.matmul() does not support axes={axes!r} on {self.domain.name} arrays.")
+        super()._normalize_kwargs(ufunc, method, inputs, kwargs, meta)
+
+    def __init__(self, domain: type[Array], *, product: MatrixProduct) -> None:
+        super().__init__(domain)
+        self._product = product
+
+    def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
+        self._verify_method_only_call(ufunc, method)
+        return self._product(*inputs, **kwargs)

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 import galois
-from galois._domains import _modular, _operations, _ufunc
+from galois._domains import _linalg, _modular, _modular_linalg, _operations, _ufunc
 
 
 @pytest.fixture
@@ -48,6 +48,75 @@ def test_ufunc_without_field_metadata():
 
     with pytest.raises(NotImplementedError, match="on TestDomain arrays"):
         np.multiply(a, a, order="C")
+
+
+@pytest.mark.parametrize("modulus", [12, None])
+def test_products_without_field_metadata(modulus):
+    class Domain(galois.Array, characteristic=12, order=12):
+        @classmethod
+        def _convert_array_like(cls, x, verify=True):
+            # Generic vdot converts the initial value of the sum to a domain scalar.
+            return x
+
+    Domain._ufunc_modes = ["python-calculate"]
+    Domain.compile("python-calculate")
+    Domain._add = _ufunc.Add(Domain, calculate=_modular.add)
+    Domain._multiply = _ufunc.Multiply(Domain, calculate=_modular.multiply)
+    product = _linalg.MatrixProduct(Domain, modulus=modulus)
+    _operations.initialize_operations(
+        Domain,
+        {np.add: Domain._add, np.multiply: Domain._multiply, np.matmul: _ufunc.Matmul(Domain, product=product)},
+        {
+            np.dot: _linalg.Dot(Domain, modulus=modulus),
+            np.vdot: _linalg.VDot(Domain, modulus=modulus),
+            np.inner: _linalg.Inner(Domain, modulus=modulus),
+            np.outer: _linalg.Outer(Domain, modulus=modulus),
+            np.kron: _linalg.Kron(Domain),
+        },
+    )
+
+    x = np.array([[5, 8], [7, 11]], dtype=object)
+    y = np.array([[4, 3], [2, 9]], dtype=object)
+    a, b = Domain._view(x.astype(np.uint8)), Domain._view(y.astype(np.uint8))
+    for operation in (np.dot, np.vdot, np.inner, np.outer, np.kron, np.matmul):
+        result = operation(a, b)
+        expected = operation(x, y) % 12
+        assert type(result) is Domain
+        assert result.dtype == a.dtype
+        assert result.shape == np.shape(expected)
+        assert result.tolist() == np.asarray(expected).tolist()
+
+    assert (a @ b).tolist() == [[0, 3], [2, 0]]
+    assert (a[0] @ b[0]).shape == ()
+    assert np.dot(a, b, out=a) is a
+    assert a.tolist() == [[0, 3], [2, 0]]
+    assert np.matmul(a, b, out=b, casting="same_kind") is b
+    assert b.tolist() == ((x @ y @ y) % 12).tolist()
+
+
+@pytest.mark.parametrize(
+    "modulus, terms, dtype",
+    [
+        (2**12 + 1, 1, np.float32),
+        (2**12 + 2, 1, np.float64),
+        (2**26 + 1, 2, np.float64),
+        (2**26 + 2, 2, np.int64),
+        (3037000500, 1, np.int64),
+        (3037000501, 1, np.object_),
+    ],
+)
+def test_modular_product_accumulator(modulus, terms, dtype):
+    class Domain(galois.Array, characteristic=modulus, order=modulus):
+        pass
+
+    def dot(a, b):
+        assert a.dtype == b.dtype == dtype
+        return np.dot(a, b)
+
+    a = Domain._view(np.full(terms, modulus - 1, dtype=np.int64))
+    result = _modular_linalg.product(a, a, dot, np.int64(modulus), n_sum=np.int64(terms))
+    assert type(result) is Domain
+    assert result.item() == terms * (modulus - 1) ** 2 % modulus
 
 
 def test_policy_covers_fields():

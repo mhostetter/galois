@@ -102,3 +102,26 @@ def _calculate_fft_length(order):
             break
 
     return n
+
+
+@pytest.mark.parametrize("order,n", [(7, 1), (7, 3), (7, 6), (17, 8), (16, 15)])
+@pytest.mark.parametrize("norm", [None, "forward", "backward"])
+def test_transform_conventions(order, n, norm):
+    field = galois.GF(order)
+    x = field([1, 2, 3, 4], dtype=np.int64)
+    original = x.copy()
+    omega = field.primitive_root_of_unity(n)
+    poly = galois.Poly(x[:n], order="asc")
+    for transform, direction in [(np.fft.fft, "forward"), (np.fft.ifft, "backward")]:
+        root = omega if direction == "forward" else omega**-1
+        expected = poly(root ** np.arange(n))
+        if direction == (norm or "backward"):
+            expected /= field(n % field.characteristic)
+        actual = transform(x, n=n, norm=norm)
+        assert type(actual) is field and actual.dtype == x.dtype
+        assert np.array_equal(actual, expected)
+        assert np.array_equal(x, original)
+
+    factors = field._fft._prime_factors(n)
+    assert factors is field._ifft._prime_factors(n)
+    assert not factors.flags.writeable

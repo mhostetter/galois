@@ -4,11 +4,15 @@ Synchronization shared by domain factories and kernel builders.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable
 from functools import wraps
 from threading import RLock
-from typing import Callable, Hashable
+from typing import TYPE_CHECKING
 
 from typing_extensions import Literal
+
+if TYPE_CHECKING:
+    from ._array import Array
 
 ExecutionMode = Literal["jit-lookup", "jit-calculate", "python-calculate"]
 
@@ -17,7 +21,7 @@ ExecutionMode = Literal["jit-lookup", "jit-calculate", "python-calculate"]
 _build_lock = RLock()
 
 
-def synchronized_build(func):
+def synchronized_build(func: Callable) -> Callable:
     """
     Serialize changes to the class and kernel caches, including recursive builds.
     """
@@ -30,7 +34,7 @@ def synchronized_build(func):
     return wrapper
 
 
-class Dispatcher:
+class KernelDispatcher:
     """
     Synchronize kernel construction and publication within the owning domain.
     Every captured value affecting arithmetic must be determined by the cache owner,
@@ -45,14 +49,14 @@ class Dispatcher:
     caches are independent of optional Numba disk caching for self-contained kernels.
     """
 
-    def __init__(self, field):
-        self.field = field
+    def __init__(self, domain: type[Array]) -> None:
+        self.domain = domain
 
     def _cache_key(self, mode: ExecutionMode) -> Hashable:
         return type(self), mode
 
     def resolve(self, mode: ExecutionMode) -> Callable:
-        cache = self.field._lookup_kernel_cache if mode == "jit-lookup" else self.field._calculate_kernel_cache
+        cache = self.domain._lookup_kernel_cache if mode == "jit-lookup" else self.domain._calculate_kernel_cache
         key = self._cache_key(mode)
         kernel = cache.get(key)
         if kernel is None:
@@ -60,7 +64,7 @@ class Dispatcher:
         return kernel
 
     @synchronized_build
-    def _build(self, cache: dict, key: Hashable, mode: ExecutionMode) -> Callable:
+    def _build(self, cache: dict[Hashable, Callable], key: Hashable, mode: ExecutionMode) -> Callable:
         # Another thread may have built the kernel while we waited.
         if key not in cache:
             cache[key] = self._make_kernel(mode)

@@ -98,6 +98,11 @@ assert len(galois.GF2._ufuncs) == 14 and len(galois.GF2._functions) == 12
 assert not galois.GF2._calculate_kernel_cache
 assert not galois.GF2._lookup_kernel_cache
 assert galois.GF2._tables is None
+assert galois.GF2.prime_subfield is galois.GF2
+assert galois.GF2.irreducible_poly.field is galois.GF2
+assert int(galois.GF2.irreducible_poly) == 3
+assert galois.Poly(3).field is galois.GF2
+assert galois.GF2.irreducible_poly ** 2 == galois.Poly("x^2 + 1")
 assert galois.GF(2) is galois.GF2
 assert galois.GF2._tables is None
 assert int(galois.GF2(1) + galois.GF2(1)) == 0

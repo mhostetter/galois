@@ -8,11 +8,15 @@ the complex finite field arithmetic to a few table lookups and an integer additi
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numpy as np
+import numpy.typing as npt
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .._domains._dispatch import ExecutionMode
     from ._array import FieldArray
 
 
@@ -24,13 +28,13 @@ class LookupTables:
     Treat the arrays as read-only after publication.
     """
 
-    exp: np.ndarray
-    log: np.ndarray
-    zech_log: np.ndarray
+    exp: npt.NDArray[np.int64]
+    log: npt.NDArray[np.int64]
+    zech_log: npt.NDArray[np.int64]
     zech_e: int
 
 
-def build_lookup_tables(field: Type[FieldArray]) -> LookupTables:
+def build_lookup_tables(field: type[FieldArray]) -> LookupTables:
     """
     Construct EXP, LOG, and ZECH_LOG lookup tables to be used in the "lookup" arithmetic functions
     """
@@ -86,7 +90,7 @@ def build_lookup_tables(field: Type[FieldArray]) -> LookupTables:
     return LookupTables(exp, log, zech_log, zech_e)
 
 
-def add(field, mode):
+def add(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Addition using lookup tables.
     """
@@ -129,7 +133,7 @@ def add(field, mode):
     return lookup
 
 
-def negative(field, mode):
+def negative(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Additive inverse using lookup tables.
     """
@@ -157,7 +161,7 @@ def negative(field, mode):
     return lookup
 
 
-def subtract(field, mode):
+def subtract(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Subtraction using lookup tables.
     """
@@ -207,7 +211,7 @@ def subtract(field, mode):
     return lookup
 
 
-def multiply(field, mode):
+def multiply(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Multiplication using lookup tables.
     """
@@ -234,7 +238,7 @@ def multiply(field, mode):
     return lookup
 
 
-def reciprocal(field, mode):
+def reciprocal(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Multiplicative inverse using lookup tables.
     """
@@ -263,7 +267,7 @@ def reciprocal(field, mode):
     return lookup
 
 
-def divide(field, mode):
+def divide(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Division using lookup tables.
     """
@@ -297,7 +301,7 @@ def divide(field, mode):
     return lookup
 
 
-def power(field, mode):
+def power(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Exponentiation using lookup tables.
     """
@@ -333,7 +337,7 @@ def power(field, mode):
     return lookup
 
 
-def log(field, mode):
+def log(field: type[FieldArray], mode: ExecutionMode) -> Callable:
     """
     Logarithm using lookup tables.
     """

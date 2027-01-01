@@ -4,7 +4,8 @@ A module that defines the metaclass for the abstract base class FieldArray.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from collections.abc import Callable, Hashable
+from typing import TYPE_CHECKING
 
 import numpy as np
 from typing_extensions import Literal
@@ -29,9 +30,9 @@ class FieldArrayMeta(ArrayMeta):
     A metaclass that provides documented class properties for `FieldArray` subclasses.
     """
 
-    _calculation_caches = {}
+    _calculation_caches: dict[tuple[int, int, int], dict[Hashable, Callable]] = {}
 
-    def __init__(cls, name, bases, namespace, **kwargs):
+    def __init__(cls, name: str, bases: tuple[type, ...], namespace: dict[str, object], **kwargs) -> None:
         super().__init__(name, bases, namespace, **kwargs)
         cls._degree: int = kwargs.get("degree", 1)
         cls._irreducible_poly_int: int = kwargs.get("irreducible_poly_int", 0)
@@ -49,7 +50,7 @@ class FieldArrayMeta(ArrayMeta):
         cls._irreducible_poly = Poly(cls._irreducible_poly_int, field=cls._prime_subfield)
         _set_field_names(cls)
 
-    def __hash__(cls):
+    def __hash__(cls) -> int:
         t = (cls.characteristic, cls.degree, cls._irreducible_poly_int, int(cls._primitive_element))
         return hash(t)
 
@@ -531,7 +532,7 @@ class FieldArrayMeta(ArrayMeta):
         return cls._degree > 1
 
     @property
-    def prime_subfield(cls) -> Type[FieldArray]:
+    def prime_subfield(cls) -> type[FieldArray]:
         r"""
         The prime subfield $\mathrm{GF}(p)$ of the extension field $\mathrm{GF}(p^m)$.
 
@@ -549,7 +550,7 @@ class FieldArrayMeta(ArrayMeta):
         return cls._prime_subfield
 
     @property
-    def dtypes(cls) -> list[np.dtype]:
+    def dtypes(cls) -> list[type[np.generic]]:
         r"""
         List of valid integer :class:`numpy.dtype` values that are compatible with this finite field.
 
@@ -742,7 +743,7 @@ class FieldArrayMeta(ArrayMeta):
         return super().default_ufunc_mode
 
 
-def _initialize_field_arithmetic(field: Type[FieldArray]) -> None:
+def _initialize_field_arithmetic(field: type[FieldArray]) -> None:
     """
     Apply arithmetic constraints and bind operations for a concrete field.
     """
@@ -758,7 +759,7 @@ def _initialize_field_arithmetic(field: Type[FieldArray]) -> None:
     register_operations(field)
 
 
-def _set_field_names(field: Type[FieldArray]) -> None:
+def _set_field_names(field: type[FieldArray]) -> None:
     """
     Format the defining parameters independently of the active element representation.
     """

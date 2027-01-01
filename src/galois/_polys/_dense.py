@@ -4,16 +4,23 @@ A module containing polynomial arithmetic for polynomials with dense coefficient
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numba
 import numpy as np
 from numba import int64
 
 from .._domains import Array
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._helper import verify_isinstance
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
-class add_jit(Function):
+    from .._domains._dispatch import ExecutionMode
+
+
+class Add(KernelFunction):
     """
     Computes polynomial addition of two polynomials.
 
@@ -22,25 +29,25 @@ class add_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
         assert a.ndim == 1 and b.ndim == 1
         dtype = a.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             r = self.resolve(mode)(a.astype(np.int64), b.astype(np.int64))
             r = r.astype(dtype)
         else:
             r = self.resolve(mode)(a.view(np.ndarray), b.view(np.ndarray))
-        r = self.field._view(r)
+        r = self.domain._view(r)
 
         return r
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        ADD = self.domain._add.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype
@@ -74,7 +81,7 @@ def subtract(a: Array, b: Array) -> Array:
     return c
 
 
-class subtract_jit(Function):
+class Subtract(KernelFunction):
     """
     Computes polynomial subtraction of two polynomials.
 
@@ -83,25 +90,25 @@ class subtract_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
         assert a.ndim == 1 and b.ndim == 1
         dtype = a.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             r = self.resolve(mode)(a.astype(np.int64), b.astype(np.int64))
             r = r.astype(dtype)
         else:
             r = self.resolve(mode)(a.view(np.ndarray), b.view(np.ndarray))
-        r = self.field._view(r)
+        r = self.domain._view(r)
 
         return r
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
 
         def implementation(a, b):
             dtype = a.dtype
@@ -125,7 +132,7 @@ def multiply(a: Array, b: Array) -> Array:
     return np.convolve(a, b)
 
 
-class divmod_jit(Function):
+class Divmod(KernelFunction):
     """
     Computes polynomial division with remainder of two polynomials.
 
@@ -134,19 +141,19 @@ class divmod_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> tuple[Array, Array]:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
 
         a_degree = a.size - 1
         b_degree = b.size - 1
 
         # TODO: Merge all of this into `implementation()`
         if b_degree == 0:
-            q, r = a // b, self.field([0])
+            q, r = a // b, self.domain([0])
         elif a_degree == 0 and a[0] == 0:
-            q, r = self.field([0]), self.field([0])
+            q, r = self.domain([0]), self.domain([0])
         elif a_degree < b_degree:
-            q, r = self.field([0]), a
+            q, r = self.domain([0]), a
         else:
             assert 1 <= a.ndim <= 2 and b.ndim == 1
             dtype = a.dtype
@@ -157,13 +164,13 @@ class divmod_jit(Function):
             q_degree = a.shape[-1] - b.shape[-1]
             r_degree = b.shape[-1] - 1
 
-            mode = self.field.ufunc_mode
+            mode = self.domain.ufunc_mode
             if mode != "python-calculate":
                 qr = self.resolve(mode)(a.astype(np.int64), b.astype(np.int64))
                 qr = qr.astype(dtype)
             else:
                 qr = self.resolve(mode)(a.view(np.ndarray), b.view(np.ndarray))
-            qr = self.field._view(qr)
+            qr = self.domain._view(qr)
 
             q = qr[:, 0 : q_degree + 1]
             r = qr[:, q_degree + 1 : q_degree + 1 + r_degree + 1]
@@ -176,10 +183,10 @@ class divmod_jit(Function):
 
     _SIGNATURE = numba.types.FunctionType(int64[:, :](int64[:, :], int64[:]))
 
-    def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(a, b):
             assert a.ndim == 2 and b.ndim == 1
@@ -202,7 +209,7 @@ class divmod_jit(Function):
         return implementation
 
 
-class floordiv_jit(Function):
+class FloorDivide(KernelFunction):
     """
     Computes polynomial division without remainder of two polynomials.
 
@@ -211,27 +218,27 @@ class floordiv_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
         assert a.ndim == 1 and b.ndim == 1
         dtype = a.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             q = self.resolve(mode)(a.astype(np.int64), b.astype(np.int64))
             q = q.astype(dtype)
         else:
             q = self.resolve(mode)(a.view(np.ndarray), b.view(np.ndarray))
-        q = self.field._view(q)
+        q = self.domain._view(q)
 
         return q
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(a, b):
             if b.size == 1 and b[0] == 0:
@@ -257,7 +264,7 @@ class floordiv_jit(Function):
         return implementation
 
 
-class mod_jit(Function):
+class Remainder(KernelFunction):
     """
     Computes the modular division of two polynomials.
 
@@ -266,28 +273,28 @@ class mod_jit(Function):
     """
 
     def __call__(self, a: Array, b: Array) -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
+        verify_isinstance(a, self.domain)
+        verify_isinstance(b, self.domain)
         assert a.ndim == 1 and b.ndim == 1
         dtype = a.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             r = self.resolve(mode)(a.astype(np.int64), b.astype(np.int64))
             r = r.astype(dtype)
         else:
             r = self.resolve(mode)(a.view(np.ndarray), b.view(np.ndarray))
-        r = self.field._view(r)
+        r = self.domain._view(r)
 
         return r
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         PYTHON_CALCULATE = mode == "python-calculate"
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        RECIPROCAL = self.field._reciprocal.kernel.call_only(mode)
+        SUBTRACT = self.domain._subtract.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        RECIPROCAL = self.domain._reciprocal.kernel.call_only(mode)
 
         def implementation(a, b):
             if b.size == 1 and b[0] == 0:
@@ -339,7 +346,7 @@ class mod_jit(Function):
         return implementation
 
 
-class pow_jit(Function):
+class Power(KernelFunction):
     """
     Performs modular exponentiation on the polynomial f(x).
 
@@ -348,15 +355,15 @@ class pow_jit(Function):
     """
 
     def __call__(self, a: Array, b: int, c: Array | None = None) -> Array:
-        verify_isinstance(a, self.field)
+        verify_isinstance(a, self.domain)
         verify_isinstance(b, int)
-        verify_isinstance(c, self.field, optional=True)
+        verify_isinstance(c, self.domain, optional=True)
         assert a.ndim == 1 and c.ndim == 1 if c is not None else True
         dtype = a.dtype
 
         # Scaling the modulus preserves remainders. Normalize once to avoid repeated inversions
         # in Python, but skip this work if the power cannot reach the degree of the modulus.
-        if self.field.ufunc_mode == "python-calculate" and c is not None and 0 < c.size - 1 <= (a.size - 1) * b:
+        if self.domain.ufunc_mode == "python-calculate" and c is not None and 0 < c.size - 1 <= (a.size - 1) * b:
             if c[0] != 1:
                 c = c * np.reciprocal(c[0])
 
@@ -370,7 +377,7 @@ class pow_jit(Function):
         b_vec.append(b)
         b_vec = np.array(b_vec[::-1], dtype=np.int64)  # Make vector MSWord -> LSWord
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             c_ = np.array([], dtype=np.int64) if c is None else c.astype(np.int64)
             z = self.resolve(mode)(a.astype(np.int64), b_vec, c_)
@@ -378,15 +385,15 @@ class pow_jit(Function):
         else:
             c_ = np.array([], dtype=dtype) if c is None else c.view(np.ndarray)
             z = self.resolve(mode)(a.view(np.ndarray), b_vec, c_)
-        z = self.field._view(z)
+        z = self.domain._view(z)
 
         return z
 
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:], int64[:]))
 
-    def _make_implementation(self, mode):
-        POLY_MULTIPLY = self.field._convolve.resolve(mode)
-        POLY_MOD = mod_jit(self.field).resolve(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        POLY_MULTIPLY = self.domain._convolve.resolve(mode)
+        POLY_MOD = Remainder(self.domain).resolve(mode)
 
         def implementation(a, b_vec, c):
             """
@@ -427,7 +434,7 @@ class pow_jit(Function):
         return implementation
 
 
-class evaluate_elementwise_jit(Function):
+class EvaluateElementwise(KernelFunction):
     """
     Evaluates the polynomial f(x) elementwise at xi.
     """
@@ -437,13 +444,13 @@ class evaluate_elementwise_jit(Function):
         shape = x.shape
         x = np.atleast_1d(x.flatten())
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             y = self.resolve(mode)(coeffs.astype(np.int64), x.astype(np.int64))
             y = y.astype(dtype)
         else:
             y = self.resolve(mode)(coeffs.view(np.ndarray), x.view(np.ndarray))
-        y = self.field._view(y)
+        y = self.domain._view(y)
         y = y.reshape(shape)
 
         return y
@@ -451,9 +458,9 @@ class evaluate_elementwise_jit(Function):
     _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
     _PARALLEL = True
 
-    def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
 
         def implementation(coeffs, values):
             y = np.zeros(values.size, dtype=values.dtype)
@@ -467,38 +474,38 @@ class evaluate_elementwise_jit(Function):
         return implementation
 
 
-class roots_jit(Function):
+class Roots(KernelFunction):
     """
     Finds the roots of the polynomial f(x).
     """
 
     def __call__(self, nonzero_degrees: np.ndarray, nonzero_coeffs: Array) -> Array:
         verify_isinstance(nonzero_degrees, np.ndarray)
-        verify_isinstance(nonzero_coeffs, self.field)
+        verify_isinstance(nonzero_coeffs, self.domain)
         dtype = nonzero_coeffs.dtype
 
-        mode = self.field.ufunc_mode
+        mode = self.domain.ufunc_mode
         if mode != "python-calculate":
             roots = self.resolve(mode)(
-                nonzero_degrees.astype(np.int64), nonzero_coeffs.astype(np.int64), int(self.field.primitive_element)
+                nonzero_degrees.astype(np.int64), nonzero_coeffs.astype(np.int64), int(self.domain.primitive_element)
             )[0, :]
             roots = roots.astype(dtype)
         else:
             roots = self.resolve(mode)(
-                nonzero_degrees.view(np.ndarray), nonzero_coeffs.view(np.ndarray), int(self.field.primitive_element)
+                nonzero_degrees.view(np.ndarray), nonzero_coeffs.view(np.ndarray), int(self.domain.primitive_element)
             )[0, :]
-        roots = self.field._view(roots)
+        roots = self.domain._view(roots)
         idxs = np.argsort(roots)
 
         return roots[idxs]
 
     _SIGNATURE = numba.types.FunctionType(int64[:, :](int64[:], int64[:], int64))
 
-    def _make_implementation(self, mode):
-        ORDER = self.field.order
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        POWER = self.field._power.kernel.call_only(mode)
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
+        ORDER = self.domain.order
+        ADD = self.domain._add.kernel.call_only(mode)
+        MULTIPLY = self.domain._multiply.kernel.call_only(mode)
+        POWER = self.domain._power.kernel.call_only(mode)
 
         def implementation(nonzero_degrees, nonzero_coeffs, primitive_element):  # pragma: no cover
             N = nonzero_degrees.size

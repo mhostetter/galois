@@ -1,39 +1,38 @@
 """
-Dispatchers for convolution and Fourier transforms on algebraic arrays.
+Shared numerical function dispatch and compilation.
 """
 
 from __future__ import annotations
 
-import functools
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numba
-import numpy as np
-import numpy.typing as npt
-from numba import int64
 
-from .._helper import verify_isinstance
-from .._prime import factors as _factors
-from ._dispatch import Dispatcher, ExecutionMode
+from ._dispatch import ExecutionMode, KernelDispatcher
 
 if TYPE_CHECKING:
     from ._array import Array
 
 
-class Function(Dispatcher):
+class Function:
     """
-    Bind and compile general numerical functions with explicit mode-specific
-    dependencies. Subclasses handle array conversion and invocation.
+    Bind a numerical operation to a domain. Subclasses implement the operation
+    directly or delegate to other operations without building their own kernel.
+    """
+
+    def __init__(self, domain: type[Array]) -> None:
+        self.domain = domain
+
+
+class KernelFunction(KernelDispatcher):
+    """
+    Build a numerical kernel with dependencies bound to one execution mode.
+    Subclasses handle array conversion and invoke the resolved Python or Numba kernel.
     """
 
     _SIGNATURE: numba.types.FunctionType
     _PARALLEL = False
-
-    def __call__(self):
-        """
-        Invokes the function, either JIT-compiled or pure-Python, performing necessary input/output conversion.
-        """
-        raise NotImplementedError
 
     def _make_implementation(self, mode: ExecutionMode) -> Callable:
         """
@@ -41,314 +40,8 @@ class Function(Dispatcher):
         """
         raise NotImplementedError
 
-    @property
-    def function(self):
-        return self.resolve(self.field.ufunc_mode)
-
     def _make_kernel(self, mode: ExecutionMode) -> Callable:
         kernel = self._make_implementation(mode)
         if mode != "python-calculate":
             kernel = numba.njit(self._SIGNATURE.signature, parallel=self._PARALLEL)(kernel)
         return kernel
-
-
-###############################################################################
-# Ndarray function wrappers
-###############################################################################
-
-
-class convolve_jit(Function):
-    """
-    Function dispatcher to convolve two 1-D arrays.
-    """
-
-    def __call__(self, a: Array, b: Array, mode="full") -> Array:
-        verify_isinstance(a, self.field)
-        verify_isinstance(b, self.field)
-        if not mode == "full":
-            raise ValueError(f"Operation 'convolve' currently only supports mode of 'full', not {mode!r}.")
-        if a.size == 0 or b.size == 0:
-            raise ValueError("Convolution inputs must be non-empty.")
-        dtype = a.dtype
-
-        # Skip specialization altogether when native integer convolution is exact.
-        # Nested compiled callers still need the general kernel below.
-        p = self.field.characteristic
-        if self.field._is_prime_field and min(a.size, b.size) * (p - 1) ** 2 <= np.iinfo(np.int64).max:
-            c = np.convolve(np.asarray(a, dtype=np.int64), np.asarray(b, dtype=np.int64))
-            c %= p
-        else:
-            ufunc_mode = self.field.ufunc_mode
-            if ufunc_mode == "python-calculate":
-                c = self.resolve(ufunc_mode)(a.view(np.ndarray), b.view(np.ndarray))
-            else:
-                c = self.resolve(ufunc_mode)(a.astype(np.int64), b.astype(np.int64))
-
-        return self.field._view(c.astype(dtype, copy=False))
-
-    _SIGNATURE = numba.types.FunctionType(int64[:](int64[:], int64[:]))
-
-    def _make_implementation(self, mode):
-        IS_PRIME_FIELD = self.field._is_prime_field
-        CHARACTERISTIC = self.field.characteristic
-        ADD = self.field._add.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-
-        def implementation(a, b):
-            dtype = a.dtype
-
-            if IS_PRIME_FIELD:
-                try:
-                    max_sum = np.iinfo(dtype).max // (CHARACTERISTIC - 1) ** 2
-                    n_sum = min(a.size, b.size)
-                    overflow = n_sum > max_sum
-                except:  # noqa: E722
-                    # This happens when the dtype is np.object_
-                    overflow = False
-
-                if not overflow:
-                    # Compute the result using native NumPy LAPACK/BLAS implementation since it is guaranteed to not
-                    # overflow. Then reduce the result mod p.
-                    c = np.convolve(a, b)
-                    c = c % CHARACTERISTIC
-                    return c
-
-            # Fall-back brute force method
-            c = np.zeros(a.size + b.size - 1, dtype=dtype)
-            for i in range(a.size):
-                for j in range(b.size - 1, -1, -1):
-                    c[i + j] = ADD(c[i + j], MULTIPLY(a[i], b[j]))
-
-            return c
-
-        return implementation
-
-
-class fft_jit(Function):
-    """
-    Function dispatcher to compute the Discrete Fourier Transform of the input array.
-    """
-
-    _direction = "forward"
-
-    def __call__(self, x: Array, n=None, axis=-1, norm=None) -> Array:
-        verify_isinstance(x, self.field)
-        norm = "backward" if norm is None else norm
-        if not axis == -1:
-            raise ValueError("The FFT is only implemented on 1-D arrays.")
-        if not norm in ["forward", "backward"]:
-            raise ValueError("DFT normalization can only be applied to the forward or backward transform, not 'ortho'.")
-        dtype = x.dtype
-
-        if n is None:
-            n = x.size
-        elif n < x.size:
-            x = x[:n]
-        elif n > x.size:
-            x = np.append(x, self.field.Zeros(n - x.size))
-
-        omega = self.field.primitive_root_of_unity(n)
-        if self._direction == "backward":
-            omega = omega**-1
-        factors = self._prime_factors(n)
-
-        mode = self.field.ufunc_mode
-        if mode != "python-calculate":
-            # NOTE: Performing x.astype() returns a copy of x, which is necessary to prevent modifying the original
-            #       array in-place
-            y = self.resolve(mode)(x.astype(np.int64), np.int64(omega), factors)
-            y = y.astype(dtype)
-        else:
-            # NOTE: Make a copy of x to prevent modifying the original array in-place
-            y = self.resolve(mode)(x.view(np.ndarray).copy(), int(omega), factors)
-        y = self.field._view(y)
-
-        # Scale the transform such that x = IDFT(DFT(x))
-        if self._direction == norm:
-            y /= self.field(n % self.field.characteristic)
-
-        return y
-
-    @staticmethod
-    @functools.lru_cache(None)
-    def _prime_factors(length: int) -> npt.NDArray[np.int64]:
-        """
-        Returns the prime factors of `length` with multiplicity, e.g. 176 → (2,2,2,2,11).
-        """
-        if length == 1:
-            factors = []
-        else:
-            primes, multiplicities = _factors(length)
-            factors = [prime for prime, multiplicity in zip(primes, multiplicities) for _ in range(multiplicity)]
-
-        factors = np.array(factors, dtype=np.int64)
-        factors.flags.writeable = False  # Make it read-only for safety, since we will reuse it
-
-        return factors
-
-    _SIGNATURE = numba.types.FunctionType(
-        int64[:](
-            int64[:],
-            int64,
-            numba.types.Array(int64, 1, "C", readonly=True),  # Tell Numba that this is a read-only array
-        )
-    )
-
-    def _make_implementation(self, mode):
-        ADD = self.field._add.kernel.call_only(mode)
-        SUBTRACT = self.field._subtract.kernel.call_only(mode)
-        MULTIPLY = self.field._multiply.kernel.call_only(mode)
-        POWER = self.field._power.kernel.call_only(mode)
-
-        def implementation(array, omega, factors):
-            """
-            Compute the (mixed-radix) FFT of `array` using an iterative Cooley-Tukey style algorithm.
-
-            This routine is written to operate over an abstract algebraic domain (finite fields, rings, etc.)
-            by using the primitive operations `ADD/SUBTRACT/MULTIPLY/POWER` instead of Python arithmetic.
-
-            Arguments:
-                array:
-                    1-D input of length N.
-                omega:
-                    A primitive N-th root of unity in the domain (so omega**N = 1, and no smaller positive
-                    power equals 1).
-                factors:
-                    A factorization of N into small radices (e.g., for N = 2**k, factors = [2, 2, ..., 2]).
-                    The algorithm consumes these radices from the end (reverse order), which matches the
-                    indexing/layout used in the referenced implementation.
-
-            Returns:
-                The FFT of the input, same shape/dtype as `array` (1-D).
-
-            Notes:
-                The algorithm proceeds in stages. At each stage with radix `r`:
-
-                    - We assume we already have many independent FFTs of length `m` (initially m = 1).
-                    - We "stitch" groups of `r` such FFTs together to form FFTs of length `m*r`.
-
-                Let:
-                    N = len(array)
-                    r = radix for this stage
-                    m = current block length (FFT size already computed per block)
-                    q = N / (m*r) = number of blocks after grouping
-
-                We view the data as 3-D to make the grouping explicit:
-
-                    in_view  has shape (r, q, m)
-                    out_view has shape (q, r, m)
-
-                For each fixed (qi, b) pair we combine `r` values:
-
-                    x_k = in_view[k, qi, b],   k = 0..r-1
-
-                into `r` outputs stored as:
-
-                    out_view[qi, f, b],        f = 0..r-1
-
-                The combination uses twiddle factors derived from omega. In this implementation,
-                the twiddle “step” for the stage is:
-
-                    twiddle_step = omega^( N / (m*r) ) = omega^q
-
-                and a running twiddle value `twiddle` is updated by multiplying by `twiddle_step` in the same
-                order as the original reference implementation.
-
-            References:
-                - https://dsp-book.narod.ru/FFTBB/0270_PDF_C15.pdf
-            """
-            # Ensure a contiguous working buffer (important for predictable reshapes)
-            in_buffer = np.ascontiguousarray(array)
-
-            # Allocate the second buffer once and ping-pong between them each stage
-            out_buffer = np.empty_like(in_buffer)
-
-            N = in_buffer.size  # Total FFT size
-            m = 1  # Size of FFT blocks already computed
-
-            # The reference implementation consumes radices from the end.
-            # (This affects how reshapes map onto the conceptual decomposition.)
-            for index in range(len(factors)):
-                # NOTE: Micro-optimization to iterate through factors in reversed order, ~index evaluates to -index-1.
-                r = factors[~index]  # Current radix
-
-                q = N // (m * r)  # Number of blocks at this stage
-                # Invariant: N == m * r * q
-
-                twiddle = 1  # Running twiddle factor (advances by omega^q each step)
-                twiddle_step = POWER(omega, q)  # Twiddle step for this stage: omega^(N / (m*r)) = omega^q
-
-                # Reinterpret the flat buffers as 3-D views to express the Cooley–Tukey grouping:
-                #   in_view[k, qi, b]  : k-th subblock (0..r-1), within block qi, at offset b
-                #   out_view[qi, f, b] : output f (0..r-1) for block qi, at offset b
-                in_view = in_buffer.reshape((r, q, m))
-                out_view = out_buffer.reshape((q, r, m))
-
-                # Note:
-                #     Although the twiddle factor mathematically depends only on the output index f
-                #     (twiddle = omega^(q * f)), we advance it imperatively here to match the memory
-                #     layout induced by the reshape (r, q, m) → (q, r, m). The update schedule is
-                #     therefore tied to the loop nesting and must not be reordered.
-
-                if r == 2:
-                    # Radix-2 "butterfly":
-                    #   y0 = x0 + twiddle * x1
-                    #   y1 = x0 - twiddle * x1
-                    #
-                    # The running `twiddle` is advanced by `twiddle_step` in the same nested-loop
-                    # order as the reference implementation.
-                    for b in range(m):
-                        for qi in range(q):
-                            x0 = in_view[0, qi, b]
-                            x1 = MULTIPLY(in_view[1, qi, b], twiddle)
-
-                            out_view[qi, 0, b] = ADD(x0, x1)
-                            out_view[qi, 1, b] = SUBTRACT(x0, x1)
-
-                        twiddle = MULTIPLY(twiddle, twiddle_step)
-
-                else:
-                    # General radix-r combine.
-                    #
-                    # For each (qi, b) we have r inputs: x_0..x_{r-1}.
-                    # Each output is computed by evaluating a polynomial in twiddle:
-                    #
-                    #   y = x_0 + x_1 * twiddle + x_2 * twiddle^2 + ... + x_{r-1} * twiddle^{r-1}
-                    #
-                    # This is evaluated using Horner's rule (minimizes multiplications):
-                    #
-                    #   (((x_{r-1} * twiddle + x_{r-2}) * twiddle + x_{r-3}) ... * twiddle + x_0)
-                    #
-                    # The running `twiddle` is advanced by `twiddle_step` in the same nested-loop
-                    # order as the reference implementation.
-                    for f in range(r):
-                        for b in range(m):
-                            for qi in range(q):
-                                acc = in_view[r - 1, qi, b]
-                                for k in range(r - 2, -1, -1):
-                                    acc = ADD(MULTIPLY(acc, twiddle), in_view[k, qi, b])
-                                out_view[qi, f, b] = acc
-
-                            twiddle = MULTIPLY(twiddle, twiddle_step)
-
-                # After this stage, block FFT size grows by `r`
-                m *= r
-
-                # Ping-pong buffers: next stage reads from what we just wrote
-                in_buffer, out_buffer = out_buffer, in_buffer
-
-            return in_buffer.ravel()
-
-        return implementation
-
-
-class ifft_jit(fft_jit):
-    """
-    Function dispatcher to compute the Inverse Discrete Fourier Transform of the input array.
-    """
-
-    _direction = "backward"
-
-    def _cache_key(self, mode):
-        # Direction only changes the root supplied by the Python wrapper.
-        return fft_jit, mode

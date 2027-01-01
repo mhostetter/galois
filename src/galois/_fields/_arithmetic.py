@@ -6,12 +6,12 @@ Kernel compilation remains lazy and independent of the selected field family.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from .._domains import _calculate as _generic
-from .._domains import _modular
+from .._domains import _linalg, _modular
 from .._domains import _ufunc as _domain_ufunc
 from .._domains._kernel import ScalarKernel
 from .._prime import is_prime
@@ -22,7 +22,14 @@ if TYPE_CHECKING:
     from ._array import FieldArray
 
 
-def configure_arithmetic(field: Type[FieldArray]) -> None:
+def integer_modulus(field: type[FieldArray]) -> int | None:
+    """
+    Only prime fields use canonical integer residues for both addition and multiplication.
+    """
+    return field.characteristic if field.is_prime_field else None
+
+
+def configure_arithmetic(field: type[FieldArray]) -> None:
     """
     Bind arithmetic for the field family without resolving any kernels.
     """
@@ -30,7 +37,8 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
     field._divmod = _field_ufunc.Divmod(field)
     field._remainder = _field_ufunc.Remainder(field)
     field._square = _domain_ufunc.Square(field)
-    field._matmul = _field_ufunc.Matmul(field)
+    product = _linalg.MatrixProduct(field, modulus=integer_modulus(field))
+    field._matmul = _domain_ufunc.Matmul(field, product=product)
 
     if field.order == 2:
         _configure_gf2(field)
@@ -42,7 +50,7 @@ def configure_arithmetic(field: Type[FieldArray]) -> None:
         _configure_odd_extension(field)
 
 
-def _configure_modes(field: Type[FieldArray]) -> None:
+def _configure_modes(field: type[FieldArray]) -> None:
     """
     Select available modes without building tables or compiling kernels.
     """
@@ -57,7 +65,7 @@ def _configure_modes(field: Type[FieldArray]) -> None:
         field._default_ufunc_mode = "jit-lookup" if field.order <= 2**20 else "jit-calculate"
 
 
-def _configure_gf2(field: Type[FieldArray]) -> None:
+def _configure_gf2(field: type[FieldArray]) -> None:
     # In GF(2), addition modulo two is XOR and multiplication is AND.
     field._add = _domain_ufunc.Add(field, native=np.bitwise_xor)
     field._negative = _domain_ufunc.Negative(field, native=np.positive)
@@ -70,7 +78,7 @@ def _configure_gf2(field: Type[FieldArray]) -> None:
     field._sqrt = _field_ufunc.Sqrt(field, implementation=_calculate.sqrt_gf2)
 
 
-def _configure_prime(field: Type[FieldArray]) -> None:
+def _configure_prime(field: type[FieldArray]) -> None:
     # Prime fields use integer arithmetic modulo p, even in lookup mode for additive operations.
     field._add = _domain_ufunc.Add(field, calculate=_modular.add)
     field._negative = _domain_ufunc.Negative(field, calculate=_modular.negative)
@@ -85,7 +93,7 @@ def _configure_prime(field: Type[FieldArray]) -> None:
     field._positive_power = ScalarKernel(field, arity=2, calculate=_generic.positive_power_square_and_multiply)
 
 
-def _configure_binary_extension(field: Type[FieldArray]) -> None:
+def _configure_binary_extension(field: type[FieldArray]) -> None:
     # Each bit represents one binary coefficient, so both addition and subtraction use XOR.
     field._add = _domain_ufunc.Add(field, native=np.bitwise_xor)
     field._negative = _domain_ufunc.Negative(field, native=np.positive)
@@ -107,7 +115,7 @@ def _configure_binary_extension(field: Type[FieldArray]) -> None:
     field._positive_power = ScalarKernel(field, arity=2, calculate=_generic.positive_power_square_and_multiply)
 
 
-def _configure_odd_extension(field: Type[FieldArray]) -> None:
+def _configure_odd_extension(field: type[FieldArray]) -> None:
     # Operate on vectors of base-p coefficients to avoid carries between coefficients.
     field._add = _domain_ufunc.Add(
         field, calculate=_calculate.add_vector, lookup=_lookup.add, array_call=_calculate.vector_arithmetic

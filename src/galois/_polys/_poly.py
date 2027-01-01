@@ -4,16 +4,19 @@ A module containing a class for univariate polynomials over finite fields.
 
 from __future__ import annotations
 
-from typing import Sequence, Type, overload
+from collections.abc import Sequence
+from typing import NoReturn, overload
 
 import numpy as np
 from typing_extensions import Literal, Self
 
-from .._domains import Array, _factory
+from .._domains import Array
 from .._helper import export, verify_isinstance, verify_issubclass
+from .._options import get_printoptions
 from ..typing import ArrayLike, ElementLike, PolyLike
 from . import _binary, _dense, _sparse
 from ._conversions import (
+    _to_latex,
     integer_to_degree,
     integer_to_poly,
     poly_to_integer,
@@ -22,10 +25,16 @@ from ._conversions import (
     sparse_poly_to_str,
     str_to_sparse_poly,
 )
+from ._fields import default_field
 
 # Values were obtained by running scripts/sparse_poly_performance_test.py
 SPARSE_VS_DENSE_POLY_FACTOR = 0.00_125  # 1.25% density
 SPARSE_VS_DENSE_POLY_MIN_COEFFS = int(1 / SPARSE_VS_DENSE_POLY_FACTOR)
+
+
+def _is_gf2(field: type[Array]) -> bool:
+    # Only GF2 itself opts into binary polynomials, not subclasses inheriting the marker.
+    return vars(field).get("_is_gf2", False)
 
 
 @export
@@ -59,7 +68,7 @@ class Poly:
     # Special private attributes that are once computed. There are three arithmetic types for polynomials: "dense",
     # "binary", and "sparse". All types define _field, "dense" defines _coeffs, "binary" defines "_integer", and
     # "sparse" defines _nonzero_degrees and _nonzero_coeffs. The other properties are created when needed.
-    _field: Type[Array]
+    _field: type[Array]
     _degrees: np.ndarray
     _coeffs: Array
     _nonzero_degrees: np.ndarray
@@ -74,9 +83,9 @@ class Poly:
     def __init__(
         self,
         poly_like: PolyLike,
-        field: Type[Array] | None = None,
+        field: type[Array] | None = None,
         order: Literal["desc", "asc"] = "desc",
-    ):
+    ) -> None:
         r"""
         Creates a polynomial $f(x)$ over $\mathrm{GF}(p^m)$.
 
@@ -112,8 +121,8 @@ class Poly:
             if poly_like < 0:
                 raise ValueError(f"The integer representation must be non-negative, not {poly_like}.")
             self._integer = poly_like
-            self._field = _factory.DEFAULT_ARRAY if field is None else field
-            self._type = "binary" if self._field is _factory.DEFAULT_ARRAY else "dense"
+            self._field = default_field() if field is None else field
+            self._type = "binary" if _is_gf2(self._field) else "dense"
             return
 
         if isinstance(poly_like, str):
@@ -145,7 +154,7 @@ class Poly:
         if self._coeffs.size == 0:
             self._coeffs = self._field([0])
 
-        if self._field == _factory.DEFAULT_ARRAY:
+        if _is_gf2(self._field):
             # Binary arithmetic is always faster than dense arithmetic
             self._type = "binary"
             # Compute the integer value so we're ready for arithmetic computations
@@ -162,7 +171,7 @@ class Poly:
         cls,
         degree: int,
         seed: int | np.integer | np.random.Generator | None = None,
-        field: Type[Array] | None = None,
+        field: type[Array] | None = None,
     ) -> Self:
         r"""
         Constructs a random polynomial over $\mathrm{GF}(p^m)$ with degree $d$.
@@ -206,7 +215,7 @@ class Poly:
         verify_isinstance(seed, (int, np.integer, np.random.Generator), optional=True)
         verify_issubclass(field, Array, optional=True)
 
-        field = _factory.DEFAULT_ARRAY if field is None else field
+        field = default_field() if field is None else field
         if seed is not None:
             if isinstance(seed, int) and not seed >= 0:
                 raise ValueError(f"Argument 'seed' must be non-negative, not {seed}.")
@@ -227,7 +236,7 @@ class Poly:
         cls,
         degrees: Sequence[int] | np.ndarray,
         coeffs: ArrayLike | None = None,
-        field: Type[Array] | None = None,
+        field: type[Array] | None = None,
     ) -> Self:
         r"""
         Constructs a polynomial over $\mathrm{GF}(p^m)$ from its non-zero degrees.
@@ -272,7 +281,7 @@ class Poly:
         return obj
 
     def _init_degrees(
-        self, degrees: Sequence[int] | np.ndarray, coeffs: ArrayLike | None, field: Type[Array] | None
+        self, degrees: Sequence[int] | np.ndarray, coeffs: ArrayLike | None, field: type[Array] | None
     ) -> None:
         """
         Initialize from explicit degrees or a parsed polynomial expression.
@@ -308,7 +317,7 @@ class Poly:
         self._nonzero_coeffs = coeffs
         self._field = field
 
-        if self._field == _factory.DEFAULT_ARRAY:
+        if _is_gf2(self._field):
             # Binary arithmetic is always faster than dense arithmetic
             self._type = "binary"
             # Compute the integer value so we're ready for arithmetic computations
@@ -323,7 +332,7 @@ class Poly:
         cls,
         roots: ArrayLike,
         multiplicities: Sequence[int] | np.ndarray | None = None,
-        field: Type[Array] | None = None,
+        field: type[Array] | None = None,
     ) -> Self:
         r"""
         Constructs a monic polynomial over $\mathrm{GF}(p^m)$ from its roots.
@@ -565,7 +574,7 @@ class Poly:
         """
         verify_isinstance(return_multiplicities, bool)
 
-        roots = _dense.roots_jit(self.field)(self.nonzero_degrees, self.nonzero_coeffs)
+        roots = _dense.Roots(self.field)(self.nonzero_degrees, self.nonzero_coeffs)
 
         if not return_multiplicities:
             return roots
@@ -576,32 +585,259 @@ class Poly:
     def square_free_factors(self) -> tuple[list[Poly], list[int]]:
         r"""
         Factors the monic polynomial $f(x)$ into a product of square-free polynomials.
+
+        Returns:
+            - The list of non-constant, square-free polynomials $h_j(x)$ in the factorization.
+            - The list of corresponding multiplicities $j$.
+
+        Raises:
+            ValueError: If $f(x)$ is not monic or has degree 0.
+
+        Notes:
+            The Square-Free Factorization algorithm factors $f(x)$ into a product of $m$ square-free
+            polynomials $h_j(x)$ with multiplicity $j$.
+
+            $$f(x) = \prod_{j=1}^{m} h_j(x)^j$$
+
+            Some $h_j(x) = 1$, but those polynomials are not returned by this function.
+
+            A complete polynomial factorization is implemented in :meth:`~Poly.factors`.
+
+        References:
+            - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
+            - Section 2.1 from https://people.csail.mit.edu/dmoshkov/courses/codes/poly-factorization.pdf
+
+        Examples:
+            Suppose $f(x) = x(x^3 + 2x + 4)(x^2 + 4x + 1)^3$ over $\mathrm{GF}(5)$. Each polynomial
+            $x$, $x^3 + 2x + 4$, and $x^2 + 4x + 1$ are all irreducible over $\mathrm{GF}(5)$.
+
+            .. ipython:: python
+
+                GF = galois.GF(5)
+                a = galois.Poly([1,0], field=GF); a
+                assert a.is_irreducible()
+                b = galois.Poly([1,0,2,4], field=GF); b
+                assert b.is_irreducible()
+                c = galois.Poly([1,4,1], field=GF); c
+                assert c.is_irreducible()
+                f = a * b * c**3; f
+
+            The square-free factorization is $\{x(x^3 + 2x + 4), x^2 + 4x + 1\}$ with multiplicities
+            $\{1, 3\}$.
+
+            .. ipython:: python
+
+                f.square_free_factors()
+                [a*b, c], [1, 3]
+
+        Group:
+            Factorization methods
+
+        Order:
+            51
         """
-        # Will be monkey-patched in `_factor.py`
-        raise NotImplementedError
+        from ._factor import square_free_factors  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return square_free_factors(self)
 
     def distinct_degree_factors(self) -> tuple[list[Poly], list[int]]:
         r"""
         Factors the monic, square-free polynomial $f(x)$ into a product of polynomials whose irreducible factors
         all have the same degree.
-        """
-        # Will be monkey-patched in `_factor.py`
-        raise NotImplementedError
 
-    def equal_degree_factors(self, degree: int) -> list[Poly]:
+        Returns:
+            - The list of polynomials $f_i(x)$ whose irreducible factors all have degree $i$.
+            - The list of corresponding distinct degrees $i$.
+
+        Raises:
+            ValueError: If $f(x)$ is not monic, has degree 0, or is not square-free.
+
+        Notes:
+            The Distinct-Degree Factorization algorithm factors a square-free polynomial $f(x)$ with degree
+            $d$ into a product of $d$ polynomials $f_i(x)$, where $f_i(x)$ is the product of
+            all irreducible factors of $f(x)$ with degree $i$.
+
+            $$f(x) = \prod_{i=1}^{d} f_i(x)$$
+
+            For example, suppose $f(x) = x(x + 1)(x^2 + x + 1)(x^3 + x + 1)(x^3 + x^2 + 1)$ over
+            $\mathrm{GF}(2)$, then the distinct-degree factorization is
+
+            $$
+            f_1(x) &= x(x + 1) = x^2 + x \\
+            f_2(x) &= x^2 + x + 1 \\
+            f_3(x) &= (x^3 + x + 1)(x^3 + x^2 + 1) = x^6 + x^5 + x^4 + x^3 + x^2 + x + 1 \\
+            f_i(x) &= 1\ \textrm{for}\ i = 4, \dots, 10.
+            $$
+
+            Some $f_i(x) = 1$, but those polynomials are not returned by this function. In this example,
+            the function returns $\{f_1(x), f_2(x), f_3(x)\}$ and $\{1, 2, 3\}$.
+
+            The Distinct-Degree Factorization algorithm is often applied after the Square-Free Factorization algorithm,
+            see :meth:`~Poly.square_free_factors`. A complete polynomial factorization is implemented in
+            :meth:`~Poly.factors`.
+
+        References:
+            - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.2.2.
+            - Section 2.2 from https://people.csail.mit.edu/dmoshkov/courses/codes/poly-factorization.pdf
+
+        Examples:
+            From the example in the notes, suppose $f(x) = x(x + 1)(x^2 + x + 1)(x^3 + x + 1)(x^3 + x^2 + 1)$
+            over $\mathrm{GF}(2)$.
+
+            .. ipython:: python
+
+                a = galois.Poly([1, 0]); a
+                assert a.is_irreducible()
+                b = galois.Poly([1, 1]); b
+                assert b.is_irreducible()
+                c = galois.Poly([1, 1, 1]); c
+                assert c.is_irreducible()
+                d = galois.Poly([1, 0, 1, 1]); d
+                assert d.is_irreducible()
+                e = galois.Poly([1, 1, 0, 1]); e
+                assert e.is_irreducible()
+                f = a * b * c * d * e; f
+
+            The distinct-degree factorization is $\{x(x + 1), x^2 + x + 1, (x^3 + x + 1)(x^3 + x^2 + 1)\}$
+            whose irreducible factors have degrees $\{1, 2, 3\}$.
+
+            .. ipython:: python
+
+                f.distinct_degree_factors()
+                [a*b, c, d*e], [1, 2, 3]
+
+        Group:
+            Factorization methods
+
+        Order:
+            51
+        """
+        from ._factor import distinct_degree_factors  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return distinct_degree_factors(self)
+
+    def equal_degree_factors(self, degree: int, max_tries: int = 1_000) -> list[Poly]:
         r"""
         Factors the monic, square-free polynomial $f(x)$ of degree $rd$ into a product of $r$
         irreducible factors with degree $d$.
+
+        Arguments:
+            degree: The degree $d$ of each irreducible factor of $f(x)$.
+            max_tries: The maximum number of attempts to find a non-trivial factor before raising a RuntimeError.
+
+        Returns:
+            The list of $r$ irreducible factors $\{g_1(x), \dots, g_r(x)\}$ in lexicographical order.
+
+        Raises:
+            ValueError: If $f(x)$ is not monic, has degree 0, or is not square-free.
+            RuntimeError: If a non-trivial factor cannot be found within the specified number of attempts.
+
+        Notes:
+            The Equal-Degree Factorization algorithm factors a square-free polynomial $f(x)$ with degree
+            $rd$ into a product of $r$ irreducible polynomials each with degree $d$. This function
+            implements the Cantor-Zassenhaus algorithm, which is probabilistic.
+
+            The Equal-Degree Factorization algorithm is often applied after the Distinct-Degree Factorization algorithm,
+            see :meth:`~Poly.distinct_degree_factors`. A complete polynomial factorization is implemented in
+            :meth:`~Poly.factors`.
+
+        References:
+            - Section 2.3 from https://people.csail.mit.edu/dmoshkov/courses/codes/poly-factorization.pdf
+            - Section 1 from https://www.csa.iisc.ac.in/~chandan/courses/CNT/notes/lec8.pdf
+
+        Examples:
+            Factor a product of degree-1 irreducible polynomials over $\mathrm{GF}(2)$.
+
+            .. ipython:: python
+
+                a = galois.Poly([1, 0]); a
+                assert a.is_irreducible()
+                b = galois.Poly([1, 1]); b
+                assert b.is_irreducible()
+                f = a * b; f
+                f.equal_degree_factors(1)
+
+            Factor a product of degree-3 irreducible polynomials over $\mathrm{GF}(5)$.
+
+            .. ipython:: python
+
+                GF = galois.GF(5)
+                a = galois.Poly([1, 0, 2, 1], field=GF); a, a.is_irreducible()
+                b = galois.Poly([1, 4, 4, 4], field=GF); b, b.is_irreducible()
+                f = a * b; f
+                f.equal_degree_factors(3)
+
+        Group:
+            Factorization methods
+
+        Order:
+            51
         """
-        # Will be monkey-patched in `_factor.py`
-        raise NotImplementedError
+        from ._factor import equal_degree_factors  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return equal_degree_factors(self, degree, max_tries)
 
     def factors(self) -> tuple[list[Poly], list[int]]:
         r"""
         Computes the irreducible factors of the non-constant, monic polynomial $f(x)$.
+
+        Returns:
+            - Sorted list of irreducible factors $\{g_1(x), g_2(x), \dots, g_k(x)\}$ of $f(x)$ sorted in
+              lexicographical order.
+            - List of corresponding multiplicities $\{e_1, e_2, \dots, e_k\}$.
+
+        Raises:
+            ValueError: If $f(x)$ is not monic or has degree 0.
+
+        Notes:
+            This function factors a monic polynomial $f(x)$ into its $k$ irreducible factors such that
+            $f(x) = g_1(x)^{e_1} g_2(x)^{e_2} \dots g_k(x)^{e_k}$.
+
+            Steps:
+
+            1. Apply the Square-Free Factorization algorithm to factor the monic polynomial into square-free
+               polynomials. See :meth:`~Poly.square_free_factors`.
+            2. Apply the Distinct-Degree Factorization algorithm to factor each square-free polynomial into a product
+               of factors with the same degree. See :meth:`~Poly.distinct_degree_factors`.
+            3. Apply the Equal-Degree Factorization algorithm to factor the product of factors of equal degree into
+               their irreducible factors. See :meth:`~Poly.equal_degree_factors`.
+
+        References:
+            - Hachenberger, D. and Jungnickel, D. Topics in Galois Fields. Algorithm 6.1.7.
+            - Section 2.1 from https://people.csail.mit.edu/dmoshkov/courses/codes/poly-factorization.pdf
+
+        Examples:
+            Generate irreducible polynomials over $\mathrm{GF}(3)$.
+
+            .. ipython:: python
+
+                GF = galois.GF(3)
+                g1 = galois.irreducible_poly(3, 3); g1
+                g2 = galois.irreducible_poly(3, 4); g2
+                g3 = galois.irreducible_poly(3, 5); g3
+
+            Construct a composite polynomial.
+
+            .. ipython:: python
+
+                e1, e2, e3 = 5, 4, 3
+                f = g1**e1 * g2**e2 * g3**e3; f
+
+            Factor the polynomial into its irreducible factors over $\mathrm{GF}(3)$.
+
+            .. ipython:: python
+
+                f.factors()
+
+        Group:
+            Factorization methods
+
+        Order:
+            51
         """
-        # Will be monkey-patched in `_factor.py`
-        raise NotImplementedError
+        from ._factor import factors  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return factors(self)
 
     def derivative(self, k: int = 1) -> Poly:
         r"""
@@ -686,39 +922,298 @@ class Poly:
     def is_irreducible(self) -> bool:
         r"""
         Determines whether the polynomial $f(x)$ over $\mathrm{GF}(p^m)$ is irreducible.
+
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Returns:
+            `True` if the polynomial is irreducible.
+
+        See Also:
+            irreducible_poly, irreducible_polys
+
+        Notes:
+            A polynomial $f(x) \in \mathrm{GF}(p^m)[x]$ is *reducible* over $\mathrm{GF}(p^m)$ if it can
+            be represented as $f(x) = g(x) h(x)$ for some $g(x), h(x) \in \mathrm{GF}(p^m)[x]$ of strictly
+            lower degree. If $f(x)$ is not reducible, it is said to be *irreducible*. Since Galois fields are not
+            algebraically closed, such irreducible polynomials exist.
+
+            This function implements Rabin's irreducibility test. It says a degree-$m$ polynomial $f(x)$
+            over $\mathrm{GF}(q)$ for prime power $q$ is irreducible if and only if
+            $f(x) \mid (x^{q^m} - x)$ and $\gcd(f(x),\ x^{q^{m_i}} - x) = 1$ for
+            $1 \le i \le k$, where $m_i = m/p_i$ for the $k$ prime divisors $p_i$ of $m$.
+
+        References:
+            - Rabin, M. Probabilistic algorithms in finite fields. SIAM Journal on Computing (1980), 273-280.
+              https://apps.dtic.mil/sti/pdfs/ADA078416.pdf
+            - Gao, S. and Panarino, D. Tests and constructions of irreducible polynomials over finite fields.
+              https://www.math.clemson.edu/~sgao/papers/GP97a.pdf
+            - Section 4.5.1 from https://cacr.uwaterloo.ca/hac/about/chap4.pdf
+            - https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields
+
+        Examples:
+            .. ipython:: python
+
+                # Conway polynomials are always irreducible (and primitive)
+                f = galois.conway_poly(2, 5); f
+
+                # f(x) has no roots in GF(2), a necessary but not sufficient condition of being irreducible
+                f.roots()
+
+                assert f.is_irreducible()
+
+            .. ipython:: python
+
+                g = galois.irreducible_poly(2**4, 2, method="random"); g
+                h = galois.irreducible_poly(2**4, 3, method="random"); h
+                f = g * h; f
+
+                assert not f.is_irreducible()
         """
-        # Will be monkey-patched in `_irreducible.py`
-        raise NotImplementedError
+        from ._irreducible import is_irreducible  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return is_irreducible(self)
 
     def is_primitive(self) -> bool:
         r"""
         Determines whether the polynomial $f(x)$ over $\mathrm{GF}(q)$ is primitive.
-        """
-        # Will be monkey-patched in `_primitive.py`
-        raise NotImplementedError
 
-    def is_conway(self) -> bool:
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Returns:
+            `True` if the polynomial is primitive.
+
+        See Also:
+            primitive_poly, primitive_polys, conway_poly, matlab_primitive_poly
+
+        Notes:
+            A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(q)$ is *primitive* if it is
+            irreducible and $f(x) \mid (x^k - 1)$ for $k = q^m - 1$ and no $k$ less than
+            $q^m - 1$.
+
+        References:
+            - Algorithm 4.77 from https://cacr.uwaterloo.ca/hac/about/chap4.pdf
+
+        Examples:
+            All Conway polynomials are primitive.
+
+            .. ipython:: python
+
+                f = galois.conway_poly(2, 8); f
+                assert f.is_primitive()
+
+                f = galois.conway_poly(3, 5); f
+                assert f.is_primitive()
+
+            The irreducible polynomial of $\mathrm{GF}(2^8)$ for AES is not primitive.
+
+            .. ipython:: python
+
+                f = galois.Poly.Degrees([8, 4, 3, 1, 0]); f
+                assert f.is_irreducible()
+                assert not f.is_primitive()
+        """
+        from ._primitive import is_primitive  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return is_primitive(self)
+
+    def is_conway(self, search: bool = False) -> bool:
         r"""
         Checks whether the degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is the
         Conway polynomial $C_{p,m}(x)$.
-        """
-        # Will be monkey-patched in `_conway.py`
-        raise NotImplementedError
 
-    def is_conway_consistent(self) -> bool:
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Arguments:
+            search: Manually search for Conway polynomials if they are not included in `Frank Luebeck's database
+                <http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/index.html>`_. The default is `False`.
+
+                .. slow-performance::
+
+                    Manually searching for a Conway polynomial is *very* computationally expensive.
+
+        Returns:
+            `True` if the polynomial $f(x)$ is the Conway polynomial $C_{p,m}(x)$.
+
+        Raises:
+            LookupError: If `search=False` and the Conway polynomial $C_{p,m}$ is not found in Frank Luebeck's
+                database.
+
+        See Also:
+            conway_poly, Poly.is_conway_consistent, Poly.is_primitive
+
+        Notes:
+            A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is the *Conway polynomial*
+            $C_{p,m}(x)$ if it is monic, primitive, compatible with Conway polynomials $C_{p,n}(x)$ for all
+            $n \mid m$, and is lexicographically first according to a special ordering.
+
+            A Conway polynomial $C_{p,m}(x)$ is *compatible* with Conway polynomials $C_{p,n}(x)$ for
+            $n \mid m$ if $C_{p,n}(x^r)$ divides $C_{p,m}(x)$, where $r = \frac{p^m - 1}{p^n - 1}$.
+
+            The Conway lexicographic ordering is defined as follows. Given two degree-$m$ polynomials
+            $g(x) = \sum_{i=0}^m g_i x^i$ and $h(x) = \sum_{i=0}^m h_i x^i$, then $g < h$ if and only if
+            there exists $i$ such that $g_j = h_j$ for all $j > i$ and
+            $(-1)^{m-i} g_i < (-1)^{m-i} h_i$.
+
+        References:
+            - http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/CP7.html
+            - Lenwood S. Heath, Nicholas A. Loehr, New algorithms for generating Conway polynomials over finite fields,
+              Journal of Symbolic Computation, Volume 38, Issue 2, 2004, Pages 1003-1024,
+              https://www.sciencedirect.com/science/article/pii/S0747717104000331.
+
+        Examples:
+            All Conway polynomials are primitive.
+
+            .. ipython:: python
+
+                GF = galois.GF(7)
+                f = galois.Poly([1, 1, 2, 4], field=GF); f
+                g = galois.Poly([1, 6, 0, 4], field=GF); g
+                assert f.is_primitive()
+                assert g.is_primitive()
+
+            They are also consistent with all smaller Conway polynomials.
+
+            .. ipython:: python
+
+                assert f.is_conway_consistent()
+                assert g.is_conway_consistent()
+
+            Among the multiple candidate Conway polynomials, the lexicographically first (accordingly to a special
+            lexicographical order) is the Conway polynomial.
+
+            .. ipython:: python
+
+                assert not f.is_conway()
+                assert g.is_conway()
+                galois.conway_poly(7, 3)
+        """
+        from ._conway import is_conway  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return is_conway(self, search)
+
+    def is_conway_consistent(self, search: bool = False) -> bool:
         r"""
         Determines whether the degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is consistent
         with smaller Conway polynomials $C_{p,n}(x)$ for all $n \mid m$.
+
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Arguments:
+            search: Manually search for Conway polynomials if they are not included in `Frank Luebeck's database
+                <http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/index.html>`_. The default is `False`.
+
+                .. slow-performance::
+
+                    Manually searching for a Conway polynomial is *very* computationally expensive.
+
+        Returns:
+            `True` if the polynomial $f(x)$ is primitive and consistent with smaller Conway polynomials
+            $C_{p,n}(x)$ for all $n \mid m$.
+
+        Raises:
+            LookupError: If `search=False` and a smaller Conway polynomial $C_{p,n}$ is not found in Frank Luebeck's
+                database.
+
+        See Also:
+            conway_poly, Poly.is_conway, Poly.is_primitive
+
+        Notes:
+            A degree-$m$ polynomial $f(x)$ over $\mathrm{GF}(p)$ is *compatible* with Conway polynomials
+            $C_{p,n}(x)$ for $n \mid m$ if $C_{p,n}(x^r)$ divides $f(x)$, where
+            $r = \frac{p^m - 1}{p^n - 1}$.
+
+            A Conway-consistent polynomial has all the properties of a Conway polynomial except that it is not
+            necessarily lexicographically first (according to a special ordering).
+
+        References:
+            - http://www.math.rwth-aachen.de/~Frank.Luebeck/data/ConwayPol/CP7.html
+            - Lenwood S. Heath, Nicholas A. Loehr, New algorithms for generating Conway polynomials over finite fields,
+              Journal of Symbolic Computation, Volume 38, Issue 2, 2004, Pages 1003-1024,
+              https://www.sciencedirect.com/science/article/pii/S0747717104000331.
+
+        Examples:
+            All Conway polynomials are primitive.
+
+            .. ipython:: python
+
+                GF = galois.GF(7)
+                f = galois.Poly([1, 1, 2, 4], field=GF); f
+                g = galois.Poly([1, 6, 0, 4], field=GF); g
+                assert f.is_primitive()
+                assert g.is_primitive()
+
+            They are also consistent with all smaller Conway polynomials.
+
+            .. ipython:: python
+
+                assert f.is_conway_consistent()
+                assert g.is_conway_consistent()
+
+            Among the multiple candidate Conway polynomials, the lexicographically first (accordingly to a special
+            lexicographical order) is the Conway polynomial.
+
+            .. ipython:: python
+
+                assert not f.is_conway()
+                assert g.is_conway()
+                galois.conway_poly(7, 3)
         """
-        # Will be monkey-patched in `_conway.py`
-        raise NotImplementedError
+        from ._conway import is_conway_consistent  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        # Share the default cache key with the Conway polynomial search.
+        if search is False:
+            return is_conway_consistent(self)
+        return is_conway_consistent(self, search)
 
     def is_square_free(self) -> bool:
         r"""
         Determines whether the polynomial $f(x)$ over $\mathrm{GF}(q)$ is square-free.
+
+        .. question:: Why is this a method and not a property?
+            :collapsible:
+
+            This is a method to indicate it is a computationally expensive task.
+
+        Returns:
+            `True` if the polynomial is square-free.
+
+        Notes:
+            A square-free polynomial $f(x)$ has no irreducible factors with multiplicity greater than one.
+            Therefore, its canonical factorization is
+
+            $$f(x) = \prod_{i=1}^{k} g_i(x)^{e_i} = \prod_{i=1}^{k} g_i(x) .$$
+
+        Examples:
+            Generate irreducible polynomials over $\mathrm{GF}(3)$.
+
+            .. ipython:: python
+
+                GF = galois.GF(3)
+                f1 = galois.irreducible_poly(3, 3); f1
+                f2 = galois.irreducible_poly(3, 4); f2
+
+            Determine if composite polynomials are square-free over $\mathrm{GF}(3)$.
+
+            .. ipython:: python
+
+                assert (f1 * f2).is_square_free()
+                assert not (f1**2 * f2).is_square_free()
         """
-        # Will be monkey-patched in `_factor.py`
-        raise NotImplementedError
+        from ._factor import is_square_free  # noqa: PLC0415 - Avoid circular import with Poly.
+
+        return is_square_free(self)
 
     ###############################################################################
     # Overridden dunder methods
@@ -762,6 +1257,15 @@ class Poly:
             return sparse_poly_to_str(self._nonzero_degrees, self._nonzero_coeffs)
         return poly_to_str(self.coeffs)
 
+    def _repr_latex_(self) -> str | None:
+        """
+        Displays the polynomial as LaTeX in Jupyter when enabled by the print options.
+        """
+        if not get_printoptions()["latex"]:
+            return None
+
+        return f"${_to_latex(str(self))}$"
+
     def __index__(self) -> int:
         # Define __index__ to enable use of bin(), oct(), and hex()
         if not hasattr(self, "_integer"):
@@ -800,13 +1304,13 @@ class Poly:
         """
         return self.__index__()
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         t = (hash(self.field), hash(tuple(self.nonzero_degrees.tolist())), hash(tuple(self.nonzero_coeffs.tolist())))
         return hash(t)
 
     @overload
     def __call__(
-        self, at: ElementLike | ArrayLike, field: Type[Array] | None = None, elementwise: bool = True
+        self, at: ElementLike | ArrayLike, field: type[Array] | None = None, elementwise: bool = True
     ) -> Array: ...
 
     @overload
@@ -877,7 +1381,7 @@ class Poly:
         x = field(at)  # An array of finite field elements
 
         if elementwise:
-            output = _dense.evaluate_elementwise_jit(field)(coeffs, x)
+            output = _dense.EvaluateElementwise(field)(coeffs, x)
         else:
             if not (x.ndim == 2 and x.shape[0] == x.shape[1]):
                 raise ValueError(
@@ -977,7 +1481,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            c = _dense.add_jit(self.field)(a, b)
+            c = _dense.Add(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -999,12 +1503,12 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            c = _dense.add_jit(self.field)(a, b)
+            c = _dense.Add(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
 
-    def __neg__(self):
+    def __neg__(self) -> Poly:
         if self._type == "binary":
             a = _convert_to_integer(self, self.field)
             c = _binary.negative(a)
@@ -1037,7 +1541,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            c = _dense.subtract_jit(self.field)(a, b)
+            c = _dense.Subtract(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -1059,7 +1563,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            c = _dense.subtract_jit(self.field)(a, b)
+            c = _dense.Subtract(self.field)(a, b)
             output = Poly(c, field=self.field)
 
         return output
@@ -1120,7 +1624,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            q, r = _dense.divmod_jit(self.field)(a, b)
+            q, r = _dense.Divmod(self.field)(a, b)
             output = Poly(q, field=self.field), Poly(r, field=self.field)
 
         return output
@@ -1137,18 +1641,18 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            q, r = _dense.divmod_jit(self.field)(a, b)
+            q, r = _dense.Divmod(self.field)(a, b)
             output = Poly(q, field=self.field), Poly(r, field=self.field)
 
         return output
 
-    def __truediv__(self, other):
+    def __truediv__(self, other: object) -> NoReturn:
         raise NotImplementedError(
             "Polynomial true division is not supported because fractional polynomials are not yet supported. "
             "Use floor division //, modulo %, and/or divmod() instead."
         )
 
-    def __rtruediv__(self, other):
+    def __rtruediv__(self, other: object) -> NoReturn:
         raise NotImplementedError(
             "Polynomial true division is not supported because fractional polynomials are not yet supported. "
             "Use floor division //, modulo %, and/or divmod() instead."
@@ -1166,7 +1670,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            q = _dense.floordiv_jit(self.field)(a, b)
+            q = _dense.FloorDivide(self.field)(a, b)
             output = Poly(q, field=self.field)
 
         return output
@@ -1183,7 +1687,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            q = _dense.floordiv_jit(self.field)(a, b)
+            q = _dense.FloorDivide(self.field)(a, b)
             output = Poly(q, field=self.field)
 
         return output
@@ -1200,7 +1704,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(other, self.field)
-            r = _dense.mod_jit(self.field)(a, b)
+            r = _dense.Remainder(self.field)(a, b)
             output = Poly(r, field=self.field)
 
         return output
@@ -1217,7 +1721,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(other, self.field)
             b = _convert_to_coeffs(self, self.field)
-            r = _dense.mod_jit(self.field)(a, b)
+            r = _dense.Remainder(self.field)(a, b)
             output = Poly(r, field=self.field)
 
         return output
@@ -1241,7 +1745,7 @@ class Poly:
         else:
             a = _convert_to_coeffs(self, self.field)
             b = _convert_to_coeffs(modulus, self.field) if modulus is not None else None
-            q = _dense.pow_jit(self.field)(a, exponent, b)
+            q = _dense.Power(self.field)(a, exponent, b)
             output = Poly(q, field=self.field)
 
         return output
@@ -1251,7 +1755,7 @@ class Poly:
     ###############################################################################
 
     @property
-    def field(self) -> Type[Array]:
+    def field(self) -> type[Array]:
         """
         The :class:`~galois.Array` subclass for the finite field the coefficients are over.
 
@@ -1434,7 +1938,7 @@ class Poly:
         return bool(self.nonzero_coeffs[0] == 1)
 
 
-def _convert_coeffs(coeffs: ArrayLike, field: Type[Array] | None = None) -> tuple[Array, Type[Array]]:
+def _convert_coeffs(coeffs: ArrayLike, field: type[Array] | None = None) -> tuple[Array, type[Array]]:
     """
     Converts the coefficient-like input into a Galois field array based on the `field` keyword argument.
     """
@@ -1448,7 +1952,7 @@ def _convert_coeffs(coeffs: ArrayLike, field: Type[Array] | None = None) -> tupl
     else:
         # Convert coefficients into the specified field (or GF2 if unspecified)
         if field is None:
-            field = _factory.DEFAULT_ARRAY
+            field = default_field()
         coeffs = np.array(coeffs, dtype=field.dtypes[-1])
         sign = np.sign(coeffs)
         coeffs = sign * field(np.abs(coeffs))
@@ -1514,7 +2018,7 @@ def _evaluate_poly(f: Poly, g: Poly) -> Poly:
     return h
 
 
-def _check_input_is_poly(a: Poly | Array, field: Type[Array]):
+def _check_input_is_poly(a: Poly | Array, field: type[Array]) -> None:
     """
     Verify polynomial arithmetic operands are either galois.Poly or scalars in a finite field.
     """
@@ -1536,7 +2040,7 @@ def _check_input_is_poly(a: Poly | Array, field: Type[Array]):
         raise TypeError(f"Both polynomial operands must be over the same field, not {a_field.name} and {field.name}.")
 
 
-def _check_input_is_poly_or_int(a: Poly | Array | int, field: Type[Array]):
+def _check_input_is_poly_or_int(a: Poly | Array | int, field: type[Array]) -> None:
     """
     Verify polynomial arithmetic operands are either galois.Poly, scalars in a finite field, or an integer scalar.
     """
@@ -1545,7 +2049,7 @@ def _check_input_is_poly_or_int(a: Poly | Array | int, field: Type[Array]):
     _check_input_is_poly(a, field)
 
 
-def _check_input_is_poly_or_none(a: Poly | Array | None, field: Type[Array]):
+def _check_input_is_poly_or_none(a: Poly | Array | None, field: type[Array]) -> None:
     """
     Verify polynomial arithmetic operands are either galois.Poly, scalars in a finite field, or None.
     """
@@ -1554,7 +2058,7 @@ def _check_input_is_poly_or_none(a: Poly | Array | None, field: Type[Array]):
     _check_input_is_poly(a, field)
 
 
-def _convert_to_coeffs(a: Poly | Array | int, field: Type[Array]) -> Array:
+def _convert_to_coeffs(a: Poly | Array | int, field: type[Array]) -> Array:
     """
     Convert the polynomial or finite field scalar into a coefficient array.
     """
@@ -1569,7 +2073,7 @@ def _convert_to_coeffs(a: Poly | Array | int, field: Type[Array]) -> Array:
     return coeffs
 
 
-def _convert_to_integer(a: Poly | Array | int, field: Type[Array]) -> int:
+def _convert_to_integer(a: Poly | Array | int, field: type[Array]) -> int:
     """
     Convert the polynomial or finite field scalar into its integer representation.
     """
@@ -1582,7 +2086,7 @@ def _convert_to_integer(a: Poly | Array | int, field: Type[Array]) -> int:
     return integer
 
 
-def _convert_to_sparse_coeffs(a: Poly | Array | int, field: Type[Array]) -> tuple[np.ndarray, Array]:
+def _convert_to_sparse_coeffs(a: Poly | Array | int, field: type[Array]) -> tuple[np.ndarray, Array]:
     """
     Convert the polynomial or finite field scalar into its non-zero degrees and coefficients.
     """

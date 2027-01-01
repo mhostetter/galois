@@ -4,7 +4,7 @@ A module containing general Bose-Chaudhuri-Hocquenghem (BCH) codes over GF(q).
 
 from __future__ import annotations
 
-from typing import Type, overload
+from typing import TYPE_CHECKING, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -12,15 +12,20 @@ from numba import bool_, int64
 from numba import types as nb_types
 from typing_extensions import Literal
 
-from .._domains._function import Function
+from .._domains._function import KernelFunction
 from .._fields import GF, GF2, FieldArray
 from .._helper import export, extend_docstring, verify_isinstance, verify_issubclass
-from .._lfsr import berlekamp_massey_jit
+from .._lfsrs._berlekamp_massey import BerlekampMassey
 from .._math import ilog
 from .._polys import Poly, matlab_primitive_poly
-from .._polys._dense import evaluate_elementwise_jit
+from .._polys._dense import EvaluateElementwise
 from ..typing import ArrayLike, ElementLike
 from ._cyclic import _CyclicCode
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Hashable
+
+    from .._domains._dispatch import ExecutionMode
 
 
 @export
@@ -108,12 +113,12 @@ class BCH(_CyclicCode):
         n: int,
         k: int | None = None,
         d: int | None = None,
-        field: Type[FieldArray] | None = None,
-        extension_field: Type[FieldArray] | None = None,
+        field: type[FieldArray] | None = None,
+        extension_field: type[FieldArray] | None = None,
         alpha: ElementLike | None = None,
         c: int = 1,
         systematic: bool = True,
-    ):
+    ) -> None:
         r"""
         Constructs a general $\textrm{BCH}(n, k)$ code over $\mathrm{GF}(q)$.
 
@@ -381,7 +386,7 @@ class BCH(_CyclicCode):
         return super().encode(message, output=output)
 
     @extend_docstring(_CyclicCode.detect)
-    def detect(self, codeword: ArrayLike) -> bool | np.ndarray:
+    def detect(self, codeword: ArrayLike) -> bool | npt.NDArray[np.bool_]:
         r"""
         Examples:
             .. md-tab-set::
@@ -711,15 +716,15 @@ class BCH(_CyclicCode):
 
     def _decode_codeword(
         self, codeword: FieldArray, erasures: npt.NDArray | None = None
-    ) -> tuple[FieldArray, np.ndarray]:
-        func = bch_decode_jit(self.field, self.extension_field)
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
+        func = BCHDecode(self.field, self.extension_field)
         dec_codeword, n_errors = func(codeword, erasures, self.n, int(self.alpha), self.c, self.roots)
         dec_codeword = dec_codeword.view(self.field)
         return dec_codeword, n_errors
 
     @property
     @extend_docstring(_CyclicCode.field)
-    def field(self) -> Type[FieldArray]:
+    def field(self) -> type[FieldArray]:
         r"""
         Examples:
             Construct a binary $\textrm{BCH}(15, 7)$ code.
@@ -741,7 +746,7 @@ class BCH(_CyclicCode):
         return super().field
 
     @property
-    def extension_field(self) -> Type[FieldArray]:
+    def extension_field(self) -> type[FieldArray]:
         r"""
         The Galois field $\mathrm{GF}(q^m)$ that defines the BCH syndrome arithmetic.
 
@@ -1135,7 +1140,7 @@ class BCH(_CyclicCode):
 
 def _generator_poly_from_d(
     d: int,
-    field: Type[FieldArray],
+    field: type[FieldArray],
     alpha: FieldArray,
     c: int,
     max_degree: int | None = None,
@@ -1162,7 +1167,7 @@ def _generator_poly_from_d(
 def _generator_poly_from_k(
     n: int,
     k: int,
-    field: Type[FieldArray],
+    field: type[FieldArray],
     alpha: FieldArray,
     c: int,
 ) -> tuple[Poly, FieldArray]:
@@ -1180,7 +1185,7 @@ def _generator_poly_from_k(
     raise ValueError(f"The BCH({n}, {k}) code over {field.name} with alpha={alpha} and c={c} does not exist.")
 
 
-class bch_decode_jit(Function):
+class BCHDecode(KernelFunction):
     """
     Performs general BCH and Reed-Solomon decoding.
 
@@ -1188,16 +1193,24 @@ class bch_decode_jit(Function):
         - Lin, S. and Costello, D. Error Control Coding. Section 7.4.
     """
 
-    def __init__(self, field: Type[FieldArray], extension_field: Type[FieldArray]):
-        super().__init__(field)
+    def __init__(self, domain: type[FieldArray], extension_field: type[FieldArray]) -> None:
+        super().__init__(domain)
         self.extension_field = extension_field
 
-    def _cache_key(self, mode):
+    def _cache_key(self, mode: ExecutionMode) -> Hashable:
         # The extension selects the execution mode. Base subtraction uses
         # explicit arithmetic and therefore needs no base lookup tables.
         return type(self), mode, self.extension_field
 
-    def __call__(self, codeword, erasures, design_n, alpha, c, roots):
+    def __call__(
+        self,
+        codeword: FieldArray,
+        erasures: npt.NDArray[np.bool_],
+        design_n: int,
+        alpha: int,
+        c: int,
+        roots: FieldArray,
+    ) -> tuple[FieldArray, npt.NDArray[np.int64]]:
         mode = self.extension_field.ufunc_mode
         if mode != "python-calculate":
             dec_codeword, n_errors = self.resolve(mode)(
@@ -1219,7 +1232,7 @@ class bch_decode_jit(Function):
             )
 
         dec_codeword = dec_codeword.astype(codeword.dtype)
-        dec_codeword = dec_codeword.view(self.field)
+        dec_codeword = dec_codeword.view(self.domain)
 
         return dec_codeword, n_errors
 
@@ -1235,10 +1248,10 @@ class bch_decode_jit(Function):
         )
     )
 
-    def _make_implementation(self, mode):
+    def _make_implementation(self, mode: ExecutionMode) -> Callable:
         # Base field operations
         base_mode = "python-calculate" if mode == "python-calculate" else "jit-calculate"
-        SUBTRACT_BASE = self.field._subtract.kernel.call_only(base_mode)
+        SUBTRACT_BASE = self.domain._subtract.kernel.call_only(base_mode)
 
         # Extension field operations
         CHARACTERISTIC = self.extension_field.characteristic
@@ -1247,8 +1260,8 @@ class bch_decode_jit(Function):
         RECIPROCAL = self.extension_field._reciprocal.kernel.call_only(mode)
         POWER = self.extension_field._power.kernel.call_only(mode)
         CONVOLVE = self.extension_field._convolve.resolve(mode)
-        POLY_EVALUATE = evaluate_elementwise_jit(self.extension_field).resolve(mode)
-        BERLEKAMP_MASSEY = berlekamp_massey_jit(self.extension_field).resolve(mode)
+        POLY_EVALUATE = EvaluateElementwise(self.extension_field).resolve(mode)
+        BERLEKAMP_MASSEY = BerlekampMassey(self.extension_field).resolve(mode)
 
         def implementation(codewords, erasures, design_n, alpha, c, roots):  # pragma: no cover
             assert codewords.shape == erasures.shape

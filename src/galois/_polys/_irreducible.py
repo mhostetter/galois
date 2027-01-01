@@ -5,14 +5,14 @@ A module containing functions to generate and test irreducible polynomials.
 from __future__ import annotations
 
 import functools
-from typing import Iterator
+from collections.abc import Iterator
 
 from typing_extensions import Literal
 
 from .._databases import IrreduciblePolyDatabase
-from .._domains import _factory
-from .._helper import export, method_of, verify_isinstance
+from .._helper import export, verify_isinstance
 from .._prime import factors, is_prime_power
+from ._fields import get_field
 from ._functions import gcd
 from ._poly import Poly
 from ._search import (
@@ -24,62 +24,8 @@ from ._search import (
 )
 
 
-@method_of(Poly)
 @functools.lru_cache(maxsize=8192)
 def is_irreducible(f: Poly) -> bool:
-    r"""
-    Determines whether the polynomial $f(x)$ over $\mathrm{GF}(p^m)$ is irreducible.
-
-    .. question:: Why is this a method and not a property?
-        :collapsible:
-
-        This is a method to indicate it is a computationally expensive task.
-
-    Returns:
-        `True` if the polynomial is irreducible.
-
-    See Also:
-        irreducible_poly, irreducible_polys
-
-    Notes:
-        A polynomial $f(x) \in \mathrm{GF}(p^m)[x]$ is *reducible* over $\mathrm{GF}(p^m)$ if it can
-        be represented as $f(x) = g(x) h(x)$ for some $g(x), h(x) \in \mathrm{GF}(p^m)[x]$ of strictly
-        lower degree. If $f(x)$ is not reducible, it is said to be *irreducible*. Since Galois fields are not
-        algebraically closed, such irreducible polynomials exist.
-
-        This function implements Rabin's irreducibility test. It says a degree-$m$ polynomial $f(x)$
-        over $\mathrm{GF}(q)$ for prime power $q$ is irreducible if and only if
-        $f(x) \mid (x^{q^m} - x)$ and $\gcd(f(x),\ x^{q^{m_i}} - x) = 1$ for
-        $1 \le i \le k$, where $m_i = m/p_i$ for the $k$ prime divisors $p_i$ of $m$.
-
-    References:
-        - Rabin, M. Probabilistic algorithms in finite fields. SIAM Journal on Computing (1980), 273-280.
-          https://apps.dtic.mil/sti/pdfs/ADA078416.pdf
-        - Gao, S. and Panarino, D. Tests and constructions of irreducible polynomials over finite fields.
-          https://www.math.clemson.edu/~sgao/papers/GP97a.pdf
-        - Section 4.5.1 from https://cacr.uwaterloo.ca/hac/about/chap4.pdf
-        - https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields
-
-    Examples:
-        .. ipython:: python
-
-            # Conway polynomials are always irreducible (and primitive)
-            f = galois.conway_poly(2, 5); f
-
-            # f(x) has no roots in GF(2), a necessary but not sufficient condition of being irreducible
-            f.roots()
-
-            assert f.is_irreducible()
-
-        .. ipython:: python
-
-            g = galois.irreducible_poly(2**4, 2, method="random"); g
-            h = galois.irreducible_poly(2**4, 3, method="random"); h
-            f = g * h; f
-
-            assert not f.is_irreducible()
-    """
-
     if f.degree == 0:
         # Over fields, f(x) = 0 is the zero element of GF(p^m)[x] and f(x) = c are the units of GF(p^m)[x].
         # Both the zero element and the units are not irreducible over the polynomial ring GF(p^m)[x].
@@ -230,7 +176,7 @@ def irreducible_poly(
         try:
             db = IrreduciblePolyDatabase()
             degrees, coeffs = db.fetch(order, degree)
-            field = _factory.FIELD_FACTORY(order)
+            field = get_field(order)
             poly = Poly.Degrees(degrees, coeffs, field=field)
             return poly
         except LookupError:
@@ -362,7 +308,7 @@ def irreducible_polys(
         step = 1
         if reverse:
             start, stop, step = stop - 1, start - 1, -1
-        field = _factory.FIELD_FACTORY(order)
+        field = get_field(order)
 
         while True:
             poly = _deterministic_search(field, start, stop, step, "is_irreducible")
