@@ -127,6 +127,21 @@ def test_reduce():
         a.sum(dtype=np.int64)
 
 
+@pytest.mark.parametrize("mode", ["jit-lookup", "jit-calculate", "python-calculate"])
+def test_reduce_empty_axis(mode):
+    field = galois.GF(7)
+    previous = field.ufunc_mode
+    a = field.Zeros((0, 3))
+    try:
+        field.compile(mode)
+        for ufunc in (np.add, np.multiply):
+            with pytest.raises(ValueError, match="identity"):
+                ufunc.reduce(a, axis=None)
+            assert ufunc.reduce(a, axis=None, initial=5) == 5
+    finally:
+        field.compile(previous)
+
+
 def test_unexpected_options():
     a = galois.GF2([1, 0])
     for key in ("axis", "axes", "keepdims", "unknown"):

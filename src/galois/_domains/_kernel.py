@@ -37,11 +37,12 @@ class _Specialization:
     factory: Callable
     arity: Literal[1, 2]
     mode: ExecutionMode
+    reorderable: bool = False
     _hash: int = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         # Avoid constructing and hashing a new tuple on every warm resolution.
-        object.__setattr__(self, "_hash", hash((id(self.factory), self.arity, self.mode)))
+        object.__setattr__(self, "_hash", hash((id(self.factory), self.arity, self.mode, self.reorderable)))
 
     def __hash__(self) -> int:
         return self._hash
@@ -52,6 +53,7 @@ class _Specialization:
             and self.factory is other.factory
             and self.arity == other.arity
             and self.mode == other.mode
+            and self.reorderable == other.reorderable
         )
 
     @property
@@ -86,8 +88,9 @@ class ScalarKernel(KernelDispatcher):
     """
     Resolve native arithmetic or build a scalar ufunc with mode-bound dependencies.
     The owning domain fixes the arithmetic and isolates lookup tables.
-    Within that cache only the factory, arity and effective mode affect the generated
-    code. NumPy operation semantics are independent of this specialization.
+    Within that cache only the factory, arity, effective mode and reorderability affect
+    the generated ufunc. Other NumPy operation semantics are independent of this specialization.
+    A reorderable ufunc may be reduced over more than one axis at once.
     """
 
     def __init__(
@@ -98,6 +101,7 @@ class ScalarKernel(KernelDispatcher):
         native: np.ufunc | None = None,
         calculate: Callable | None = None,
         lookup: Callable | None = None,
+        reorderable: bool = False,
     ) -> None:
         super().__init__(domain)
         if type(arity) is not int or arity not in (1, 2):
@@ -119,9 +123,9 @@ class ScalarKernel(KernelDispatcher):
         self._keys: dict[ExecutionMode, _Specialization] = {}
         if calculate is not None:
             for mode in ("python-calculate", "jit-calculate"):
-                self._keys[mode] = _Specialization(calculate, arity, mode)
+                self._keys[mode] = _Specialization(calculate, arity, mode, reorderable)
             if lookup is not None:
-                self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup")
+                self._keys["jit-lookup"] = _Specialization(lookup, arity, "jit-lookup", reorderable)
             self._scalar = _ScalarCallable(domain, self._keys)
 
     @property
@@ -185,7 +189,10 @@ class ScalarKernel(KernelDispatcher):
         spec = self._keys[mode]
         scalar = spec.factory(self.domain, mode)
         if mode == "python-calculate":
-            return np.frompyfunc(scalar, spec.arity, 1)
+            # Passing identity=None, unlike omitting it, marks the ufunc as reorderable
+            options = {"identity": None} if spec.reorderable else {}
+            return np.frompyfunc(scalar, spec.arity, 1, **options)
 
         cache = mode == "jit-calculate" and getattr(spec.factory, "_cache_on_disk", False)
-        return numba.vectorize([spec.signature], nopython=True, cache=cache)(scalar)
+        options = {"identity": "reorderable"} if spec.reorderable else {}
+        return numba.vectorize([spec.signature], nopython=True, cache=cache, **options)(scalar)

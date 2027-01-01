@@ -878,8 +878,8 @@ def test_scalar_factory_identity_and_arity():
     field = galois.GF(11)
     factory = Factory()
 
-    def resolve(arity, calculate):
-        return ScalarKernel(field, arity=arity, calculate=calculate).resolve("python-calculate")
+    def resolve(arity, calculate, **kwargs):
+        return ScalarKernel(field, arity=arity, calculate=calculate, **kwargs).resolve("python-calculate")
 
     unary = resolve(1, factory)
     binary = resolve(2, factory)
@@ -887,6 +887,7 @@ def test_scalar_factory_identity_and_arity():
     assert binary(7, 8) == 4
     assert resolve(2, factory) is binary
     assert resolve(2, Factory()) is not binary
+    assert resolve(2, factory, reorderable=True) is not binary
 
 
 @pytest.mark.parametrize("mode", ["python-calculate", "jit-calculate"])

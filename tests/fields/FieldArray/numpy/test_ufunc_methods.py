@@ -45,6 +45,22 @@ class TestReduce:
             b_truth = b_truth * ai
         assert b == b_truth
 
+    def test_multiple_axes(self, field):
+        a = field.Random((2, 3, 4), low=1)
+        for ufunc in [np.add, np.multiply]:
+            b_truth = ufunc.reduce(a.ravel())
+            for axis in [None, (0, 1, 2)]:
+                b = ufunc.reduce(a, axis=axis)
+                assert type(b) is field
+                assert b == b_truth
+            assert np.array_equal(ufunc.reduce(a, axis=(0, 2)), ufunc.reduce(ufunc.reduce(a, axis=2), axis=0))
+        assert np.sum(a) == a.sum() == np.add.reduce(a.ravel())
+        assert np.prod(a) == a.prod() == np.multiply.reduce(a.ravel())
+
+        # Division is not associative, so NumPy reduces it over one axis at a time
+        with pytest.raises(ValueError, match="reorderable"):
+            np.divide.reduce(a, axis=(0, 1))
+
     def test_reciprocal(self, field):
         a = field.Random(10)
         with pytest.raises(ValueError):

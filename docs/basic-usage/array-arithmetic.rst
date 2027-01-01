@@ -235,9 +235,10 @@ leave those positions unchanged in a supplied buffer and fill them with zero in 
     np.divide(x, GF([1, 0, 1, 0]), where=[True, False, True, False], out=out)
     np.add.reduce(x, where=[True, False, True, False], initial=0)
 
-For masked reductions, supply an `initial` field element when the loop has no identity. Some loops
-can reduce only one axis at a time. Unsupported requests such as `order="F"`, `subok=False`,
-`casting="safe"`, explicit loop signatures, and `extobj` raise an exception before any output is written.
+For masked reductions, supply an `initial` field element when the loop has no identity. `np.add` and
+`np.multiply` can reduce several axes at once. Some other loops can reduce only one axis at a time.
+Unsupported requests such as `order="F"`, `subok=False`, `casting="safe"`, explicit loop signatures, and
+`extobj` raise an exception before any output is written.
 
 Ufunc methods
 -------------

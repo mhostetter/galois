@@ -304,6 +304,7 @@ class ScalarUFunc(UFunc):
     """
 
     arity: Literal[1, 2]
+    _REORDERABLE = False  # Set for associative and commutative operations
 
     def __init__(
         self,
@@ -314,7 +315,14 @@ class ScalarUFunc(UFunc):
         lookup: Callable | None = None,
     ) -> None:
         super().__init__(domain)
-        self.kernel = ScalarKernel(domain, arity=self.arity, native=native, calculate=calculate, lookup=lookup)
+        self.kernel = ScalarKernel(
+            domain,
+            arity=self.arity,
+            native=native,
+            calculate=calculate,
+            lookup=lookup,
+            reorderable=self._REORDERABLE,
+        )
 
     @property
     def _supports_native_masking(self) -> bool:
@@ -351,6 +359,7 @@ class Add(_AdditiveUFunc):
     """
 
     arity = 2
+    _REORDERABLE = True
 
     def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         self._verify_operands_in_same_domain(ufunc, inputs, meta)
@@ -387,6 +396,7 @@ class Multiply(ScalarUFunc):
     """
 
     arity = 2
+    _REORDERABLE = True
 
     def __call__(self, ufunc: np.ufunc, method: str, inputs: tuple | list, kwargs: dict, meta: dict):
         if len(meta["non_domain_operands"]) > 0:
