@@ -36,6 +36,10 @@ DOCSTRING_MAP = {
     "Array": "FieldArray",
 }
 
+# Truncation threshold for LaTeX output, consistent with NumPy's default print threshold.
+# Arrays with more elements than this are truncated with \\cdots, \\vdots, and \\ddots.
+LATEX_TRUNCATION_THRESHOLD = 1000
+
 # Elementwise integer helpers that work for int64 and for arbitrarily large Python integers
 _GCD = np.frompyfunc(math.gcd, 2, 1)
 _INVERSE_MOD = np.frompyfunc(lambda a, m: egcd(int(a), int(m))[1] % int(m), 2, 1)  # pow(a, -1, m) needs Python 3.8
@@ -2390,7 +2394,9 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
 
         Notes:
             Returning `None` makes Jupyter fall back to the text representation. Arrays with more than two
-            dimensions are always displayed as text.
+            dimensions are always displayed as text. Arrays with more elements than
+            ``LATEX_TRUNCATION_THRESHOLD`` (1000, matching NumPy's default) are truncated
+            with ``\\cdots``, ``\\vdots``, and ``\\ddots``.
         """
         if not get_printoptions()["latex"] or self.ndim > 2 or self.size == 0:
             return None
@@ -2410,8 +2416,48 @@ class FieldArray(Array, metaclass=FieldArrayMeta):
         if x.ndim == 0:
             return f"${to_latex(x[()])}$"
 
-        rows = np.atleast_2d(x)
-        body = r" \\ ".join(" & ".join(to_latex(element) for element in row) for row in rows)
+        threshold = LATEX_TRUNCATION_THRESHOLD
+        edgeitems = 3  # Consistent with NumPy's default edgeitems
+
+        # Use at least 2-D so shape is always (nrows, ncols)
+        x2d = np.atleast_2d(x)
+        nrows, ncols = x2d.shape
+        if x.size <= threshold:
+            body = r" \\ ".join(" & ".join(to_latex(element) for element in row) for row in x2d)
+        else:
+            truncate_rows = nrows > 2 * edgeitems + 1
+            truncate_cols = ncols > 2 * edgeitems + 1
+
+            # Build row and column index lists with None for truncation markers
+            if truncate_rows:
+                row_idx = list(range(edgeitems)) + [None] + list(range(nrows - edgeitems, nrows))
+            else:
+                row_idx = list(range(nrows))
+
+            if truncate_cols:
+                col_idx = list(range(edgeitems)) + [None] + list(range(ncols - edgeitems, ncols))
+            else:
+                col_idx = list(range(ncols))
+
+            body_rows = []
+            for ri in row_idx:
+                col_cells = []
+                for ci in col_idx:
+                    if ri is None:
+                        # Truncation row
+                        if ci is None:
+                            col_cells.append(r"\ddots")
+                        else:
+                            col_cells.append(r"\vdots")
+                    elif ci is None:
+                        # Truncation column
+                        col_cells.append(r"\cdots")
+                    else:
+                        col_cells.append(to_latex(x2d[ri, ci]))
+                body_rows.append(" & ".join(col_cells))
+
+            body = r" \\ ".join(body_rows)
+
         return rf"$\begin{{bmatrix}} {body} \end{{bmatrix}}$"
 
     def _display(self, mode: Literal["repr", "str"], separator: str = ", ") -> str:
